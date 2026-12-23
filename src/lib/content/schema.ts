@@ -70,6 +70,7 @@ export const lookSchema = z.strictObject({
     z.enum(["pixelify", "jersey-10", "geist-pixel", "atkinson"]),
   ),
   background: optionalLookField(z.enum(["clouds", "plain"])),
+  topBar: optionalLookField(z.enum(["name", "tabs"])),
   motion: optionalLookField(z.enum(["on", "off"])),
   light: palette,
   dark: palette,
@@ -86,6 +87,8 @@ export interface Site {
   background: "clouds" | "plain";
   /** Whether movement waits for a visitor to start it. */
   startsPaused: boolean;
+  /** Whether a name bar sits above our tabs, or tabs stand alone. */
+  topBar: "name" | "tabs";
   profile: Profile;
   /** Projects, newest first. */
   projects: Array<Project>;

@@ -175,7 +175,6 @@ test("prints a picture at full size and restores focus in reduced motion", async
     name: "lily-pond",
   });
   await expect(view).toBeVisible();
-  await expect(view).toHaveCSS("clip-path", "none");
   await expect(
     view.locator("canvas[data-printed]"),
   ).toBeVisible();

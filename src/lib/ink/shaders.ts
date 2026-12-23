@@ -1,9 +1,9 @@
 export const inkFragment = `#version 300 es
 precision highp float;
 uniform sampler2D uArt;
-uniform vec2 uSize, uCrop, uShift, uSpot, uMouse, uGrid;
+uniform vec2 uSize, uCrop, uSpot, uMouse;
 uniform vec3 uInk, uPaper, uRange;
-uniform float uPitch, uHover, uWipe, uDark, uTime, uShimmer;
+uniform float uStep, uRows, uPitch, uHover, uWipe, uDark, uTime, uShimmer;
 out vec4 color;
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -15,7 +15,7 @@ float noise(vec2 p) {
              mix(hash(i + vec2(0., 1.)), hash(i + 1.), f.x), f.y);
 }
 
-vec2 place(vec2 p) { return (clamp(p / uSize, 0., 1.) - .5) * uCrop + uShift + .5; }
+vec2 place(vec2 p) { return (clamp(p / uSize, 0., 1.) - .5) * uCrop + .5; }
 
 vec3 art(vec2 p) { return texture(uArt, place(p)).rgb; }
 
@@ -41,8 +41,8 @@ float bayer(vec2 p) {
 }
 
 void main() {
-  vec2 p = vec2(gl_FragCoord.x, uSize.y - gl_FragCoord.y);
-  vec2 k = floor((p - uGrid) / uPitch), mid = (k + .5) * uPitch + uGrid;
+  vec2 p = vec2(gl_FragCoord.x, uRows - gl_FragCoord.y) * uStep;
+  vec2 k = floor(p / uPitch), mid = (k + .5) * uPitch;
   float grain = bayer(k);
   if (length(mid - uSpot) >= uWipe - grain * 90.) {
     color = vec4(art(p), 1.);

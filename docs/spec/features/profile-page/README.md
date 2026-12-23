@@ -21,15 +21,18 @@ Our site has a placeholder page. Visitors cannot see who built it or which proje
 
 ### Layout
 
-One column holds a sticky name bar, a banner, a profile picture, a short bio, two tabs and a timeline. Clouds fill both sides on wide screens. Narrow screens show only this column.
+One column holds a banner, a profile picture, a short bio, two tabs and a timeline. Clouds fill both sides on wide screens. Narrow screens show only this column.
 
-At our page's top, our banner reaches our screen's edge and only a
-Settings button floats on it. Our name bar fills in once a banner
-has left. A small copy of our profile picture and our name appear
-in it once our large picture has left. Activating that small
-picture returns to our page's top.
+A name bar sticks to our screen's top. It holds a small profile
+picture, our name and a count. This bar waits behind our banner and
+large name, and scrolling uncovers it. No timed animation runs. Its
+picture returns to our page's top once nothing covers it. Settings
+floats at our top right corner, and tabs stick below this bar.
 
-A three-dot Settings button opens a popover below our name bar, aligned with our column's right edge. Two full-width rows show theme and movement controls with icons and text. Each row meets our minimum touch height. Escape or an outside click closes this panel. Activating a row keeps it open.
+Site owners can set `topBar` to `tabs` in `content/look.json`. Tabs,
+Settings and a small profile picture then share one sticky row.
+
+Settings opens a popover below its button, aligned with that button's right edge. Two full-width rows show theme and movement controls with icons and text. Each row meets our minimum touch height. Escape or an outside click closes this panel. Activating a row keeps it open.
 
 Settings grows from its top right corner and fades in over 200 ms. It shrinks back and fades out over 140 ms in browsers that support discrete popover transitions.
 
@@ -43,11 +46,19 @@ Banner, profile picture and project pictures are plain images. A WebGL2 layer dr
 
 Projects tab shows each project's date, text, picture and name. Padding keeps each title clear of its picture's notched corner. Actions appear in order: Code, an optional project link, stars and Copy link. At 320 CSS pixels, action icons, star counts and a project link's label fit without horizontal scrolling. Media tab shows only pictures in a grid.
 
-A picture grows from its thumbnail into a full screen viewer with previous and next actions. Ink dots keep one size as a picture grows. Its title travels with it, letter on letter, and a description slides out from under that title. Closing shrinks both back into their thumbnail and returns focus there. While a picture is open, all other pictures hold still, and only a visible part of a growing picture is drawn. Our page keeps its scrollbar and position meanwhile. An optional project link follows `See it on GitHub` in viewer details.
+A picture opens from its thumbnail into a full screen viewer with
+previous and next actions. Its full size picture is drawn once.
+Three nested boxes then slide against each other, which shows a
+window that grows from its thumbnail. Only `transform` and
+`opacity` change, and all canvases hold still meanwhile. A title
+travels letter on letter, and its description fades in near an
+end. Closing plays this backwards and returns focus to a
+thumbnail. Our page keeps its scrollbar and position. An optional
+project link follows `See it on GitHub` in viewer details.
 
-Our tabs and name bar stay above a picture that starts or ends
-partly behind them. A growing window is cut at our tabs' lower
-edge, and that edge rises to our screen's top as a picture grows.
+A closing picture aims at whichever part of its thumbnail shows
+below our tabs. It fades out there while that thumbnail shows
+through.
 
 Our tab panel fills at least one screen below our tabs, keeping
 them in place when a visitor switches to a shorter tab.
@@ -138,7 +149,7 @@ imports a template, and templates stay independent of each other.
 ### Visitor opens a picture that is half behind our tabs
 
 - **WHEN** a visitor opens or closes a picture whose thumbnail is partly behind our tabs.
-- **THEN** its first and last frames show nothing above our tabs' lower edge.
+- **THEN** its window starts and ends at our tabs' lower edge.
 
 ### Phone toolbar moves during a picture view
 
@@ -149,7 +160,7 @@ imports a template, and templates stay independent of each other.
 ### Visitor opens Settings
 
 - **WHEN** a visitor activates Settings.
-- **THEN** both controls appear below our name bar and an accessibility scan reports no violations.
+- **THEN** both controls appear below its button and an accessibility scan reports no violations.
 - **AND** when motion is enabled, Settings grows and fades from its top right corner. Each row's icon and label rise and fade together on open and when its label changes.
 - **AND** activating either control keeps Settings open.
 - **AND** Escape closes Settings and returns focus to its button. Clicking outside also closes Settings.
@@ -175,7 +186,7 @@ imports a template, and templates stay independent of each other.
 ### Visitor closes a picture
 
 - **WHEN** a visitor closes our viewer while movement plays.
-- **THEN** its picture lands on its thumbnail with matching corners, dots and shimmer.
+- **THEN** its picture fades into its thumbnail at that same place, with matching titles.
 
 ### Phone falls behind for a moment
 

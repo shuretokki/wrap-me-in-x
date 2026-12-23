@@ -1,17 +1,14 @@
 import type { Attachment } from "svelte/attachments";
-import { get, readable } from "svelte/store";
-import type { Readable } from "svelte/store";
+import { get } from "svelte/store";
 import { calm } from "../motion";
 import { planSweep, startSweep } from "./entrance";
 import {
   MAX_FRAME_STEP_MS,
   scheduleCanvasFrames,
-  soloCanvas,
 } from "./frames";
 import type { CanvasFrame } from "./frames";
 import { inkPress, takePlate } from "./plates";
-import { placePicture, visibleArea } from "./zoom";
-import type { Zoom } from "./zoom";
+import { coverShare } from "./zoom";
 
 const COLOR_SWITCH_MS = 450;
 const INK_PITCH_PX = 2;
@@ -27,8 +24,6 @@ interface InkPictureOptions {
   onUnavailable: () => void;
   /** Runs once, after a first frame shows. */
   onPrint?: (() => void) | undefined;
-  /** Growth from a thumbnail. A growing picture skips its light sweep and keeps all others still. */
-  zoom?: Readable<Zoom | undefined> | undefined;
 }
 
 /**
@@ -104,7 +99,7 @@ function advanceClock() {
  *
  * Put an `img` element and canvas in one parent.
  *
- * @param options - Click behavior, notifications and growth.
+ * @param options - Click behavior, and notifications.
  * @returns Canvas attachment. Attachment setup returns undefined if required elements or a 2D context are absent.
  */
 export function inkPicture(
@@ -115,7 +110,6 @@ export function inkPicture(
     darkInk = false,
     onUnavailable,
     onPrint,
-    zoom = readable(),
   } = options;
   return (el) => {
     const box = el.parentElement;
@@ -128,8 +122,6 @@ export function inkPicture(
     let plate: ReturnType<typeof takePlate> | undefined;
     let failed = false;
     let colors = readInkPalette(el);
-    let shot = get(zoom);
-    const growing = shot?.progress === 0;
     let age = COLOR_SWITCH_MS; // ms
     let entered: number | undefined; // ms
     const sweepLight = planSweep();
@@ -168,7 +160,7 @@ export function inkPicture(
         entered = paused ? Infinity : entered + elapsed;
         return;
       }
-      const skip = growing || (paused && get(calm));
+      const skip = paused && get(calm);
       if (skip || (shown && !paused)) {
         entered = startSweep(img.src, skip) ? 0 : Infinity;
       }
@@ -205,8 +197,18 @@ export function inkPicture(
         shimmer: sweep.shimmer,
       };
     };
+    const fit = (size: { width: number; height: number }) => {
+      const css = `inline-size: ${size.width}px; block-size: ${size.height}px`;
+      if (css !== fitted) {
+        fitted = css;
+        el.style.cssText = css;
+      }
+    };
+    let fitted = "";
+    const dotStep = () =>
+      !full && age === COLOR_SWITCH_MS ? INK_PITCH_PX : 1;
     const render = (frame: CanvasFrame) => {
-      const { clientWidth: w, clientHeight: h } = el;
+      const { clientWidth: w, clientHeight: h } = box;
       const loaded = img.complete && img.naturalWidth > 0;
       if (!loaded || w * h === 0) {
         return false;
@@ -217,20 +219,22 @@ export function inkPicture(
       }
       advanceSweep(frame);
       const sweep = advance(frame);
-      const { crop, shift, grid } = placePicture(
+      const crop = coverShare(
         { width: w, height: h },
         { width: img.naturalWidth, height: img.naturalHeight },
-        shot,
       );
       const wipe =
         (full ? 1 - sweep : sweep) * (Math.hypot(w, h) + 90);
+      const step = dotStep();
+      const width = Math.ceil(w / step);
+      const height = Math.ceil(h / step);
       gl.setVec2Uniform("uSize", w, h);
+      gl.setFloatUniform("uStep", step);
+      gl.setFloatUniform("uRows", height);
       gl.setVec2Uniform("uCrop", crop.x, crop.y);
-      gl.setVec2Uniform("uShift", shift.x, shift.y);
       gl.setVec2Uniform("uSpot", spot.x * w, spot.y * h);
       const { x, y, strength, shimmer } = light(frame);
       gl.setVec2Uniform("uMouse", x * w, y * h);
-      gl.setVec2Uniform("uGrid", grid.x, grid.y);
       gl.setVec3Uniform("uInk", colors.ink);
       gl.setVec3Uniform("uPaper", colors.paper);
       gl.setFloatUniform("uPitch", INK_PITCH_PX);
@@ -242,8 +246,8 @@ export function inkPicture(
       gl.setFloatUniform("uHover", strength);
       gl.setFloatUniform("uTime", clock);
       gl.setFloatUniform("uShimmer", shimmer);
-      const size = { width: w, height: h };
-      gl.print(ctx, size, visibleArea(size, shot));
+      gl.print(ctx, { width, height });
+      fit({ width: width * step, height: height * step });
       if (!el.hasAttribute("data-printed")) {
         el.toggleAttribute("data-printed", true);
         onPrint?.();
@@ -251,25 +255,11 @@ export function inkPicture(
       return !full || age < COLOR_SWITCH_MS;
     };
     const loop = scheduleCanvasFrames(el, render, release);
-    if (options.zoom !== undefined) {
-      soloCanvas(el);
-    }
     const stopPressWatch = press?.watch(loop.wake);
     const stopPaletteWatch = watchInkPalette(el, (val) => {
       colors = val;
       loop.draw();
       loop.wake();
-    });
-    const stopZoom = zoom.subscribe((val) => {
-      shot = val;
-      loop.draw();
-      if (
-        val === undefined ||
-        val.progress === 0 ||
-        val.progress === 1
-      ) {
-        loop.wake();
-      }
     });
     const events = new AbortController();
     const opt = { signal: events.signal };
@@ -330,7 +320,6 @@ export function inkPicture(
       events.abort();
       stopPaletteWatch();
       stopPressWatch?.();
-      stopZoom();
       loop.destroy();
     };
   };

@@ -128,6 +128,7 @@ export function loadSite(
     a.name.localeCompare(b.name));
   return { site: {
     background: look.value.background ?? "clouds",
+    topBar: look.value.topBar ?? "name",
     startsPaused: look.value.motion === "off",
     profile: profile.value,
     projects: sorted,

@@ -1,21 +1,43 @@
 <script lang="ts">
   import { flushSync } from "svelte";
   import type { Snippet } from "svelte";
-  import { animate } from "../../lib/motion";
+  import { animate, calm } from "../../lib/motion";
+  import type { Site } from "../../lib/content/schema";
+  import MiniAvatar from "./MiniAvatar.svelte";
+  import Settings from "./Settings.svelte";
 
   interface Props {
     media: boolean;
+    topBar: Site["topBar"];
+    avatar: string;
+    count: string;
     onselect: (media: boolean) => void;
     children: Snippet;
   }
 
-  let { media, onselect, children }: Props = $props();
+  let { media, topBar, avatar, count, onselect, children }: Props = $props();
   let projectsTab: HTMLButtonElement;
   let mediaTab: HTMLButtonElement;
   let bar: HTMLElement;
+  let stuck = $state(false);
   let indicator: HTMLElement;
   let panel: HTMLElement;
   let slide: ReturnType<typeof animate> | undefined;
+
+  function watchTop(el: HTMLElement) {
+    const watch = new IntersectionObserver(
+      (entries) => {
+        stuck = entries.at(-1)?.isIntersecting === false;
+      },
+      { rootMargin: "0px 0px 1000%" },
+    );
+    watch.observe(el);
+    return () => watch.disconnect();
+  }
+
+  function goToTop() {
+    window.scrollTo({ top: 0, behavior: $calm ? "instant" : "smooth" });
+  }
 
   /**
    * Find where our sticky tabs end.
@@ -67,8 +89,14 @@
   }
 </script>
 
+<div {@attach watchTop}></div>
+<div bind:this={bar} class={["bar", topBar === "tabs" ? "tabs-only" : "name", { stuck, calm: $calm }]}>
+{#if topBar === "tabs"}
+<button class="top notched" type="button" aria-label="Back to top" onclick={goToTop}>
+  <MiniAvatar src={avatar} />
+</button>
+{/if}
 <div
-  bind:this={bar}
   class="tabs"
   role="tablist"
   aria-label="Work"
@@ -105,6 +133,11 @@
     aria-hidden="true"
   ></span>
 </div>
+{#if topBar === "tabs"}
+<p class="visually-hidden" aria-live="polite">{count}</p>
+<Settings />
+{/if}
+</div>
 <div
   bind:this={panel}
   id="work"
@@ -116,24 +149,73 @@
 </div>
 
 <style>
-  .tabs {
+  .bar {
     position: sticky;
     z-index: 3;
-    inset-block-start: calc(var(--space-name-bar) + var(--space-line-offset));
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    inset-block-start: var(--space-line-offset);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     background: var(--color-page);
     border-block-end: var(--line-width) solid var(--color-line);
+  }
+
+  .bar.tabs-only {
+    padding-inline-end: var(--space-2);
+  }
+
+  .bar.name {
+    inset-block-start: calc(var(--space-name-bar) + var(--space-line-offset));
+  }
+
+  .tabs {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .name .tabs {
+    flex: 1;
+  }
+
+  .top {
+    position: absolute;
+    inset-inline-start: var(--space-3);
+    display: grid;
+    place-items: center;
+    inline-size: var(--touch-size);
+    block-size: var(--touch-size);
+    visibility: hidden;
+    opacity: 0;
+    transform: scale(0.5);
+  }
+
+  .stuck .top {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+  }
+
+  .tabs-only.stuck .tabs {
+    transform: translateX(calc(var(--space-10) + var(--space-4) + var(--space-1)));
+  }
+
+  .bar:not(.calm) :is(.top, .tabs) {
+    /* stylelint-disable-next-line plugin/no-low-performance-animation-properties -- visibility switches once per https://developer.mozilla.org/en-US/docs/Web/CSS/visibility */
+    transition-property: opacity, transform, visibility;
+    transition-duration: var(--motion-base);
+    transition-timing-function: var(--ease-settle);
   }
 
   .work {
     display: flex;
     flex-direction: column;
-    min-block-size: calc(100lvh - var(--bars-height));
+    min-block-size: calc(100lvh - var(--space-name-bar) - var(--tab-height));
   }
 
-  button {
+  [role="tab"] {
     block-size: var(--tab-height);
+    padding-inline: var(--space-4);
     color: var(--color-soft);
     font: 500 var(--font-action)/1 var(--font-pixel);
   }
@@ -166,7 +248,7 @@
   }
 
   @media (hover: hover) and (pointer: fine) {
-    button:hover {
+    [role="tab"]:hover {
       background: var(--color-raised);
     }
   }
