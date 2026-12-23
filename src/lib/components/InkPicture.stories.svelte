@@ -24,18 +24,33 @@
 
 <Story name="Default" template={show} />
 <Story name="Toggle" args={{ toggle: label }} template={show} />
-<Story name="Decorative" args={{ decorative: true }}
-  template={show} />
-<Story name="Focus" args={{ toggle: label }} template={show}
-  parameters={{ pseudo: { focusVisible: "button" } }} />
-<Story name="Pressed" args={{ toggle: label }} template={show}
+<Story
+  name="Decorative"
+  args={{ decorative: true }}
+  template={show}
+/>
+<Story
+  name="Focus"
+  args={{ toggle: label }}
+  template={show}
+  parameters={{ pseudo: { focusVisible: "button" } }}
+/>
+<Story
+  name="Pressed"
+  args={{ toggle: label }}
+  template={show}
   play={async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const el = canvas.getByRole("button", { name: label });
     await userEvent.click(el);
-  }} />
-<Story name="Disabled" args={{ toggle: label }} template={show}
+  }}
+/>
+<Story
+  name="Disabled"
+  args={{ toggle: label }}
+  template={show}
   beforeEach={() => {
     mocked(inkPress).mockReturnValue(null);
     return () => mocked(inkPress).mockReset();
-  }} />
+  }}
+/>

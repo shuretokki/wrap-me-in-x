@@ -9,9 +9,11 @@
   --color-print-ink: light-dark(#2938b8, #b3c2ff);
   --color-picture-base: light-dark(#2938b8, #171b31);
   --color-cloud-ink: light-dark(#dfe0e6, #2a304f);
-  --shadow-paper: calc(-1 * var(--line-width)) var(--line-width) 0 var(--color-page);
+  --shadow-paper: calc(-1 * var(--line-width)) var(--line-width) 0
+    var(--color-page);
   --font-pixel: "Pixelify Sans Variable", system-ui, sans-serif;
-  --font-text: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
+  --font-text:
+    "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
   --font-body: 1.0625rem;
   --font-action: 1.1875rem;
   --font-name-bar: 1.25rem;

@@ -7,13 +7,24 @@
   import ProfileHeader from "./ProfileHeader.svelte";
   import Tabs from "./Tabs.svelte";
   import Viewer from "./Viewer.svelte";
-  import { watchMovementPreference } from "../../lib/motion";
+  import {
+    calm,
+    watchMovementPreference,
+  } from "../../lib/motion";
+  import { smoothWheel } from "../../lib/scroll";
   import type { Site } from "../../lib/content/schema";
 
   let { site }: { site: Site } = $props();
   let media = $state(false);
-  let covered = $state(true);
-  const count = $derived(`${site.projects.length} ${media ? "picture" : "project"}${site.projects.length === 1 ? "" : "s"}`);
+  let arrived = $state(false);
+  let fits = $state(true);
+  let follows = $state(false);
+  const count = $derived(
+    `${site.projects.length} ${media ? "picture" : "project"}${site.projects.length === 1 ? "" : "s"}`,
+  );
+  const travels = $derived(
+    site.topBar === "name" && !$calm && follows && fits,
+  );
   let viewed = $state<number>();
   let tabs: ReturnType<typeof Tabs>;
   let viewer: ReturnType<typeof Viewer>;
@@ -25,6 +36,10 @@
   });
 
   onMount(() => watchMovementPreference(site.startsPaused));
+  onMount(smoothWheel);
+  onMount(() => {
+    follows = CSS.supports("animation-timeline: scroll()");
+  });
 
   function attachClouds(el: HTMLCanvasElement) {
     let active = true;
@@ -42,22 +57,34 @@
 </script>
 
 {#if site.background === "clouds"}
-  <canvas class="clouds" aria-hidden="true" {@attach attachClouds}></canvas>
+  <canvas class="clouds" aria-hidden="true" {@attach attachClouds}
+  ></canvas>
 {/if}
 <main class="timeline">
+  <p class="visually-hidden" aria-live="polite">{count}</p>
   {#if site.topBar === "name"}
-    <NameBar name={site.profile.name} avatar={site.profile.avatar.src} {count} {covered} />
+    <NameBar
+      name={site.profile.name}
+      avatar={site.profile.avatar.src}
+      {count}
+      still={!travels}
+      {arrived}
+    />
   {/if}
   <ProfileHeader
     profile={site.profile}
-    onleave={(gone) => {
-      covered = !gone;
+    {count}
+    {travels}
+    onfit={(single) => {
+      fits = single;
+    }}
+    onarrive={(gone) => {
+      arrived = gone;
     }}
   />
   <Tabs
     topBar={site.topBar}
     avatar={site.profile.avatar.src}
-    {count}
     bind:this={tabs}
     {media}
     onselect={(view) => {
@@ -109,10 +136,16 @@
       <div class="details">
         <p>{project.text}</p>
         <ul>
-          <li><a href={project.url} rel="external">See it on GitHub</a></li>
+          <li>
+            <a href={project.url} rel="external"
+              >See it on GitHub</a
+            >
+          </li>
           {#if project.link}
             <li>
-              <a href={project.link.url} rel="external">{project.link.label}</a>
+              <a href={project.link.url} rel="external"
+                >{project.link.label}</a
+              >
             </li>
           {/if}
           <li>Made with {project.madeWith}</li>

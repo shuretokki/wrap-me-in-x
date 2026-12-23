@@ -5,7 +5,7 @@ status: Implementing
 
 # Feature: Quality checks
 
-> [SpecScore.**Studio**](https://specscore.studio): | [Explore](https://specscore.studio/app/github.com/shuretokki/wrap-me-in-x/spec/features/quality-checks?op=explore) | [Edit](https://specscore.studio/app/github.com/shuretokki/wrap-me-in-x/spec/features/quality-checks?op=edit) | [Ask question](https://specscore.studio/app/github.com/shuretokki/wrap-me-in-x/spec/features/quality-checks?op=ask) | [Request change](https://specscore.studio/app/github.com/shuretokki/wrap-me-in-x/spec/features/quality-checks?op=request-change) |
+> [SpecScore.**Studio**](https://specscore.studio): | [Explore](https://specscore.studio/app/github.com/shuretokki/portfolio/spec/features/quality-checks?op=explore) | [Edit](https://specscore.studio/app/github.com/shuretokki/portfolio/spec/features/quality-checks?op=edit) | [Ask question](https://specscore.studio/app/github.com/shuretokki/portfolio/spec/features/quality-checks?op=ask) | [Request change](https://specscore.studio/app/github.com/shuretokki/portfolio/spec/features/quality-checks?op=request-change) |
 **Status:** Implementing
 **Source Ideas:** —
 

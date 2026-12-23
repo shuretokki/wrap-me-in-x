@@ -128,8 +128,8 @@ async function execute(
 }
 
 async function buildSite(dir: string, out?: string) {
-  const dst = out === undefined
-    ? join(dir, "build") : resolve(out);
+  const dst =
+    out === undefined ? join(dir, "build") : resolve(out);
   const check = checkBuildDestination(dst);
   if (check.isErr()) {
     return { code: 1, message: check.error };
@@ -187,12 +187,18 @@ function report(command: string, json: boolean, doc: Report) {
 
 const args = process.argv.slice(2);
 const parsed = parseArgs(args);
-const command = parsed.request?.command ??
-  args.find((arg) => !arg.startsWith("-")) ?? "";
+const command =
+  parsed.request?.command ??
+  args.find((arg) => !arg.startsWith("-")) ??
+  "";
 if (parsed.request === undefined) {
-  const doc = parsed.help !== undefined
-    ? { code: parsed.code, help: parsed.help }
-    : { code: 2, message: parsed.message ?? "Invalid arguments" };
+  const doc =
+    parsed.help !== undefined
+      ? { code: parsed.code, help: parsed.help }
+      : {
+          code: 2,
+          message: parsed.message ?? "Invalid arguments",
+        };
   report(command, parsed.json, doc);
 } else {
   try {

@@ -10,7 +10,9 @@
     const system = matchMedia("(prefers-color-scheme: dark)");
     const sync = () => {
       const theme = document.documentElement.dataset["theme"];
-      dark = theme === "dark" || (theme === undefined && system.matches);
+      dark =
+        theme === "dark" ||
+        (theme === undefined && system.matches);
     };
     sync();
     system.addEventListener("change", sync);
@@ -39,10 +41,19 @@
   }
 </script>
 
-<button class="trigger notched" type="button" aria-label="Settings" popovertarget="profile-settings">
+<button
+  class="trigger notched"
+  type="button"
+  aria-label="Settings"
+  popovertarget="profile-settings"
+>
   <Icon name="more" />
 </button>
-<div class="panel" class:calm={$calm} id="profile-settings" popover="auto">
+<div
+  class={["panel", { calm: $calm }]}
+  id="profile-settings"
+  popover="auto"
+>
   <button type="button" onclick={toggleTheme}>
     {#key dark}
       <span class="label">

@@ -10,7 +10,9 @@
   font-synthesis: none;
   text-rendering: optimizelegibility;
   line-height: 1.5;
-  scroll-padding-block-start: calc(var(--space-name-bar) + var(--space-10) + var(--space-6));
+  scroll-padding-block-start: calc(
+    var(--space-name-bar) + var(--space-10) + var(--space-6)
+  );
 }
 
 *,

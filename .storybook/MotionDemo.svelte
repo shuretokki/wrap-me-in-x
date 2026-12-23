@@ -6,8 +6,10 @@
 
   let duration = $state("");
   let easing = $state("");
-  const milliseconds = $derived(Number.parseFloat(duration)
-    * (duration.endsWith("ms") ? 1 : 1000));
+  const milliseconds = $derived(
+    Number.parseFloat(duration) *
+      (duration.endsWith("ms") ? 1 : 1000),
+  );
 
   $effect(() => {
     const css = getComputedStyle(document.documentElement);
@@ -19,13 +21,16 @@
 
   function replay() {
     for (const run of mark.getAnimations()) run.cancel();
-    mark.animate([
-      { transform: "translateX(0)", opacity: 0.2 },
-      { transform: "translateX(100%)", opacity: 1 },
-    ], {
-      duration: milliseconds,
-      easing,
-    });
+    mark.animate(
+      [
+        { transform: "translateX(0)", opacity: 0.2 },
+        { transform: "translateX(100%)", opacity: 1 },
+      ],
+      {
+        duration: milliseconds,
+        easing,
+      },
+    );
   }
 
   $effect(() => {
@@ -42,8 +47,12 @@
   </p>
   <span class="mark notched" bind:this={mark} aria-hidden="true">
   </span>
-  <button class="notched" type="button" onclick={replay}
-    disabled={$calm}>Replay</button>
+  <button
+    class="notched"
+    type="button"
+    onclick={replay}
+    disabled={$calm}>Replay</button
+  >
 </div>
 
 <style>

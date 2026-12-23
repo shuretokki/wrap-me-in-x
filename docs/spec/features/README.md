@@ -12,8 +12,8 @@ Feature specifications for this project.
 |---------|--------|-------------|
 | [Profile page](profile-page/README.md) | Implementing | A visitor sees who built this site and which projects they made, in one timeline. |
 | [Hosting](hosting/README.md) | Implementing | Cloudflare Workers serves our built site. |
-| [Quality checks](quality-checks/README.md) | Implementing | Shared recipes check browser behavior, built HTML, transfer size and speed. |
-| [Command line](command-line/README.md) | Implementing | Authors create, check, preview and build sites from their own folders. |
+| [Quality checks](quality-checks/README.md) | Implementing | Authors and CI check built pages, browser behavior, visual changes, transfer size, speed and dependency advisories with shared recipes. |
+| [Command line](command-line/README.md) | Implementing | Create, check, preview and build a portfolio from its own folder. |
 
 ## Open Questions
 

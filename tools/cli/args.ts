@@ -25,14 +25,17 @@ export interface CliRequest {
 
 export function parseArgs(args: Array<string>) {
   const end = args.indexOf("--");
-  const json = args.slice(0, end < 0 ? args.length : end)
+  const json = args
+    .slice(0, end < 0 ? args.length : end)
     .includes("--json");
   const state = { help: "" };
   let request: CliRequest | undefined;
   const cli = new Command("wrap-me-in-x")
     .option("--json", "Write a JSON result")
     .configureOutput({
-      writeOut: (msg) => { state.help += msg; },
+      writeOut: (msg) => {
+        state.help += msg;
+      },
       writeErr: () => {},
     });
   let help = false;
@@ -41,7 +44,8 @@ export function parseArgs(args: Array<string>) {
     throw err;
   });
   const add = (cmd: Action, desc: string) =>
-    cli.command(cmd)
+    cli
+      .command(cmd)
       .description(desc)
       .argument("<dir>")
       .action((dir: string, opts: Options) => {
@@ -57,8 +61,10 @@ export function parseArgs(args: Array<string>) {
     .option("--yes", "Use defaults for optional fields");
   add("validate", "Check site files");
   add("dev", "Preview a site");
-  add("build", "Build a static site")
-    .option("--out <dir>", "Choose an output folder");
+  add("build", "Build a static site").option(
+    "--out <dir>",
+    "Choose an output folder",
+  );
 
   if (args.length === 0) {
     return { json, help: cli.helpInformation(), code: 2 };

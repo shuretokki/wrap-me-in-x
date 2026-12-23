@@ -34,15 +34,16 @@ export function sitePlugin(
     },
     hotUpdate({ file, server }) {
       const path = normalizePath(relative(siteRoot, file));
-      const json = path.startsWith("content/") &&
-        path.endsWith(".json");
+      const json =
+        path.startsWith("content/") && path.endsWith(".json");
       if (json || path.startsWith(`${MEDIA_DIR}/`)) {
         if (this.environment.name === "client") {
           for (const env of Object.values(server.environments)) {
             env.moduleGraph.invalidateAll();
           }
           this.environment.hot.send({
-            type: "full-reload", path: "*",
+            type: "full-reload",
+            path: "*",
           });
         }
         return [];

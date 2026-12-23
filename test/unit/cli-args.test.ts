@@ -16,3 +16,24 @@ test("rejects unknown options and missing option values", () => {
     "--out",
   );
 });
+
+test("reads a command with its folder and options", () => {
+  const res = parseArgs([
+    "build",
+    "me",
+    "--out",
+    "dist",
+    "--json",
+  ]);
+  expect(res.json).toBe(true);
+  expect(res.request).toEqual({
+    command: "build",
+    dir: "me",
+    options: { out: "dist" },
+  });
+});
+
+test("shows help without treating it as a mistake", () => {
+  expect(parseArgs(["--help"]).help).toContain("validate");
+  expect(parseArgs([]).code).toBe(2);
+});

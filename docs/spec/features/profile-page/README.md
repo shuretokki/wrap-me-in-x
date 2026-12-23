@@ -5,7 +5,7 @@ status: Implementing
 
 # Feature: Profile page
 
-> [SpecScore.**Studio**](https://specscore.studio): | [Explore](https://specscore.studio/app/github.com/shuretokki/wrap-me-in-x/spec/features/profile-page?op=explore) | [Edit](https://specscore.studio/app/github.com/shuretokki/wrap-me-in-x/spec/features/profile-page?op=edit) | [Ask question](https://specscore.studio/app/github.com/shuretokki/wrap-me-in-x/spec/features/profile-page?op=ask) | [Request change](https://specscore.studio/app/github.com/shuretokki/wrap-me-in-x/spec/features/profile-page?op=request-change) |
+> [SpecScore.**Studio**](https://specscore.studio): | [Explore](https://specscore.studio/app/github.com/shuretokki/portfolio/spec/features/profile-page?op=explore) | [Edit](https://specscore.studio/app/github.com/shuretokki/portfolio/spec/features/profile-page?op=edit) | [Ask question](https://specscore.studio/app/github.com/shuretokki/portfolio/spec/features/profile-page?op=ask) | [Request change](https://specscore.studio/app/github.com/shuretokki/portfolio/spec/features/profile-page?op=request-change) |
 **Status:** Implementing
 **Source Ideas:** —
 
@@ -23,11 +23,20 @@ Our site has a placeholder page. Visitors cannot see who built it or which proje
 
 One column holds a banner, a profile picture, a short bio, two tabs and a timeline. Clouds fill both sides on wide screens. Narrow screens show only this column.
 
-A name bar sticks to our screen's top. It holds a small profile
-picture, our name and a count. This bar waits behind our banner and
-large name, and scrolling uncovers it. No timed animation runs. Its
-picture returns to our page's top once nothing covers it. Settings
-floats at our top right corner, and tabs stick below this bar.
+Our profile picture and name appear once. While a visitor scrolls,
+both shrink and travel into a bar at our screen's top, where a
+project count joins them. Scroll position drives this through CSS
+scroll timelines, which follow a finger both ways. Activating that
+small picture returns to our page's top. Settings floats at our top
+right corner, and tabs stick below this bar.
+
+While movement is paused, both scroll away as usual, and our bar
+then shows a still copy. A browser without scroll timelines shows
+Settings alone in that bar.
+
+With a mouse, [Lenis](https://lenis.dev) smooths wheel scrolling.
+Touch devices keep their own scrolling and never download it. It
+stays off while movement is paused.
 
 Site owners can set `topBar` to `tabs` in `content/look.json`. Tabs,
 Settings and a small profile picture then share one sticky row.

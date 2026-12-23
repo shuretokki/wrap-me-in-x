@@ -3,6 +3,7 @@
   import type { Snippet } from "svelte";
   import { animate, calm } from "../../lib/motion";
   import type { Site } from "../../lib/content/schema";
+  import { jumpBy, scrollToTop } from "../../lib/scroll";
   import MiniAvatar from "./MiniAvatar.svelte";
   import Settings from "./Settings.svelte";
 
@@ -10,12 +11,12 @@
     media: boolean;
     topBar: Site["topBar"];
     avatar: string;
-    count: string;
     onselect: (media: boolean) => void;
     children: Snippet;
   }
 
-  let { media, topBar, avatar, count, onselect, children }: Props = $props();
+  let { media, topBar, avatar, onselect, children }: Props =
+    $props();
   let projectsTab: HTMLButtonElement;
   let mediaTab: HTMLButtonElement;
   let bar: HTMLElement;
@@ -33,10 +34,6 @@
     );
     watch.observe(el);
     return () => watch.disconnect();
-  }
-
-  function goToTop() {
-    window.scrollTo({ top: 0, behavior: $calm ? "instant" : "smooth" });
   }
 
   /**
@@ -57,16 +54,18 @@
     const top = panel.getBoundingClientRect().top;
     const offset = bottom();
     if (top < offset) {
-      window.scrollBy(0, top - offset);
+      jumpBy(top - offset);
     }
     flushSync(() => onselect(next));
     if (!move) {
       return;
     }
-    const run = animate(
-      indicator,
-      { transform: [start, next ? "translateX(100%)" : "translateX(0)"] },
-    );
+    const run = animate(indicator, {
+      transform: [
+        start,
+        next ? "translateX(100%)" : "translateX(0)",
+      ],
+    });
     slide = run;
     if (run !== undefined) {
       void run.finished.then(run.cancel);
@@ -90,53 +89,64 @@
 </script>
 
 <div {@attach watchTop}></div>
-<div bind:this={bar} class={["bar", topBar === "tabs" ? "tabs-only" : "name", { stuck, calm: $calm }]}>
-{#if topBar === "tabs"}
-<button class="top notched" type="button" aria-label="Back to top" onclick={goToTop}>
-  <MiniAvatar src={avatar} />
-</button>
-{/if}
 <div
-  class="tabs"
-  role="tablist"
-  aria-label="Work"
-  tabindex="-1"
-  onkeydown={navigate}
+  bind:this={bar}
+  class={[
+    "bar",
+    topBar === "tabs" ? "tabs-only" : "name",
+    { stuck, calm: $calm },
+  ]}
 >
-  <button
-    bind:this={projectsTab}
-    type="button"
-    id="tab-projects"
-    role="tab"
-    aria-controls="work"
-    aria-selected={!media}
-    tabindex={media ? -1 : 0}
-    onclick={(e) => select(false, e.detail > 0)}
+  {#if topBar === "tabs"}
+    <button
+      class="top notched"
+      type="button"
+      aria-label="Back to top"
+      onclick={scrollToTop}
+    >
+      <MiniAvatar src={avatar} />
+    </button>
+  {/if}
+  <div
+    class="tabs"
+    role="tablist"
+    aria-label="Work"
+    tabindex="-1"
+    onkeydown={navigate}
   >
-    Projects
-  </button>
-  <button
-    bind:this={mediaTab}
-    type="button"
-    id="tab-media"
-    role="tab"
-    aria-controls="work"
-    aria-selected={media}
-    tabindex={media ? 0 : -1}
-    onclick={(e) => select(true, e.detail > 0)}
-  >
-    Media
-  </button>
-  <span
-    class={["indicator", { media }]}
-    bind:this={indicator}
-    aria-hidden="true"
-  ></span>
-</div>
-{#if topBar === "tabs"}
-<p class="visually-hidden" aria-live="polite">{count}</p>
-<Settings />
-{/if}
+    <button
+      bind:this={projectsTab}
+      type="button"
+      id="tab-projects"
+      role="tab"
+      aria-controls="work"
+      aria-selected={!media}
+      tabindex={media ? -1 : 0}
+      onclick={(e) => select(false, e.detail > 0)}
+    >
+      Projects
+    </button>
+    <button
+      bind:this={mediaTab}
+      type="button"
+      id="tab-media"
+      role="tab"
+      aria-controls="work"
+      aria-selected={media}
+      tabindex={media ? 0 : -1}
+      onclick={(e) => select(true, e.detail > 0)}
+    >
+      Media
+    </button>
+    <span
+      class={["indicator", { media }]}
+      bind:this={indicator}
+      aria-hidden="true"
+    ></span>
+  </div>
+  {#if topBar === "tabs"}
+    <Settings />
+  {/if}
 </div>
 <div
   bind:this={panel}
@@ -165,7 +175,9 @@
   }
 
   .bar.name {
-    inset-block-start: calc(var(--space-name-bar) + var(--space-line-offset));
+    inset-block-start: calc(
+      var(--space-name-bar) + var(--space-line-offset)
+    );
   }
 
   .tabs {
@@ -197,7 +209,9 @@
   }
 
   .tabs-only.stuck .tabs {
-    transform: translateX(calc(var(--space-10) + var(--space-4) + var(--space-1)));
+    transform: translateX(
+      calc(var(--space-10) + var(--space-4) + var(--space-1))
+    );
   }
 
   .bar:not(.calm) :is(.top, .tabs) {
@@ -210,7 +224,9 @@
   .work {
     display: flex;
     flex-direction: column;
-    min-block-size: calc(100lvh - var(--space-name-bar) - var(--tab-height));
+    min-block-size: calc(
+      100lvh - var(--space-name-bar) - var(--tab-height)
+    );
   }
 
   [role="tab"] {

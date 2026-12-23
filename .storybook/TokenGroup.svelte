@@ -1,15 +1,17 @@
 <script lang="ts">
-  let { group }: { group: "color" | "space" | "font" | "notch" }
-    = $props();
+  let { group }: { group: "color" | "space" | "font" | "notch" } =
+    $props();
 
   let tokens = $state<[string, string][]>([]);
 
   $effect(() => {
     const css = getComputedStyle(document.documentElement);
     tokens = Array.from(css)
-      .filter((name) => group === "notch"
-        ? name === "--notch"
-        : name.startsWith(`--${group}-`))
+      .filter((name) =>
+        group === "notch"
+          ? name === "--notch"
+          : name.startsWith(`--${group}-`),
+      )
       .sort((a, b) => a.localeCompare(b, "en", { numeric: true }))
       .map((name) => [name, css.getPropertyValue(name).trim()]);
   });
@@ -20,11 +22,17 @@
     <dt><code>{name}</code></dt>
     <dd>
       {#if group === "color"}
-        <span class="sample" style:background={`var(${name})`}
-          aria-hidden="true"></span>
+        <span
+          class="sample"
+          style:background={`var(${name})`}
+          aria-hidden="true"
+        ></span>
       {:else if group === "space"}
-        <span class="sample measure" aria-hidden="true"
-          style:inline-size={`max(0px, var(${name}))`}></span>
+        <span
+          class="sample measure"
+          aria-hidden="true"
+          style:inline-size={`max(0px, var(${name}))`}
+        ></span>
       {:else if group === "notch"}
         <span class="sample notched" aria-hidden="true"></span>
       {:else if name === "--font-text" || name === "--font-pixel"}

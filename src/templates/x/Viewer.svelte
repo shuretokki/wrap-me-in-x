@@ -1,12 +1,16 @@
 <script lang="ts">
   import { flushSync } from "svelte";
   import type { Snippet } from "svelte";
-  import { matchTitle } from "../../lib/ink/caption";
   import { limitCanvases } from "../../lib/ink/frames";
-  import { windowShift } from "../../lib/ink/zoom";
   import { calm, playTogether } from "../../lib/motion";
-  import type { Move } from "../../lib/motion";
+  import { holdScroll } from "../../lib/scroll";
   import Icon from "./Icon.svelte";
+  import {
+    measureAtRest,
+    planClosing,
+    planOpening,
+    visibleBox,
+  } from "./travel";
 
   interface Props {
     idx: number | undefined;
@@ -20,16 +24,24 @@
   }
 
   const FIRST_FRAME_LIMIT_MS = 250;
-  const SCROLL_KEYS = new Set(["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End"]);
+  const SCROLL_KEYS =
+    /^(?:Arrow(?:Up|Down)|Page(?:Up|Down)|Home|End)$/;
   const FADE_LIMIT_MS = 300;
-  const SHOW_SHARE = 0.12;
-  const WORDS_SHARE = 0.7;
-  let { idx = $bindable(), length, name, thumbnail, title, ceiling, picture, details }: Props = $props();
+  let {
+    idx = $bindable(),
+    length,
+    name,
+    thumbnail,
+    title,
+    ceiling,
+    picture,
+    details,
+  }: Props = $props();
   let dialog: HTMLDialogElement;
   let outer: HTMLDivElement;
   let middle: HTMLDivElement;
   let inner: HTMLDivElement;
-  let heading: HTMLHeadingElement;
+  let heading: HTMLDivElement;
   let about: HTMLDivElement;
   let closeButton: HTMLButtonElement;
   let phase = $state<"waiting" | "open" | "closing">("waiting");
@@ -37,44 +49,21 @@
   let ready = () => {};
   let travel: ReturnType<typeof playTogether> | undefined;
 
-  function visibleBox(el: HTMLElement) {
-    const { left, top, bottom, width } = el.getBoundingClientRect();
-    const start = Math.min(Math.max(top, ceiling()), dialog.clientHeight);
-    const end = Math.max(start, Math.min(bottom, dialog.clientHeight));
-    return { left, top: start, width, height: end - start };
-  }
+  const shownPart = (el: HTMLElement) =>
+    visibleBox(el, ceiling(), dialog.clientHeight);
 
-  function planMoves(project: number, source: HTMLElement): Array<Move> {
-    const shift = windowShift({ width: dialog.clientWidth, height: dialog.clientHeight }, visibleBox(source));
-    const small = title(project);
-    const start = [
-      { element: outer, transform: shift.outer },
-      { element: middle, transform: shift.middle },
-      { element: inner, transform: shift.picture },
-      { element: heading, transform: small === undefined ? "none" : matchTitle(heading, small) },
-    ];
-    const moves = start.map(({ element, transform }) => ({
-      element,
-      frames: [{ transform }, { transform: "none" }],
-    }));
-    const shows = [outer, heading].map((element) => ({
-      element,
-      frames: [{ opacity: 0 }, { opacity: 1, offset: SHOW_SHARE }, { opacity: 1 }],
-    }));
-    const words = { element: about, frames: [{ opacity: 0 }, { opacity: 0, offset: WORDS_SHARE }, { opacity: 1 }] };
-    return [...moves, ...shows, words];
-  }
-
-  function leave({ element, frames }: Move, early: boolean): Move {
-    if (early && frames[0]?.["opacity"] !== undefined) {
-      return { element, frames: [{ opacity: 0 }] };
-    }
-    if (element === about) {
-      return { element, frames: [{ opacity: 0, offset: 1 - WORDS_SHARE }, { opacity: 0 }] };
-    }
-    return frames[0]?.["opacity"] === undefined
-      ? { element, frames: frames.slice(0, 1) }
-      : { element, frames: [{ opacity: 1, offset: 1 - SHOW_SHARE }, { opacity: 0 }] };
+  function plan(project: number, source: HTMLElement) {
+    return planOpening(
+      { outer, middle, inner, heading, about },
+      {
+        screen: {
+          width: dialog.clientWidth,
+          height: dialog.clientHeight,
+        },
+        box: shownPart(source),
+        title: title(project),
+      },
+    );
   }
 
   /**
@@ -90,11 +79,15 @@
       return;
     }
     opened = project;
-    const { promise: drawn, resolve } = Promise.withResolvers<void>();
+    const { promise: drawn, resolve } =
+      Promise.withResolvers<void>();
     ready = resolve;
     setTimeout(resolve, FIRST_FRAME_LIMIT_MS);
     limitCanvases((el) => dialog.contains(el));
-    flushSync(() => { idx = project; });
+    flushSync(() => {
+      idx = project;
+    });
+    holdScroll(true);
     dialog.showModal();
     closeButton.focus({ preventScroll: true });
     await drawn;
@@ -103,7 +96,7 @@
     }
     if (!$calm) {
       limitCanvases(() => false);
-      travel = playTogether(planMoves(project, source), "grow");
+      travel = playTogether(plan(project, source), "grow");
       void travel.finished.then(settle);
     }
     phase = "open";
@@ -120,14 +113,10 @@
   async function shrink(project: number, target: HTMLElement) {
     const early = travel !== undefined;
     travel?.hold();
-    const held = [outer, middle, inner, heading].map((el) => el.style.transform);
-    for (const el of [outer, middle, inner, heading]) {
-      el.style.transform = "";
-    }
-    const moves = planMoves(project, target).map((move) => leave(move, early));
-    for (const [i, el] of [outer, middle, inner, heading].entries()) {
-      el.style.transform = held[i] ?? "";
-    }
+    const moves = measureAtRest(
+      [outer, middle, inner, heading],
+      () => planClosing(plan(project, target), about, early),
+    );
     limitCanvases(() => false);
     travel = playTogether(moves, "shrink");
     await travel.finished;
@@ -136,8 +125,12 @@
   async function fade() {
     flushSync();
     await Promise.race([
-      Promise.allSettled(dialog.getAnimations().map((run) => run.finished)),
-      new Promise((resolve) => { setTimeout(resolve, FADE_LIMIT_MS); }),
+      Promise.allSettled(
+        dialog.getAnimations().map((run) => run.finished),
+      ),
+      new Promise((resolve) => {
+        setTimeout(resolve, FADE_LIMIT_MS);
+      }),
     ]);
   }
 
@@ -149,9 +142,13 @@
     phase = visible ? "closing" : "waiting";
     ready = () => {};
     const target = thumbnail(idx);
-    const hidden = target !== undefined && visibleBox(target).height === 0;
+    const hidden =
+      target !== undefined && shownPart(target).height === 0;
     if (idx !== opened || hidden) {
-      target?.scrollIntoView({ block: "center", behavior: "instant" });
+      target?.scrollIntoView({
+        block: "center",
+        behavior: "instant",
+      });
     }
     if (visible && $calm) {
       await fade();
@@ -164,6 +161,7 @@
     idx = undefined;
     phase = "waiting";
     limitCanvases();
+    holdScroll(false);
     target?.focus({ preventScroll: true });
   }
 
@@ -178,7 +176,9 @@
     }
     settle();
     const next = (idx + by + length) % length;
-    flushSync(() => { idx = next; });
+    flushSync(() => {
+      idx = next;
+    });
     if (!dialog.contains(document.activeElement)) {
       closeButton.focus({ preventScroll: true });
     }
@@ -192,7 +192,7 @@
   }
 
   function keys(e: KeyboardEvent) {
-    if (SCROLL_KEYS.has(e.key)) {
+    if (SCROLL_KEYS.test(e.key)) {
       holdPage(e);
     }
     if (e.key === "ArrowLeft") {
@@ -206,7 +206,14 @@
 
 <svelte:window onresize={settle} />
 
-<dialog bind:this={dialog} class={[phase, { calm: $calm }]} aria-labelledby="viewer-title" oncancel={cancel} onkeydown={keys} onwheel={holdPage}>
+<dialog
+  bind:this={dialog}
+  class={[phase, { calm: $calm }]}
+  aria-labelledby="viewer-title"
+  oncancel={cancel}
+  onkeydown={keys}
+  onwheel={holdPage}
+>
   <div bind:this={outer} class="window">
     <div bind:this={middle} class="window">
       <div bind:this={inner} class="window">
@@ -218,22 +225,42 @@
   </div>
   <div class="controls">
     <div class="text">
-      <h2 bind:this={heading} id="viewer-title">{idx === undefined ? "" : name(idx)}</h2>
+      <div bind:this={heading} class="title">
+        {#if idx !== undefined}
+          <h2 id="viewer-title">{name(idx)}</h2>
+        {/if}
+      </div>
       <div bind:this={about} class="about">
         {#if idx !== undefined}
           {@render details(idx)}
         {/if}
       </div>
     </div>
-    <button bind:this={closeButton} class="close notched" type="button" aria-label="Close" onclick={close}>
+    <button
+      bind:this={closeButton}
+      class="close notched"
+      type="button"
+      aria-label="Close"
+      onclick={close}
+    >
       <Icon name="close" />
     </button>
     <div class="steps">
       {#if length > 1}
-        <button class="notched" type="button" aria-label="Previous" onclick={() => step(-1)}>
+        <button
+          class="notched"
+          type="button"
+          aria-label="Previous"
+          onclick={() => step(-1)}
+        >
           <Icon name="left" />
         </button>
-        <button class="notched" type="button" aria-label="Next" onclick={() => step(1)}>
+        <button
+          class="notched"
+          type="button"
+          aria-label="Next"
+          onclick={() => step(1)}
+        >
           <Icon name="right" />
         </button>
       {/if}
@@ -300,7 +327,7 @@
     max-inline-size: 100%;
   }
 
-  h2 {
+  .title {
     inline-size: fit-content;
     max-inline-size: 100%;
     padding-inline: var(--space-4);
@@ -309,6 +336,10 @@
     font-variant-ligatures: none;
     overflow-wrap: anywhere;
     transform-origin: 0 0;
+  }
+
+  h2 {
+    font: inherit;
   }
 
   .about {

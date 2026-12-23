@@ -14,19 +14,33 @@
       name: profile.name,
       avatar: profile.avatar.src,
       count: `${projects.length} projects`,
-      covered: false,
+      still: true,
+      arrived: true,
     },
   });
 </script>
 
 <Story name="Default" />
-<Story name="Covered" args={{ covered: true }} />
-<Story name="Focus" parameters={{ pseudo: {
-  focusVisible: "button",
-} }} />
-<Story name="Settings open" play={async ({ canvasElement }) => {
-  const el = within(canvasElement).getByRole("button", {
-    name: "Settings",
-  });
-  await userEvent.click(el);
-}} parameters={{ pseudo: { hover: "button" } }} />
+<Story name="Travelling name" args={{ still: false }} />
+<Story
+  name="Long name"
+  args={{ name: "A remarkably long name ".repeat(4) }}
+/>
+<Story
+  name="Focus"
+  parameters={{
+    pseudo: {
+      focusVisible: "button",
+    },
+  }}
+/>
+<Story
+  name="Settings open"
+  play={async ({ canvasElement }) => {
+    const el = within(canvasElement).getByRole("button", {
+      name: "Settings",
+    });
+    await userEvent.click(el);
+  }}
+  parameters={{ pseudo: { hover: "button" } }}
+/>

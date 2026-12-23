@@ -1,93 +1,174 @@
 <script lang="ts">
   import type { Profile } from "../../lib/content/schema";
   import InkPicture from "../../lib/components/InkPicture.svelte";
+  import { scrollToTop } from "../../lib/scroll";
   import Icon from "./Icon.svelte";
+  import MiniAvatar from "./MiniAvatar.svelte";
 
   interface Props {
     profile: Profile;
-    onleave: (gone: boolean) => void;
+    count: string;
+    travels: boolean;
+    onarrive: (arrived: boolean) => void;
+    onfit: (fits: boolean) => void;
   }
 
-  let { profile, onleave }: Props = $props();
+  let { profile, count, travels, onarrive, onfit }: Props =
+    $props();
+  let small = $state(false);
 
-  function watchLeave(el: HTMLElement) {
-    const watch = new IntersectionObserver(
-      (entries) => onleave(entries.at(-1)?.isIntersecting === false),
-      { rootMargin: "0px 0px 1000%" },
+  function watchLeave(update: (gone: boolean) => void) {
+    return (el: HTMLElement) => {
+      const watch = new IntersectionObserver(
+        (entries) =>
+          update(entries.at(-1)?.isIntersecting === false),
+        { rootMargin: "0px 0px 1000%" },
+      );
+      watch.observe(el);
+      return () => watch.disconnect();
+    };
+  }
+
+  function watchLines(el: HTMLElement) {
+    const line = Number.parseFloat(
+      getComputedStyle(el).lineHeight,
+    );
+    const watch = new ResizeObserver(() =>
+      onfit(el.offsetHeight < line * 2),
     );
     watch.observe(el);
     return () => watch.disconnect();
   }
+
+  const watchBanner = watchLeave((gone) => {
+    small = gone;
+  });
+  const watchHandle = watchLeave((gone) => onarrive(gone));
 </script>
 
-<section aria-labelledby="profile-name">
-<div class="curtain" {@attach watchLeave}>
-<div class="banner">
-  <InkPicture picture={profile.banner} toggle="Show banner in full colour" eager />
-</div>
-<div class="identity">
-  <div class="avatar notched">
-    <InkPicture picture={profile.avatar} toggle="Show profile picture in full colour" eager />
+<section class={{ travels }} aria-labelledby="profile-name">
+  <div class="banner" {@attach watchBanner}>
+    <InkPicture
+      picture={profile.banner}
+      toggle="Show banner in full colour"
+      eager
+    />
   </div>
-  <a class="follow notched" href={profile.url} rel="external" aria-label="Follow on GitHub">Follow</a>
-  <h1 id="profile-name">{profile.name}</h1>
-  <p class="muted">@{profile.handle}</p>
-</div>
-</div>
-<div class="about">
-  <p class="bio">{profile.bio}</p>
-  <ul class="facts">
-    <li><Icon name="pin" />{profile.location}</li>
-    <li><Icon name="link" /><a href={profile.url} rel="external">{new URL(profile.url).host}/{profile.handle}</a></li>
-    <li><Icon name="calendar" />{profile.since}</li>
-  </ul>
-  <ul class="facts">
-    <li><b>{profile.following}</b> Following</li>
-    <li><b>{profile.followers}</b> Followers</li>
-  </ul>
-</div>
+  <div class="face">
+    <div class="avatar notched" inert={travels && small}>
+      <InkPicture
+        picture={profile.avatar}
+        toggle="Show profile picture in full colour"
+        eager
+      />
+    </div>
+    {#if travels}
+      <button
+        class="mini notched"
+        type="button"
+        aria-label="Back to top"
+        inert={!small}
+        onclick={scrollToTop}
+      >
+        <MiniAvatar src={profile.avatar.src} />
+      </button>
+    {/if}
+  </div>
+  <a
+    class="follow notched"
+    href={profile.url}
+    rel="external"
+    aria-label="Follow on GitHub"
+  >
+    Follow
+  </a>
+  <h1 id="profile-name" {@attach watchLines}>{profile.name}</h1>
+  {#if travels}
+    <p class="count" aria-hidden="true">{count}</p>
+  {/if}
+  <p class="handle" {@attach watchHandle}>@{profile.handle}</p>
+  <div class="about">
+    <p class="bio">{profile.bio}</p>
+    <ul class="facts">
+      <li><Icon name="pin" />{profile.location}</li>
+      <li>
+        <Icon name="link" /><a href={profile.url} rel="external">
+          {new URL(profile.url).host}/{profile.handle}
+        </a>
+      </li>
+      <li><Icon name="calendar" />{profile.since}</li>
+    </ul>
+    <ul class="facts">
+      <li><b>{profile.following}</b> Following</li>
+      <li><b>{profile.followers}</b> Followers</li>
+    </ul>
+  </div>
 </section>
 
 <style>
+  section {
+    --space-lead: var(--space-6);
+    --banner: calc(min(100vi, var(--space-profile-width)) / 3);
+    --name-stop: calc(
+      var(--banner) + var(--space-3) + var(--touch-size) +
+        var(--space-lead) - var(--space-2)
+    );
+    --face-stop: calc(var(--name-stop) * 0.85);
+    --shrunk: 0.3235;
+
+    display: contents;
+  }
+
   .banner {
+    position: relative;
+    z-index: 2;
     aspect-ratio: 3 / 1;
   }
 
-  .curtain {
+  .face {
+    inline-size: var(--space-face);
+    block-size: var(--space-face);
+    margin-block: calc(-1 * var(--space-rise))
+      calc(var(--space-rise) - var(--space-face));
+    margin-inline-start: var(--space-4);
     position: relative;
-    z-index: 2;
-    background: var(--color-page);
-  }
-
-  .identity {
-    position: relative;
-    padding: var(--space-3) var(--space-4);
-  }
-
-  .about {
-    padding: 0 var(--space-4) var(--space-4);
+    z-index: 3;
+    pointer-events: none;
   }
 
   .avatar {
-    position: absolute;
-    inset-inline-start: var(--space-4);
-    inset-block-start: var(--space-avatar-rise);
-    inline-size: var(--avatar-size);
-    block-size: var(--avatar-size);
+    block-size: 100%;
     padding: var(--space-1);
     background: var(--color-page);
+    transform-origin: 0 0;
+    pointer-events: auto;
   }
 
   .avatar > :global(.picture) {
     clip-path: var(--notch);
   }
 
+  .mini {
+    position: absolute;
+    inset: 0 auto auto 0;
+    display: grid;
+    place-items: center;
+    inline-size: var(--touch-size);
+    block-size: var(--touch-size);
+    background: var(--color-page);
+    opacity: 0;
+    pointer-events: auto;
+  }
+
   .follow {
     position: relative;
-    display: block;
+    display: grid;
+    place-items: center;
     inline-size: max-content;
-    margin-inline-start: auto;
-    padding: var(--space-2) var(--space-5);
+    block-size: var(--touch-size);
+    margin-block-start: var(--space-3);
+    margin-inline: auto var(--space-4);
+    padding-inline: var(--space-5);
     background: var(--color-ink);
     color: var(--color-page);
     font: 600 var(--font-action)/1.4 var(--font-pixel);
@@ -95,17 +176,44 @@
   }
 
   h1 {
-    margin-block-start: var(--space-6);
+    position: relative;
+    z-index: 3;
+    inline-size: fit-content;
+    margin-block-start: var(--space-lead);
+    margin-inline-start: var(--space-4);
     font: 600 var(--font-profile)/1.1 var(--font-pixel);
+    transform-origin: 0 0;
+  }
+
+  .handle,
+  .count,
+  .facts {
+    color: var(--color-soft);
+  }
+
+  .handle {
+    margin-inline-start: var(--space-4);
+  }
+
+  .count {
+    position: sticky;
+    inset-block-start: calc(var(--space-6) + var(--space-2));
+    z-index: 3;
+    block-size: 0;
+    margin-inline-start: calc(
+      var(--space-10) + var(--space-6) + var(--space-1)
+    );
+    line-height: 1;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .about {
+    padding: var(--space-3) var(--space-4) var(--space-4);
   }
 
   .bio {
     text-wrap: pretty;
-  }
-
-  .muted,
-  .facts {
-    color: var(--color-soft);
   }
 
   .facts {
@@ -131,14 +239,86 @@
   }
 
   @media (width <= 26.25em) {
-    .avatar {
-      inset-block-start: var(--space-avatar-rise-small);
-      inline-size: var(--avatar-size-small);
-      block-size: var(--avatar-size-small);
+    section {
+      --space-lead: var(--space-3);
+      --shrunk: 0.44;
     }
 
-    h1 {
-      margin-block-start: var(--space-3);
+    .face {
+      inline-size: var(--space-face-small);
+      block-size: var(--space-face-small);
+      margin-block: var(--space-avatar-rise-small)
+        calc(var(--space-rise-small) - var(--space-face-small));
+    }
+  }
+
+  @supports (animation-timeline: scroll()) {
+    .travels .face {
+      position: sticky;
+      inset-block-start: var(--space-1);
+    }
+
+    .travels .avatar,
+    .travels .mini,
+    .travels h1,
+    .travels .count {
+      /* stylelint-disable-next-line defensive-css/require-prefers-reduced-motion -- reduced motion removes our travels class */
+      animation: shrink 1ms linear both;
+      animation-timeline: scroll(root);
+    }
+
+    .travels .avatar {
+      animation-range: 0 var(--face-stop);
+    }
+
+    .travels .mini {
+      animation-name: show;
+      animation-range: calc(var(--face-stop) * 0.7)
+        var(--face-stop);
+    }
+
+    .travels h1 {
+      position: sticky;
+      inset-block-start: var(--space-2);
+      animation-name: settle;
+      animation-range: calc(
+          var(--name-stop) - var(--space-profile-width) / 6
+        )
+        var(--name-stop);
+    }
+
+    .travels .count {
+      animation-name: show;
+      animation-range: var(--name-stop)
+        calc(var(--name-stop) + var(--space-6));
+    }
+  }
+
+  @keyframes shrink {
+    100% {
+      transform: scale(var(--shrunk));
+    }
+  }
+
+  @keyframes settle {
+    50% {
+      transform: translateX(
+          calc(var(--touch-size) + var(--space-2))
+        )
+        scale(0.84);
+    }
+
+    100% {
+      transform: translateX(
+          calc(var(--touch-size) + var(--space-2))
+        )
+        scale(0.68);
+    }
+  }
+
+  @keyframes show {
+    100% {
+      opacity: 1;
     }
   }
 

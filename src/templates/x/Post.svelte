@@ -1,6 +1,9 @@
 <script lang="ts">
   import { onDestroy } from "svelte";
-  import type { Profile, Project } from "../../lib/content/schema";
+  import type {
+    Profile,
+    Project,
+  } from "../../lib/content/schema";
   import Icon from "./Icon.svelte";
   import InkPicture from "../../lib/components/InkPicture.svelte";
   import MiniAvatar from "./MiniAvatar.svelte";
@@ -15,8 +18,19 @@
   }
 
   const COPY_STATUS_MS = 1600;
-  const date = new Intl.DateTimeFormat("en", { month: "short", day: "numeric", timeZone: "UTC" });
-  let { project, author, onopen, first = false, media = false, viewed = false }: Props = $props();
+  const date = new Intl.DateTimeFormat("en", {
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  });
+  let {
+    project,
+    author,
+    onopen,
+    first = false,
+    media = false,
+    viewed = false,
+  }: Props = $props();
   let status = $state("");
   let reset: ReturnType<typeof setTimeout> | undefined;
   let trigger: HTMLButtonElement;
@@ -43,15 +57,26 @@
 
   async function copy() {
     clearTimeout(reset);
-    status = await Promise.resolve().then(() => navigator.clipboard.writeText(project.url))
-      .then(() => "Copied", () => "Copy blocked");
-    reset = setTimeout(() => { status = ""; }, COPY_STATUS_MS);
+    status = await Promise.resolve()
+      .then(() => navigator.clipboard.writeText(project.url))
+      .then(
+        () => "Copied",
+        () => "Copy blocked",
+      );
+    reset = setTimeout(() => {
+      status = "";
+    }, COPY_STATUS_MS);
   }
 </script>
 
 {#snippet art()}
   <div class={["art notched", { first, media, viewed }]}>
-    <button bind:this={trigger} type="button" aria-label={`Open ${project.name}`} onclick={onopen}>
+    <button
+      bind:this={trigger}
+      type="button"
+      aria-label={`Open ${project.name}`}
+      onclick={onopen}
+    >
       <InkPicture picture={project.picture} />
     </button>
     {#if !media}
@@ -67,19 +92,52 @@
   <article>
     <MiniAvatar src={author.avatar.src} />
     <div>
-      <p class="by"><b>{author.name}</b> <span>@{author.handle} · <time datetime={project.date}>{date.format(new Date(project.date))}</time></span></p>
+      <p class="by">
+        <b>{author.name}</b>
+        <span>
+          @{author.handle} ·
+          <time datetime={project.date}>
+            {date.format(new Date(project.date))}
+          </time>
+        </span>
+      </p>
       <p class="text">{project.text}</p>
       {@render art()}
       <div class="actions">
-        <a href={project.url} rel="external" aria-label={`Code for ${project.name} on GitHub`}><Icon name="github" /><span>Code</span></a>
+        <a
+          href={project.url}
+          rel="external"
+          aria-label={`Code for ${project.name} on GitHub`}
+        >
+          <Icon name="github" /><span>Code</span>
+        </a>
         {#if project.link}
-          <a href={project.link.url} rel="external" aria-label={`${project.link.label} for ${project.name}`}>
+          <a
+            href={project.link.url}
+            rel="external"
+            aria-label={`${project.link.label} for ${project.name}`}
+          >
             <Icon name="external" />{project.link.label}
           </a>
         {/if}
-        <a href={`${project.url}/stargazers`} rel="external" aria-label={`${project.stars} GitHub ${project.stars === 1 ? "star" : "stars"}`}><Icon name="star" /><b>{project.stars}</b></a>
-        <button type="button" aria-label={`Copy link to ${project.name}`} onclick={copy}><Icon name="link" /><span>{status === "" ? "Copy link" : status}</span></button>
-        <span class="visually-hidden" role="status">{status}</span>
+        <a
+          href={`${project.url}/stargazers`}
+          rel="external"
+          aria-label={`${project.stars} GitHub ${project.stars === 1 ? "star" : "stars"}`}
+        >
+          <Icon name="star" /><b>{project.stars}</b>
+        </a>
+        <button
+          type="button"
+          aria-label={`Copy link to ${project.name}`}
+          onclick={copy}
+        >
+          <Icon name="link" /><span>
+            {status === "" ? "Copy link" : status}
+          </span>
+        </button>
+        <span class="visually-hidden" role="status">{status}</span
+        >
       </div>
     </div>
   </article>

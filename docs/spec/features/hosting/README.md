@@ -5,7 +5,7 @@ status: Implementing
 
 # Feature: Hosting
 
-> [SpecScore.**Studio**](https://specscore.studio): | [Explore](https://specscore.studio/app/github.com/shuretokki/wrap-me-in-x/spec/features/hosting?op=explore) | [Edit](https://specscore.studio/app/github.com/shuretokki/wrap-me-in-x/spec/features/hosting?op=edit) | [Ask question](https://specscore.studio/app/github.com/shuretokki/wrap-me-in-x/spec/features/hosting?op=ask) | [Request change](https://specscore.studio/app/github.com/shuretokki/wrap-me-in-x/spec/features/hosting?op=request-change) |
+> [SpecScore.**Studio**](https://specscore.studio): | [Explore](https://specscore.studio/app/github.com/shuretokki/portfolio/spec/features/hosting?op=explore) | [Edit](https://specscore.studio/app/github.com/shuretokki/portfolio/spec/features/hosting?op=edit) | [Ask question](https://specscore.studio/app/github.com/shuretokki/portfolio/spec/features/hosting?op=ask) | [Request change](https://specscore.studio/app/github.com/shuretokki/portfolio/spec/features/hosting?op=request-change) |
 **Status:** Implementing
 **Source Ideas:** —
 

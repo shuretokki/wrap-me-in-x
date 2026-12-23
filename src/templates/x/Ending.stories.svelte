@@ -14,6 +14,11 @@
 
 <Story name="Default" />
 <Story name="Hover" parameters={{ pseudo: { hover: "a" } }} />
-<Story name="Focus" parameters={{ pseudo: {
-  focusVisible: "a",
-} }} />
+<Story
+  name="Focus"
+  parameters={{
+    pseudo: {
+      focusVisible: "a",
+    },
+  }}
+/>
