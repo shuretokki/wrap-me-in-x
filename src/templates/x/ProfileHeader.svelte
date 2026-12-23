@@ -3,6 +3,7 @@
   import InkPicture from "../../lib/components/InkPicture.svelte";
   import { scrollToTop } from "../../lib/scroll";
   import Icon from "./Icon.svelte";
+  import KeyLink from "./KeyLink.svelte";
   import MiniAvatar from "./MiniAvatar.svelte";
 
   interface Props {
@@ -74,14 +75,13 @@
       </button>
     {/if}
   </div>
-  <a
-    class="follow notched"
-    href={profile.url}
-    rel="external"
-    aria-label="Follow on GitHub"
-  >
-    Follow
-  </a>
+  <div class="follow">
+    <KeyLink
+      href={profile.url}
+      text="Follow"
+      label="Follow on GitHub"
+    />
+  </div>
   <h1 id="profile-name" {@attach watchLines}>{profile.name}</h1>
   {#if travels}
     <p class="count" aria-hidden="true">{count}</p>
@@ -162,17 +162,9 @@
 
   .follow {
     position: relative;
-    display: grid;
-    place-items: center;
     inline-size: max-content;
-    block-size: var(--touch-size);
     margin-block-start: var(--space-3);
     margin-inline: auto var(--space-4);
-    padding-inline: var(--space-5);
-    background: var(--color-ink);
-    color: var(--color-page);
-    font: 600 var(--font-action)/1.4 var(--font-pixel);
-    text-decoration: none;
   }
 
   h1 {
@@ -319,13 +311,6 @@
   @keyframes show {
     100% {
       opacity: 1;
-    }
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .follow:hover {
-      background: var(--color-lapis);
-      color: var(--color-on-lapis);
     }
   }
 </style>

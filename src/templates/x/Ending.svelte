@@ -2,6 +2,7 @@
   import InkPicture from "../../lib/components/InkPicture.svelte";
   import type { Profile } from "../../lib/content/schema";
   import { calm } from "../../lib/motion";
+  import KeyLink from "./KeyLink.svelte";
   import sea from "./sea.webp?no-inline";
 
   let { profile }: { profile: Profile } = $props();
@@ -11,9 +12,9 @@
 <footer class={["ending", { calm: $calm }]}>
   <p class="title">That’s everything so far.</p>
   <p class="ask">Want to build something together?</p>
-  <a class="notched" href={profile.url} rel="external"
-    >Say hi on GitHub</a
-  >
+  <div class="hello">
+    <KeyLink href={profile.url} text="Say hi on GitHub" />
+  </div>
   <div class="sea"><InkPicture {picture} decorative /></div>
 </footer>
 
@@ -33,16 +34,8 @@
     color: var(--color-soft);
   }
 
-  a {
-    position: relative;
-    display: block;
-    inline-size: max-content;
+  .hello {
     margin-block-start: var(--space-4);
-    padding: var(--space-2) var(--space-5);
-    background: var(--color-ink);
-    color: var(--color-page);
-    font: 600 var(--font-action)/1.4 var(--font-pixel);
-    text-decoration: none;
   }
 
   .sea {
@@ -51,26 +44,17 @@
     margin-inline: calc(-1 * var(--space-4));
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    @supports (animation-timeline: view()) {
-      .ending:not(.calm) .sea {
-        animation: rise linear both;
-        animation-timeline: view();
-        animation-range: entry 0% entry 100%;
-      }
+  @supports (animation-timeline: view()) {
+    .ending:not(.calm) .sea {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
     }
   }
 
   @keyframes rise {
     from {
       transform: translateY(60%);
-    }
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    a:hover {
-      background: var(--color-lapis);
-      color: var(--color-on-lapis);
     }
   }
 </style>

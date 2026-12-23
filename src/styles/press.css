@@ -1,0 +1,220 @@
+.key {
+  position: relative;
+  display: grid;
+  inline-size: max-content;
+  block-size: var(--touch-size);
+  padding-block-end: var(--space-1);
+  color: var(--color-page);
+  font: 600 var(--font-action)/1.4 var(--font-pixel);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.key::before {
+  position: absolute;
+  inset: var(--space-1) 0 0;
+  background: var(--color-lapis);
+  clip-path: var(--notch);
+  content: "";
+}
+
+.key .face {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding-inline: var(--space-5);
+  background: var(--color-ink);
+}
+
+.key .ink {
+  position: absolute;
+  inset: calc(-1 * var(--space-3)) 0 0;
+  background:
+    conic-gradient(var(--color-lapis) 25%, transparent 0) 0 0 /
+      var(--space-2) var(--space-1) repeat-x,
+    repeating-conic-gradient(
+        var(--color-lapis) 0 25%,
+        transparent 0 50%
+      )
+      0 var(--space-1) / var(--space-1) var(--space-1) repeat-x,
+    linear-gradient(var(--color-lapis), var(--color-lapis)) 0
+      var(--space-2) / 100% 100% no-repeat;
+  transform: translateY(101%);
+}
+
+.key .words {
+  position: relative;
+}
+
+.roll {
+  display: inline-flex;
+  overflow: clip;
+  white-space: pre;
+}
+
+.roll > span {
+  position: relative;
+}
+
+.roll > span::after {
+  position: absolute;
+  inset: 0 auto auto 0;
+  content: attr(data-letter);
+  transform: translateY(100%);
+}
+
+.arrive {
+  display: inline-flex;
+}
+
+.key[data-playing] .ink,
+.key:active .ink {
+  transform: none;
+}
+
+.key:active .face {
+  --release: var(--motion-press);
+
+  transform: translateY(var(--space-1));
+}
+
+.latch {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.latch::before,
+.latch::after {
+  position: absolute;
+  inline-size: var(--space-2);
+  block-size: var(--space-2);
+  border: 0 solid var(--color-lapis);
+  content: "";
+  opacity: 0;
+}
+
+.latch::before {
+  inset: var(--space-2) auto auto var(--space-2);
+  border-width: var(--line-width) 0 0 var(--line-width);
+  transform: translate(var(--space-2), var(--space-2));
+}
+
+.latch::after {
+  inset: auto var(--space-2) var(--space-2) auto;
+  border-width: 0 var(--line-width) var(--line-width) 0;
+  transform: translate(
+    calc(-1 * var(--space-2)),
+    calc(-1 * var(--space-2))
+  );
+}
+
+.latch > * {
+  grid-area: 1 / 1;
+}
+
+:is(button:active, button:has(+ :popover-open)) > .latch::before,
+:is(button:active, button:has(+ :popover-open)) > .latch::after {
+  opacity: 1;
+  transform: none;
+}
+
+button:active > .latch > * {
+  transform: scale(0.8);
+}
+
+.latch .shut,
+.latch .shown {
+  display: grid;
+}
+
+.latch .shown,
+button:has(+ :popover-open) .shut {
+  opacity: 0;
+  transform: rotate(90deg) scale(0.4);
+}
+
+button:has(+ :popover-open) .shown {
+  opacity: 1;
+  transform: none;
+}
+
+.trail {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  overflow: clip;
+  padding-block: var(--space-2);
+}
+
+.trail::after {
+  position: absolute;
+  inset: auto 0 0;
+  block-size: var(--space-1);
+  background: repeating-conic-gradient(
+      var(--color-lapis) 0 25%,
+      transparent 0 50%
+    )
+    0 0 / var(--space-1) var(--space-1);
+  content: "";
+  transform: translateX(-101%);
+}
+
+.trail.done::after {
+  background: var(--color-lapis);
+}
+
+.trail.done::after,
+:is(a, button):active > .trail::after {
+  transform: none;
+}
+
+:is(a, button):active > .trail {
+  --release: var(--motion-press);
+
+  transform: translateY(var(--line-width));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .key:hover .ink,
+  :is(a, button):hover > .trail::after {
+    transform: none;
+  }
+
+  button:hover > .latch::before,
+  button:hover > .latch::after {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+:root[data-motion] .arrive {
+  animation: arrive var(--motion-roll) var(--ease-settle);
+}
+
+:root[data-motion] .face,
+:root[data-motion] .trail,
+:root[data-motion] .latch > *,
+:root[data-motion] .latch::before,
+:root[data-motion] .latch::after {
+  transition:
+    transform var(--release, var(--motion-spring))
+      var(--ease-spring),
+    opacity var(--motion-quick) var(--ease-settle);
+}
+
+:root[data-motion] .ink,
+:root[data-motion] .trail::after {
+  transition: transform var(--motion-fill) var(--ease-travel);
+}
+
+@keyframes arrive {
+  0% {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+}

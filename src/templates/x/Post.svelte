@@ -7,6 +7,8 @@
   import Icon from "./Icon.svelte";
   import InkPicture from "../../lib/components/InkPicture.svelte";
   import MiniAvatar from "./MiniAvatar.svelte";
+  import { playOnEnter } from "./play";
+  import RollText from "./RollText.svelte";
 
   interface Props {
     project: Project;
@@ -32,6 +34,7 @@
     viewed = false,
   }: Props = $props();
   let status = $state("");
+  let copied = $state(false);
   let reset: ReturnType<typeof setTimeout> | undefined;
   let trigger: HTMLButtonElement;
   let heading = $state<HTMLElement | null>();
@@ -57,6 +60,7 @@
 
   async function copy() {
     clearTimeout(reset);
+    copied = true;
     status = await Promise.resolve()
       .then(() => navigator.clipboard.writeText(project.url))
       .then(
@@ -108,32 +112,50 @@
           href={project.url}
           rel="external"
           aria-label={`Code for ${project.name} on GitHub`}
+          {@attach playOnEnter}
         >
-          <Icon name="github" /><span>Code</span>
+          <span class="trail">
+            <Icon name="github" />
+            <span class="word"><RollText text="Code" /></span>
+          </span>
         </a>
         {#if project.link}
           <a
             href={project.link.url}
             rel="external"
             aria-label={`${project.link.label} for ${project.name}`}
+            {@attach playOnEnter}
           >
-            <Icon name="external" />{project.link.label}
+            <span class="trail">
+              <Icon name="external" />
+              <RollText text={project.link.label} />
+            </span>
           </a>
         {/if}
         <a
           href={`${project.url}/stargazers`}
           rel="external"
           aria-label={`${project.stars} GitHub ${project.stars === 1 ? "star" : "stars"}`}
+          {@attach playOnEnter}
         >
-          <Icon name="star" /><b>{project.stars}</b>
+          <span class="trail">
+            <Icon name="star" />
+            <b><RollText text={String(project.stars)} /></b>
+          </span>
         </a>
         <button
           type="button"
           aria-label={`Copy link to ${project.name}`}
           onclick={copy}
+          {@attach playOnEnter}
         >
-          <Icon name="link" /><span>
-            {status === "" ? "Copy link" : status}
+          <span class={["trail", { done: status === "Copied" }]}>
+            <Icon name="link" />
+            {#key status}
+              <span class={["word", { arrive: copied }]}>
+                <RollText text={status || "Copy link"} />
+              </span>
+            {/key}
           </span>
         </button>
         <span class="visually-hidden" role="status">{status}</span
@@ -245,7 +267,7 @@
   }
 
   @media (width <= 26.25em) {
-    .actions :is(a, button) span {
+    .actions .word {
       display: none;
     }
   }

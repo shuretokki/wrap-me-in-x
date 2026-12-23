@@ -101,6 +101,19 @@ Motion's DOM functions drive viewer and tab animation. Every call goes through `
 
 Shimmer and clouds move for longer than five seconds, which [WCAG 2.2.2](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html) allows only with a way to pause them. In Settings, `Disable Motion` and `Enable Motion` let a visitor stop or resume movement and store that choice. A reduced motion preference starts our page paused. While paused, Settings fades in place and its labels change instantly.
 
+### Buttons
+
+Follow and Say hi sit on a coloured base, sink when pressed and
+fill with ink under a pointer. Each visit of a pointer rolls their
+letters once. Every five seconds, their letters hop one after
+another. A hop ends when a pointer arrives, when its button leaves
+your screen or when movement is paused. Screen readers get each
+label as one plain text.
+
+Post links roll their letters over a dotted line. Icon buttons
+show two corners, and Settings turns its dots into a cross while
+its panel is open.
+
 ### Content
 
 Profile and project text live in JSON files under `content`. A schema checks each file during a build, and a bad file stops that build. Sveltia CMS edits these same files at `/admin/`.
@@ -213,6 +226,14 @@ imports a template, and templates stay independent of each other.
 - **THEN** pictures and clouds hold still.
 - **AND** Settings fades in place and its labels change instantly.
 - **AND** our viewer opens at full size and fades in and out over 150 ms each way.
+
+### Visitor leaves a button alone
+
+- **GIVEN** movement is on and Follow is on screen.
+- **WHEN** five seconds pass.
+- **THEN** its letters hop one after another.
+- **AND** a pointer arriving on Follow ends this hop and rolls its letters.
+- **AND** scrolling Follow off screen ends this hop.
 
 ### Visitor pauses movement
 

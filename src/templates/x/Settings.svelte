@@ -47,7 +47,10 @@
   aria-label="Settings"
   popovertarget="profile-settings"
 >
-  <Icon name="more" />
+  <span class="latch">
+    <span class="shut"><Icon name="more" /></span>
+    <span class="shown"><Icon name="close" /></span>
+  </span>
 </button>
 <div
   class={["panel", { calm: $calm }]}
@@ -120,7 +123,9 @@
   }
 
   .panel:not(.calm) .label {
-    transition: opacity var(--motion-base) var(--ease-settle);
+    transition:
+      opacity var(--motion-base) var(--ease-settle),
+      transform var(--motion-base) var(--ease-settle);
   }
 
   @starting-style {
@@ -133,27 +138,21 @@
     }
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    .panel:not(.calm, :popover-open) {
+  .panel:not(.calm, :popover-open) {
+    transform: scale(0.9);
+  }
+
+  .panel:not(.calm) button + button .label {
+    transition-delay: 40ms;
+  }
+
+  @starting-style {
+    .panel:popover-open:not(.calm) {
       transform: scale(0.9);
     }
 
     .panel:not(.calm) .label {
-      transition-property: opacity, transform;
-    }
-
-    .panel:not(.calm) button + button .label {
-      transition-delay: 40ms;
-    }
-
-    @starting-style {
-      .panel:popover-open:not(.calm) {
-        transform: scale(0.9);
-      }
-
-      .panel:not(.calm) .label {
-        transform: translateY(60%);
-      }
+      transform: translateY(60%);
     }
   }
 

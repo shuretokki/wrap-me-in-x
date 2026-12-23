@@ -243,7 +243,7 @@
       aria-label="Close"
       onclick={close}
     >
-      <Icon name="close" />
+      <span class="latch"><Icon name="close" /></span>
     </button>
     <div class="steps">
       {#if length > 1}
@@ -253,7 +253,7 @@
           aria-label="Previous"
           onclick={() => step(-1)}
         >
-          <Icon name="left" />
+          <span class="latch"><Icon name="left" /></span>
         </button>
         <button
           class="notched"
@@ -261,7 +261,7 @@
           aria-label="Next"
           onclick={() => step(1)}
         >
-          <Icon name="right" />
+          <span class="latch"><Icon name="right" /></span>
         </button>
       {/if}
     </div>
@@ -386,12 +386,5 @@
     display: flex;
     gap: var(--space-2);
     inset-inline-end: var(--space-4);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    button:hover {
-      background: var(--color-lapis);
-      color: var(--color-on-lapis);
-    }
   }
 </style>

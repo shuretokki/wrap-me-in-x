@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import type { Locator } from "@playwright/test";
+import { openTab } from "./tabs";
 
 const GRID = 8;
 
@@ -48,7 +49,7 @@ test("prints each picture on its own canvas", async ({
     reducedMotion: "reduce",
   });
   await page.goto("/");
-  await page.getByRole("tab", { name: "Media" }).click();
+  await openTab(page, "Media");
   await page.locator(".art").last().scrollIntoViewIfNeeded();
   const prints = page.locator(".art canvas[data-printed]");
   await expect(prints).toHaveCount(3, { timeout: 20_000 });

@@ -1,4 +1,6 @@
 import { expect, test } from "@playwright/test";
+import type { Locator } from "@playwright/test";
+import { openTab } from "./tabs";
 
 test("shows a way back to our top once a profile picture leaves", async ({
   page,
@@ -46,7 +48,7 @@ test("draws a stepped focus ring on notched controls", async ({
   await follow.focus();
   await expect(follow).toBeFocused();
   const ring = () =>
-    follow.evaluate((el) => {
+    follow.locator(".face").evaluate((el) => {
       const css = getComputedStyle(el, "::after");
       return { clipPath: css.clipPath, content: css.content };
     });
@@ -67,7 +69,7 @@ test("ends both tabs with a way to get in touch", async ({
     name: "Say hi on GitHub",
   });
   for (const name of ["Projects", "Media"]) {
-    await page.getByRole("tab", { name }).click();
+    await openTab(page, name);
     await hello.scrollIntoViewIfNeeded();
     await expect(hello).toBeInViewport();
   }
@@ -90,7 +92,7 @@ test("marks each selected tab after a visitor disables motion", async ({
     const box = await media.boundingBox();
     return mark > (box?.x ?? 0) ? "Media" : "Projects";
   };
-  await media.click();
+  await openTab(page, "Media");
   await expect.poll(underlined).toBe("Media");
   await page.getByRole("button", { name: "Settings" }).click();
   await page
@@ -158,4 +160,139 @@ test("shows a still name bar while movement is paused", async ({
   await expect(page.locator(".still .name")).toHaveText(
     "Robin Example",
   );
+});
+
+function countRolls(link: Locator) {
+  return link.evaluate(
+    (el) =>
+      el.querySelector(".roll > span")?.getAnimations().length,
+  );
+}
+
+function holdRipples(link: Locator) {
+  return link.evaluate((el) => {
+    const play = Element.prototype.animate;
+    Element.prototype.animate = function (frames, timing) {
+      const run = play.call(this, frames, timing);
+      if (
+        el.contains(this) &&
+        Array.isArray(frames) &&
+        frames.length === 3
+      ) {
+        run.pause();
+      }
+      return run;
+    };
+  });
+}
+
+function readDelays(link: Locator) {
+  return link.evaluate((el) =>
+    Array.from(el.querySelectorAll(".roll > span")).flatMap(
+      (letter) =>
+        letter
+          .getAnimations()
+          .map((run) => run.effect?.getTiming().delay),
+    ),
+  );
+}
+
+test("rolls letters again for each visit of a pointer", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  await expect(page.locator(".travels")).toHaveCount(1);
+  const hello = page.getByRole("link", {
+    name: "Say hi on GitHub",
+    exact: true,
+  });
+  await hello.evaluate((el) => {
+    const play = Element.prototype.animate;
+    Element.prototype.animate = function (frames, timing) {
+      if (
+        el.contains(this) &&
+        this.matches(".roll > :first-child")
+      ) {
+        el.dataset["rolls"] = `${el.dataset["rolls"] ?? ""}x`;
+      }
+      return play.call(this, frames, timing);
+    };
+  });
+  await hello.dispatchEvent("pointerenter");
+  await hello.dispatchEvent("pointerenter");
+  await expect(hello).toHaveAttribute("data-rolls", "xx");
+  await expect.poll(() => countRolls(hello)).toBe(0);
+});
+
+test("stops moving letters when a visitor disables motion", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  await expect(page.locator(".travels")).toHaveCount(1);
+  const follow = page.getByRole("link", {
+    name: "Follow on GitHub",
+  });
+  const moving = () =>
+    follow.evaluate(
+      (el) => el.getAnimations({ subtree: true }).length,
+    );
+  await follow.dispatchEvent("pointerenter");
+  expect(await moving()).toBeGreaterThan(1);
+  await page
+    .locator("#profile-settings button")
+    .last()
+    .evaluate((el: HTMLButtonElement) => {
+      el.click();
+    });
+  await expect(follow).not.toHaveAttribute("data-playing");
+  expect(await moving()).toBe(0);
+  await follow.dispatchEvent("pointerenter");
+  await expect(follow).not.toHaveAttribute("data-playing");
+});
+
+const RIPPLE_DELAYS_MS = [0, 55, 110, 165, 220, 275];
+
+test("ripples idle letters once a visitor enables motion", async ({
+  page,
+}) => {
+  await page.clock.install();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const follow = page.getByRole("link", {
+    name: "Follow on GitHub",
+  });
+  await expect(follow).toBeInViewport();
+  await holdRipples(follow);
+  await page.clock.fastForward(6000);
+  expect(await readDelays(follow)).toEqual([]);
+  await page.getByRole("button", { name: "Settings" }).click();
+  await page
+    .getByRole("button", { name: "Enable Motion" })
+    .click();
+  await page.clock.fastForward(5100);
+  expect(await readDelays(follow)).toEqual(RIPPLE_DELAYS_MS);
+  await follow.dispatchEvent("pointerenter");
+  expect(await readDelays(follow)).not.toContain(55);
+});
+
+test("ends a ripple once its button leaves our screen", async ({
+  page,
+}) => {
+  await page.clock.install();
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const follow = page.getByRole("link", {
+    name: "Follow on GitHub",
+  });
+  await expect(follow).toBeInViewport();
+  await expect(page.locator(".travels")).toHaveCount(1);
+  await holdRipples(follow);
+  await page.clock.fastForward(5100);
+  expect(await readDelays(follow)).toEqual(RIPPLE_DELAYS_MS);
+  await page.evaluate(() => {
+    scrollTo(0, document.body.scrollHeight);
+  });
+  await expect.poll(() => readDelays(follow)).toEqual([]);
 });

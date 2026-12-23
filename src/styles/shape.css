@@ -3,13 +3,20 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+.key:focus-visible,
 .notched:focus-visible,
 .notched > :focus-visible {
   outline-color: transparent;
 }
 
-.notched:is(:focus-visible, :has(> :focus-visible))::before,
-.notched:is(:focus-visible, :has(> :focus-visible))::after {
+:is(
+  .notched:is(:focus-visible, :has(> :focus-visible)),
+  .key:focus-visible > .notched
+)::before,
+:is(
+  .notched:is(:focus-visible, :has(> :focus-visible)),
+  .key:focus-visible > .notched
+)::after {
   --in-b: calc(var(--ring-width) + var(--space-1));
   --in-c: calc(var(--ring-width) + var(--space-2));
 
@@ -66,19 +73,31 @@
   pointer-events: none;
 }
 
-.notched:is(:focus-visible, :has(> :focus-visible))::before {
+:is(
+  .notched:is(:focus-visible, :has(> :focus-visible)),
+  .key:focus-visible > .notched
+)::before {
   --ring-width: calc(var(--focus-width) + var(--line-width));
   --ring-color: var(--color-page);
 }
 
-.notched:is(:focus-visible, :has(> :focus-visible))::after {
+:is(
+  .notched:is(:focus-visible, :has(> :focus-visible)),
+  .key:focus-visible > .notched
+)::after {
   --ring-width: var(--focus-width);
   --ring-color: var(--color-lapis);
 }
 
 @media (forced-colors: active) {
-  .notched:is(:focus-visible, :has(> :focus-visible))::before,
-  .notched:is(:focus-visible, :has(> :focus-visible))::after {
+  :is(
+    .notched:is(:focus-visible, :has(> :focus-visible)),
+    .key:focus-visible > .notched
+  )::before,
+  :is(
+    .notched:is(:focus-visible, :has(> :focus-visible)),
+    .key:focus-visible > .notched
+  )::after {
     content: none;
   }
 }
