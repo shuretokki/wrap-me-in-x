@@ -239,6 +239,11 @@ lint-ts: sync-svelte (format "--check")
 format mode="--write": (check-styles mode)
     bunx --no-install oxfmt {{ mode }} --ignore-path tools/stylelint/format-ignore src test package.json tsconfig.json tsconfig.svelte.json .config/commitlint.config.ts .config/oxlint.config.ts .config/oxlint-plugin.mjs .config/playwright.config.ts .config/svelte-eslint.config.mjs .config/.dependency-cruiser.cjs .config/.dependency-cruiser-reporter.mjs .config/knip.json
 
+# Run each command of our tool on a real folder.
+[group("checks")]
+test-cli:
+    bun test --timeout 180000 ./test/integration
+
 # Run the Bun unit tests.
 [group("checks")]
 test:

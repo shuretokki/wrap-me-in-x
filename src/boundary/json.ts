@@ -9,11 +9,30 @@ import type { ZodType } from "zod";
  * @returns Validated content or a syntax or validation error.
  */
 export function parseJson<T>(source: string, schema: ZodType<T>) {
-  const read = Result.fromThrowable(
-    () => schema.safeParse(JSON.parse(source)),
-    () => "Invalid JSON syntax",
+  return parseJsonWithIssues(source, schema).mapErr((err) =>
+    typeof err === "string" ? err : err.message,
   );
-  return read().andThen((val) =>
-    val.success ? ok(val.data) : err(val.error.message),
+}
+
+/**
+ * Preserve field paths for each schema issue.
+ *
+ * @param source - JSON text.
+ * @param schema - Validator for this content type.
+ * @returns Checked content, a syntax message, or schema issues.
+ */
+export function parseJsonWithIssues<T>(
+  source: string,
+  schema: ZodType<T>,
+) {
+  const read = Result.fromThrowable(
+    () => {
+      const val: unknown = JSON.parse(source);
+      return schema.safeParse(val);
+    },
+    (): string => "Invalid JSON syntax",
+  );
+  return read().andThen((doc) =>
+    doc.success ? ok(doc.data) : err(doc.error),
   );
 }

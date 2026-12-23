@@ -3,10 +3,10 @@ import { z } from "zod";
 const text = z.string().trim().min(1);
 const count = z.int().nonnegative();
 const url = z.url({ protocol: /^https$/ });
+export const picturePathPattern =
+  /^\/media\/[\w.-]+\.(?:webp|png|jpe?g|avif)$/i;
 const pictureSchema = z.strictObject({
-  src: z
-    .string()
-    .regex(/^\/media\/[\w.-]+\.(?:webp|png|jpe?g|avif)$/i),
+  src: z.string().regex(picturePathPattern),
   alt: text,
   width: z.int().positive(),
   height: z.int().positive(),

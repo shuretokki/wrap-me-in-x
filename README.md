@@ -7,6 +7,7 @@ shows them. This repository holds our app and a sample person.
 ## Table of Contents
 
 - [Run locally](#run-locally)
+- [Command line](#command-line)
 - [Edit content](#edit-content)
 - [Templates](#templates)
 - [Publish](#publish)
@@ -23,6 +24,25 @@ bun run dev
 
 Run `bun run build` to generate static files in `build/`.
 Run `just check` after setting up tools from our contributor guide.
+
+## Command line
+
+Use Node 24 from this checkout after `bun install`. Run
+`node tools/cli/main.ts` in place of `wrap-me-in-x` when using
+this checkout directly. Your site folder can live anywhere.
+
+- `wrap-me-in-x new <dir> --name "Alex" --handle alex --yes`
+  creates starter content and pictures in an empty folder.
+- `wrap-me-in-x validate <dir> --json` reports problems by file
+  and field.
+- `wrap-me-in-x dev <dir>` previews your site and reloads when
+  you edit content or look settings.
+- `wrap-me-in-x build <dir>` writes a static site to
+  `<dir>/build`. Use `--out <dir>` to choose another destination.
+
+See our [command line spec][command-line-spec] for its contract.
+
+[command-line-spec]: docs/spec/features/command-line/README.md
 
 ## Edit content
 

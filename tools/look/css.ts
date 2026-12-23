@@ -4,7 +4,7 @@
 import type { Look } from "../../src/lib/content/schema.ts";
 import {
   luminance,
-  requireContrast,
+  contrastProblem,
   softPagePercent,
 } from "./contrast.ts";
 import { fontStyles } from "./fonts.ts";
@@ -15,6 +15,7 @@ const LINE_INK_PERCENT = 14;
 type Theme = "light" | "dark";
 type Palette = NonNullable<Look[Theme]>;
 type ReadToken = (name: string) => string;
+type ReportContrast = (field: string, message: string) => void;
 
 function mix(base: string, added: string, percent: number) {
   return `color-mix(in srgb-linear, ${base}, ${added} ${percent}%)`;
@@ -36,6 +37,7 @@ function themeStyles(
   look: Palette,
   theme: Theme,
   read: ReadToken,
+  report: ReportContrast,
 ) {
   const page =
     look.page ?? readColor(read, "--color-page", theme);
@@ -44,12 +46,15 @@ function themeStyles(
     look.accent ?? readColor(read, "--color-lapis", theme);
   const paper = luminance(page);
   const ink = luminance(text);
-  requireContrast(`${theme} text on page`, paper, ink);
-  requireContrast(
-    `${theme} accent on page`,
-    paper,
-    luminance(accent),
-  );
+  for (const [field, level] of Object.entries({
+    text: ink, accent: luminance(accent),
+  })) {
+    const label = `${theme} ${field} on page`;
+    const msg = contrastProblem(label, paper, level);
+    if (msg !== undefined) {
+      report(`${theme}.${field}`, msg);
+    }
+  }
   const neutral =
     look.page === undefined && look.text === undefined
       ? {}
@@ -80,10 +85,17 @@ function themeStyles(
  *
  * @param look - Checked look settings.
  * @param theme - Source of our default theme file.
+ * @param report - Callback for each contrast failure. By default,
+ * a contrast failure throws an error.
  * @returns Font imports, changed tokens and word spacing as CSS.
- * @throws Error when text or accent is hard to read on its page.
+ * @throws Error if a required theme token is missing or invalid,
+ * or if a contrast failure has no callback.
  */
-export function lookStyles(look: Look, theme: string) {
+export function lookStyles(
+  look: Look,
+  theme: string,
+  report: ReportContrast = (_, msg) => { throw new Error(msg); },
+) {
   const read = (name: string) => {
     const val = new RegExp(`${name}:\\s*([^;]+);`).exec(
       theme,
@@ -94,10 +106,14 @@ export function lookStyles(look: Look, theme: string) {
     return val.trim();
   };
   const light = new Map<string, string | undefined>(
-    Object.entries(themeStyles(look.light ?? {}, "light", read)),
+    Object.entries(
+      themeStyles(look.light ?? {}, "light", read, report),
+    ),
   );
   const dark = new Map<string, string | undefined>(
-    Object.entries(themeStyles(look.dark ?? {}, "dark", read)),
+    Object.entries(
+      themeStyles(look.dark ?? {}, "dark", read, report),
+    ),
   );
   const { imports, tokens, spacing } = fontStyles(look, read);
   for (const name of new Set([...light.keys(), ...dark.keys()])) {

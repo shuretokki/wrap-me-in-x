@@ -11,7 +11,7 @@ module.exports = {
       severity: "error",
       module: {
         path: "^src/",
-        pathNot: String.raw`^src/(?:index\.ts|app\.d\.ts|routes/(?:.*/)?\+[^/]*\.(?:ts|js|svelte)|hooks[^/]*\.(?:ts|js)|service-worker\.(?:ts|js)|params/.*)$`,
+        pathNot: String.raw`^src/(?:index\.ts|(?:app|virtual)\.d\.ts|routes/(?:.*/)?\+[^/]*\.(?:ts|js|svelte)|hooks[^/]*\.(?:ts|js)|service-worker\.(?:ts|js)|params/.*)$`,
         numberOfDependentsLessThan: 1,
       },
       from: { path: "^(?:src|test)/" },
