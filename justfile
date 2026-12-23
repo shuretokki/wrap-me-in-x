@@ -237,7 +237,7 @@ lint-ts: sync-svelte (format "--check")
 [arg("mode", pattern="--write|--check")]
 [group("fixes")]
 format mode="--write": (check-styles mode)
-    bunx --no-install oxfmt {{ mode }} --ignore-path tools/stylelint/format-ignore src test package.json tsconfig.json tsconfig.svelte.json .config/commitlint.config.ts .config/oxlint.config.ts .config/oxlint-plugin.mjs .config/playwright.config.ts .config/svelte-eslint.config.mjs .config/.dependency-cruiser.cjs .config/.dependency-cruiser-reporter.mjs .config/knip.json
+    bunx --no-install oxfmt {{ mode }} --ignore-path tools/stylelint/format-ignore src test tools .storybook vite.config.ts stylelint.config.mjs package.json tsconfig.json tsconfig.svelte.json .config/commitlint.config.ts .config/oxlint.config.ts .config/oxlint-plugin.mjs .config/playwright.config.ts .config/svelte-eslint.config.mjs .config/.dependency-cruiser.cjs .config/.dependency-cruiser-reporter.mjs .config/knip.json
 
 # Run each command of our tool on a real folder.
 [group("checks")]
@@ -393,7 +393,7 @@ sync-svelte:
 
 [group("checks")]
 lint-svelte: sync-svelte
-    {{ if svelte_vite_configs == "falsefalse" { svelte_setup } else { "bunx --no-install svelte-check --tsconfig tsconfig.svelte.json" } }}
+    {{ if svelte_vite_configs == "falsefalse" { svelte_setup } else { "bunx --no-install svelte-check --tsconfig tsconfig.svelte.json --fail-on-warnings" } }}
     bunx --no-install eslint --config .config/svelte-eslint.config.mjs "**/*.svelte" --max-warnings 0 --no-error-on-unmatched-pattern
 
 [group("info")]

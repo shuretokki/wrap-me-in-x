@@ -5,7 +5,7 @@ status: Implementing
 
 # Feature: Command line
 
-> [SpecScore.**Studio**](https://specscore.studio): | [Explore](https://specscore.studio/app/github.com/shuretokki/wrap-me-in-x/spec/features/command-line?op=explore) | [Edit](https://specscore.studio/app/github.com/shuretokki/wrap-me-in-x/spec/features/command-line?op=edit) | [Ask question](https://specscore.studio/app/github.com/shuretokki/wrap-me-in-x/spec/features/command-line?op=ask) | [Request change](https://specscore.studio/app/github.com/shuretokki/wrap-me-in-x/spec/features/command-line?op=request-change) |
+> [SpecScore.**Studio**](https://specscore.studio): | [Explore](https://specscore.studio/app/github.com/shuretokki/portfolio/spec/features/command-line?op=explore) | [Edit](https://specscore.studio/app/github.com/shuretokki/portfolio/spec/features/command-line?op=edit) | [Ask question](https://specscore.studio/app/github.com/shuretokki/portfolio/spec/features/command-line?op=ask) | [Request change](https://specscore.studio/app/github.com/shuretokki/portfolio/spec/features/command-line?op=request-change) |
 **Status:** Implementing
 **Source Ideas:** —
 

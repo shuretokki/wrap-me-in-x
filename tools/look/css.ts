@@ -47,7 +47,8 @@ function themeStyles(
   const paper = luminance(page);
   const ink = luminance(text);
   for (const [field, level] of Object.entries({
-    text: ink, accent: luminance(accent),
+    text: ink,
+    accent: luminance(accent),
   })) {
     const label = `${theme} ${field} on page`;
     const msg = contrastProblem(label, paper, level);
@@ -94,7 +95,9 @@ function themeStyles(
 export function lookStyles(
   look: Look,
   theme: string,
-  report: ReportContrast = (_, msg) => { throw new Error(msg); },
+  report: ReportContrast = (_, msg) => {
+    throw new Error(msg);
+  },
 ) {
   const read = (name: string) => {
     const val = new RegExp(`${name}:\\s*([^;]+);`).exec(

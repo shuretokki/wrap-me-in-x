@@ -9,12 +9,8 @@ import {
   copyPictures,
   readPicture,
 } from "../../src/boundary/site-files.ts";
-import {
-  removeBuildAdmin,
-} from "../../src/boundary/site-output.ts";
-import {
-  picturePathPattern,
-} from "../../src/lib/content/schema.ts";
+import { removeBuildAdmin } from "../../src/boundary/site-output.ts";
+import { picturePathPattern } from "../../src/lib/content/schema.ts";
 import { MEDIA_DIR } from "./load.ts";
 
 /**
@@ -40,8 +36,10 @@ export function siteAdapter(
       await base.adapt(builder);
       if (siteRoot !== appRoot) {
         const src = join(siteRoot, MEDIA_DIR);
-        const copy = copyPictures(src, join(pages, "media"))
-          .andThen(() => removeBuildAdmin(pages));
+        const copy = copyPictures(
+          src,
+          join(pages, "media"),
+        ).andThen(() => removeBuildAdmin(pages));
         if (copy.isErr()) {
           throw new Error(copy.error);
         }
@@ -69,7 +67,8 @@ export function servePictures(
       return;
     }
     const buf = picturePathPattern.test(`/media${path}`)
-      ? readPicture(dir, basename(path)) : undefined;
+      ? readPicture(dir, basename(path))
+      : undefined;
     if (buf === undefined) {
       res.statusCode = 404;
       res.end();

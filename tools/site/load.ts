@@ -3,9 +3,7 @@
 
 import { join } from "node:path";
 import type { ZodType } from "zod";
-import {
-  parseJsonWithIssues,
-} from "../../src/boundary/json.ts";
+import { parseJsonWithIssues } from "../../src/boundary/json.ts";
 import {
   listDirectory,
   readText,
@@ -35,8 +33,10 @@ interface InvalidContent {
 
 function invalid(file: string, msg?: string): InvalidContent {
   return {
-    error: msg === undefined
-      ? `Missing /${file}` : `Invalid /${file}: ${msg}`,
+    error:
+      msg === undefined
+        ? `Missing /${file}`
+        : `Invalid /${file}: ${msg}`,
     problems: [
       { file, field: "", message: msg ?? "Missing file" },
     ],
@@ -77,16 +77,22 @@ export function readLook(root: string) {
 function readProjects(root: string) {
   const dir = listDirectory(join(root, PROJECT_DIR));
   if (dir.isErr()) {
-    return dir.error === undefined ? [] : [{
-      file: PROJECT_DIR,
-      doc: invalid(PROJECT_DIR, dir.error),
-    }];
+    return dir.error === undefined
+      ? []
+      : [
+          {
+            file: PROJECT_DIR,
+            doc: invalid(PROJECT_DIR, dir.error),
+          },
+        ];
   }
   return dir.value
     .filter((el) => {
       return !el.isDirectory() && el.name.endsWith(".json");
     })
-    .map((el) => el.name).sort().map((name) => {
+    .map((el) => el.name)
+    .sort()
+    .map((name) => {
       const file = `${PROJECT_DIR}/${name}`;
       return { file, doc: read(root, file, projectSchema) };
     });
@@ -124,13 +130,18 @@ export function loadSite(
     }
     sorted.push(doc.value);
   }
-  sorted.sort((a, b) => b.date.localeCompare(a.date) ||
-    a.name.localeCompare(b.name));
-  return { site: {
-    background: look.value.background ?? "clouds",
-    topBar: look.value.topBar ?? "name",
-    startsPaused: look.value.motion === "off",
-    profile: profile.value,
-    projects: sorted,
-  } };
+  sorted.sort(
+    (a, b) =>
+      b.date.localeCompare(a.date) ||
+      a.name.localeCompare(b.name),
+  );
+  return {
+    site: {
+      background: look.value.background ?? "clouds",
+      topBar: look.value.topBar ?? "name",
+      startsPaused: look.value.motion === "off",
+      profile: profile.value,
+      projects: sorted,
+    },
+  };
 }

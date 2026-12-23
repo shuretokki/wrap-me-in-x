@@ -106,6 +106,7 @@ Run `bun run deploy:preview` to get a separate link for a branch.
 
 - GLSL Studies’ Volumetric Clouds by [Gökay Aydoğan](https://github.com/gokayfem/shader-skills), MIT.
 - [Motion](https://motion.dev/) for animation.
+- [Lenis](https://lenis.dev/) for smooth wheel scrolling.
 - [Pixelify Sans](https://fonts.google.com/specimen/Pixelify+Sans) and
   [Atkinson Hyperlegible Next](https://fonts.google.com/specimen/Atkinson+Hyperlegible+Next) for typography.
 - [Pixelarticons](https://pixelarticons.com/) for icons.

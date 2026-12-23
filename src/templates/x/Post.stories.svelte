@@ -18,9 +18,19 @@
 <Story name="Default" args={{ first: true }} />
 <Story name="Media" args={{ media: true }} />
 <Story name="Picture open" args={{ viewed: true }} />
-<Story name="Hover" parameters={{ pseudo: {
-  hover: ".art, .actions a, .actions button",
-} }} />
-<Story name="Focus" parameters={{ pseudo: {
-  focusVisible: "a, button",
-} }} />
+<Story
+  name="Hover"
+  parameters={{
+    pseudo: {
+      hover: ".art, .actions a, .actions button",
+    },
+  }}
+/>
+<Story
+  name="Focus"
+  parameters={{
+    pseudo: {
+      focusVisible: "a, button",
+    },
+  }}
+/>

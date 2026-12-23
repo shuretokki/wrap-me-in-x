@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { calm } from "../../lib/motion";
+  import { scrollToTop } from "../../lib/scroll";
   import MiniAvatar from "./MiniAvatar.svelte";
   import Settings from "./Settings.svelte";
 
@@ -7,56 +7,60 @@
     name: string;
     avatar: string;
     count: string;
-    covered: boolean;
+    still: boolean;
+    arrived: boolean;
   }
 
-  let { name, avatar, count, covered }: Props = $props();
-
-  function goToTop() {
-    window.scrollTo({ top: 0, behavior: $calm ? "instant" : "smooth" });
-  }
+  let { name, avatar, count, still, arrived }: Props = $props();
 </script>
 
-<div class="bar" inert={covered}>
-  <button class="notched" type="button" aria-label="Back to top" onclick={goToTop}>
-    <MiniAvatar src={avatar} />
-  </button>
-  <div class="who">
-    <p class="name">{name}</p>
-    <p class="count" aria-live="polite">{count}</p>
-  </div>
+<div class="paper">
+  {#if still}
+    <div class="still" inert={!arrived}>
+      <button
+        class="notched"
+        type="button"
+        aria-label="Back to top"
+        onclick={scrollToTop}
+      >
+        <MiniAvatar src={avatar} />
+      </button>
+      <div class="who" aria-hidden="true">
+        <p class="name">{name}</p>
+        <p class="count">{count}</p>
+      </div>
+    </div>
+  {/if}
 </div>
 <div class="menu">
   <Settings />
 </div>
 
 <style>
-  .bar,
+  .paper,
   .menu {
     position: sticky;
     inset-block-start: 0;
-    display: flex;
-    align-items: center;
     block-size: var(--space-name-bar);
     margin-block-end: calc(-1 * var(--space-name-bar));
   }
 
-  .bar {
+  .paper {
     z-index: 1;
-    gap: var(--space-3);
-    padding-inline: var(--space-3) calc(var(--space-10) + var(--space-4));
     background: var(--color-page);
   }
 
-  .menu {
-    z-index: 3;
-    justify-content: flex-end;
-    padding-inline: var(--space-2);
-    pointer-events: none;
+  .still {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    block-size: 100%;
+    padding-inline: var(--space-4)
+      calc(var(--space-10) + var(--space-4));
   }
 
-  .menu > :global(*) {
-    pointer-events: auto;
+  .still[inert] {
+    visibility: hidden;
   }
 
   button {
@@ -82,5 +86,18 @@
   .count {
     color: var(--color-soft);
     line-height: 1;
+  }
+
+  .menu {
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-inline: var(--space-2);
+    pointer-events: none;
+  }
+
+  .menu > :global(*) {
+    pointer-events: auto;
   }
 </style>

@@ -68,7 +68,8 @@ path = [
 
   ".browserslistrc",
   ".storybook/**",
-  ".size-limit.jsonc",
+  ".oxfmtrc.json",
+  ".size-limit.json",
   "stylelint.config.mjs",
   "htmlvalidate.config.mjs",
   "htmlvalidate.build.config.mjs",

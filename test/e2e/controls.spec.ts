@@ -5,17 +5,17 @@ test("shows a way back to our top once a profile picture leaves", async ({
 }) => {
   await page.goto("/");
   const back = page.getByRole("button", { name: "Back to top" });
-  await expect(page.locator("main [inert]")).toHaveCount(1);
+  await expect(back).toHaveAttribute("inert");
   await page
     .getByRole("button", { name: "Open bookbinder" })
     .scrollIntoViewIfNeeded();
-  await expect(page.locator("main [inert]")).toHaveCount(0);
+  await expect(back).not.toHaveAttribute("inert");
   await expect(back).toBeInViewport();
   await back.click();
   await expect
     .poll(() => page.evaluate(() => window.scrollY))
     .toBe(0);
-  await expect(page.locator("main [inert]")).toHaveCount(1);
+  await expect(back).toHaveAttribute("inert");
 });
 
 test("shows a way back after a jump past a tall banner", async ({
@@ -27,11 +27,11 @@ test("shows a way back after a jump past a tall banner", async ({
   await expect(
     page.locator("main canvas[data-printed]").first(),
   ).toBeAttached({ timeout: 20_000 });
-  await expect(page.locator("main [inert]")).toHaveCount(1);
+  await expect(back).toHaveAttribute("inert");
   await page.evaluate(() => {
     window.scrollTo(0, document.body.scrollHeight);
   });
-  await expect(page.locator("main [inert]")).toHaveCount(0);
+  await expect(back).not.toHaveAttribute("inert");
   await expect(back).toBeInViewport();
 });
 
@@ -103,4 +103,59 @@ test("marks each selected tab after a visitor disables motion", async ({
   expect(await underlined()).toBe("Media");
   await projects.click();
   expect(await underlined()).toBe("Projects");
+});
+
+test("moves one name and one picture into our bar", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  await expect(
+    page.locator("main canvas[data-printed]").first(),
+  ).toBeAttached({ timeout: 20_000 });
+  const name = page.getByRole("heading", { level: 1 });
+  const large = await name.boundingBox();
+  await page
+    .getByRole("button", { name: "Open bookbinder" })
+    .scrollIntoViewIfNeeded();
+  await expect(name).toBeInViewport();
+  const small = await name.boundingBox();
+  expect(small?.y).toBeLessThan(20);
+  expect(small?.height).toBeLessThan((large?.height ?? 0) * 0.7);
+  expect(small?.x).toBeGreaterThan(large?.x ?? 0);
+  const face = await page.locator(".avatar").boundingBox();
+  expect(face?.width).toBeLessThan(46);
+  await expect(page.locator(".mini")).toHaveCSS("opacity", "1");
+});
+
+test("keeps a long name readable in a still bar", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const name = page.getByRole("heading", { level: 1 });
+  await expect(page.locator(".travels")).toHaveCount(1);
+  await name.evaluate((el) => {
+    el.textContent = "A remarkably long name ".repeat(4);
+  });
+  await expect(page.locator(".travels")).toHaveCount(0);
+});
+
+test("shows a still name bar while movement is paused", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page
+    .getByRole("button", { name: "Open bookbinder" })
+    .scrollIntoViewIfNeeded();
+  await expect(
+    page.getByRole("heading", { level: 1 }),
+  ).not.toBeInViewport();
+  await expect(
+    page.getByRole("button", { name: "Back to top" }),
+  ).toBeInViewport();
+  await expect(page.locator(".still .name")).toHaveText(
+    "Robin Example",
+  );
 });

@@ -37,7 +37,9 @@ function lookProblems(
   );
   if (css.isErr()) {
     problems.push({
-      file: LOOK_FILE, field: "", message: css.error,
+      file: LOOK_FILE,
+      field: "",
+      message: css.error,
     });
   }
   return problems;
@@ -54,7 +56,8 @@ export function validateSite(
     const check = hasPictureFile(media, basename(img.src));
     if (check.isErr() || !check.value) {
       const msg = check.isErr()
-        ? check.error : `Missing ${img.src}`;
+        ? check.error
+        : `Missing ${img.src}`;
       problems.push({
         file,
         field: `${field}.src`,
@@ -69,18 +72,25 @@ export function validateSite(
     picture(PROFILE_FILE, "avatar", profile.value.avatar);
   }
   checkProjects(projects, problems, picture);
-  const known = new Set([PROFILE_FILE, LOOK_FILE,
-    ...projects.map(({ file }) => file)]);
+  const known = new Set([
+    PROFILE_FILE,
+    LOOK_FILE,
+    ...projects.map(({ file }) => file),
+  ]);
   const files = listJson(join(siteRoot, "content"));
   if (files.isErr() && files.error !== undefined) {
     problems.push({
-      file: "content", field: "", message: files.error,
+      file: "content",
+      field: "",
+      message: files.error,
     });
   }
   for (const file of files.unwrapOr([])) {
     if (!known.has(file)) {
       problems.push({
-        file, field: "", message: "Unknown content file",
+        file,
+        field: "",
+        message: "Unknown content file",
       });
     }
   }

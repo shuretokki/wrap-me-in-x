@@ -9,21 +9,41 @@
   });
 </script>
 
-<Story name="Quick" args={{
-  pace: "--motion-quick", curve: "--ease-settle",
-}} />
-<Story name="Base" args={{
-  pace: "--motion-base", curve: "--ease-settle",
-}} />
-<Story name="Grow" args={{
-  pace: "--motion-grow", curve: "--ease-travel",
-}} />
-<Story name="Shrink" args={{
-  pace: "--motion-shrink", curve: "--ease-travel",
-}} />
-<Story name="Reveal" args={{
-  pace: "--motion-reveal", curve: "ease-in-out",
-}} />
+<Story
+  name="Quick"
+  args={{
+    pace: "--motion-quick",
+    curve: "--ease-settle",
+  }}
+/>
+<Story
+  name="Base"
+  args={{
+    pace: "--motion-base",
+    curve: "--ease-settle",
+  }}
+/>
+<Story
+  name="Grow"
+  args={{
+    pace: "--motion-grow",
+    curve: "--ease-travel",
+  }}
+/>
+<Story
+  name="Shrink"
+  args={{
+    pace: "--motion-shrink",
+    curve: "--ease-travel",
+  }}
+/>
+<Story
+  name="Reveal"
+  args={{
+    pace: "--motion-reveal",
+    curve: "ease-in-out",
+  }}
+/>
 <Story name="Viewer open and close">
   {#snippet template()}
     <p>Open a picture. Close with Escape or Close.</p>

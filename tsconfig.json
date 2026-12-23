@@ -1,6 +1,14 @@
 {
   "extends": "$app/tsconfig",
-  "include": ["src", "test", "tools/look", "tools/site", "tools/cli", ".config", "*"],
+  "include": [
+    "src",
+    "test",
+    "tools/look",
+    "tools/site",
+    "tools/cli",
+    ".config",
+    "*"
+  ],
   "exclude": ["src/service-worker", "src/**/*.stories.svelte"],
   "compilerOptions": {
     "allowJs": true,

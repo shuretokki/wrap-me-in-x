@@ -14,7 +14,11 @@ import {
 import type { ProfileOptions } from "./args.ts";
 
 const profileFields: Array<keyof ProfileOptions> = [
-  "name", "handle", "bio", "location", "url",
+  "name",
+  "handle",
+  "bio",
+  "location",
+  "url",
 ];
 const SAMPLE_PROJECT_FILE = `${PROJECT_DIR}/bookbinder.json`;
 
@@ -37,8 +41,10 @@ async function promptMissing(options: ProfileOptions) {
       message: `Profile ${key}`,
       output: process.stderr,
       ...(key === "name" || key === "handle"
-        ? { validate: (val) => val?.trim()
-            ? undefined : `Enter ${key}` }
+        ? {
+            validate: (val) =>
+              val?.trim() ? undefined : `Enter ${key}`,
+          }
         : { defaultValue: base[key] }),
     });
     if (isCancel(val)) {
@@ -65,7 +71,8 @@ function profileProblems(
     const flag = `--${key}`;
     if (val === undefined) {
       if (
-        requireIdentity && (key === "name" || key === "handle")
+        requireIdentity &&
+        (key === "name" || key === "handle")
       ) {
         problems.push({
           file: PROFILE_FILE,
@@ -104,7 +111,9 @@ async function scaffold(req: StarterSiteOptions) {
 }
 
 function writeSample(
-  app: string, dir: string, opts: ProfileOptions,
+  app: string,
+  dir: string,
+  opts: ProfileOptions,
 ) {
   const { name, handle, bio, location, url } = opts;
   const base = defaults(handle ?? "");
@@ -120,10 +129,15 @@ function writeSample(
     return { code: 1, message: msg };
   }
   const doc = profileSchema.safeParse({
-    ...profile.value, name, handle,
-    bio: bio ?? base.bio, location: location ?? base.location,
+    ...profile.value,
+    name,
+    handle,
+    bio: bio ?? base.bio,
+    location: location ?? base.location,
     url: url ?? base.url,
-    since: "New here", following: 0, followers: 0,
+    since: "New here",
+    following: 0,
+    followers: 0,
   });
   if (!doc.success) {
     return {
@@ -136,7 +150,8 @@ function writeSample(
     [PROFILE_FILE]: doc.data,
     [LOOK_FILE]: {},
     [SAMPLE_PROJECT_FILE]: {
-      ...post, url: "https://example.com/projects/bookbinder",
+      ...post,
+      url: "https://example.com/projects/bookbinder",
     },
   };
   const media = [doc.data.avatar, doc.data.banner, post.picture];

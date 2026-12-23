@@ -11,7 +11,9 @@
 <footer class={["ending", { calm: $calm }]}>
   <p class="title">That’s everything so far.</p>
   <p class="ask">Want to build something together?</p>
-  <a class="notched" href={profile.url} rel="external">Say hi on GitHub</a>
+  <a class="notched" href={profile.url} rel="external"
+    >Say hi on GitHub</a
+  >
   <div class="sea"><InkPicture {picture} decorative /></div>
 </footer>
 

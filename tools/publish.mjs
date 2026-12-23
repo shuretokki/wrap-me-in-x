@@ -1,13 +1,30 @@
 import { spawnSync } from "node:child_process";
-import { constants, copyFile, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import {
+  constants,
+  copyFile,
+  mkdir,
+  mkdtemp,
+  readdir,
+  readFile,
+  rm,
+  writeFile,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 
-const PROJECT_ROOT = fileURLToPath(new URL("../", import.meta.url));
+const PROJECT_ROOT = fileURLToPath(
+  new URL("../", import.meta.url),
+);
 const BUILD_DIR = join(PROJECT_ROOT, "build");
-const WRANGLER_CLI = join(PROJECT_ROOT, "node_modules", "wrangler", "bin", "wrangler.js");
+const WRANGLER_CLI = join(
+  PROJECT_ROOT,
+  "node_modules",
+  "wrangler",
+  "bin",
+  "wrangler.js",
+);
 const RELEASE_MANIFEST = "release.json";
 const HEADERS_FILE = "_headers";
 const LIVE_ORIGIN = "https://wrap-me-in-x.example.workers.dev";
@@ -21,14 +38,18 @@ const LIVE_SMOKE_MS = 20_000;
 function run(bin, args, log) {
   const proc = spawnSync(bin, args, {
     cwd: PROJECT_ROOT,
-    env: log ? { ...process.env, WRANGLER_OUTPUT_FILE_PATH: log } : process.env,
+    env: log
+      ? { ...process.env, WRANGLER_OUTPUT_FILE_PATH: log }
+      : process.env,
     stdio: "inherit",
   });
   if (proc.error) {
     throw proc.error;
   }
   if (proc.status !== 0) {
-    throw new Error(`${args.slice(0, log ? 3 : 2).join(" ")} failed (${proc.signal ?? proc.status}).`);
+    throw new Error(
+      `${args.slice(0, log ? 3 : 2).join(" ")} failed (${proc.signal ?? proc.status}).`,
+    );
   }
 }
 
@@ -49,16 +70,31 @@ function releasePaths(value) {
     if (
       typeof path !== "string" ||
       /[\\:<>"|?*\p{Cc}]/u.test(path) ||
-      path.split("/").some((part) =>
-        !part || /[ .]$/u.test(part) || /^(?:con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³])(?:\.|$)/iu.test(part),
-      )
+      path
+        .split("/")
+        .some(
+          (part) =>
+            !part ||
+            /[ .]$/u.test(part) ||
+            /^(?:con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³])(?:\.|$)/iu.test(
+              part,
+            ),
+        )
     ) {
-      throw new Error(`Invalid release path ${JSON.stringify(path)}.`);
+      throw new Error(
+        `Invalid release path ${JSON.stringify(path)}.`,
+      );
     }
 
     const key = path.normalize("NFC").toLowerCase();
-    if (key === RELEASE_MANIFEST || key === HEADERS_FILE || seen.has(key)) {
-      throw new Error(`Duplicate or reserved release path ${JSON.stringify(path)}.`);
+    if (
+      key === RELEASE_MANIFEST ||
+      key === HEADERS_FILE ||
+      seen.has(key)
+    ) {
+      throw new Error(
+        `Duplicate or reserved release path ${JSON.stringify(path)}.`,
+      );
     }
     seen.add(key);
   }
@@ -70,8 +106,16 @@ function releasePaths(value) {
 }
 
 function request(origin, path, timeout = REQUEST_TIMEOUT_MS) {
-  const name = path === "index.html" ? "" : path.replace(/\/index\.html$/u, "/").replace(/\.html$/u, "");
-  const url = new URL(`/${name.split("/").map(encodeURIComponent).join("/")}`, origin);
+  const name =
+    path === "index.html"
+      ? ""
+      : path
+          .replace(/\/index\.html$/u, "/")
+          .replace(/\.html$/u, "");
+  const url = new URL(
+    `/${name.split("/").map(encodeURIComponent).join("/")}`,
+    origin,
+  );
   url.searchParams.set("publish-check", String(Date.now()));
   return fetch(url, {
     cache: "no-store",
@@ -81,11 +125,15 @@ function request(origin, path, timeout = REQUEST_TIMEOUT_MS) {
 }
 
 async function missing(origin, paths, timeout) {
-  const gone = await Promise.all(paths.map(async (path) => {
-    const res = await request(origin, path, timeout).catch(() => undefined);
-    await res?.body?.cancel().catch(() => undefined);
-    return res?.status === 200 ? null : path;
-  }));
+  const gone = await Promise.all(
+    paths.map(async (path) => {
+      const res = await request(origin, path, timeout).catch(
+        () => undefined,
+      );
+      await res?.body?.cancel().catch(() => undefined);
+      return res?.status === 200 ? null : path;
+    }),
+  );
   return gone.filter((path) => path !== null);
 }
 
@@ -95,7 +143,11 @@ async function waitForFiles(origin, paths, stableFor, stage) {
   let misses = [];
   while (performance.now() < end) {
     const left = Math.max(1, Math.floor(end - performance.now())); // ms
-    misses = await missing(origin, paths, Math.min(left, REQUEST_TIMEOUT_MS));
+    misses = await missing(
+      origin,
+      paths,
+      Math.min(left, REQUEST_TIMEOUT_MS),
+    );
     const now = performance.now();
     if (misses.length === 0) {
       since ??= now;
@@ -105,40 +157,63 @@ async function waitForFiles(origin, paths, stableFor, stage) {
     } else {
       since = undefined;
     }
-    await delay(Math.max(0, Math.min(POLL_INTERVAL_MS, end - now)));
+    await delay(
+      Math.max(0, Math.min(POLL_INTERVAL_MS, end - now)),
+    );
   }
-  const msg = misses.length ? ` Missing: ${misses.join(", ")}.` : "";
-  throw new Error(`${stage} did not become ready within five minutes.${msg}`);
+  const msg = misses.length
+    ? ` Missing: ${misses.join(", ")}.`
+    : "";
+  throw new Error(
+    `${stage} did not become ready within five minutes.${msg}`,
+  );
 }
 
 async function stageFile(dir, path, src) {
   const dst = resolve(dir, path);
   if (relative(dir, dst) !== path.split("/").join(sep)) {
-    throw new Error(`Release path escapes staging directory: ${JSON.stringify(path)}.`);
+    throw new Error(
+      `Release path escapes staging directory: ${JSON.stringify(path)}.`,
+    );
   }
   await mkdir(dirname(dst), { recursive: true });
   if (typeof src !== "string") {
     const res = await request(src, path);
     if (res.status !== 200) {
       await res.body?.cancel();
-      throw new Error(`Cannot copy ${path} from live site (HTTP ${res.status}).`);
+      throw new Error(
+        `Cannot copy ${path} from live site (HTTP ${res.status}).`,
+      );
     }
-    await writeFile(dst, new Uint8Array(await res.arrayBuffer()), { flag: "wx" });
+    await writeFile(
+      dst,
+      new Uint8Array(await res.arrayBuffer()),
+      { flag: "wx" },
+    );
   } else {
     await copyFile(join(src, path), dst, constants.COPYFILE_EXCL);
   }
 }
 
 async function upload(dir, log) {
-  run(process.execPath, [WRANGLER_CLI, "versions", "upload", "--assets", dir], log);
-  const entry = (await readFile(log, "utf8")).trim().split("\n")
+  run(
+    process.execPath,
+    [WRANGLER_CLI, "versions", "upload", "--assets", dir],
+    log,
+  );
+  const entry = (await readFile(log, "utf8"))
+    .trim()
+    .split("\n")
     .map((line) => JSON.parse(line))
     .find((row) => row.type === "version-upload");
   if (
     !/^[a-f0-9-]{36}$/iu.test(entry?.version_id ?? "") ||
-    typeof entry?.preview_url !== "string" || !entry.preview_url.startsWith("https://")
+    typeof entry?.preview_url !== "string" ||
+    !entry.preview_url.startsWith("https://")
   ) {
-    throw new Error("Wrangler did not report a version ID and HTTPS preview URL.");
+    throw new Error(
+      "Wrangler did not report a version ID and HTTPS preview URL.",
+    );
   }
   return entry;
 }
@@ -150,21 +225,33 @@ async function readHomeAssetPaths(origin) {
     return [];
   }
   const html = await res.text();
-  return [...new Set(Array.from(
-    html.matchAll(/(?:^|[\s"'`(=])(?:\.?\/)?(_app\/immutable\/[\w.%~/-]+)/gu),
-    ([, path]) => decodeURIComponent(path),
-  ))];
+  return [
+    ...new Set(
+      Array.from(
+        html.matchAll(
+          /(?:^|[\s"'`(=])(?:\.?\/)?(_app\/immutable\/[\w.%~/-]+)/gu,
+        ),
+        ([, path]) => decodeURIComponent(path),
+      ),
+    ),
+  ];
 }
 
 async function smokeTest(origin) {
   const end = performance.now() + LIVE_SMOKE_MS;
   const failed = new Set();
   do {
-    const paths = await readHomeAssetPaths(origin).catch(() => []);
+    const paths = await readHomeAssetPaths(origin).catch(
+      () => [],
+    );
     if (!paths.length) {
       failed.add("/ (missing page or hashed assets)");
     }
-    for (const path of await missing(origin, paths, REQUEST_TIMEOUT_MS)) {
+    for (const path of await missing(
+      origin,
+      paths,
+      REQUEST_TIMEOUT_MS,
+    )) {
       failed.add(path);
     }
     const left = end - performance.now(); // ms
@@ -175,47 +262,101 @@ async function smokeTest(origin) {
   } while (performance.now() < end);
 
   if (failed.size) {
-    throw new Error(`New version is live. Smoke test found misses: ${[...failed].sort(comparePaths).join(", ")}.`);
+    throw new Error(
+      `New version is live. Smoke test found misses: ${[...failed].sort(comparePaths).join(", ")}.`,
+    );
   }
 }
 
 async function publish() {
   const args = process.argv.slice(2);
-  if (args.length && (args.length !== 1 || args[0] !== "--dry-run")) {
+  if (
+    args.length &&
+    (args.length !== 1 || args[0] !== "--dry-run")
+  ) {
     throw new Error("Usage: bun run deploy [--dry-run]");
   }
-  const origin = URL.parse(process.env.PUBLISH_ORIGIN ?? LIVE_ORIGIN);
-  if (origin?.protocol !== "https:" || origin.href !== `${origin.origin}/`) {
-    throw new Error("PUBLISH_ORIGIN must be an HTTPS site origin.");
+  const origin = URL.parse(
+    process.env.PUBLISH_ORIGIN ?? LIVE_ORIGIN,
+  );
+  if (
+    origin?.protocol !== "https:" ||
+    origin.href !== `${origin.origin}/`
+  ) {
+    throw new Error(
+      "PUBLISH_ORIGIN must be an HTTPS site origin.",
+    );
   }
 
   run("bun", ["run", "build"]);
-  const files = await readdir(BUILD_DIR, { recursive: true, withFileTypes: true });
-  const paths = releasePaths(files.filter((file) => file.isFile())
-    .map((file) => relative(BUILD_DIR, join(file.parentPath, file.name)).split(sep).join("/"))
-    .filter((path) => path !== HEADERS_FILE && path !== RELEASE_MANIFEST));
-  await writeFile(join(BUILD_DIR, RELEASE_MANIFEST), `${JSON.stringify(paths, null, 2)}\n`);
+  const files = await readdir(BUILD_DIR, {
+    recursive: true,
+    withFileTypes: true,
+  });
+  const paths = releasePaths(
+    files
+      .filter((file) => file.isFile())
+      .map((file) =>
+        relative(BUILD_DIR, join(file.parentPath, file.name))
+          .split(sep)
+          .join("/"),
+      )
+      .filter(
+        (path) =>
+          path !== HEADERS_FILE && path !== RELEASE_MANIFEST,
+      ),
+  );
+  await writeFile(
+    join(BUILD_DIR, RELEASE_MANIFEST),
+    `${JSON.stringify(paths, null, 2)}\n`,
+  );
 
   const live = await request(origin, RELEASE_MANIFEST);
   if (live.status !== 200 && live.status !== 404) {
     await live.body?.cancel();
-    throw new Error(`Cannot read live release.json (HTTP ${live.status}).`);
+    throw new Error(
+      `Cannot read live release.json (HTTP ${live.status}).`,
+    );
   }
-  const old = live.status === 200 ? releasePaths(await live.json()) : [];
+  const old =
+    live.status === 200 ? releasePaths(await live.json()) : [];
   if (live.status === 404) {
     await live.body?.cancel();
   }
   const built = new Set(paths);
   const prior = new Set(old);
-  const hashedPaths = paths.filter((path) => path.startsWith(IMMUTABLE_ASSET_PREFIX));
+  const hashedPaths = paths.filter((path) =>
+    path.startsWith(IMMUTABLE_ASSET_PREFIX),
+  );
   const added = hashedPaths.filter((path) => !prior.has(path));
-  const carried = old.filter((path) => path.startsWith(IMMUTABLE_ASSET_PREFIX) && !built.has(path));
+  const carried = old.filter(
+    (path) =>
+      path.startsWith(IMMUTABLE_ASSET_PREFIX) && !built.has(path),
+  );
 
   if (args[0] === "--dry-run") {
-    process.stdout.write(`${JSON.stringify({
-      first: old.length ? [...old, ...added, HEADERS_FILE, RELEASE_MANIFEST].sort(comparePaths) : null,
-      second: [...paths, ...carried, HEADERS_FILE, RELEASE_MANIFEST].sort(comparePaths),
-    }, null, 2)}\n`);
+    process.stdout.write(
+      `${JSON.stringify(
+        {
+          first: old.length
+            ? [
+                ...old,
+                ...added,
+                HEADERS_FILE,
+                RELEASE_MANIFEST,
+              ].sort(comparePaths)
+            : null,
+          second: [
+            ...paths,
+            ...carried,
+            HEADERS_FILE,
+            RELEASE_MANIFEST,
+          ].sort(comparePaths),
+        },
+        null,
+        2,
+      )}\n`,
+    );
     return;
   }
 
@@ -224,7 +365,11 @@ async function publish() {
     const first = join(dir, "first");
     const second = join(dir, "second");
     const log = join(dir, "deploy.ndjson");
-    for (const path of [...paths, HEADERS_FILE, RELEASE_MANIFEST]) {
+    for (const path of [
+      ...paths,
+      HEADERS_FILE,
+      RELEASE_MANIFEST,
+    ]) {
       await stageFile(second, path, BUILD_DIR);
     }
 
@@ -235,21 +380,57 @@ async function publish() {
       for (const path of [...added, HEADERS_FILE]) {
         await stageFile(first, path, BUILD_DIR);
       }
-      await writeFile(join(first, RELEASE_MANIFEST), `${JSON.stringify(old, null, 2)}\n`, { flag: "wx" });
+      await writeFile(
+        join(first, RELEASE_MANIFEST),
+        `${JSON.stringify(old, null, 2)}\n`,
+        { flag: "wx" },
+      );
       for (const path of carried) {
         await stageFile(second, path, first);
       }
 
       const v1 = await upload(first, join(dir, "first.ndjson"));
-      run(process.execPath, [WRANGLER_CLI, "versions", "deploy", `${v1.version_id}@100`, "--yes"], log);
-      await waitForFiles(origin, hashedPaths, LIVE_READY_MS, "Live asset propagation");
+      run(
+        process.execPath,
+        [
+          WRANGLER_CLI,
+          "versions",
+          "deploy",
+          `${v1.version_id}@100`,
+          "--yes",
+        ],
+        log,
+      );
+      await waitForFiles(
+        origin,
+        hashedPaths,
+        LIVE_READY_MS,
+        "Live asset propagation",
+      );
     }
 
     const v2 = await upload(second, join(dir, "second.ndjson"));
-    await waitForFiles(new URL(v2.preview_url), [...paths, ...carried, RELEASE_MANIFEST], 0, "Release preview");
-    run(process.execPath, [WRANGLER_CLI, "versions", "deploy", `${v2.version_id}@100`, "--yes"], log);
+    await waitForFiles(
+      new URL(v2.preview_url),
+      [...paths, ...carried, RELEASE_MANIFEST],
+      0,
+      "Release preview",
+    );
+    run(
+      process.execPath,
+      [
+        WRANGLER_CLI,
+        "versions",
+        "deploy",
+        `${v2.version_id}@100`,
+        "--yes",
+      ],
+      log,
+    );
     await smokeTest(origin);
-    process.stdout.write(`Published version ${v2.version_id}. Live smoke test passed.\n`);
+    process.stdout.write(
+      `Published version ${v2.version_id}. Live smoke test passed.\n`,
+    );
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

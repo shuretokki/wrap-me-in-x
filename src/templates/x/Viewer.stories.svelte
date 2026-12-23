@@ -8,7 +8,9 @@
     component: ViewerDemo,
   });
 
-  async function open({ canvasElement }: {
+  async function open({
+    canvasElement,
+  }: {
     canvasElement: HTMLElement;
   }) {
     const canvas = within(canvasElement);
@@ -22,13 +24,26 @@
 
 <Story name="Default" />
 <Story name="Open" play={open} />
-<Story name="Hover" play={open} parameters={{ pseudo: {
-  hover: "dialog button",
-} }} />
-<Story name="Focus" play={open} parameters={{ pseudo: {
-  focusVisible: "dialog button",
-} }} />
-<Story name="Pressed picture"
+<Story
+  name="Hover"
+  play={open}
+  parameters={{
+    pseudo: {
+      hover: "dialog button",
+    },
+  }}
+/>
+<Story
+  name="Focus"
+  play={open}
+  parameters={{
+    pseudo: {
+      focusVisible: "dialog button",
+    },
+  }}
+/>
+<Story
+  name="Pressed picture"
   play={async ({ canvasElement }) => {
     await open({ canvasElement });
     const canvas = within(canvasElement);
@@ -36,4 +51,5 @@
       name: /^Show /,
     });
     await userEvent.click(el);
-  }} />
+  }}
+/>

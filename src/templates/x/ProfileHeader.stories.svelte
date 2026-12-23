@@ -9,22 +9,40 @@
   const { Story } = preview.meta({
     title: "Components/ProfileHeader",
     component: ProfileHeader,
-    args: { profile: content.site.profile, onleave: fn() },
+    args: {
+      profile: content.site.profile,
+      count: "3 projects",
+      travels: false,
+      onarrive: fn(),
+      onfit: fn(),
+    },
   });
 </script>
 
 <Story name="Default" />
-<Story name="Hover" parameters={{ pseudo: {
-  hover: ".follow",
-} }} />
-<Story name="Focus" parameters={{ pseudo: {
-  focusVisible: "a, button",
-} }} />
-<Story name="Pressed pictures"
+<Story
+  name="Hover"
+  parameters={{
+    pseudo: {
+      hover: ".follow",
+    },
+  }}
+/>
+<Story
+  name="Focus"
+  parameters={{
+    pseudo: {
+      focusVisible: "a, button",
+    },
+  }}
+/>
+<Story
+  name="Pressed pictures"
   play={async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const buttons = canvas.queryAllByRole("button", {
       pressed: false,
     });
     for (const el of buttons) await userEvent.click(el);
-  }} />
+  }}
+/>

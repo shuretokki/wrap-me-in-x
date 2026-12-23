@@ -15,12 +15,38 @@
   import star from "pixelarticons/svg/star.svg?raw";
   import sun from "pixelarticons/svg/sun.svg?raw";
 
-  const icons = { left, right, calendar, close, external, github, link, pin, moon, more, pause, play, plus, star, sun };
+  const icons = {
+    left,
+    right,
+    calendar,
+    close,
+    external,
+    github,
+    link,
+    pin,
+    moon,
+    more,
+    pause,
+    play,
+    plus,
+    star,
+    sun,
+  };
   let { name }: { name: keyof typeof icons } = $props();
-  const paths = $derived(Array.from(icons[name].matchAll(/<path\s+d="([^"]+)"/g), ([, d]) => d));
+  const paths = $derived(
+    Array.from(
+      icons[name].matchAll(/<path\s+d="([^"]+)"/g),
+      ([, d]) => d,
+    ),
+  );
 </script>
 
-<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24">
+<svg
+  aria-hidden="true"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+>
   {#each paths as d (d)}
     <path {d} />
   {/each}
