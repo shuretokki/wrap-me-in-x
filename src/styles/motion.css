@@ -1,9 +1,36 @@
 :root {
+  --motion-press: 120ms;
   --motion-quick: 140ms;
   --motion-base: 200ms;
   --motion-shrink: 350ms;
   --motion-grow: 500ms;
+  --motion-fill: 700ms;
+  --motion-spring: 760ms;
+  --motion-roll: 620ms;
   --motion-reveal: 1600ms;
   --ease-settle: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-travel: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-spring: linear(
+    0,
+    0.095,
+    0.311,
+    0.563,
+    0.793,
+    0.97,
+    1.083,
+    1.137,
+    1.147,
+    1.127,
+    1.092,
+    1.055,
+    1.023,
+    0.999,
+    0.985,
+    0.979,
+    0.979,
+    0.982,
+    0.988,
+    0.993,
+    1
+  );
 }

@@ -12,6 +12,10 @@ let choice: boolean | undefined;
 
 function setPaused(paused: boolean) {
   preference.set(paused);
+  document.documentElement.toggleAttribute(
+    "data-motion",
+    !paused,
+  );
   if (paused) {
     for (const run of active) {
       run.complete();
@@ -54,7 +58,9 @@ export function toggleMovement() {
   writePreference("movement", choice ? "paused" : "playing");
 }
 
-type Pace = "base" | "shrink" | "grow";
+const HURRY_RATE = 3;
+
+type Pace = "base" | "shrink" | "grow" | "roll";
 type Ease = "settle" | "travel";
 
 function readTiming(pace: Pace, ease: Ease) {
@@ -109,6 +115,8 @@ export interface Move {
   element: HTMLElement;
   /** Keyframes. A single one starts from wherever its element is. */
   frames: Array<Keyframe>;
+  /** Wait before this element moves, in milliseconds. */
+  delay?: number;
 }
 
 /**
@@ -118,14 +126,15 @@ export interface Move {
  *
  * @param moves - Elements with their keyframes.
  * @param pace - Motion token that sets their length.
- * @returns `finished` once all end, `hold` to stop each element where it is, and `clear` to return all to their own styles.
+ * @returns `finished` once all end, `hurry` to end them soon, `hold` to stop each element where it is, and `clear` to return all to their own styles.
  */
 export function playTogether(moves: Array<Move>, pace: Pace) {
   const { duration, ease } = readTiming(pace, "travel");
-  const runs = moves.map(({ element, frames }) =>
+  const runs = moves.map(({ element, frames, delay = 0 }) =>
     element.animate(frames, {
       duration: duration * 1000,
       easing: `cubic-bezier(${ease.join(", ")})`,
+      delay,
       fill: "both",
     }),
   );
@@ -145,6 +154,11 @@ export function playTogether(moves: Array<Move>, pace: Pace) {
   };
   return {
     finished: Promise.allSettled(runs.map((run) => run.finished)),
+    hurry: () => {
+      for (const run of runs) {
+        run.updatePlaybackRate(HURRY_RATE);
+      }
+    },
     hold: () => {
       for (const run of runs) {
         run.commitStyles();

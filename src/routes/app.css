@@ -2,6 +2,7 @@
 @import "../styles/density.css";
 @import "../styles/motion.css";
 @import "../styles/shape.css";
+@import "../styles/press.css";
 
 :root {
   font-family: var(--font-text);
