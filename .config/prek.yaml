@@ -67,6 +67,13 @@ repos:
         stages: [pre-push]
         pass_filenames: false
         always_run: true
+      - id: test-cli
+        name: Command line tool
+        language: system
+        entry: just test-cli
+        stages: [pre-push]
+        pass_filenames: false
+        always_run: true
 
       - id: lint-styles
         name: CSS and HTML lint and formatting
