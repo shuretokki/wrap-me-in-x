@@ -1,0 +1,28 @@
+_commit: v0.1.33
+_src_path: gh:shuretokki/scaffolder
+agent_setup: false
+conduct_contact: https://github.com/shuretokki/wrap-me-in-x/security
+copyright_holder: Tri Rianto Utomo
+description: Build a portfolio site inside an interface you pick.
+docker_development: false
+framework: sveltekit
+integration_asset_budget: false
+integration_css_report: false
+integration_design_tokens: false
+integration_e2e: true
+integration_effect_backend: false
+integration_mutation: false
+integration_storybook: false
+integration_strict_styles: true
+integration_tailwind_lint: false
+languages:
+- typescript
+management_tools: true
+platforms:
+- linux
+- windows
+project_name: wrap-me-in-x
+release: false
+renovate: false
+skip_typescript_sample: false
+

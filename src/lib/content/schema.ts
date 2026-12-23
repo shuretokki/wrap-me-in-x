@@ -1,0 +1,92 @@
+import { z } from "zod";
+
+const text = z.string().trim().min(1);
+const count = z.int().nonnegative();
+const url = z.url({ protocol: /^https$/ });
+const pictureSchema = z.strictObject({
+  src: z
+    .string()
+    .regex(/^\/media\/[\w.-]+\.(?:webp|png|jpe?g|avif)$/i),
+  alt: text,
+  width: z.int().positive(),
+  height: z.int().positive(),
+});
+
+export const profileSchema = z.strictObject({
+  name: text,
+  handle: text,
+  bio: text,
+  location: text,
+  url,
+  since: text,
+  following: count,
+  followers: count,
+  banner: pictureSchema,
+  avatar: pictureSchema,
+});
+
+export const projectSchema = z.strictObject({
+  name: text,
+  date: z.iso.date(),
+  text,
+  madeWith: text,
+  stars: count,
+  url,
+  link: z.strictObject({ label: text, url }).optional(),
+  picture: pictureSchema,
+});
+
+function optionalLookField<T extends z.ZodType>(schema: T) {
+  return z.preprocess(
+    (val) => (val === "" || val === null ? undefined : val),
+    schema.optional(),
+  );
+}
+
+const hex = optionalLookField(
+  z.string().regex(/^#(?:[\da-f]{3}|[\da-f]{6})$/i),
+);
+const palette = optionalLookField(
+  z.strictObject({
+    page: hex,
+    text: hex,
+    accent: hex,
+    picture: hex,
+    clouds: hex,
+  }),
+);
+
+export const lookSchema = z.strictObject({
+  bodyFont: optionalLookField(
+    z.enum([
+      "atkinson",
+      "hanken",
+      "jersey-10",
+      "bitcount",
+      "geist-pixel",
+    ]),
+  ),
+  headingFont: optionalLookField(
+    z.enum(["pixelify", "jersey-10", "geist-pixel", "atkinson"]),
+  ),
+  background: optionalLookField(z.enum(["clouds", "plain"])),
+  motion: optionalLookField(z.enum(["on", "off"])),
+  light: palette,
+  dark: palette,
+});
+
+export type Look = z.infer<typeof lookSchema>;
+export type Profile = z.infer<typeof profileSchema>;
+export type Project = z.infer<typeof projectSchema>;
+export type Picture = z.infer<typeof pictureSchema>;
+
+/** Everything a template needs to show one person's site. */
+export interface Site {
+  /** Artwork behind a template. */
+  background: "clouds" | "plain";
+  /** Whether movement waits for a visitor to start it. */
+  startsPaused: boolean;
+  profile: Profile;
+  /** Projects, newest first. */
+  projects: Array<Project>;
+}

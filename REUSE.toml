@@ -1,0 +1,108 @@
+version = 1
+
+[[annotations]]
+path = [".github/**"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = [
+  "2003-2026 Eelco Dolstra and the Nixpkgs/NixOS contributors",
+  "Tri Rianto Utomo",
+]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = [".github/CODE_OF_CONDUCT.md"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Organization for Ethical Source"
+SPDX-License-Identifier = "CC-BY-SA-4.0"
+
+[[annotations]]
+path = [".gitattributes"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = [
+  "2015-2026 Alexander Karatarakis",
+  "Tri Rianto Utomo",
+]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = [
+  "AGENTS.md",
+  "README.md",
+  ".envrc",
+  ".editorconfig",
+  ".config/prek.yaml",
+  ".config/yamllint.yaml",
+  ".config/rumdl.toml",
+  ".config/gitleaks.toml",
+  ".config/lychee.toml",
+  ".github/workflows/**",
+  "flake.nix",
+  "nix/packages.nix",
+  "nix/pkgs/specscore.nix",
+  "nix/pkgs/just-shellcheck.nix",
+  "justfile",
+  ".config/mise.toml",
+  ".config/just/pm.just",
+  "bunfig.toml",
+  "package.json",
+  "tsconfig.json",
+  "vite.config.ts",
+  "wrangler.jsonc",
+  ".semgrepignore",
+  ".config/.dependency-cruiser.cjs",
+  ".config/.dependency-cruiser-reporter.mjs",
+  ".config/.semgrep.yml",
+  ".config/commitlint.config.ts",
+  ".config/knip.json",
+  ".config/lighthouserc.json",
+  ".config/oxlint.config.ts",
+  ".config/oxlint-plugin.mjs",
+  ".config/playwright.config.ts",
+  ".config/rule-tests/**",
+  ".config/rules/**",
+  ".config/sgconfig.yml",
+  "src/**",
+  "test/**",
+  "content/**",
+  "static/**",
+
+  ".browserslistrc",
+  ".size-limit.jsonc",
+  "stylelint.config.mjs",
+  "htmlvalidate.config.mjs",
+  "htmlvalidate.build.config.mjs",
+  "tools/stylelint/**",
+  "tools/html-validate/**",
+  "tools/publish.mjs",
+  ".config/svelte-eslint.config.mjs",
+  "tsconfig.svelte.json",
+  ".config/.copier.yml",
+  "docs/.gitignore",
+  "docs/specscore.yaml",
+  "docs/spec/**",
+]
+precedence = "override"
+SPDX-FileCopyrightText = "Tri Rianto Utomo"
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = ["src/lib/ink/clouds.glsl", "static/media/banner.webp", "static/media/avatar.webp"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Gökay Aydoğan"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = [
+  "REUSE.toml",
+  ".config/typos.toml",
+  ".gitignore",
+  "flake.lock",
+  "bun.lock",
+
+  ".config/mise.lock",
+  ".mise/locks/**",
+  ".beads/**",
+]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "Tri Rianto Utomo"
+SPDX-License-Identifier = "CC0-1.0"

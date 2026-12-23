@@ -1,0 +1,72 @@
+---
+format: https://specscore.md/feature-specification
+status: Implementing
+---
+
+# Feature: Quality checks
+
+> [SpecScore.**Studio**](https://specscore.studio): | [Explore](https://specscore.studio/app/github.com/shuretokki/wrap-me-in-x/spec/features/quality-checks?op=explore) | [Edit](https://specscore.studio/app/github.com/shuretokki/wrap-me-in-x/spec/features/quality-checks?op=edit) | [Ask question](https://specscore.studio/app/github.com/shuretokki/wrap-me-in-x/spec/features/quality-checks?op=ask) | [Request change](https://specscore.studio/app/github.com/shuretokki/wrap-me-in-x/spec/features/quality-checks?op=request-change) |
+**Status:** Implementing
+**Source Ideas:** —
+
+## Summary
+
+Authors and CI check built pages, browser behavior, visual changes, transfer size, speed and dependency advisories with shared recipes.
+
+## Problem
+
+Source checks cannot measure shipped bytes or page speed. Generated markup can also differ from authored HTML.
+Functional browser tests can pass even when rendering changes. Installed dependencies can also gain advisories between updates.
+
+## Behavior
+
+Our browser job builds once for three audits. It runs phone and WebKit tests. Desktop Chromium tests run on a developer's computer, because hosted runners have no graphics card and our clouds overload them.
+Browser tests and build audits run separately from `just check`, which can run without browsers or a production build.
+
+- `just e2e` runs Playwright. Outside CI, Playwright builds before starting its preview server.
+- `just audit-html` validates every built HTML page, including `/admin/`.
+  Built pages use existing rules with a `void-style` exception for SvelteKit output.
+- `just audit-bundle` checks Brotli size for client JavaScript, CSS and home HTML separately.
+  Each group starts with a 1 MB placeholder limit.
+- `just audit-perf` measures home three times each on desktop and mobile.
+  Median accessibility and best practices scores below 0.95 fail. A median performance score below 0.70 warns.
+  Lighthouse saves reports under `reports/lighthouse/`.
+- `just audit-deps` runs `bun audit` against installed dependencies. Both `just check full` and CI's browser job run this recipe.
+- Oxlint rejects blank JSDoc blocks, default values in `@param` tags, `@throws` tags without descriptions and missing `@yields` tags for generators.
+- Renovate groups minor and patch updates and can merge them after required checks pass. Its weekly workflow needs an `APP_CLIENT_ID` variable and an `APP_PRIVATE_KEY` secret.
+- On Linux, Playwright compares light and dark screenshots for home, one project post, open settings, Media and an open picture viewer. Comparisons use CI's two mobile projects because those projects have runner baselines. Font and canvas rendering vary across systems.
+- Screenshot tests use reduced motion and wait for fonts and in-view canvases to finish rendering. Each comparison allows up to 1% differing pixels. Baseline filenames in `test/e2e/looks/` include project and platform. Playwright writes failed comparisons to `reports/playwright/`.
+- Yamllint limits YAML lines to 66 characters. Exceptions cover generated and local files, `static/admin/config.yml`, action pins, and indivisible values.
+
+### Svelte lint coverage
+
+- Oxlint checks standalone TypeScript files.
+- ESLint with `eslint-plugin-svelte` checks scripts and markup in `.svelte` files. Script blocks require `lang="ts"`, and style blocks use plain CSS.
+- Stylelint checks CSS inside Svelte style blocks.
+- html-validate skips `.svelte` source files and checks built HTML pages.
+
+## Acceptance Criteria
+
+### A check fails in CI
+
+- **WHEN** a browser check fails after a successful build.
+- **THEN** later checks still run and CI records each failure.
+- **AND** CI retains any reports for seven days.
+
+### A contributor checks a local build
+
+- **WHEN** a contributor builds and invokes any audit recipe.
+- **THEN** that recipe checks existing production files in `build/`.
+
+### A contributor accepts an intended visual change
+
+- **WHEN** a contributor reviews new images in CI's `browser-reports` artifact and confirms each intended change.
+- **THEN** that contributor commits approved GitHub runner images under `test/e2e/looks/`. `just update-looks` regenerates those baselines when run in a matching Linux environment.
+
+## Open Questions
+
+None at this time.
+
+---
+
+*This document follows <https://specscore.md/feature-specification>.*

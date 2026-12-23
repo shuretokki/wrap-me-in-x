@@ -1,0 +1,156 @@
+<script lang="ts">
+  import { flushSync } from "svelte";
+  import { writePreference } from "../../boundary/preferences";
+  import { calm, toggleMovement } from "../../lib/motion";
+  import Icon from "./Icon.svelte";
+
+  let dark = $state(false);
+
+  $effect(() => {
+    const system = matchMedia("(prefers-color-scheme: dark)");
+    const sync = () => {
+      const theme = document.documentElement.dataset["theme"];
+      dark = theme === "dark" || (theme === undefined && system.matches);
+    };
+    sync();
+    system.addEventListener("change", sync);
+    return () => system.removeEventListener("change", sync);
+  });
+
+  function flip() {
+    dark = !dark;
+    const theme = dark ? "dark" : "light";
+    document.documentElement.dataset["theme"] = theme;
+    writePreference("theme", theme);
+  }
+
+  function toggleTheme() {
+    if (typeof document.startViewTransition !== "function") {
+      flip();
+      return;
+    }
+
+    const run = document.startViewTransition(() => {
+      flip();
+      flushSync();
+    });
+    void run.ready.catch(() => {});
+    void run.finished.catch(() => {});
+  }
+</script>
+
+<button class="trigger notched" type="button" aria-label="Settings" popovertarget="profile-settings">
+  <Icon name="more" />
+</button>
+<div class="panel" class:calm={$calm} id="profile-settings" popover="auto">
+  <button type="button" onclick={toggleTheme}>
+    {#key dark}
+      <span class="label">
+        <Icon name={dark ? "sun" : "moon"} />
+        {dark ? "Light Mode" : "Dark Mode"}
+      </span>
+    {/key}
+  </button>
+  <button type="button" onclick={toggleMovement}>
+    {#key $calm}
+      <span class="label">
+        <Icon name={$calm ? "play" : "pause"} />
+        {$calm ? "Enable Motion" : "Disable Motion"}
+      </span>
+    {/key}
+  </button>
+</div>
+
+<style>
+  .trigger {
+    display: grid;
+    place-items: center;
+    inline-size: var(--touch-size);
+    block-size: var(--touch-size);
+    position: relative;
+    margin-inline-start: auto;
+    background: var(--color-page);
+  }
+
+  .panel {
+    position: fixed;
+    inset: auto;
+    inset-block-start: var(--space-name-bar);
+    inset-inline-end: max(var(--space-2), calc(50% - var(--space-profile-width) / 2 + var(--space-2)));
+    margin: 0;
+    padding: 0;
+    border: var(--line-width) solid var(--color-line);
+    background: var(--color-page);
+    color: var(--color-ink);
+    opacity: 0;
+    transform-origin: 100% 0;
+    /* stylelint-disable-next-line plugin/no-low-performance-animation-properties -- display switches once after exit per https://developer.mozilla.org/en-US/docs/Web/CSS/transition-behavior */
+    transition-property: opacity, transform, display, overlay;
+    transition-duration: var(--motion-quick);
+    transition-timing-function: var(--ease-settle);
+    transition-behavior: allow-discrete;
+  }
+
+  .panel:popover-open {
+    opacity: 1;
+    transition-duration: var(--motion-base);
+  }
+
+  .panel button {
+    display: block;
+    overflow: hidden;
+    inline-size: 100%;
+    min-block-size: var(--touch-size);
+    padding-inline: var(--space-3);
+  }
+
+  .label {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .panel:not(.calm) .label {
+    transition: opacity var(--motion-base) var(--ease-settle);
+  }
+
+  @starting-style {
+    .panel:popover-open {
+      opacity: 0;
+    }
+
+    .panel:not(.calm) .label {
+      opacity: 0.4;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .panel:not(.calm, :popover-open) {
+      transform: scale(0.9);
+    }
+
+    .panel:not(.calm) .label {
+      transition-property: opacity, transform;
+    }
+
+    .panel:not(.calm) button + button .label {
+      transition-delay: 40ms;
+    }
+
+    @starting-style {
+      .panel:popover-open:not(.calm) {
+        transform: scale(0.9);
+      }
+
+      .panel:not(.calm) .label {
+        transform: translateY(60%);
+      }
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    button:hover {
+      color: var(--color-lapis);
+    }
+  }
+</style>

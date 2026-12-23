@@ -1,0 +1,65 @@
+@import "../styles/theme.css";
+@import "../styles/density.css";
+@import "../styles/motion.css";
+@import "../styles/shape.css";
+
+:root {
+  font-family: var(--font-text);
+  color: var(--color-ink);
+  background: var(--color-page);
+  font-synthesis: none;
+  text-rendering: optimizelegibility;
+  line-height: 1.5;
+  scroll-padding-block-start: calc(var(--space-name-bar) + var(--space-10) + var(--space-6));
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body,
+:is(h1, h2, p, ul) {
+  margin: 0;
+}
+
+body {
+  font-size: var(--font-body);
+}
+
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+button {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+:is(a, button) {
+  touch-action: manipulation;
+}
+
+:focus-visible {
+  outline: var(--focus-width) solid var(--color-lapis);
+  outline-offset: calc(-1 * var(--focus-width));
+}
+
+.app-root {
+  display: contents;
+}
+
+.visually-hidden {
+  position: absolute;
+  overflow: hidden;
+  inline-size: var(--visually-hidden-size);
+  block-size: var(--visually-hidden-size);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

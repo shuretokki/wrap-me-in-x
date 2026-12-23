@@ -1,0 +1,91 @@
+# wrap-me-in-x
+
+Build a portfolio site inside an interface you pick. Files in
+`content` describe a person and their projects, and a template
+shows them. This repository holds our app and a sample person.
+
+## Table of Contents
+
+- [Run locally](#run-locally)
+- [Edit content](#edit-content)
+- [Templates](#templates)
+- [Publish](#publish)
+- [Credits](#credits)
+- [Contributing](#contributing)
+- [License](#license)
+
+## Run locally
+
+```sh
+bun install
+bun run dev
+```
+
+Run `bun run build` to generate static files in `build/`.
+Run `just check` after setting up tools from our contributor guide.
+
+## Edit content
+
+Edit `content/profile.json` for profile details. Add one JSON file per project
+in `content/projects/`. Store pictures in `static/media/` and record each
+picture’s dimensions and alternative text in its JSON file.
+Each build validates content and reports any file with invalid fields.
+
+Edit `content/look.json` or open **Look** in Sveltia CMS to set
+`bodyFont`, `headingFont`, `background`, or `motion`. Select
+`plain` for a solid background and `off` to start with motion
+paused. A visitor's saved choice and reduced motion setting take
+priority over your starting motion setting.
+
+Under `light` or `dark`, set `page`, `text`, `accent`, `picture`,
+or `clouds` using opaque hex colours such as `#fff` or `#3448d6`.
+Leave any field blank to use its default. A build fails if text or
+accent has less than 4.5:1 contrast against its page. Its error
+names `content/look.json`, its theme, both colours by role and
+their contrast ratio.
+
+Sveltia CMS is available at `/admin/`. Remote GitHub editing needs an OAuth
+application for your host.
+
+## Templates
+
+An interface lives in its own folder under `src/templates`. Our X
+interface is `src/templates/x`. A template takes one `Site` value
+from `src/lib/content/schema.ts` and shows it. Content loading,
+pixel ink, motion and preferences stay in `src/lib` and
+`src/boundary`, where every template can use them.
+
+`src/routes/+page.svelte` picks which template our site uses. Lint
+rules stop shared code from importing a template, and stop one
+template from importing another.
+
+## Publish
+
+Cloudflare Workers serves our built files. Sign in with `bunx wrangler login`.
+Set `PUBLISH_ORIGIN` to publish against another HTTPS address.
+Publish from `main` and let each publish finish before starting another.
+
+```sh
+bun run deploy
+```
+
+`bun run deploy --dry-run` builds, reads our live manifest and prints both file lists without uploading.
+`bun run deploy` stages new hashed assets before switching pages. It checks our live home page after switching.
+Run `bun run deploy:preview` to get a separate link for a branch.
+
+## Credits
+
+- GLSL Studies’ Volumetric Clouds by [Gökay Aydoğan](https://github.com/gokayfem/shader-skills), MIT.
+- [Motion](https://motion.dev/) for animation.
+- [Pixelify Sans](https://fonts.google.com/specimen/Pixelify+Sans) and
+  [Atkinson Hyperlegible Next](https://fonts.google.com/specimen/Atkinson+Hyperlegible+Next) for typography.
+- [Pixelarticons](https://pixelarticons.com/) for icons.
+
+## Contributing
+
+Open an issue to ask a question. PRs accepted.
+Follow our [contributor guide](.github/CONTRIBUTING.md) to propose a change.
+
+## License
+
+Apache-2.0 © Tri Rianto Utomo

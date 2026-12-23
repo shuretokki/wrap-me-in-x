@@ -1,0 +1,94 @@
+backend:
+  name: github
+  repo: shuretokki/wrap-me-in-x
+  branch: main
+media_folder: static/media
+public_folder: /media
+
+collections:
+  - name: profile
+    label: Profile
+    format: json
+    files:
+      - name: profile
+        label: Profile
+        file: content/profile.json
+        fields:
+          - {name: name, label: Name, widget: string}
+          - {name: handle, label: Handle, widget: string}
+          - {name: bio, label: Bio, widget: text}
+          - {name: location, label: Location, widget: string}
+          - {name: url, label: GitHub URL, widget: string, pattern: ['^https://', 'Start with https://']}
+          - {name: since, label: GitHub join date text, widget: string}
+          - {name: following, label: Following, widget: number, value_type: int, min: 0}
+          - {name: followers, label: Followers, widget: number, value_type: int, min: 0}
+          - name: banner
+            label: Banner
+            widget: object
+            fields: &picture
+              - {name: src, label: Image, widget: image, choose_url: false}
+              - {name: alt, label: Alternative text, widget: string}
+              - {name: width, label: Width, widget: number, value_type: int, min: 1}
+              - {name: height, label: Height, widget: number, value_type: int, min: 1}
+          - {name: avatar, label: Avatar, widget: object, fields: *picture}
+      - name: look
+        label: Look
+        file: content/look.json
+        fields:
+          - name: bodyFont
+            label: Body font
+            widget: select
+            required: false
+            options: [atkinson, hanken, jersey-10, bitcount, geist-pixel]
+          - name: headingFont
+            label: Heading font
+            widget: select
+            required: false
+            options: [pixelify, jersey-10, geist-pixel, atkinson]
+          - name: background
+            label: Background
+            widget: select
+            required: false
+            options: [clouds, plain]
+          - name: motion
+            label: Starting motion
+            widget: select
+            required: false
+            options: ["on", "off"]
+          - name: light
+            label: Light colours
+            widget: object
+            required: false
+            fields: &palette
+              - name: page
+                label: Page
+                widget: string
+                required: false
+                pattern: &hex ['^(?:#(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6}))?$', 'Use a hex colour such as #fff or #3448d6.']
+              - {name: text, label: Text, widget: string, required: false, pattern: *hex}
+              - {name: accent, label: Accent, widget: string, required: false, pattern: *hex}
+              - {name: picture, label: Picture, widget: string, required: false, pattern: *hex}
+              - {name: clouds, label: Clouds, widget: string, required: false, pattern: *hex}
+          - {name: dark, label: Dark colours, widget: object, required: false, fields: *palette}
+  - name: projects
+    label: Projects
+    folder: content/projects
+    create: true
+    format: json
+    extension: json
+    identifier_field: name
+    fields:
+      - {name: name, label: Name, widget: string}
+      - {name: date, label: Date, widget: datetime, format: YYYY-MM-DD, time_format: false}
+      - {name: text, label: Description, widget: text}
+      - {name: madeWith, label: Made with, widget: string}
+      - {name: stars, label: Stars, widget: number, value_type: int, min: 0}
+      - {name: url, label: GitHub URL, widget: string, pattern: ['^https://', 'Start with https://']}
+      - name: link
+        label: Project link
+        widget: object
+        required: false
+        fields:
+          - {name: label, label: Label, widget: string}
+          - {name: url, label: URL, widget: string, pattern: ['^https://', 'Start with https://']}
+      - {name: picture, label: Picture, widget: object, fields: *picture}

@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "include": ["src", "test", "tools/look", ".config", "*"],
+  "contentMappers": [
+    {
+      "package": "@sveltejs/ts-content-mapper",
+      "extensions": [".svelte"]
+    }
+  ]
+}

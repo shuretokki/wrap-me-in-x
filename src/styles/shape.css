@@ -1,0 +1,84 @@
+.notched {
+  clip-path: var(--notch);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.notched:focus-visible,
+.notched > :focus-visible {
+  outline-color: transparent;
+}
+
+.notched:is(:focus-visible, :has(> :focus-visible))::before,
+.notched:is(:focus-visible, :has(> :focus-visible))::after {
+  --in-b: calc(var(--ring-width) + var(--space-1));
+  --in-c: calc(var(--ring-width) + var(--space-2));
+
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: var(--ring-color);
+  clip-path: polygon(
+    evenodd,
+    0 var(--space-2),
+    var(--space-1) var(--space-2),
+    var(--space-1) var(--space-1),
+    var(--space-2) var(--space-1),
+    var(--space-2) 0,
+    calc(100% - var(--space-2)) 0,
+    calc(100% - var(--space-2)) var(--space-1),
+    calc(100% - var(--space-1)) var(--space-1),
+    calc(100% - var(--space-1)) var(--space-2),
+    100% var(--space-2),
+    100% calc(100% - var(--space-2)),
+    calc(100% - var(--space-1)) calc(100% - var(--space-2)),
+    calc(100% - var(--space-1)) calc(100% - var(--space-1)),
+    calc(100% - var(--space-2)) calc(100% - var(--space-1)),
+    calc(100% - var(--space-2)) 100%,
+    var(--space-2) 100%,
+    var(--space-2) calc(100% - var(--space-1)),
+    var(--space-1) calc(100% - var(--space-1)),
+    var(--space-1) calc(100% - var(--space-2)),
+    0 calc(100% - var(--space-2)),
+    0 var(--space-2),
+    var(--ring-width) var(--in-c),
+    var(--in-b) var(--in-c),
+    var(--in-b) var(--in-b),
+    var(--in-c) var(--in-b),
+    var(--in-c) var(--ring-width),
+    calc(100% - var(--in-c)) var(--ring-width),
+    calc(100% - var(--in-c)) var(--in-b),
+    calc(100% - var(--in-b)) var(--in-b),
+    calc(100% - var(--in-b)) var(--in-c),
+    calc(100% - var(--ring-width)) var(--in-c),
+    calc(100% - var(--ring-width)) calc(100% - var(--in-c)),
+    calc(100% - var(--in-b)) calc(100% - var(--in-c)),
+    calc(100% - var(--in-b)) calc(100% - var(--in-b)),
+    calc(100% - var(--in-c)) calc(100% - var(--in-b)),
+    calc(100% - var(--in-c)) calc(100% - var(--ring-width)),
+    var(--in-c) calc(100% - var(--ring-width)),
+    var(--in-c) calc(100% - var(--in-b)),
+    var(--in-b) calc(100% - var(--in-b)),
+    var(--in-b) calc(100% - var(--in-c)),
+    var(--ring-width) calc(100% - var(--in-c)),
+    var(--ring-width) var(--in-c)
+  );
+  content: "";
+  pointer-events: none;
+}
+
+.notched:is(:focus-visible, :has(> :focus-visible))::before {
+  --ring-width: calc(var(--focus-width) + var(--line-width));
+  --ring-color: var(--color-page);
+}
+
+.notched:is(:focus-visible, :has(> :focus-visible))::after {
+  --ring-width: var(--focus-width);
+  --ring-color: var(--color-lapis);
+}
+
+@media (forced-colors: active) {
+  .notched:is(:focus-visible, :has(> :focus-visible))::before,
+  .notched:is(:focus-visible, :has(> :focus-visible))::after {
+    content: none;
+  }
+}

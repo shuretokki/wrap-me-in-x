@@ -1,0 +1,22 @@
+{
+  "name": "Robin Example",
+  "handle": "robin",
+  "bio": "Makes small, careful things for screens. This is a sample site.",
+  "location": "Somewhere sunny",
+  "url": "https://example.com/robin",
+  "since": "Here since January 2026",
+  "following": 12,
+  "followers": 34,
+  "banner": {
+    "src": "/media/banner.webp",
+    "alt": "Aurora over a dark mountain range",
+    "width": 1500,
+    "height": 500
+  },
+  "avatar": {
+    "src": "/media/avatar.webp",
+    "alt": "Pink cherry blossom",
+    "width": 400,
+    "height": 400
+  }
+}

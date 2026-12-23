@@ -1,0 +1,26 @@
+{
+  "$schema": "https://unpkg.com/knip@6.52.0/schema.json",
+  "entry": [
+    "test/**/*.{test,spec}.{ts,tsx,mts,cts}",
+    ".config/oxlint.config.ts",
+    ".config/oxlint-plugin.mjs",
+    "htmlvalidate.config.mjs",
+    "htmlvalidate.build.config.mjs",
+    "stylelint.config.mjs",
+    ".config/svelte-eslint.config.mjs"
+  ],
+  "project": ["{src,test,tools}/**/*.{svelte,ts,tsx,mts,cts}", ".config/oxlint*"],
+  "commitlint": { "config": [".config/commitlint.config.ts"] },
+  "playwright": { "config": [".config/playwright.config.ts"] },
+  "ignoreDependencies": [
+    "@fontsource.+",
+    "@ast-grep/cli",
+    "@babel/core",
+    "@commitlint/cli",
+    "dependency-cruiser",
+    "eslint",
+    "svelte-check",
+    "@sveltejs/ts-content-mapper",
+    "oxfmt"
+  ]
+}

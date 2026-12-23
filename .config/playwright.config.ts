@@ -1,0 +1,54 @@
+import { defineConfig, devices } from "@playwright/test";
+
+const host = "127.0.0.1";
+const baseURL = `http://${host}:4173`;
+
+const launchOptions = { args: ["--enable-gpu"] };
+const MAX_DIFF_PIXEL_RATIO = 0.01;
+
+export default defineConfig({
+  testDir: "../test/e2e",
+  outputDir: "../reports/playwright",
+  snapshotPathTemplate:
+    "{testDir}/looks/{arg}-{projectName}-{platform}{ext}",
+  expect: {
+    toHaveScreenshot: { maxDiffPixelRatio: MAX_DIFF_PIXEL_RATIO },
+  },
+  timeout: 60_000,
+  workers: 1,
+  use: { baseURL },
+  webServer: {
+    command: `bun run build && bun run preview --host ${host} --port 4173 --strictPort`,
+    cwd: "..",
+    url: baseURL,
+  },
+  projects: [
+    {
+      name: "desktop",
+      use: {
+        ...devices["Desktop Chrome"],
+        launchOptions,
+      },
+    },
+    {
+      name: "narrow-touch",
+      use: {
+        ...devices["Pixel 7"],
+        viewport: { width: 320, height: 720 },
+        launchOptions,
+      },
+    },
+    {
+      name: "mobile-landscape",
+      use: devices["iPhone 13 landscape"],
+    },
+    {
+      name: "firefox",
+      testIgnore: "looks.spec.ts",
+      use: {
+        ...devices["Desktop Firefox"],
+        viewport: { width: 412, height: 800 },
+      },
+    },
+  ],
+});

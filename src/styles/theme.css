@@ -1,0 +1,31 @@
+:root {
+  --color-page: light-dark(#fff, #171b31);
+  --color-raised: light-dark(#f5f5f7, #1f2440);
+  --color-ink: light-dark(#17181f, #e8ebf8);
+  --color-soft: light-dark(#5f626e, #a3abca);
+  --color-line: light-dark(#e3e4e9, #353c60);
+  --color-lapis: light-dark(#3448d6, #97a5ff);
+  --color-on-lapis: light-dark(#fff, #171b31);
+  --color-print-ink: light-dark(#2938b8, #b3c2ff);
+  --color-picture-base: light-dark(#2938b8, #171b31);
+  --color-cloud-ink: light-dark(#dfe0e6, #2a304f);
+  --shadow-paper: calc(-1 * var(--line-width)) var(--line-width) 0 var(--color-page);
+  --font-pixel: "Pixelify Sans Variable", system-ui, sans-serif;
+  --font-text: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
+  --font-body: 1.0625rem;
+  --font-action: 1.1875rem;
+  --font-name-bar: 1.25rem;
+  --font-profile: clamp(1.75rem, 6vw, 2rem);
+  --font-post-title: clamp(1.125rem, 6.5cqi, 2.5rem);
+  --font-view-title: clamp(1.5rem, 8.8vi, 4.5rem);
+
+  color-scheme: light dark;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
