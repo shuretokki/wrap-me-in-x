@@ -1,0 +1,22 @@
+.component-frame {
+  inline-size: min(100%, var(--space-profile-width));
+  margin-inline: auto;
+}
+
+.component-picture {
+  aspect-ratio: 3 / 2;
+}
+
+.component-page {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.component-page button {
+  position: relative;
+  inline-size: fit-content;
+  min-block-size: var(--touch-size);
+  padding-inline: var(--space-4);
+  background: var(--color-lapis);
+  color: var(--color-on-lapis);
+}

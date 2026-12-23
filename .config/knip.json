@@ -9,7 +9,12 @@
     "stylelint.config.mjs",
     ".config/svelte-eslint.config.mjs"
   ],
-  "project": ["{src,test,tools}/**/*.{svelte,ts,tsx,mts,cts}", ".config/oxlint*"],
+  "project": [
+    "{src,test,tools}/**/*.{svelte,ts,tsx,mts,cts}",
+    ".config/oxlint*",
+    "!src/**/*.stories.svelte"
+  ],
+  "storybook": { "config": [".storybook/main.ts"] },
   "commitlint": { "config": [".config/commitlint.config.ts"] },
   "playwright": { "config": [".config/playwright.config.ts"] },
   "ignoreDependencies": [

@@ -7,6 +7,7 @@ shows them. This repository holds our app and a sample person.
 ## Table of Contents
 
 - [Run locally](#run-locally)
+- [Component page](#component-page)
 - [Command line](#command-line)
 - [Edit content](#edit-content)
 - [Templates](#templates)
@@ -24,6 +25,14 @@ bun run dev
 
 Run `bun run build` to generate static files in `build/`.
 Run `just check` after setting up tools from our contributor guide.
+
+## Component page
+
+Run `bun run storybook` and open <http://localhost:6006>.
+Pick a component, motion example, or token group from
+Storybook’s sidebar. Use Theme and Motion in its toolbar.
+
+Run `bun run build-storybook` to build `storybook-static/`.
 
 ## Command line
 

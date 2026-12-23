@@ -54,6 +54,7 @@ module.exports = {
     },
   ],
   options: {
+    exclude: { path: String.raw`\.stories\.svelte$` },
     doNotFollow: { path: "(?:^|/)node_modules/" },
     tsConfig: { fileName: "tsconfig.json" },
     tsPreCompilationDeps: true,
