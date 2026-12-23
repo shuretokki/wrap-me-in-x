@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
+  import NameBar from "./NameBar.svelte";
   import InkPicture from "../../lib/components/InkPicture.svelte";
   import Ending from "./Ending.svelte";
   import Post from "./Post.svelte";
@@ -11,6 +12,8 @@
 
   let { site }: { site: Site } = $props();
   let media = $state(false);
+  let covered = $state(true);
+  const count = $derived(`${site.projects.length} ${media ? "picture" : "project"}${site.projects.length === 1 ? "" : "s"}`);
   let viewed = $state<number>();
   let tabs: ReturnType<typeof Tabs>;
   let viewer: ReturnType<typeof Viewer>;
@@ -42,11 +45,19 @@
   <canvas class="clouds" aria-hidden="true" {@attach attachClouds}></canvas>
 {/if}
 <main class="timeline">
+  {#if site.topBar === "name"}
+    <NameBar name={site.profile.name} avatar={site.profile.avatar.src} {count} {covered} />
+  {/if}
   <ProfileHeader
     profile={site.profile}
-    count={`${site.projects.length} ${media ? "picture" : "project"}${site.projects.length === 1 ? "" : "s"}`}
+    onleave={(gone) => {
+      covered = !gone;
+    }}
   />
   <Tabs
+    topBar={site.topBar}
+    avatar={site.profile.avatar.src}
+    {count}
     bind:this={tabs}
     {media}
     onselect={(view) => {
@@ -74,11 +85,12 @@
   bind:this={viewer}
   bind:idx={viewed}
   length={site.projects.length}
+  name={(idx) => site.projects[idx]?.name ?? ""}
   thumbnail={(idx) => posts[idx]?.pictureButton()}
   title={(idx) => posts[idx]?.title()}
   ceiling={() => tabs.bottom()}
 >
-  {#snippet picture(idx, zoom, onready)}
+  {#snippet picture(idx, onready)}
     {const project = $derived(site.projects[idx])}
     {#if project !== undefined}
       {#key project.url}
@@ -86,7 +98,6 @@
           picture={project.picture}
           toggle={`Show ${project.name} in full colour`}
           eager
-          {zoom}
           {onready}
         />
       {/key}
@@ -96,7 +107,6 @@
     {const project = $derived(site.projects[idx])}
     {#if project !== undefined}
       <div class="details">
-        <h2 id="viewer-title">{project.name}</h2>
         <p>{project.text}</p>
         <ul>
           <li><a href={project.url} rel="external">See it on GitHub</a></li>
@@ -150,12 +160,6 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--space-1);
     padding: var(--space-1);
-  }
-
-  .details h2 {
-    font: 600 var(--font-view-title)/1.4 var(--font-pixel);
-    font-variant-ligatures: none;
-    overflow-wrap: anywhere;
   }
 
   .details p {

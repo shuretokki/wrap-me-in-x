@@ -6,6 +6,7 @@ ignore: |
   node_modules/
   .stryker-tmp/
   dist/
+  storybook-static/
   coverage/
   reports/
   playwright-report/

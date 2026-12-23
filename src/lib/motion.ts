@@ -7,7 +7,7 @@ import {
 
 const preference = writable(true);
 export const calm = readonly(preference);
-const active = new Set<ReturnType<typeof play>>();
+const active = new Set<{ complete: () => void }>();
 let choice: boolean | undefined;
 
 function setPaused(paused: boolean) {
@@ -105,39 +105,58 @@ export function animate(
   };
 }
 
+export interface Move {
+  element: HTMLElement;
+  /** Keyframes. A single one starts from wherever its element is. */
+  frames: Array<Keyframe>;
+}
+
 /**
- * Drive a number from one value to another, frame by frame.
+ * Move several elements together on a graphics chip.
  *
- * While movement is paused, `update` receives only a last value, at once.
+ * Use only `transform` and `opacity`, which need no work on each frame.
  *
- * @param range - First and last values.
- * @param pace - Motion token that sets its length.
- * @param update - Function that draws each value.
- * @returns Promise for a finished animation, and `stop` to leave it at its latest value.
+ * @param moves - Elements with their keyframes.
+ * @param pace - Motion token that sets their length.
+ * @returns `finished` once all end, `hold` to stop each element where it is, and `clear` to return all to their own styles.
  */
-export function animateValue(
-  range: [number, number],
-  pace: Pace,
-  update: (value: number) => void,
-) {
-  const [from, to] = range;
-  if (get(calm)) {
-    update(to);
-    return { finished: Promise.resolve(), stop: () => {} };
-  }
-  update(from);
-  const run = play(from, to, {
-    ...readTiming(pace, "travel"),
-    onUpdate: update,
-  });
-  track(run);
-  return {
-    finished: run.then(() => {
-      update(to);
+export function playTogether(moves: Array<Move>, pace: Pace) {
+  const { duration, ease } = readTiming(pace, "travel");
+  const runs = moves.map(({ element, frames }) =>
+    element.animate(frames, {
+      duration: duration * 1000,
+      easing: `cubic-bezier(${ease.join(", ")})`,
+      fill: "both",
     }),
-    stop: () => {
-      active.delete(run);
-      run.stop();
+  );
+  const all = {
+    complete: () => {
+      for (const run of runs) {
+        run.finish();
+      }
+    },
+  };
+  active.add(all);
+  const stop = () => {
+    active.delete(all);
+    for (const run of runs) {
+      run.cancel();
+    }
+  };
+  return {
+    finished: Promise.allSettled(runs.map((run) => run.finished)),
+    hold: () => {
+      for (const run of runs) {
+        run.commitStyles();
+      }
+      stop();
+    },
+    clear: () => {
+      stop();
+      for (const { element } of moves) {
+        element.style.transform = "";
+        element.style.opacity = "";
+      }
     },
   };
 }

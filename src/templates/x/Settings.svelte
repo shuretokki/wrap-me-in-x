@@ -63,20 +63,18 @@
 
 <style>
   .trigger {
+    position: relative;
+    background: var(--color-page);
     display: grid;
     place-items: center;
     inline-size: var(--touch-size);
     block-size: var(--touch-size);
-    position: relative;
-    margin-inline-start: auto;
-    background: var(--color-page);
   }
 
   .panel {
-    position: fixed;
     inset: auto;
-    inset-block-start: var(--space-name-bar);
-    inset-inline-end: max(var(--space-2), calc(50% - var(--space-profile-width) / 2 + var(--space-2)));
+    position-area: block-end span-inline-start;
+    position-try-fallbacks: flip-block;
     margin: 0;
     padding: 0;
     border: var(--line-width) solid var(--color-line);

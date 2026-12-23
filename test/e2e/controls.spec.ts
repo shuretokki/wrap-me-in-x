@@ -5,16 +5,17 @@ test("shows a way back to our top once a profile picture leaves", async ({
 }) => {
   await page.goto("/");
   const back = page.getByRole("button", { name: "Back to top" });
-  await expect(back).toBeHidden();
+  await expect(page.locator("main [inert]")).toHaveCount(1);
   await page
     .getByRole("button", { name: "Open bookbinder" })
     .scrollIntoViewIfNeeded();
-  await expect(back).toBeVisible();
+  await expect(page.locator("main [inert]")).toHaveCount(0);
+  await expect(back).toBeInViewport();
   await back.click();
   await expect
     .poll(() => page.evaluate(() => window.scrollY))
     .toBe(0);
-  await expect(back).toBeHidden();
+  await expect(page.locator("main [inert]")).toHaveCount(1);
 });
 
 test("shows a way back after a jump past a tall banner", async ({
@@ -26,11 +27,12 @@ test("shows a way back after a jump past a tall banner", async ({
   await expect(
     page.locator("main canvas[data-printed]").first(),
   ).toBeAttached({ timeout: 20_000 });
-  await expect(back).toBeHidden();
+  await expect(page.locator("main [inert]")).toHaveCount(1);
   await page.evaluate(() => {
     window.scrollTo(0, document.body.scrollHeight);
   });
-  await expect(back).toBeVisible();
+  await expect(page.locator("main [inert]")).toHaveCount(0);
+  await expect(back).toBeInViewport();
 });
 
 test("draws a stepped focus ring on notched controls", async ({
@@ -69,19 +71,6 @@ test("ends both tabs with a way to get in touch", async ({
     await hello.scrollIntoViewIfNeeded();
     await expect(hello).toBeInViewport();
   }
-});
-
-test("leaves no gap between our sticky bars", async ({
-  page,
-}) => {
-  await page.goto("/");
-  await page
-    .getByRole("button", { name: "Open bookbinder" })
-    .scrollIntoViewIfNeeded();
-  const bar = await page.locator("header").first().boundingBox();
-  const tabs = await page.getByRole("tablist").boundingBox();
-  const bottom = (bar?.y ?? 0) + (bar?.height ?? 0);
-  expect(tabs?.y).toBeLessThanOrEqual(bottom - 1);
 });
 
 test("marks each selected tab after a visitor disables motion", async ({

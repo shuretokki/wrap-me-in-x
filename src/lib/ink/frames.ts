@@ -9,29 +9,20 @@ const SEEN_MARGIN_SHARE = 0.25;
 const SHOWN_SHARE = 0.3;
 const STEADY_RUN_MS = 10_000;
 
-const loops = new Map<
-  HTMLCanvasElement,
-  { wake: () => void; draw: () => void }
->();
-let solo: HTMLCanvasElement | undefined;
+const loops = new Map<HTMLCanvasElement, { wake: () => void }>();
+let allows = (_: HTMLCanvasElement) => true;
 
 /**
- * Keep every other canvas still while one canvas covers them.
+ * Choose which canvases may move. All others hold their picture.
  *
- * Without a canvas, all others draw at once and continue.
- *
- * @param element - Canvas that keeps moving. Leave it out to end this.
+ * @param test - Decides for each canvas. Leave it out to let all move.
  */
-export function soloCanvas(element?: HTMLCanvasElement) {
-  if (solo === element) {
-    return;
-  }
-  solo = element;
-  if (element === undefined) {
-    for (const loop of loops.values()) {
-      loop.draw();
-      loop.wake();
-    }
+export function limitCanvases(
+  test: (element: HTMLCanvasElement) => boolean = () => true,
+) {
+  allows = test;
+  for (const loop of loops.values()) {
+    loop.wake();
   }
 }
 
@@ -82,9 +73,7 @@ export function scheduleCanvasFrames(
   let resumed = 0;
   let retry: ReturnType<typeof setTimeout> | undefined;
   const still = () =>
-    !seen ||
-    document.hidden ||
-    (solo !== undefined && solo !== element);
+    !seen || document.hidden || !allows(element);
   const wake = () => {
     if (still() || raf !== 0) {
       return;
@@ -170,10 +159,13 @@ export function scheduleCanvasFrames(
     { threshold: SHOWN_SHARE },
   );
   const size = new ResizeObserver(wake);
-  loops.set(element, { wake, draw });
+  loops.set(element, { wake });
   near.observe(element);
   view.observe(element);
   size.observe(element);
+  if (element.parentElement !== null) {
+    size.observe(element.parentElement);
+  }
   document.addEventListener("visibilitychange", sync);
   const off = calm.subscribe((val) => {
     paused = val;
@@ -192,9 +184,6 @@ export function scheduleCanvasFrames(
       clearTimeout(retry);
       cancelAnimationFrame(raf);
       release();
-      if (solo === element) {
-        soloCanvas();
-      }
     },
   };
 }

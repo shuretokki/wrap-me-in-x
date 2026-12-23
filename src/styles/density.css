@@ -7,9 +7,9 @@
   --space-6: 24px;
   --space-10: 40px;
   --space-line-offset: calc(var(--space-1) / -2);
-  --space-name-bar: calc(var(--space-10) + var(--space-4));
   --space-avatar-rise: calc(-1 * (var(--space-6) + var(--space-10) + var(--space-1)));
   --space-avatar-rise-small: calc(-1 * (var(--space-10) + var(--space-2)));
+  --space-name-bar: calc(var(--space-10) + var(--space-4));
   --line-width: 2px;
   --visually-hidden-size: 1px;
   --icon-size: 20px;
@@ -17,7 +17,6 @@
   --open-button-size: 36px;
   --tab-height: 52px;
   --indicator-width: 72px;
-  --bars-height: calc(var(--space-name-bar) + var(--tab-height));
   --space-profile-width: calc(15 * var(--space-10));
   --avatar-size: 136px;
   --avatar-size-small: 100px;

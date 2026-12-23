@@ -14,7 +14,9 @@
     "asset-budget": "size-limit --config .size-limit.jsonc",
     "lighthouse": "lhci",
     "report:css": "wallace",
-    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.svelte.json"
+    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.svelte.json",
+    "storybook": "storybook dev -p 6006",
+    "build-storybook": "storybook build"
   },
   "dependencies": {
     "@clack/prompts": "1.9.0",
@@ -42,12 +44,16 @@
     "@lhci/cli": "0.18.0",
     "@playwright/test": "1.65.2",
     "@size-limit/file": "14.3.0",
+    "@storybook/addon-a11y": "11.1.0",
+    "@storybook/addon-docs": "11.1.0",
+    "@storybook/sveltekit": "11.1.0",
     "@sveltejs/adapter-static": "4.0.2",
     "@sveltejs/ts-content-mapper": "0.2.1",
     "@sveltejs/vite-plugin-svelte": "7.3.3",
     "@types/bun": "1.3.14",
     "dependency-cruiser": "18.9.0",
     "eslint": "10.17.0",
+    "eslint-plugin-storybook": "11.1.0",
     "eslint-plugin-svelte": "3.24.1",
     "fast-check": "4.11.0",
     "html-validate": "11.28.0",
@@ -57,6 +63,8 @@
     "pixelarticons": "2.4.2",
     "postcss-html": "2.0.1",
     "size-limit": "14.3.0",
+    "storybook": "11.1.0",
+    "storybook-addon-pseudo-states": "11.1.0",
     "stylelint": "18.2.0",
     "stylelint-config-standard": "41.1.0",
     "stylelint-high-performance-animation": "2.1.0",
@@ -76,6 +84,11 @@
     "domutils": "4.1.2",
     "minimatch": "11.0.10",
     "qs": "6.16.1"
+  },
+  "eslintConfig": {
+    "extends": [
+      "plugin:storybook/recommended"
+    ]
   },
   "packageManager": "bun@1.3.13"
 }

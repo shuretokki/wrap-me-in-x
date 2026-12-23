@@ -1,4 +1,11 @@
 import { expect, test } from "@playwright/test";
+import type { Locator } from "@playwright/test";
+
+function countMoves(view: Locator) {
+  return view.evaluate(
+    (el) => el.getAnimations({ subtree: true }).length,
+  );
+}
 
 test("opens a picture from Media and returns to it", async ({
   page,
@@ -14,7 +21,7 @@ test("opens a picture from Media and returns to it", async ({
   await trigger.click();
   const view = page.getByRole("dialog", { name: "air-watch" });
   await expect(view).toHaveCSS("opacity", "1");
-  await expect(view).toHaveCSS("clip-path", "none");
+  await expect.poll(() => countMoves(view)).toBe(0);
   await page.keyboard.press("Escape");
   await expect(view).toBeHidden();
   await expect(trigger).toBeFocused();
@@ -35,7 +42,7 @@ test("lands a title on its thumbnail without a jump", async ({
     .getByRole("button", { name: "Open air-watch" })
     .click();
   const view = page.getByRole("dialog", { name: "air-watch" });
-  await expect(view).toHaveCSS("clip-path", "none");
+  await expect.poll(() => countMoves(view)).toBe(0);
   await page.waitForTimeout(700);
   await page.evaluate(() => {
     const dialog = document.querySelector("dialog");
@@ -77,50 +84,79 @@ test("keeps a half covered picture below our tabs", async ({
     name: "Open lily-pond",
   });
   await trigger.evaluate((el) => {
-    const tabs = document.querySelector("[role=tablist]");
     const { top, height } = el.getBoundingClientRect();
-    const bars = tabs?.getBoundingClientRect().height ?? 0;
-    const bar = document.querySelector("header")?.offsetHeight;
-    window.scrollBy(0, top - bars - (bar ?? 0) + height / 3);
+    window.scrollBy(0, top + height / 3);
     el.focus({ preventScroll: true });
     const dialog = document.querySelector("dialog");
-    const show = dialog?.showModal.bind(dialog);
     const close = dialog?.close.bind(dialog);
-    const cut = () =>
-      Math.min(
-        ...Array.from(
-          dialog?.style.clipPath.matchAll(
-            /(?:px|\)) ([\d.]+)px/g,
-          ) ?? [],
-          ([, y]) => Number(y),
-        ),
-      );
     if (dialog === null) {
       return;
     }
-    dialog.showModal = () => {
-      show?.();
-      queueMicrotask(() => {
-        dialog.dataset["first"] = String(cut());
-      });
-    };
     dialog.close = () => {
-      dialog.dataset["last"] = String(cut());
+      const tops = Array.from(
+        dialog.querySelectorAll(".window"),
+        (box) => box.getBoundingClientRect().top,
+      );
+      dialog.dataset["last"] = String(Math.max(...tops));
       close?.();
     };
   });
   await page.keyboard.press("Enter");
   const dialog = page.locator("dialog");
-  await expect(dialog).toHaveCSS("clip-path", "none");
+  await expect(dialog).toHaveCSS("opacity", "1");
+  await page.waitForTimeout(700);
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
-  const tabs = await page.getByRole("tablist").boundingBox();
-  const bottom = (tabs?.y ?? 0) + (tabs?.height ?? 0);
-  for (const name of ["first", "last"]) {
-    const cut = await dialog.evaluate(
-      (el, key) => Number(el.dataset[key]),
-      name,
+  const bottom = await page
+    .getByRole("tablist")
+    .evaluate(
+      (el) =>
+        el.parentElement?.getBoundingClientRect().bottom ?? 0,
     );
-    expect(Math.abs(cut - bottom)).toBeLessThan(1);
-  }
+  const last = await dialog.evaluate((el) =>
+    Number(el.dataset["last"]),
+  );
+  expect(Math.abs(last - bottom)).toBeLessThan(1);
+});
+
+test("moves only finished layers while a picture opens", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const play = Element.prototype.animate;
+    Element.prototype.animate = function (frames, timing) {
+      const names = Object.values(frames ?? {}).flatMap((frame) =>
+        Object.keys(frame ?? {}),
+      );
+      const { dataset } = document.documentElement;
+      dataset["moved"] =
+        `${dataset["moved"] ?? ""} ${names.join(" ")}`;
+      return play.call(this, frames, timing);
+    };
+  });
+  await page.goto("/");
+  await expect(
+    page.locator("main canvas[data-printed]").first(),
+  ).toBeAttached({ timeout: 20_000 });
+  await page
+    .getByRole("button", { name: "Open lily-pond" })
+    .click();
+  const html = page.locator("html");
+  await expect(html).toHaveAttribute(
+    "data-moved",
+    /(?:transform.*){4}/,
+  );
+  const held = await page
+    .locator("dialog canvas")
+    .evaluate(async (el: HTMLCanvasElement) => {
+      const first = el.toDataURL();
+      await new Promise(requestAnimationFrame);
+      await new Promise(requestAnimationFrame);
+      return first === el.toDataURL();
+    });
+  expect(held).toBe(true);
+  await expect(html).toHaveAttribute(
+    "data-moved",
+    /^(?: (?:transform|opacity|offset))+$/,
+  );
 });

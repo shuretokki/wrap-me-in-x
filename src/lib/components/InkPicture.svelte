@@ -1,15 +1,12 @@
 <script lang="ts">
   import type { Picture } from "../content/schema";
-  import type { Readable } from "svelte/store";
   import { inkPicture } from "../ink/ink";
-  import type { Zoom } from "../ink/zoom";
 
   interface Props {
     picture: Picture;
     eager?: boolean;
     toggle?: string;
     decorative?: boolean;
-    zoom?: Readable<Zoom | undefined>;
     onready?: () => void;
   }
 
@@ -18,7 +15,6 @@
     eager = false,
     toggle,
     decorative = false,
-    zoom,
     onready,
   }: Props = $props();
   let printable = $state(true);
@@ -31,7 +27,6 @@
         onready?.();
       },
       onPrint: onready,
-      zoom,
     }),
   );
   let colour = $state(false);
@@ -116,7 +111,8 @@
 
   canvas {
     position: absolute;
-    inset: 0;
+    inset: 0 auto auto 0;
+    image-rendering: pixelated;
     pointer-events: none;
     color: var(--color-print-ink);
     background-color: var(--color-page);

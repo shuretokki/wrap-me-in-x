@@ -1,84 +1,84 @@
 <script lang="ts">
   import { flushSync } from "svelte";
   import type { Snippet } from "svelte";
-  import { writable } from "svelte/store";
-  import type { Readable } from "svelte/store";
-  import { matchTitles, placeCaption } from "../../lib/ink/caption";
-  import type { Caption } from "../../lib/ink/caption";
-  import { notchedWindow, windowGaps } from "../../lib/ink/zoom";
-  import type { Zoom } from "../../lib/ink/zoom";
-  import { animateValue, calm } from "../../lib/motion";
+  import { matchTitle } from "../../lib/ink/caption";
+  import { limitCanvases } from "../../lib/ink/frames";
+  import { windowShift } from "../../lib/ink/zoom";
+  import { calm, playTogether } from "../../lib/motion";
+  import type { Move } from "../../lib/motion";
   import Icon from "./Icon.svelte";
 
   interface Props {
     idx: number | undefined;
     length: number;
+    name: (idx: number) => string;
     thumbnail: (idx: number) => HTMLElement | undefined;
     title: (idx: number) => HTMLElement | undefined;
     ceiling: () => number;
-    picture: Snippet<[number, Readable<Zoom | undefined>, () => void]>;
+    picture: Snippet<[number, () => void]>;
     details: Snippet<[number]>;
   }
 
-  const HIDDEN_CAPTION_SCALE = 0.6;
   const FIRST_FRAME_LIMIT_MS = 250;
   const SCROLL_KEYS = new Set(["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End"]);
   const FADE_LIMIT_MS = 300;
-  let { idx = $bindable(), length, thumbnail, title, ceiling, picture, details }: Props = $props();
+  const SHOW_SHARE = 0.12;
+  const WORDS_SHARE = 0.7;
+  let { idx = $bindable(), length, name, thumbnail, title, ceiling, picture, details }: Props = $props();
   let dialog: HTMLDialogElement;
-  let controls: HTMLDivElement;
+  let outer: HTMLDivElement;
+  let middle: HTMLDivElement;
+  let inner: HTMLDivElement;
+  let heading: HTMLHeadingElement;
+  let about: HTMLDivElement;
   let closeButton: HTMLButtonElement;
-  let text: HTMLDivElement;
-  let steps: HTMLDivElement;
   let phase = $state<"waiting" | "open" | "closing">("waiting");
   let opened: number | undefined;
-  let notch = 0; // px
-  let edge = 0; // px
-  let caption: Caption | undefined;
   let ready = () => {};
-  let growth: ReturnType<typeof animateValue> | undefined;
-  const zoom = writable<Zoom | undefined>();
+  let travel: ReturnType<typeof playTogether> | undefined;
 
-  function outline(el: HTMLElement) {
-    const box = el.getBoundingClientRect();
-    return { left: Math.round(box.left), top: Math.round(box.top), width: box.width, height: box.height };
+  function visibleBox(el: HTMLElement) {
+    const { left, top, bottom, width } = el.getBoundingClientRect();
+    const start = Math.min(Math.max(top, ceiling()), dialog.clientHeight);
+    const end = Math.max(start, Math.min(bottom, dialog.clientHeight));
+    return { left, top: start, width, height: end - start };
   }
 
-  function place(shot: Zoom) {
-    zoom.set(shot);
-    const gaps = windowGaps(dialog.getBoundingClientRect(), shot);
-    const { top, right, left } = gaps;
-    const rest = 1 - shot.progress;
-    dialog.style.clipPath = rest === 0 ? "" : notchedWindow(gaps, notch * rest, edge * rest);
-    closeButton.style.transform = `translate(${left}px, ${top}px)`;
-    steps.style.transform = `translate(${-right}px, ${top}px)`;
-    if (shot.progress === 1 || caption === undefined) {
-      text.style.transform = "";
-      text.style.clipPath = "";
-      return;
-    }
-    const home = { x: text.offsetLeft, y: controls.offsetHeight - text.offsetHeight, width: text.offsetWidth };
-    Object.assign(text.style, placeCaption(caption, home, shot.progress));
-  }
-
-  function startCaption(project: number, from: Zoom["from"]) {
+  function planMoves(project: number, source: HTMLElement): Array<Move> {
+    const shift = windowShift({ width: dialog.clientWidth, height: dialog.clientHeight }, visibleBox(source));
     const small = title(project);
-    caption = (small === undefined ? undefined : matchTitles(text, small)) ?? {
-      x: from.left,
-      y: from.top + from.height,
-      scale: HIDDEN_CAPTION_SCALE,
-      width: text.offsetWidth,
-    };
+    const start = [
+      { element: outer, transform: shift.outer },
+      { element: middle, transform: shift.middle },
+      { element: inner, transform: shift.picture },
+      { element: heading, transform: small === undefined ? "none" : matchTitle(heading, small) },
+    ];
+    const moves = start.map(({ element, transform }) => ({
+      element,
+      frames: [{ transform }, { transform: "none" }],
+    }));
+    const shows = [outer, heading].map((element) => ({
+      element,
+      frames: [{ opacity: 0 }, { opacity: 1, offset: SHOW_SHARE }, { opacity: 1 }],
+    }));
+    const words = { element: about, frames: [{ opacity: 0 }, { opacity: 0, offset: WORDS_SHARE }, { opacity: 1 }] };
+    return [...moves, ...shows, words];
   }
 
-  function grow(from: Zoom["from"], to: 0 | 1) {
-    growth?.stop();
-    growth = animateValue([$zoom?.progress ?? 0, to], to === 1 ? "grow" : "shrink", (progress) => place({ from, progress }));
-    return growth.finished;
+  function leave({ element, frames }: Move, early: boolean): Move {
+    if (early && frames[0]?.["opacity"] !== undefined) {
+      return { element, frames: [{ opacity: 0 }] };
+    }
+    if (element === about) {
+      return { element, frames: [{ opacity: 0, offset: 1 - WORDS_SHARE }, { opacity: 0 }] };
+    }
+    return frames[0]?.["opacity"] === undefined
+      ? { element, frames: frames.slice(0, 1) }
+      : { element, frames: [{ opacity: 1, offset: 1 - SHOW_SHARE }, { opacity: 0 }] };
   }
 
   /**
-   * Open one project and grow its picture from its thumbnail.
+   * Open one project from its thumbnail.
    *
    * This viewer stays invisible until its picture has drawn a first frame.
    *
@@ -89,27 +89,56 @@
     if (dialog.open || source === undefined) {
       return;
     }
-    const from = outline(source);
-    notch = Number.parseFloat(getComputedStyle(dialog).getPropertyValue("--space-1"));
-    edge = ceiling();
     opened = project;
-    const shot = { from, progress: $calm ? 1 : 0 };
-    zoom.set(shot);
     const { promise: drawn, resolve } = Promise.withResolvers<void>();
     ready = resolve;
     setTimeout(resolve, FIRST_FRAME_LIMIT_MS);
+    limitCanvases((el) => dialog.contains(el));
     flushSync(() => { idx = project; });
     dialog.showModal();
-    startCaption(project, from);
-    place(shot);
     closeButton.focus({ preventScroll: true });
     await drawn;
-    if (phase === "waiting" && ready === resolve) {
-      phase = "open";
-      if ($zoom?.progress !== 1) {
-        void grow(from, 1);
-      }
+    if (phase !== "waiting" || ready !== resolve) {
+      return;
     }
+    if (!$calm) {
+      limitCanvases(() => false);
+      travel = playTogether(planMoves(project, source), "grow");
+      void travel.finished.then(settle);
+    }
+    phase = "open";
+  }
+
+  function settle() {
+    if (phase === "open") {
+      travel?.clear();
+      travel = undefined;
+      limitCanvases((el) => dialog.contains(el));
+    }
+  }
+
+  async function shrink(project: number, target: HTMLElement) {
+    const early = travel !== undefined;
+    travel?.hold();
+    const held = [outer, middle, inner, heading].map((el) => el.style.transform);
+    for (const el of [outer, middle, inner, heading]) {
+      el.style.transform = "";
+    }
+    const moves = planMoves(project, target).map((move) => leave(move, early));
+    for (const [i, el] of [outer, middle, inner, heading].entries()) {
+      el.style.transform = held[i] ?? "";
+    }
+    limitCanvases(() => false);
+    travel = playTogether(moves, "shrink");
+    await travel.finished;
+  }
+
+  async function fade() {
+    flushSync();
+    await Promise.race([
+      Promise.allSettled(dialog.getAnimations().map((run) => run.finished)),
+      new Promise((resolve) => { setTimeout(resolve, FADE_LIMIT_MS); }),
+    ]);
   }
 
   async function close() {
@@ -120,27 +149,21 @@
     phase = visible ? "closing" : "waiting";
     ready = () => {};
     const target = thumbnail(idx);
-    if (idx !== opened) {
+    const hidden = target !== undefined && visibleBox(target).height === 0;
+    if (idx !== opened || hidden) {
       target?.scrollIntoView({ block: "center", behavior: "instant" });
     }
-    if (visible) {
-      if ($calm) {
-        flushSync();
-        await Promise.race([
-          Promise.allSettled(dialog.getAnimations().map((run) => run.finished)),
-          new Promise((resolve) => { setTimeout(resolve, FADE_LIMIT_MS); }),
-        ]);
-      } else if (target !== undefined) {
-        const from = outline(target);
-        edge = ceiling();
-        startCaption(idx, from);
-        await grow(from, 0);
-      }
+    if (visible && $calm) {
+      await fade();
+    } else if (visible && target !== undefined) {
+      await shrink(idx, target);
     }
     dialog.close();
-    dialog.style.clipPath = "";
+    travel?.clear();
+    travel = undefined;
     idx = undefined;
     phase = "waiting";
+    limitCanvases();
     target?.focus({ preventScroll: true });
   }
 
@@ -150,13 +173,10 @@
   }
 
   function step(by: number) {
-    if (idx === undefined || phase === "closing" || length < 2) {
+    if (idx === undefined || phase !== "open" || length < 2) {
       return;
     }
-    if ($zoom !== undefined && $zoom.progress < 1) {
-      growth?.stop();
-      place({ ...$zoom, progress: 1 });
-    }
+    settle();
     const next = (idx + by + length) % length;
     flushSync(() => { idx = next; });
     if (!dialog.contains(document.activeElement)) {
@@ -165,8 +185,8 @@
   }
 
   function holdPage(e: Event) {
-    const scrolls = text.scrollHeight > text.clientHeight;
-    if (!scrolls || !e.composedPath().includes(text)) {
+    const scrolls = about.scrollHeight > about.clientHeight;
+    if (!scrolls || !e.composedPath().includes(about)) {
       e.preventDefault();
     }
   }
@@ -184,20 +204,31 @@
   }
 </script>
 
+<svelte:window onresize={settle} />
+
 <dialog bind:this={dialog} class={[phase, { calm: $calm }]} aria-labelledby="viewer-title" oncancel={cancel} onkeydown={keys} onwheel={holdPage}>
-  {#if idx !== undefined}
-    {@render picture(idx, zoom, () => ready())}
-  {/if}
-  <div bind:this={controls} class="controls">
-    <div bind:this={text} class="text">
-      {#if idx !== undefined}
-        {@render details(idx)}
-      {/if}
+  <div bind:this={outer} class="window">
+    <div bind:this={middle} class="window">
+      <div bind:this={inner} class="window">
+        {#if idx !== undefined}
+          {@render picture(idx, () => ready())}
+        {/if}
+      </div>
+    </div>
+  </div>
+  <div class="controls">
+    <div class="text">
+      <h2 bind:this={heading} id="viewer-title">{idx === undefined ? "" : name(idx)}</h2>
+      <div bind:this={about} class="about">
+        {#if idx !== undefined}
+          {@render details(idx)}
+        {/if}
+      </div>
     </div>
     <button bind:this={closeButton} class="close notched" type="button" aria-label="Close" onclick={close}>
       <Icon name="close" />
     </button>
-    <div bind:this={steps} class="steps">
+    <div class="steps">
       {#if length > 1}
         <button class="notched" type="button" aria-label="Previous" onclick={() => step(-1)}>
           <Icon name="left" />
@@ -222,9 +253,16 @@
     margin: 0;
     padding: 0;
     border: 0;
-    background: var(--color-page);
+    background: transparent;
     color: var(--color-ink);
     touch-action: pinch-zoom;
+  }
+
+  .window {
+    overflow: hidden;
+    inline-size: 100%;
+    block-size: 100%;
+    will-change: transform;
   }
 
   dialog::backdrop {
@@ -250,7 +288,7 @@
     pointer-events: none;
   }
 
-  .text,
+  .text > *,
   .steps,
   .close {
     pointer-events: auto;
@@ -258,16 +296,28 @@
 
   .text {
     position: absolute;
-    inset-inline-start: calc(-1 * var(--space-4));
     inset-block-end: 0;
-    max-inline-size: calc(100% + var(--space-4));
-    max-block-size: 70%;
+    max-inline-size: 100%;
+  }
+
+  h2 {
+    inline-size: fit-content;
+    max-inline-size: 100%;
+    padding-inline: var(--space-4);
+    background: var(--color-page);
+    font: 600 var(--font-view-title)/1.4 var(--font-pixel);
+    font-variant-ligatures: none;
+    overflow-wrap: anywhere;
+    transform-origin: 0 0;
+  }
+
+  .about {
     overflow: auto;
     overscroll-behavior: contain;
-    transform-origin: 0 0;
-    touch-action: pan-y pinch-zoom;
-    padding: 0 var(--space-6) var(--space-6) calc(2 * var(--space-4));
+    max-block-size: 50dvh;
+    padding: 0 var(--space-6) var(--space-6) var(--space-4);
     background: var(--color-page);
+    touch-action: pan-y pinch-zoom;
   }
 
   .steps,

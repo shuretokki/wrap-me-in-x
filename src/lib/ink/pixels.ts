@@ -1,13 +1,5 @@
 const CHANNELS = 4;
 
-/** Part of a canvas, in whole pixels from its top left corner. */
-export interface Area {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
-
 /**
  * Copy a finished drawing to other canvases, pixel by pixel.
  *
@@ -15,7 +7,7 @@ export interface Area {
  * replaces its source.
  *
  * @param gl - Context that holds a finished drawing in its bottom left corner.
- * @returns Function that fills one area of a target canvas.
+ * @returns Function that fills a whole target canvas.
  */
 export function createPixelCopier(gl: WebGL2RenderingContext) {
   const prints = new WeakMap<
@@ -23,17 +15,17 @@ export function createPixelCopier(gl: WebGL2RenderingContext) {
     ImageData
   >();
   let rows = new Uint8Array();
-  return (ctx: CanvasRenderingContext2D, area: Area) => {
+  return (ctx: CanvasRenderingContext2D) => {
     const { width, height } = ctx.canvas;
-    const stride = area.width * CHANNELS;
-    if (rows.length < stride * area.height) {
-      rows = new Uint8Array(width * height * CHANNELS);
+    const stride = width * CHANNELS;
+    if (rows.length < stride * height) {
+      rows = new Uint8Array(stride * height);
     }
     gl.readPixels(
-      area.x,
-      height - area.y - area.height,
-      area.width,
-      area.height,
+      0,
+      0,
+      width,
+      height,
       gl.RGBA,
       gl.UNSIGNED_BYTE,
       rows,
@@ -43,21 +35,13 @@ export function createPixelCopier(gl: WebGL2RenderingContext) {
       print = ctx.createImageData(width, height);
       prints.set(ctx, print);
     }
-    for (let y = 0; y < area.height; y++) {
-      const from = (area.height - 1 - y) * stride;
+    for (let y = 0; y < height; y++) {
+      const from = (height - 1 - y) * stride;
       print.data.set(
         rows.subarray(from, from + stride),
-        ((area.y + y) * width + area.x) * CHANNELS,
+        y * stride,
       );
     }
-    ctx.putImageData(
-      print,
-      0,
-      0,
-      area.x,
-      area.y,
-      area.width,
-      area.height,
-    );
+    ctx.putImageData(print, 0, 0);
   };
 }

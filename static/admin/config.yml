@@ -50,6 +50,11 @@ collections:
             widget: select
             required: false
             options: [clouds, plain]
+          - name: topBar
+            label: Top bar
+            widget: select
+            required: false
+            options: [name, tabs]
           - name: motion
             label: Starting motion
             widget: select

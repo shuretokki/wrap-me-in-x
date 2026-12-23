@@ -1,5 +1,4 @@
 import { createPixelCopier } from "./pixels";
-import type { Area } from "./pixels";
 
 const LINK_POLL_MS = 16;
 const vertex = `#version 300 es
@@ -166,7 +165,6 @@ export function createShaderRenderer(fragment: string) {
     print: (
       ctx: CanvasRenderingContext2D,
       { width, height }: Size,
-      area: Area = { x: 0, y: 0, width, height },
     ) => {
       if (surface.width < width) {
         surface.width = width;
@@ -180,29 +178,22 @@ export function createShaderRenderer(fragment: string) {
         dst.height = height;
       }
       gl.viewport(0, 0, width, height);
-      gl.enable(gl.SCISSOR_TEST);
-      gl.scissor(
-        area.x,
-        height - area.y - area.height,
-        area.width,
-        area.height,
-      );
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       if (copyPixels !== undefined) {
-        copyPixels(ctx, area);
+        copyPixels(ctx);
         return;
       }
-      const top = surface.height - height + area.y;
+      const top = surface.height - height;
       ctx.drawImage(
         surface,
-        area.x,
+        0,
         top,
-        area.width,
-        area.height,
-        area.x,
-        area.y,
-        area.width,
-        area.height,
+        width,
+        height,
+        0,
+        0,
+        width,
+        height,
       );
     },
     shrink: () => {
