@@ -30,29 +30,27 @@ export function luminance(hex: string) {
 }
 
 /**
- * Require readable contrast between two colours.
+ * Describe a contrast failure between two colours.
  *
  * @param label - Pair to name in an error.
  * @param page - Luminance of a background.
- * @param ink - Luminance of text on it.
- * @throws Error when contrast is below 4.5 to 1.
+ * @param ink - Luminance of text on a background.
+ * @returns A message below 4.5 to 1, or undefined otherwise.
  */
-export function requireContrast(
+export function contrastProblem(
   label: string,
   page: number,
   ink: number,
 ) {
   const ratio =
     (Math.max(page, ink) + 0.05) / (Math.min(page, ink) + 0.05);
-  if (ratio < MIN_CONTRAST) {
-    throw new Error(
-      `${label} is ${ratio.toFixed(2)}:1, need 4.5:1`,
-    );
-  }
+  return ratio < MIN_CONTRAST
+    ? `${label} is ${ratio.toFixed(2)}:1, need 4.5:1`
+    : undefined;
 }
 
 /**
- * Find how much page colour quiet text can take and stay readable.
+ * Find a readable mix of page and quiet text colours.
  *
  * @param page - Luminance of a background.
  * @param ink - Luminance of text on it.

@@ -1,0 +1,84 @@
+// SPDX-FileCopyrightText: Tri Rianto Utomo
+// SPDX-License-Identifier: Apache-2.0
+
+import { basename, extname, join } from "node:path";
+import adapter from "@sveltejs/adapter-static";
+import type { Adapter } from "@sveltejs/kit";
+import type { Connect } from "vite";
+import {
+  copyPictures,
+  readPicture,
+} from "../../src/boundary/site-files.ts";
+import {
+  removeBuildAdmin,
+} from "../../src/boundary/site-output.ts";
+import {
+  picturePathPattern,
+} from "../../src/lib/content/schema.ts";
+import { MEDIA_DIR } from "./load.ts";
+
+/**
+ * Use external pictures in a static build for another site.
+ *
+ * @param appRoot - App directory with default assets.
+ * @param siteRoot - Site directory with picture files.
+ * @returns Adapter that uses WRAP_BUILD_DIR when configured.
+ */
+export function siteAdapter(
+  appRoot: string,
+  siteRoot: string,
+): Adapter {
+  const out = process.env["WRAP_BUILD_DIR"];
+  if (siteRoot === appRoot && out === undefined) {
+    return adapter();
+  }
+  const pages = out ?? join(appRoot, "build");
+  const base = adapter({ pages });
+  return {
+    ...base,
+    async adapt(builder) {
+      await base.adapt(builder);
+      if (siteRoot !== appRoot) {
+        const src = join(siteRoot, MEDIA_DIR);
+        const copy = copyPictures(src, join(pages, "media"))
+          .andThen(() => removeBuildAdmin(pages));
+        if (copy.isErr()) {
+          throw new Error(copy.error);
+        }
+      }
+    },
+  };
+}
+
+/**
+ * Serve picture requests under /media.
+ *
+ * Mount this middleware at /media.
+ *
+ * @param root - Site directory that contains picture files.
+ * @returns Middleware that handles GET and HEAD requests.
+ */
+export function servePictures(
+  root: string,
+): Connect.NextHandleFunction {
+  const dir = join(root, MEDIA_DIR);
+  return (req, res, next) => {
+    const path = (req.url ?? "").split("?", 1)[0] ?? "";
+    if (req.method !== "GET" && req.method !== "HEAD") {
+      next();
+      return;
+    }
+    const buf = picturePathPattern.test(`/media${path}`)
+      ? readPicture(dir, basename(path)) : undefined;
+    if (buf === undefined) {
+      res.statusCode = 404;
+      res.end();
+      return;
+    }
+    const ext = extname(path).slice(1).toLowerCase();
+    const fmt = ext === "jpg" ? "jpeg" : ext;
+    res.setHeader("Content-Type", `image/${fmt}`);
+    res.setHeader("Content-Length", buf.byteLength);
+    res.end(req.method === "HEAD" ? undefined : buf);
+  };
+}

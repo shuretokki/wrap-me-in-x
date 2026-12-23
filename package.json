@@ -1,6 +1,9 @@
 {
   "name": "wrap-me-in-x",
   "private": true,
+  "bin": {
+    "wrap-me-in-x": "./tools/cli/main.ts"
+  },
   "type": "module",
   "scripts": {
     "dev": "vite dev",
@@ -14,6 +17,7 @@
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.svelte.json"
   },
   "dependencies": {
+    "@clack/prompts": "1.9.0",
     "@fontsource-variable/atkinson-hyperlegible-next": "5.3.1",
     "@fontsource-variable/bitcount-prop-single": "5.3.1",
     "@fontsource-variable/geist-pixel": "5.3.2",
@@ -21,6 +25,7 @@
     "@fontsource-variable/pixelify-sans": "5.3.1",
     "@fontsource/jersey-10": "5.3.1",
     "@sveltejs/kit": "3.5.3",
+    "commander": "15.1.0",
     "motion": "15.0.3",
     "neverthrow": "8.2.0",
     "svelte": "5.62.0",
