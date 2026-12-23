@@ -1,9 +1,6 @@
 <script lang="ts">
   import { onDestroy } from "svelte";
-  import type {
-    Profile,
-    Project,
-  } from "../../lib/content/schema";
+  import type { Profile, Project } from "../../lib/content/schema";
   import Icon from "./Icon.svelte";
   import InkPicture from "../../lib/components/InkPicture.svelte";
   import MiniAvatar from "./MiniAvatar.svelte";
@@ -158,8 +155,7 @@
             {/key}
           </span>
         </button>
-        <span class="visually-hidden" role="status">{status}</span
-        >
+        <span class="visually-hidden" role="status">{status}</span>
       </div>
     </div>
   </article>

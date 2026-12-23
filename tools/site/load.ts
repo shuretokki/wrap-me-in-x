@@ -37,9 +37,7 @@ function invalid(file: string, msg?: string): InvalidContent {
       msg === undefined
         ? `Missing /${file}`
         : `Invalid /${file}: ${msg}`,
-    problems: [
-      { file, field: "", message: msg ?? "Missing file" },
-    ],
+    problems: [{ file, field: "", message: msg ?? "Missing file" }],
   };
 }
 
@@ -132,8 +130,7 @@ export function loadSite(
   }
   sorted.sort(
     (a, b) =>
-      b.date.localeCompare(a.date) ||
-      a.name.localeCompare(b.name),
+      b.date.localeCompare(a.date) || a.name.localeCompare(b.name),
   );
   return {
     site: {

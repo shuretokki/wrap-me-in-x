@@ -23,17 +23,11 @@ const write = Result.fromThrowable(lookStyles, (error) =>
  * @param siteRoot - Site folder with look settings.
  * @returns Vite plugin for resolving this stylesheet.
  */
-export function lookPlugin(
-  root: string,
-  siteRoot: string,
-): Plugin {
+export function lookPlugin(root: string, siteRoot: string): Plugin {
   const look = join(siteRoot, LOOK_FILE);
   const theme = join(root, "src/styles/theme.css");
   // a path beside real styles lets font imports resolve.
-  const file = join(root, "src/styles/look.css").replaceAll(
-    "\\",
-    "/",
-  );
+  const file = join(root, "src/styles/look.css").replaceAll("\\", "/");
   return {
     name: "look",
     enforce: "pre",

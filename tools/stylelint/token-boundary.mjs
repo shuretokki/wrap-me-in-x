@@ -71,8 +71,7 @@ function hasColorLiteral(prop, value) {
     return Boolean(
       find(
         value,
-        (node) =>
-          isNamedColor(node) && match.isType(node, "color"),
+        (node) => isNamedColor(node) && match.isType(node, "color"),
       ),
     );
   }
@@ -139,8 +138,7 @@ export default stylelint.createPlugin(
       stylelint.utils.report({ ruleName, result, node, message });
     const rootBlocks = root.nodes.filter(
       (node) =>
-        node.type === "rule" &&
-        /^:root$/i.test(node.selector.trim()),
+        node.type === "rule" && /^:root$/i.test(node.selector.trim()),
     );
     for (const node of rootBlocks.slice(1)) {
       report(
@@ -154,19 +152,13 @@ export default stylelint.createPlugin(
       const custom = prop.startsWith("--");
       const value = parseValue(node.value);
       if (!value && custom) {
-        report(
-          node,
-          `Could not parse token value for ${node.prop}.`,
-        );
+        report(node, `Could not parse token value for ${node.prop}.`);
       }
       if (
         frameToken.test(prop) &&
         !isDensityBlock(node.parent, file, tokenFiles.density)
       ) {
-        report(
-          node,
-          `Define ${node.prop} in ${tokenFiles.density}.`,
-        );
+        report(node, `Define ${node.prop} in ${tokenFiles.density}.`);
       }
       if (
         custom &&
@@ -182,8 +174,7 @@ export default stylelint.createPlugin(
         value &&
         ((radiusOrShadow.test(prop) &&
           find(value, isRadiusOrShadowLiteral)) ||
-          (prop === "filter" &&
-            find(value, isLiteralDropShadow)));
+          (prop === "filter" && find(value, isLiteralDropShadow)));
       if (themeToken.test(prop) || hasColor || hasShape) {
         report(
           node,

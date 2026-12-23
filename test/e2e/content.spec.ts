@@ -89,9 +89,7 @@ test("fails a production build when colours are hard to read", async () => {
   );
   const { status, log } = build();
   expect(status).not.toBe(0);
-  expect(log).toContain(
-    "Invalid /content/look.json: light accent",
-  );
+  expect(log).toContain("Invalid /content/look.json: light accent");
 });
 
 test("builds another person's site from content alone", async () => {
@@ -131,10 +129,7 @@ test("builds another person's site from content alone", async () => {
     }),
   );
   expect(build().status).toBe(0);
-  const html = await readFile(
-    join(dir, "build/index.html"),
-    "utf8",
-  );
+  const html = await readFile(join(dir, "build/index.html"), "utf8");
   expect(html).toContain("<title>Robin Example · Portfolio");
   expect(html).toContain('content="Makes example things."');
   expect(html).toContain("1 project<");

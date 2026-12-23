@@ -42,9 +42,7 @@ test("moves a finished build to a new folder", () => {
   put("stage/build/index.html", "new");
   const out = join(dir, "out");
   expect(installBuild(join(dir, "stage"), out).isOk()).toBe(true);
-  expect(readFileSync(join(out, "index.html"), "utf8")).toBe(
-    "new",
-  );
+  expect(readFileSync(join(out, "index.html"), "utf8")).toBe("new");
 });
 
 test("replaces an earlier build", () => {
@@ -60,9 +58,7 @@ test("leaves a folder with other files alone", () => {
   put("stage/build/index.html", "new");
   put("out/thesis.docx", "years of work");
   const out = join(dir, "out");
-  expect(installBuild(join(dir, "stage"), out).isErr()).toBe(
-    true,
-  );
+  expect(installBuild(join(dir, "stage"), out).isErr()).toBe(true);
   expect(readdirSync(out)).toEqual(["thesis.docx"]);
 });
 
@@ -70,9 +66,7 @@ test("brings an earlier build back when a new one is missing", () => {
   put("stage/notes.txt");
   put("out/_app/version.json", "{}");
   const out = join(dir, "out");
-  expect(installBuild(join(dir, "stage"), out).isErr()).toBe(
-    true,
-  );
+  expect(installBuild(join(dir, "stage"), out).isErr()).toBe(true);
   expect(existsSync(join(out, "_app/version.json"))).toBe(true);
 });
 
@@ -145,9 +139,9 @@ test("writes a starter into a new folder", () => {
     new Map(),
   );
   expect(res.isOk()).toBe(true);
-  expect(
-    readFileSync(join(site, "content/look.json"), "utf8"),
-  ).toBe("{}\n");
+  expect(readFileSync(join(site, "content/look.json"), "utf8")).toBe(
+    "{}\n",
+  );
 });
 
 test("copies sample pictures into a new site", () => {
@@ -157,17 +151,15 @@ test("copies sample pictures into a new site", () => {
     ["static/media/a.webp", join(dir, "app/a.webp")],
   ]);
   expect(writeStarter(site, {}, pictures).isOk()).toBe(true);
-  expect(
-    readFileSync(join(site, "static/media/a.webp"), "utf8"),
-  ).toBe("ink");
+  expect(readFileSync(join(site, "static/media/a.webp"), "utf8")).toBe(
+    "ink",
+  );
 });
 
 test("refuses to build over a single file", () => {
   put("stage/build/index.html", "new");
   put("out", "a file");
   const out = join(dir, "out");
-  expect(installBuild(join(dir, "stage"), out).isErr()).toBe(
-    true,
-  );
+  expect(installBuild(join(dir, "stage"), out).isErr()).toBe(true);
   expect(readFileSync(out, "utf8")).toBe("a file");
 });

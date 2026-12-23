@@ -12,10 +12,7 @@ let choice: boolean | undefined;
 
 function setPaused(paused: boolean) {
   preference.set(paused);
-  document.documentElement.toggleAttribute(
-    "data-motion",
-    !paused,
-  );
+  document.documentElement.toggleAttribute("data-motion", !paused);
   if (paused) {
     for (const run of active) {
       run.complete();

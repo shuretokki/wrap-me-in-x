@@ -1,34 +1,33 @@
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { MAX_FILE_LINES_DEFAULT } from "./tools/stylelint/max-file-lines.mjs";
+import { MAX_FILE_LINES_DEFAULT } from "../../tools/stylelint/max-file-lines.mjs";
 
 const tokenFiles = {
   theme: fileURLToPath(
-    new URL("./src/styles/theme.css", import.meta.url),
+    new URL("../../src/styles/theme.css", import.meta.url),
   ),
   density: fileURLToPath(
-    new URL("./src/styles/density.css", import.meta.url),
+    new URL("../../src/styles/density.css", import.meta.url),
   ),
 };
 
 const motionTokens = fileURLToPath(
-  new URL("./src/styles/motion.css", import.meta.url),
+  new URL("../../src/styles/motion.css", import.meta.url),
 );
 
 export default {
   extends: ["stylelint-config-standard"],
   plugins: [
-    "./tools/stylelint/index.mjs",
+    "../../tools/stylelint/index.mjs",
     "stylelint-high-performance-animation",
     "stylelint-no-unsupported-browser-features",
     "stylelint-order",
     "stylelint-plugin-defensive-css",
     "stylelint-plugin-logical-css",
   ],
-  referenceFiles: [
-    ...Object.values(tokenFiles),
-    motionTokens,
-  ].filter(existsSync),
+  referenceFiles: [...Object.values(tokenFiles), motionTokens].filter(
+    existsSync,
+  ),
   reportDescriptionlessDisables: true,
   reportInvalidScopeDisables: true,
   reportNeedlessDisables: true,
@@ -89,12 +88,7 @@ export default {
     "function-no-unknown": [
       true,
       {
-        ignoreFunctions: [
-          "theme",
-          "v-bind",
-          "--alpha",
-          "--spacing",
-        ],
+        ignoreFunctions: ["theme", "v-bind", "--alpha", "--spacing"],
       },
     ],
     "max-nesting-depth": [2, { ignore: ["blockless-at-rules"] }],
@@ -114,11 +108,7 @@ export default {
     "logical-css/require-logical-keywords": [
       true,
       {
-        ignore: [
-          "caption-side",
-          "offset-anchor",
-          "offset-position",
-        ],
+        ignore: ["caption-side", "offset-anchor", "offset-position"],
       },
     ],
     "declaration-no-important": true,

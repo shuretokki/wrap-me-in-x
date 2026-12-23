@@ -37,12 +37,12 @@ lint: typos yamllint just-lsp just-shellcheck nix-lint
 
 [group("checks")]
 typos *args:
-    {{ require("typos") }} --config .config/typos.toml {{ args }}
+    {{ require("typos") }} --config .config/text/typos.toml {{ args }}
 
 # Lint every YAML file in strict mode.
 [group("checks")]
 yamllint *paths=".":
-    {{ require("yamllint") }} --strict -c .config/yamllint.yaml {{ paths }}
+    {{ require("yamllint") }} --strict -c .config/text/yamllint.yaml {{ paths }}
 
 # Analyze recipes for errors with just-lsp.
 [group("checks")]
@@ -90,7 +90,7 @@ pinact:
 # Check links, offline by default.
 [group("checks")]
 links mode="--offline" *args:
-    {{ require("lychee") }} {{ mode }} --no-progress --config .config/lychee.toml {{ args }} .
+    {{ require("lychee") }} {{ mode }} --no-progress --config .config/text/lychee.toml {{ args }} .
 
 # Check licence headers.
 [group("checks")]
@@ -231,13 +231,13 @@ typecheck: sync-svelte
 # Check formatting and run the type-aware TypeScript linter.
 [group("checks")]
 lint-ts: sync-svelte (format "--check")
-    bunx --no-install oxlint --config .config/oxlint.config.ts --type-aware --deny-warnings --ignore-pattern "**/*.svelte" --ignore-pattern "src/app.d.ts"
+    bunx --no-install oxlint --config .config/lint/oxlint.config.ts --type-aware --deny-warnings --ignore-pattern "**/*.svelte" --ignore-pattern "src/app.d.ts"
 
 # Format JavaScript, TypeScript, and their tool configuration.
 [arg("mode", pattern="--write|--check")]
 [group("fixes")]
 format mode="--write": (check-styles mode)
-    bunx --no-install oxfmt {{ mode }} --ignore-path tools/stylelint/format-ignore src test tools .storybook vite.config.ts stylelint.config.mjs package.json tsconfig.json tsconfig.svelte.json .config/commitlint.config.ts .config/oxlint.config.ts .config/oxlint-plugin.mjs .config/playwright.config.ts .config/svelte-eslint.config.mjs .config/.dependency-cruiser.cjs .config/.dependency-cruiser-reporter.mjs .config/knip.json
+    bunx --no-install oxfmt {{ mode }} --ignore-path tools/stylelint/format-ignore src test tools .storybook vite.config.ts .config/styles/stylelint.config.mjs package.json tsconfig.json tsconfig.svelte.json .config/text/commitlint.config.ts .config/lint/oxlint.config.ts .config/lint/oxlint-plugin.mjs .config/test/playwright.config.ts .config/lint/svelte-eslint.config.mjs .config/lint/.dependency-cruiser.cjs .config/lint/.dependency-cruiser-reporter.mjs .config/lint/knip.json
 
 # Run each command of our tool on a real folder.
 [group("checks")]
@@ -257,7 +257,7 @@ coverage:
 # Run Playwright smoke tests and screenshot comparisons.
 [group("checks")]
 e2e *args:
-    bunx --no-install playwright test --config .config/playwright.config.ts {{ args }}
+    bunx --no-install playwright test --config .config/test/playwright.config.ts {{ args }}
 
 # Regenerate Playwright screenshot baselines.
 [group("fixes")]
@@ -271,7 +271,7 @@ build:
 # Validate all HTML pages in build/.
 [group("checks")]
 audit-html:
-    bunx --no-install html-validate --config htmlvalidate.build.config.mjs "build/**/*.html"
+    bunx --no-install html-validate --config .config/styles/htmlvalidate.build.config.mjs "build/**/*.html"
 
 # Check compressed sizes of built assets and home HTML.
 [group("checks")]
@@ -286,29 +286,29 @@ audit-deps:
 # Measure home page speed on mobile and desktop.
 [group("checks")]
 audit-perf:
-    bun run lighthouse collect --config=.config/lighthouserc.json
-    bun run lighthouse autorun --config=.config/lighthouserc.json --collect.additive '--collect.url=http://localhost/?lhci=desktop' --collect.settings.preset=desktop --failOnUploadFailure
+    bun run lighthouse collect --config=.config/test/lighthouserc.json
+    bun run lighthouse autorun --config=.config/test/lighthouserc.json --collect.additive '--collect.url=http://localhost/?lhci=desktop' --collect.settings.preset=desktop --failOnUploadFailure
 
 # Find unused files, exports, and dependencies.
 [group("checks")]
 knip: sync-svelte
-    bunx --no-install knip -c .config/knip.json --no-progress
+    bunx --no-install knip -c .config/lint/knip.json --no-progress
 
 # Check the source and test dependency graph.
 [group("checks")]
 depcruise: sync-svelte
-    bunx --no-install depcruise --config .config/.dependency-cruiser.cjs --output-type 'plugin:file:///{{ replace(root, "\\", "/") }}/.config/.dependency-cruiser-reporter.mjs' src test
+    bunx --no-install depcruise --config .config/lint/.dependency-cruiser.cjs --output-type 'plugin:file:///{{ replace(root, "\\", "/") }}/.config/lint/.dependency-cruiser-reporter.mjs' src test
 
 # Scan the source tree and test the ast-grep rules.
 [group("checks")]
 ast-grep:
-    bunx --no-install ast-grep scan --config .config/sgconfig.yml src
-    bunx --no-install ast-grep test --config .config/sgconfig.yml --skip-snapshot-tests
+    bunx --no-install ast-grep scan --config .config/rules/ast-grep/sgconfig.yml src
+    bunx --no-install ast-grep test --config .config/rules/ast-grep/sgconfig.yml --skip-snapshot-tests
 
 # Scan source and tests with the Semgrep rules.
 [group("checks")]
 semgrep:
-    {{ require("semgrep") }} scan --config .config/.semgrep.yml --metrics=off --disable-version-check --disable-nosem --strict --error src test
+    {{ require("semgrep") }} scan --config .config/rules/.semgrep.yml --metrics=off --disable-version-check --disable-nosem --strict --error src test
 
 alias lint-styles := check-styles
 
@@ -371,8 +371,8 @@ check-styles *paths:
 
         formatted = [path for path in files if not path.endswith(".svelte")]
         commands = [(["oxfmt", format_mode], formatted)] if format_mode else [
-            (["stylelint"], files),
-            (["html-validate", "--config", "htmlvalidate.config.mjs"], [path for path in files if path.endswith(".html") and path != "./src/app.html"]),
+            (["stylelint", "--config", ".config/styles/stylelint.config.mjs"], files),
+            (["html-validate", "--config", ".config/styles/htmlvalidate.config.mjs"], [path for path in files if path.endswith(".html") and path != "./src/app.html"]),
             (["oxfmt", "--check"], formatted),
         ]
         for command, inputs in commands:
@@ -394,7 +394,7 @@ sync-svelte:
 [group("checks")]
 lint-svelte: sync-svelte
     {{ if svelte_vite_configs == "falsefalse" { svelte_setup } else { "bunx --no-install svelte-check --tsconfig tsconfig.svelte.json --fail-on-warnings" } }}
-    bunx --no-install eslint --config .config/svelte-eslint.config.mjs "**/*.svelte" --max-warnings 0 --no-error-on-unmatched-pattern
+    bunx --no-install eslint --config .config/lint/svelte-eslint.config.mjs "**/*.svelte" --max-warnings 0 --no-error-on-unmatched-pattern
 
 [group("info")]
 fmt-check:

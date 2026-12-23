@@ -10,16 +10,12 @@ import {
 const root = new URL("../../content/", import.meta.url);
 
 test("validates profile content", async () => {
-  const text = await Bun.file(
-    new URL("profile.json", root),
-  ).text();
+  const text = await Bun.file(new URL("profile.json", root)).text();
   expect(parseJson(text, profileSchema).isOk()).toBe(true);
 });
 
 const paths = [
-  ...new Bun.Glob("projects/*.json").scanSync(
-    fileURLToPath(root),
-  ),
+  ...new Bun.Glob("projects/*.json").scanSync(fileURLToPath(root)),
 ];
 test("has project content to validate", () => {
   expect(paths.length).toBeGreaterThan(0);
@@ -36,9 +32,9 @@ test("rejects broken JSON and projects with missing or additional fields", () =>
   const draft = Object.fromEntries(
     Object.entries(project).filter(([key]) => key !== "text"),
   );
-  expect(
-    parseJson(JSON.stringify(draft), projectSchema).isErr(),
-  ).toBe(true);
+  expect(parseJson(JSON.stringify(draft), projectSchema).isErr()).toBe(
+    true,
+  );
   expect(
     projectSchema.safeParse({ ...project, extra: true }).success,
   ).toBe(false);

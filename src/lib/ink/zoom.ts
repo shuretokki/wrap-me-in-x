@@ -26,8 +26,7 @@ export function coverShare(canvas: Size, picture: Size) {
   };
 }
 
-const move = (x: number, y: number) =>
-  `translate(${x}px, ${y}px)`;
+const move = (x: number, y: number) => `translate(${x}px, ${y}px)`;
 
 /**
  * Shrink a full screen to a smaller window with movement alone.

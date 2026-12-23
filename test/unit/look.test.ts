@@ -25,9 +25,7 @@ test("changes only what a site sets", () => {
   });
   expect(css).toContain("bitcount-prop-single");
   expect(css).not.toContain("atkinson");
-  expect(css).toContain(
-    "--color-lapis: light-dark(#8a2be2, #97a5ff);",
-  );
+  expect(css).toContain("--color-lapis: light-dark(#8a2be2, #97a5ff);");
   expect(css).toContain("word-spacing: 0.18em");
   expect(css).not.toContain("--color-page");
 });
@@ -46,10 +44,10 @@ test("names a pair that is hard to read", () => {
 });
 
 test("rejects unknown fonts and broken colours", () => {
-  expect(
-    lookSchema.safeParse({ bodyFont: "comic" }).success,
-  ).toBe(false);
-  expect(
-    lookSchema.safeParse({ dark: { page: "navy" } }).success,
-  ).toBe(false);
+  expect(lookSchema.safeParse({ bodyFont: "comic" }).success).toBe(
+    false,
+  );
+  expect(lookSchema.safeParse({ dark: { page: "navy" } }).success).toBe(
+    false,
+  );
 });

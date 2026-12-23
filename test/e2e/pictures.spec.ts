@@ -8,10 +8,8 @@ function sampleTones(target: Locator) {
   return target.evaluateAll(
     (nodes: Array<HTMLCanvasElement | HTMLImageElement>, grid) =>
       nodes.map((el) => {
-        const w =
-          "naturalWidth" in el ? el.naturalWidth : el.width;
-        const h =
-          "naturalHeight" in el ? el.naturalHeight : el.height;
+        const w = "naturalWidth" in el ? el.naturalWidth : el.width;
+        const h = "naturalHeight" in el ? el.naturalHeight : el.height;
         const side = Math.min(w, h);
         const buf = document.createElement("canvas");
         buf.width = buf.height = grid;
@@ -27,8 +25,7 @@ function sampleTones(target: Locator) {
 }
 
 function center(tones: Array<number>) {
-  const mean =
-    tones.reduce((sum, n) => sum + n, 0) / tones.length;
+  const mean = tones.reduce((sum, n) => sum + n, 0) / tones.length;
   return tones.map((n) => n - mean);
 }
 
@@ -41,9 +38,7 @@ function correlate(a: Array<number>, b: Array<number>) {
   return dot(p, q) / Math.sqrt(dot(p, p) * dot(q, q));
 }
 
-test("prints each picture on its own canvas", async ({
-  page,
-}) => {
+test("prints each picture on its own canvas", async ({ page }) => {
   await page.emulateMedia({
     colorScheme: "light",
     reducedMotion: "reduce",

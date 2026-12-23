@@ -17,9 +17,7 @@ const viteConfig: UserConfig = {
     sveltekit({
       adapter: siteAdapter(appRoot, siteRoot),
       outDir:
-        workDir === undefined
-          ? ".svelte-kit"
-          : join(workDir, "kit"),
+        workDir === undefined ? ".svelte-kit" : join(workDir, "kit"),
     }),
   ],
 };

@@ -81,11 +81,7 @@ function invoke(args: Array<string>) {
   });
 }
 
-function run(
-  command: string,
-  dir: string,
-  flags: Array<string> = [],
-) {
+function run(command: string, dir: string, flags: Array<string> = []) {
   const res = invoke([command, dir, ...flags, "--json"]);
   if (res.status !== 0) {
     throw new Error(res.error?.message ?? res.stderr);
@@ -191,10 +187,7 @@ test(
       const html = readText(join(out, "index.html")).unwrapOr("");
       expect(html).toContain("<title>Alex Vale · Portfolio");
       expect(html).not.toContain("Robin Example");
-      const pic = hasPictureFile(
-        join(out, "media"),
-        "bookbinder.webp",
-      );
+      const pic = hasPictureFile(join(out, "media"), "bookbinder.webp");
       expect(pic.unwrapOr(false)).toBe(true);
       expect(readText(join(out, "_headers")).isOk()).toBe(true);
       const admin = listDirectory(join(out, "admin"));

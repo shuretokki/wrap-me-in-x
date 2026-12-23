@@ -7,10 +7,7 @@
   import ProfileHeader from "./ProfileHeader.svelte";
   import Tabs from "./Tabs.svelte";
   import Viewer from "./Viewer.svelte";
-  import {
-    calm,
-    watchMovementPreference,
-  } from "../../lib/motion";
+  import { calm, watchMovementPreference } from "../../lib/motion";
   import { smoothWheel } from "../../lib/scroll";
   import type { Site } from "../../lib/content/schema";
 
@@ -137,9 +134,7 @@
         <p>{project.text}</p>
         <ul>
           <li>
-            <a href={project.url} rel="external"
-              >See it on GitHub</a
-            >
+            <a href={project.url} rel="external">See it on GitHub</a>
           </li>
           {#if project.link}
             <li>

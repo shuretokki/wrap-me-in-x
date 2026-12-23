@@ -36,7 +36,7 @@ Browser tests and build audits run separately from `just check`, which can run w
 - Renovate groups minor and patch updates and can merge them after required checks pass. Its weekly workflow needs an `APP_CLIENT_ID` variable and an `APP_PRIVATE_KEY` secret.
 - On Linux, Playwright compares light and dark screenshots for home, one project post, open settings, Media and an open picture viewer. Comparisons use CI's two mobile projects because those projects have runner baselines. Font and canvas rendering vary across systems.
 - Screenshot tests use reduced motion and wait for fonts and in-view canvases to finish rendering. Each comparison allows up to 1% differing pixels. Baseline filenames in `test/e2e/looks/` include project and platform. Playwright writes failed comparisons to `reports/playwright/`.
-- Yamllint limits YAML lines to 66 characters. Exceptions cover generated and local files, `static/admin/config.yml`, action pins, and indivisible values.
+- Yamllint limits YAML lines to 72 characters. Exceptions cover generated and local files, `static/admin/config.yml`, action pins, and indivisible values.
 
 ### Svelte lint coverage
 

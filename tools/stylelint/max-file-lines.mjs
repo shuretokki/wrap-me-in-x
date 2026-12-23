@@ -4,9 +4,7 @@ export const MAX_FILE_LINES_DEFAULT = 400;
 const ruleName = "design/max-file-lines";
 /** @param {unknown} value */
 const isPositiveInteger = (value) =>
-  typeof value === "number" &&
-  Number.isSafeInteger(value) &&
-  value > 0;
+  typeof value === "number" && Number.isSafeInteger(value) && value > 0;
 const messages = {
   /**
    * @param {number} max
@@ -27,17 +25,13 @@ const maxFileLines = (maxLines) => (root, result) => {
     return;
   }
 
-  if (
-    result.root.type === "document" &&
-    result.root.first !== root
-  ) {
+  if (result.root.type === "document" && result.root.first !== root) {
     return;
   }
   const input = root.source?.input;
   const source = input?.document ?? input?.css;
   const lineCount = source
-    ? source.split(/\r\n?|\n/).length -
-      Number(/[\r\n]$/.test(source))
+    ? source.split(/\r\n?|\n/).length - Number(/[\r\n]$/.test(source))
     : 0;
   if (lineCount <= maxLines) {
     return;

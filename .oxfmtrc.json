@@ -1,5 +1,5 @@
 {
   "$schema": "./node_modules/oxfmt/configuration_schema.json",
-  "printWidth": 66,
+  "printWidth": 72,
   "svelte": true
 }

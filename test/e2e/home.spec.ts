@@ -18,17 +18,16 @@ test("renders an accessible timeline in date order without overflow", async ({
       name: "Robin Example",
     }),
   ).toBeVisible();
-  await expect(
-    main.getByRole("heading", { level: 2 }),
-  ).toHaveText(["lily-pond", "air-watch", "bookbinder"]);
+  await expect(main.getByRole("heading", { level: 2 })).toHaveText([
+    "lily-pond",
+    "air-watch",
+    "bookbinder",
+  ]);
   await expect(
     main.getByRole("link", {
       name: "Docs for lily-pond",
     }),
-  ).toHaveAttribute(
-    "href",
-    "https://example.com/robin/lily-pond/docs",
-  );
+  ).toHaveAttribute("href", "https://example.com/robin/lily-pond/docs");
   const { violations } = await new AxeBuilder({
     page,
   }).analyze();
@@ -60,9 +59,7 @@ test("moves tab selection and focus with arrows, Home and End", async ({
   await expect(media).toHaveAttribute("aria-selected", "true");
   await expect(projects).toHaveAttribute("tabindex", "-1");
   await expect(
-    page
-      .getByRole("tabpanel", { name: "Media" })
-      .getByRole("button"),
+    page.getByRole("tabpanel", { name: "Media" }).getByRole("button"),
   ).toHaveCount(3);
   await page.keyboard.press("Home");
   await expect(projects).toBeFocused();
@@ -101,15 +98,9 @@ test("opens a picture, switches projects and returns to its thumbnail on Escape"
   ).toBeVisible();
   await expect(
     view.getByRole("link", { name: "See it on GitHub" }),
-  ).toHaveAttribute(
-    "href",
-    "https://example.com/robin/lily-pond",
-  );
+  ).toHaveAttribute("href", "https://example.com/robin/lily-pond");
   const y = await page.evaluate(() => window.scrollY);
-  await expect(page.locator("html")).toHaveCSS(
-    "overflow",
-    "visible",
-  );
+  await expect(page.locator("html")).toHaveCSS("overflow", "visible");
   await page.keyboard.press("PageDown");
   expect(
     await main.evaluate((el) => el.getBoundingClientRect().width),
@@ -165,9 +156,7 @@ test("prints a picture at full size and restores focus in reduced motion", async
     name: "Open lily-pond",
   });
   await trigger.scrollIntoViewIfNeeded();
-  await expect(
-    trigger.locator("canvas[data-printed]"),
-  ).toBeAttached({
+  await expect(trigger.locator("canvas[data-printed]")).toBeAttached({
     timeout: 20_000,
   });
   await trigger.click();
@@ -175,9 +164,7 @@ test("prints a picture at full size and restores focus in reduced motion", async
     name: "lily-pond",
   });
   await expect(view).toBeVisible();
-  await expect(
-    view.locator("canvas[data-printed]"),
-  ).toBeVisible();
+  await expect(view.locator("canvas[data-printed]")).toBeVisible();
   await expect(view).toHaveCSS("opacity", "1");
   await page.keyboard.press("Escape");
   await expect(view).toBeHidden();
@@ -209,9 +196,7 @@ test("opens accessible settings and returns focus on Escape", async ({
   await expect(trigger).toBeFocused();
 });
 
-test("restores a visitor's theme after reload", async ({
-  page,
-}) => {
+test("restores a visitor's theme after reload", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/");
   await openSettings(page);
@@ -247,16 +232,14 @@ test("shows the original pictures when WebGL2 is unavailable", async ({
     await img.scrollIntoViewIfNeeded();
     await expect
       .poll(() =>
-        img.evaluate(
-          (el: HTMLImageElement) => el.naturalWidth > 0,
-        ),
+        img.evaluate((el: HTMLImageElement) => el.naturalWidth > 0),
       )
       .toBe(true);
     await expect(img).toBeVisible();
   }
-  await expect(
-    page.locator("main canvas[data-printed]"),
-  ).toHaveCount(0);
+  await expect(page.locator("main canvas[data-printed]")).toHaveCount(
+    0,
+  );
   await expect(
     page.getByRole("button", {
       name: "Show banner in full colour",

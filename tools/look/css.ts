@@ -39,11 +39,9 @@ function themeStyles(
   read: ReadToken,
   report: ReportContrast,
 ) {
-  const page =
-    look.page ?? readColor(read, "--color-page", theme);
+  const page = look.page ?? readColor(read, "--color-page", theme);
   const text = look.text ?? readColor(read, "--color-ink", theme);
-  const accent =
-    look.accent ?? readColor(read, "--color-lapis", theme);
+  const accent = look.accent ?? readColor(read, "--color-lapis", theme);
   const paper = luminance(page);
   const ink = luminance(text);
   for (const [field, level] of Object.entries({
@@ -62,11 +60,7 @@ function themeStyles(
       : {
           "--color-raised": mix(page, text, RAISED_INK_PERCENT),
           "--color-line": mix(page, text, LINE_INK_PERCENT),
-          "--color-soft": mix(
-            text,
-            page,
-            softPagePercent(paper, ink),
-          ),
+          "--color-soft": mix(text, page, softPagePercent(paper, ink)),
         };
   return {
     "--color-page": look.page,
@@ -100,9 +94,7 @@ export function lookStyles(
   },
 ) {
   const read = (name: string) => {
-    const val = new RegExp(`${name}:\\s*([^;]+);`).exec(
-      theme,
-    )?.[1];
+    const val = new RegExp(`${name}:\\s*([^;]+);`).exec(theme)?.[1];
     if (val === undefined) {
       throw new Error(`Missing ${name} in our default theme`);
     }
@@ -114,9 +106,7 @@ export function lookStyles(
     ),
   );
   const dark = new Map<string, string | undefined>(
-    Object.entries(
-      themeStyles(look.dark ?? {}, "dark", read, report),
-    ),
+    Object.entries(themeStyles(look.dark ?? {}, "dark", read, report)),
   );
   const { imports, tokens, spacing } = fontStyles(look, read);
   for (const name of new Set([...light.keys(), ...dark.keys()])) {
@@ -129,9 +119,7 @@ export function lookStyles(
     }
   }
   const root =
-    tokens.length === 0
-      ? ""
-      : `:root {\n  ${tokens.join("\n  ")}\n}`;
+    tokens.length === 0 ? "" : `:root {\n  ${tokens.join("\n  ")}\n}`;
   return [...imports, root, spacing]
     .filter((part) => part !== "")
     .join("\n");

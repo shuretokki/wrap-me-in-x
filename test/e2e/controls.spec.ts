@@ -14,9 +14,7 @@ test("shows a way back to our top once a profile picture leaves", async ({
   await expect(back).not.toHaveAttribute("inert");
   await expect(back).toBeInViewport();
   await back.click();
-  await expect
-    .poll(() => page.evaluate(() => window.scrollY))
-    .toBe(0);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
   await expect(back).toHaveAttribute("inert");
 });
 
@@ -61,9 +59,7 @@ test("draws a stepped focus ring on notched controls", async ({
   await expect(follow).toHaveCSS("outline-width", "3px");
 });
 
-test("ends both tabs with a way to get in touch", async ({
-  page,
-}) => {
+test("ends both tabs with a way to get in touch", async ({ page }) => {
   await page.goto("/");
   const hello = page.getByRole("link", {
     name: "Say hi on GitHub",
@@ -83,21 +79,17 @@ test("marks each selected tab after a visitor disables motion", async ({
   const projects = page.getByRole("tab", { name: "Projects" });
   const media = page.getByRole("tab", { name: "Media" });
   const underlined = async () => {
-    const mark = await page
-      .locator(".indicator")
-      .evaluate((el) => {
-        const { left, width } = el.getBoundingClientRect();
-        return left + width / 2;
-      });
+    const mark = await page.locator(".indicator").evaluate((el) => {
+      const { left, width } = el.getBoundingClientRect();
+      return left + width / 2;
+    });
     const box = await media.boundingBox();
     return mark > (box?.x ?? 0) ? "Media" : "Projects";
   };
   await openTab(page, "Media");
   await expect.poll(underlined).toBe("Media");
   await page.getByRole("button", { name: "Settings" }).click();
-  await page
-    .getByRole("button", { name: "Disable Motion" })
-    .click();
+  await page.getByRole("button", { name: "Disable Motion" }).click();
   await page.keyboard.press("Escape");
   await projects.click();
   expect(await underlined()).toBe("Projects");
@@ -130,9 +122,7 @@ test("moves one name and one picture into our bar", async ({
   await expect(page.locator(".mini")).toHaveCSS("opacity", "1");
 });
 
-test("keeps a long name readable in a still bar", async ({
-  page,
-}) => {
+test("keeps a long name readable in a still bar", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
   const name = page.getByRole("heading", { level: 1 });
@@ -164,8 +154,7 @@ test("shows a still name bar while movement is paused", async ({
 
 function countRolls(link: Locator) {
   return link.evaluate(
-    (el) =>
-      el.querySelector(".roll > span")?.getAnimations().length,
+    (el) => el.querySelector(".roll > span")?.getAnimations().length,
   );
 }
 
@@ -188,11 +177,10 @@ function holdRipples(link: Locator) {
 
 function readDelays(link: Locator) {
   return link.evaluate((el) =>
-    Array.from(el.querySelectorAll(".roll > span")).flatMap(
-      (letter) =>
-        letter
-          .getAnimations()
-          .map((run) => run.effect?.getTiming().delay),
+    Array.from(el.querySelectorAll(".roll > span")).flatMap((letter) =>
+      letter
+        .getAnimations()
+        .map((run) => run.effect?.getTiming().delay),
     ),
   );
 }
@@ -210,10 +198,7 @@ test("rolls letters again for each visit of a pointer", async ({
   await hello.evaluate((el) => {
     const play = Element.prototype.animate;
     Element.prototype.animate = function (frames, timing) {
-      if (
-        el.contains(this) &&
-        this.matches(".roll > :first-child")
-      ) {
+      if (el.contains(this) && this.matches(".roll > :first-child")) {
         el.dataset["rolls"] = `${el.dataset["rolls"] ?? ""}x`;
       }
       return play.call(this, frames, timing);
@@ -235,9 +220,7 @@ test("stops moving letters when a visitor disables motion", async ({
     name: "Follow on GitHub",
   });
   const moving = () =>
-    follow.evaluate(
-      (el) => el.getAnimations({ subtree: true }).length,
-    );
+    follow.evaluate((el) => el.getAnimations({ subtree: true }).length);
   await follow.dispatchEvent("pointerenter");
   expect(await moving()).toBeGreaterThan(1);
   await page
@@ -268,9 +251,7 @@ test("ripples idle letters once a visitor enables motion", async ({
   await page.clock.fastForward(6000);
   expect(await readDelays(follow)).toEqual([]);
   await page.getByRole("button", { name: "Settings" }).click();
-  await page
-    .getByRole("button", { name: "Enable Motion" })
-    .click();
+  await page.getByRole("button", { name: "Enable Motion" }).click();
   await page.clock.fastForward(5100);
   expect(await readDelays(follow)).toEqual(RIPPLE_DELAYS_MS);
   await follow.dispatchEvent("pointerenter");

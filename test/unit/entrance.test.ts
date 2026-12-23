@@ -1,9 +1,6 @@
 import { expect, test } from "bun:test";
 import fc from "fast-check";
-import {
-  planSweep,
-  startSweep,
-} from "../../src/lib/ink/entrance";
+import { planSweep, startSweep } from "../../src/lib/ink/entrance";
 
 const FRAME_MS = 16;
 const LAST_MS = 3600;
@@ -21,18 +18,14 @@ test("rises from idle and fades back into it without a jump", () => {
         let peak = 0;
         expect(last.strength).toBe(0);
         expect(last.shimmer).toBe(1);
-        for (
-          let age = FRAME_MS;
-          age <= LAST_MS;
-          age += FRAME_MS
-        ) {
+        for (let age = FRAME_MS; age <= LAST_MS; age += FRAME_MS) {
           const next = sweep(age);
-          expect(
-            Math.abs(next.strength - last.strength),
-          ).toBeLessThan(0.15);
-          expect(
-            Math.abs(next.shimmer - last.shimmer),
-          ).toBeLessThan(0.2);
+          expect(Math.abs(next.strength - last.strength)).toBeLessThan(
+            0.15,
+          );
+          expect(Math.abs(next.shimmer - last.shimmer)).toBeLessThan(
+            0.2,
+          );
           expect(
             Math.hypot(next.x - last.x, next.y - last.y),
           ).toBeLessThan(0.05);

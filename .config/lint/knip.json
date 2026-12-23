@@ -2,21 +2,22 @@
   "$schema": "https://unpkg.com/knip@6.52.0/schema.json",
   "entry": [
     "test/**/*.{test,spec}.{ts,tsx,mts,cts}",
-    ".config/oxlint.config.ts",
-    ".config/oxlint-plugin.mjs",
-    "htmlvalidate.config.mjs",
-    "htmlvalidate.build.config.mjs",
-    "stylelint.config.mjs",
-    ".config/svelte-eslint.config.mjs"
+    ".config/lint/oxlint.config.ts",
+    ".config/lint/oxlint-plugin.mjs",
+    ".config/styles/htmlvalidate.config.mjs",
+    ".config/styles/htmlvalidate.build.config.mjs",
+    ".config/styles/stylelint.config.mjs",
+    ".config/lint/svelte-eslint.config.mjs"
   ],
   "project": [
     "{src,test,tools}/**/*.{svelte,ts,tsx,mts,cts}",
-    ".config/oxlint*",
+    ".config/lint/oxlint*",
     "!src/**/*.stories.svelte"
   ],
   "storybook": { "config": [".storybook/main.ts"] },
-  "commitlint": { "config": [".config/commitlint.config.ts"] },
-  "playwright": { "config": [".config/playwright.config.ts"] },
+  "stylelint": { "config": [".config/styles/stylelint.config.mjs"] },
+  "commitlint": { "config": [".config/text/commitlint.config.ts"] },
+  "playwright": { "config": [".config/test/playwright.config.ts"] },
   "ignoreDependencies": [
     "@fontsource.+",
     "@ast-grep/cli",

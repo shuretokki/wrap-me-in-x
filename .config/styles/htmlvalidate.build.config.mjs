@@ -1,9 +1,10 @@
 import { defineConfig } from 'html-validate';
+import source from './htmlvalidate.config.mjs';
 
 export default defineConfig({
-  root: true,
-  extends: ['./htmlvalidate.config.mjs'],
+  ...source,
   rules: {
+    ...source.rules,
     'attribute-boolean-style': 'off',
     'no-trailing-whitespace': 'off',
     'void-style': 'off',

@@ -15,14 +15,8 @@
 
 <Story name="Default" />
 <Story name="Hover" parameters={{ pseudo: { hover: ".key" } }} />
-<Story
-  name="Focus"
-  parameters={{ pseudo: { focusVisible: ".key" } }}
-/>
-<Story
-  name="Pressed"
-  parameters={{ pseudo: { active: ".key" } }}
-/>
+<Story name="Focus" parameters={{ pseudo: { focusVisible: ".key" } }} />
+<Story name="Pressed" parameters={{ pseudo: { active: ".key" } }} />
 <Story
   name="Long text"
   args={{

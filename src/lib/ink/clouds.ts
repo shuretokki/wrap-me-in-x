@@ -33,12 +33,8 @@ export const clouds: Attachment<HTMLCanvasElement> = (el) => {
   const loop = scheduleCanvasFrames(
     el,
     ({ elapsed, paused }) => {
-      const w = Math.round(
-        el.clientWidth / CLOUD_RESOLUTION_DIVISOR,
-      );
-      const h = Math.round(
-        el.clientHeight / CLOUD_RESOLUTION_DIVISOR,
-      );
+      const w = Math.round(el.clientWidth / CLOUD_RESOLUTION_DIVISOR);
+      const h = Math.round(el.clientHeight / CLOUD_RESOLUTION_DIVISOR);
       if (w === 0 || h === 0) {
         return false;
       }

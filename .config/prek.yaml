@@ -11,7 +11,7 @@ repos:
         name: typos
         language: system
         entry: >-
-          typos --config .config/typos.toml --force-exclude --
+          typos --config .config/text/typos.toml --force-exclude --
         types: [text]
         exclude: '^\.beads/'
       - id: actionlint
@@ -24,7 +24,7 @@ repos:
         name: yamllint
         language: system
         entry: >-
-          yamllint --strict --config-file .config/yamllint.yaml --
+          yamllint --strict --config-file .config/text/yamllint.yaml --
         types: [yaml]
       - id: rumdl
         name: rumdl
@@ -36,7 +36,7 @@ repos:
         name: Gitleaks
         language: system
         entry: >-
-          gitleaks git --config .config/gitleaks.toml
+          gitleaks git --config .config/security/gitleaks.toml
           --pre-commit --redact --staged --verbose
         pass_filenames: false
         always_run: true
@@ -58,7 +58,7 @@ repos:
         language: system
         entry: >-
           bunx --no-install commitlint
-          --config .config/commitlint.config.ts --edit
+          --config .config/text/commitlint.config.ts --edit
         stages: [commit-msg]
       - id: check
         name: Project checks

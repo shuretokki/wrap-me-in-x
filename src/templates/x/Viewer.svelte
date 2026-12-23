@@ -24,8 +24,7 @@
   }
 
   const FIRST_FRAME_LIMIT_MS = 250;
-  const SCROLL_KEYS =
-    /^(?:Arrow(?:Up|Down)|Page(?:Up|Down)|Home|End)$/;
+  const SCROLL_KEYS = /^(?:Arrow(?:Up|Down)|Page(?:Up|Down)|Home|End)$/;
   const FADE_LIMIT_MS = 300;
   let {
     idx = $bindable(),
@@ -79,8 +78,7 @@
       return;
     }
     opened = project;
-    const { promise: drawn, resolve } =
-      Promise.withResolvers<void>();
+    const { promise: drawn, resolve } = Promise.withResolvers<void>();
     ready = resolve;
     setTimeout(resolve, FIRST_FRAME_LIMIT_MS);
     limitCanvases((el) => dialog.contains(el));
@@ -113,9 +111,8 @@
   async function shrink(project: number, target: HTMLElement) {
     const early = travel !== undefined;
     travel?.hold();
-    const moves = measureAtRest(
-      [outer, middle, inner, heading],
-      () => planClosing(plan(project, target), about, early),
+    const moves = measureAtRest([outer, middle, inner, heading], () =>
+      planClosing(plan(project, target), about, early),
     );
     limitCanvases(() => false);
     travel = playTogether(moves, "shrink");

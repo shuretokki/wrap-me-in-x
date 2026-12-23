@@ -13,19 +13,15 @@ const MAX_SOFT_PAGE_PERCENT = 25;
 // use https://www.w3.org/TR/WCAG22/#dfn-relative-luminance
 export function luminance(hex: string) {
   const raw = hex.slice(1);
-  const rgb =
-    raw.length === 3 ? raw.replaceAll(/./g, "$&$&") : raw;
+  const rgb = raw.length === 3 ? raw.replaceAll(/./g, "$&$&") : raw;
   const channel = (idx: number) => {
-    const val =
-      Number.parseInt(rgb.slice(idx, idx + 2), 16) / 255;
+    const val = Number.parseInt(rgb.slice(idx, idx + 2), 16) / 255;
     return val <= 0.04045
       ? val / 12.92
       : ((val + 0.055) / 1.055) ** 2.4;
   };
   return (
-    0.2126 * channel(0) +
-    0.7152 * channel(2) +
-    0.0722 * channel(4)
+    0.2126 * channel(0) + 0.7152 * channel(2) + 0.0722 * channel(4)
   );
 }
 
@@ -61,8 +57,6 @@ export function softPagePercent(page: number, ink: number) {
     ink > page
       ? MIN_CONTRAST * (page + 0.05) - 0.05
       : (page + 0.05) / MIN_CONTRAST - 0.05;
-  const percent = Math.floor(
-    (100 * (ink - limit)) / (ink - page),
-  );
+  const percent = Math.floor((100 * (ink - limit)) / (ink - page));
   return Math.max(0, Math.min(MAX_SOFT_PAGE_PERCENT, percent));
 }

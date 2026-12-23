@@ -27,9 +27,7 @@ afterEach(() => {
 const put = (path: string, text: string) =>
   writeFileSync(join(site, path), text);
 const found = () =>
-  validateSite(site, app).map(
-    ({ file, field }) => `${file} ${field}`,
-  );
+  validateSite(site, app).map(({ file, field }) => `${file} ${field}`);
 
 test("finds nothing wrong with our sample person", () => {
   expect(found()).toEqual([]);

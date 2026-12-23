@@ -60,8 +60,7 @@ function isLadderLength(node) {
 
 function isFluidLength(node) {
   return (
-    node.type === "Dimension" &&
-    fluidUnits.has(keyword(node.unit))
+    node.type === "Dimension" && fluidUnits.has(keyword(node.unit))
   );
 }
 
@@ -71,8 +70,7 @@ function isVariable(node) {
 
 function isSpacingIdentifier(node) {
   return (
-    node?.type === "Identifier" &&
-    spacingName.test(keyword(node.name))
+    node?.type === "Identifier" && spacingName.test(keyword(node.name))
   );
 }
 
@@ -110,8 +108,7 @@ function calculation(terms, policy) {
     terms.every((node, index) => {
       if (index % 2 === 1) {
         return (
-          node.type === "Operator" &&
-          mathOperators.has(node.value)
+          node.type === "Operator" && mathOperators.has(node.value)
         );
       }
       if (node.type === "Parentheses") {
@@ -168,9 +165,7 @@ function functionTerm(node, policy, fallbackGrammar) {
     ([term]) => term && isFluidLength(term),
   );
   if (fluidIndex === -1) {
-    return args.every((argument) =>
-      calculation(argument, policy),
-    );
+    return args.every((argument) => calculation(argument, policy));
   }
   if (name === "calc" || (name === "clamp" && fluidIndex !== 1)) {
     return false;
@@ -182,8 +177,7 @@ function functionTerm(node, policy, fallbackGrammar) {
       rest.length === 0 &&
       (index === fluidIndex ||
         policy.literalLength(term) ||
-        (isVariable(term) &&
-          functionTerm(term, policy, calculation))),
+        (isVariable(term) && functionTerm(term, policy, calculation))),
   );
 }
 

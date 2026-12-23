@@ -42,9 +42,7 @@ test("keeps a page responsive while its shader compiles", async ({
   await expect(html).not.toHaveAttribute("data-blocked");
 });
 
-test("prints again after a lost graphics context", async ({
-  page,
-}) => {
+test("prints again after a lost graphics context", async ({ page }) => {
   await page.addInitScript({
     content: `
       const { linkProgram } = WebGL2RenderingContext.prototype;
@@ -60,9 +58,7 @@ test("prints again after a lost graphics context", async ({
   await expect(print).toBeAttached({ timeout: 20_000 });
   const frame = () =>
     print.evaluate((el: HTMLCanvasElement) => el.toDataURL());
-  await page.evaluate(
-    "for (const gl of window.lost) gl.loseContext()",
-  );
+  await page.evaluate("for (const gl of window.lost) gl.loseContext()");
   await page.waitForTimeout(300);
   const still = await frame();
   await page.evaluate(

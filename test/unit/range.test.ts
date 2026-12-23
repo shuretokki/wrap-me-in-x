@@ -4,20 +4,7 @@ import { measureLuminanceRange } from "../../src/lib/ink/range";
 
 test("measures luminance and ignores alpha", () => {
   const [low, high, exponent] = measureLuminanceRange(
-    Uint8Array.of(
-      0,
-      0,
-      0,
-      0,
-      95,
-      95,
-      95,
-      100,
-      255,
-      255,
-      255,
-      255,
-    ),
+    Uint8Array.of(0, 0, 0, 0, 95, 95, 95, 100, 255, 255, 255, 255),
   );
   expect(low).toBe(0);
   expect(high).toBeCloseTo(95 / 255);
