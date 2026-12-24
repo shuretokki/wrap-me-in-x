@@ -4,7 +4,7 @@
   import NameBar from "./NameBar.svelte";
   import { setPictureEffect } from "../../lib/components/effect";
   import InkPicture from "../../lib/components/InkPicture.svelte";
-  import Ending from "./Ending.svelte";
+  import Footer from "./Footer.svelte";
   import Post from "./Post.svelte";
   import Tile from "./Tile.svelte";
   import { linkLabel } from "../../lib/content/links";
@@ -134,7 +134,9 @@
         />
       {/each}
     {/if}
-    <Ending profile={site.profile} />
+    {#if site.footer !== undefined}
+      <Footer profile={site.profile} footer={site.footer} />
+    {/if}
   </Tabs>
 </main>
 

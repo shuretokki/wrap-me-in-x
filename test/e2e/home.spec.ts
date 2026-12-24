@@ -271,6 +271,10 @@ test("honors reduced motion and follows preference changes live", async ({
   ).toBeAttached({
     timeout: 15_000,
   });
+  const background = page.locator("canvas.background");
+  if (await background.isVisible()) {
+    await expect(background).toHaveAttribute("data-drawn");
+  }
   await page.clock.install();
   await page.clock.runFor(100);
   const still = await canvasSnapshots(page);
@@ -309,6 +313,10 @@ test("pauses movement, persists the choice, and resumes on request", async ({
   ).toBeAttached({
     timeout: 15_000,
   });
+  const background = page.locator("canvas.background");
+  if (await background.isVisible()) {
+    await expect(background).toHaveAttribute("data-drawn");
+  }
   await page.clock.install();
   await page.clock.runFor(100);
   const still = await canvasSnapshots(page);

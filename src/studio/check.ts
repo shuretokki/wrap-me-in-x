@@ -73,8 +73,9 @@ function checkWork(
  */
 export function checkDraft(docs: SiteDocuments) {
   const problems = new Map<string, string>();
-  const { banner: _, avatar: __, ...about } = docs.profile;
-  const res = profileText.safeParse(about);
+  const { banner: _, avatar: __, footer, ...about } = docs.profile;
+  const { image: ____, ...words } = footer ?? {};
+  const res = profileText.safeParse({ ...about, footer: words });
   collect(problems, "profile.", res.error?.issues ?? []);
   for (const [idx, entry] of docs.work.entries()) {
     checkWork(problems, entry, idx);

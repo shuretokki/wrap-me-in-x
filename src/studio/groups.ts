@@ -6,6 +6,7 @@ export const groups = {
     ["text", "Text"],
     ["pictures", "Pictures"],
     ["details", "Details"],
+    ["footer", "Footer"],
   ],
   Work: [
     ["text", "Text"],
@@ -37,4 +38,5 @@ export const groupOf: Record<Part, string> = {
   since: "details",
   numbers: "details",
   work: "text",
+  footer: "footer",
 };

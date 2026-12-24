@@ -1,15 +1,15 @@
 import { getContext, hasContext, setContext } from "svelte";
-import type { Site } from "../content/schema";
+import type { PictureEffect } from "../content/schema";
+import { pictureEffect } from "../content/site";
 
 const KEY = "picture-effect";
-type Effect = Site["pictures"];
 
 /**
  * Choose how pictures below this component are drawn.
  *
  * @param read - Reads a site's current choice.
  */
-export function setPictureEffect(read: () => Effect) {
+export function setPictureEffect(read: () => PictureEffect) {
   setContext(KEY, read);
 }
 
@@ -19,8 +19,8 @@ export function setPictureEffect(read: () => Effect) {
  * @returns Reader of a site's choice, or of our default outside a
  * template.
  */
-export function getPictureEffect(): () => Effect {
+export function getPictureEffect(): () => PictureEffect {
   return hasContext(KEY)
-    ? getContext<() => Effect>(KEY)
-    : () => ({ effect: "shader", pixelSize: 2 });
+    ? getContext<() => PictureEffect>(KEY)
+    : () => pictureEffect(undefined);
 }

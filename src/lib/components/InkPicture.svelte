@@ -1,6 +1,7 @@
 <script lang="ts">
-  import type { Picture } from "../content/schema";
+  import type { Picture, PictureEffect } from "../content/schema";
   import { inkPicture } from "../ink/ink";
+  import { PATTERNS } from "../ink/patterns";
   import { getPictureEffect } from "./effect";
 
   interface Props {
@@ -10,6 +11,8 @@
     decorative?: boolean;
     /** Uses background colours, for a picture behind a page. */
     quiet?: boolean;
+    /** Replaces how a site draws its pictures. */
+    effect?: PictureEffect;
     onready?: () => void;
   }
 
@@ -19,9 +22,11 @@
     toggle,
     decorative = false,
     quiet = false,
+    effect: own,
     onready,
   }: Props = $props();
-  const effect = getPictureEffect();
+  const shared = getPictureEffect();
+  const effect = () => own ?? shared();
   let supported = $state(true);
   const printable = $derived(supported && effect().effect === "shader");
   const paint = $derived(
@@ -29,6 +34,7 @@
       colorToggle: toggle !== undefined,
       darkInk: decorative,
       pixelSize: () => effect().pixelSize,
+      pattern: () => PATTERNS.indexOf(effect().pattern),
       onUnavailable: () => {
         supported = false;
         onready?.();
@@ -115,7 +121,7 @@
     background: none;
   }
 
-  .decorative img {
+  .tinted.decorative img {
     opacity: 0;
   }
 

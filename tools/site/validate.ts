@@ -58,6 +58,10 @@ export function validateSite(
   } else {
     picture(PROFILE_FILE, "banner", profile.value.banner);
     picture(PROFILE_FILE, "avatar", profile.value.avatar);
+    const image = profile.value.footer?.image;
+    if (image !== undefined) {
+      picture(PROFILE_FILE, "footer.image", image);
+    }
   }
   if ("value" in look && look.value.background?.image !== undefined) {
     picture(LOOK_FILE, "background.image", look.value.background.image);

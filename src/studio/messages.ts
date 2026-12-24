@@ -12,6 +12,7 @@ const partSchema = z.enum([
   "since",
   "numbers",
   "work",
+  "footer",
 ]);
 
 /** Piece of a page that opens its own settings. */

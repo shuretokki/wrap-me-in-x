@@ -1,9 +1,15 @@
 <script lang="ts">
   import type { Look } from "../lib/content/schema";
   import type { Draft } from "./draft.svelte";
+  import Choice from "./Choice.svelte";
   import Group from "./Group.svelte";
   import PicturePicker from "./PicturePicker.svelte";
-  import { fontNames, palettes } from "./presets";
+  import {
+    backgroundNames,
+    fontNames,
+    palettes,
+    patternNames,
+  } from "./presets";
   import RangeField from "./RangeField.svelte";
 
   interface Props {
@@ -36,18 +42,11 @@
     ["picture", "Picture effect"],
     ["background", "Background"],
   ] as const;
-  const effects = [
-    ["shader", "Shader"],
-    ["none", "None"],
-  ] as const;
 
   let { draft, problems, group }: Props = $props();
   const look = $derived(draft.docs.look);
   const background = $derived(look.background ?? {});
-  const effect = $derived(background.effect ?? "shader");
-  const pictures = $derived(
-    look.pictures ?? { effect: "shader" as const },
-  );
+  const pictures = $derived(look.pictures ?? {});
   const categories = $derived([
     { key: "headingFont", label: "Headings", fallback: "pixelify" },
     { key: "bodyFont", label: "Text", fallback: "atkinson" },
@@ -62,6 +61,21 @@
 
   function set(name: string, next: Partial<Look>) {
     draft.change(`look.${name}`, { look: { ...look, ...next } });
+  }
+
+  function setBackground(name: string, next: Look["background"]) {
+    set(`background.${name}`, {
+      background: { ...background, ...next },
+    });
+  }
+
+  const patternOf = (own: NonNullable<Look["pictures"]>) =>
+    own.effect === "none" ? "none" : (own.pattern ?? "squares");
+
+  function withPattern(id: (typeof patternNames)[number][0]) {
+    return id === "none"
+      ? { effect: id }
+      : { effect: "shader" as const, pattern: id };
   }
 </script>
 
@@ -116,23 +130,14 @@
 </Group>
 <Group label="Fonts" active={group === "fonts"}>
   {#each categories as { key, label, fallback } (key)}
-    <div role="group" aria-label={label}>
-      <h3>{label}</h3>
-      <div class="pairs">
-        {#each fontNames as [font, name] (font)}
-          <label>
-            <input
-              class="visually-hidden"
-              type="radio"
-              name={key}
-              checked={(look[key] ?? fallback) === font}
-              onchange={() => set(key, { [key]: font })}
-            />
-            <span class="pair" data-font={font}>{name}</span>
-          </label>
-        {/each}
-      </div>
-    </div>
+    <Choice
+      {label}
+      name={key}
+      options={fontNames}
+      value={look[key] ?? fallback}
+      fonts
+      onchange={(font) => set(key, { [key]: font })}
+    />
   {/each}
 </Group>
 <Group label="Background" active={group === "background"}>
@@ -141,44 +146,42 @@
     picture={background.image}
     aspect={16 / 9}
     maxWidth={1920}
-    onchange={(image) =>
-      set("image!", { background: { ...background, image } })}
-    onremove={() =>
-      set("image!", {
-        background: { ...background, image: undefined },
-      })}
+    onchange={(image) => setBackground("image!", { image })}
+    onremove={() => setBackground("image!", { image: undefined })}
   />
-  <div role="group" aria-label="Background effect">
-    <h3>Effect</h3>
-    <div class="pairs">
-      {#each effects as [id, label] (id)}
-        <label>
-          <input
-            class="visually-hidden"
-            type="radio"
-            name="background"
-            checked={effect === id}
-            onchange={() =>
-              set("backgroundEffect", {
-                background: { ...background, effect: id },
-              })}
-          />
-          <span class="pair">{label}</span>
-        </label>
-      {/each}
-    </div>
-  </div>
-  {#if effect === "shader"}
+  {#if background.image === undefined}
+    <Choice
+      label="Shader"
+      name="background"
+      options={backgroundNames}
+      value={background.effect === "none"
+        ? "none"
+        : (background.shader ?? "smoke")}
+      onchange={(id) =>
+        setBackground(
+          "shader",
+          id === "none"
+            ? { effect: id }
+            : { effect: "shader", shader: id },
+        )}
+    />
+  {:else}
+    <Choice
+      label="Shader"
+      name="background-pattern"
+      options={patternNames}
+      value={patternOf(background)}
+      onchange={(id) => setBackground("pattern", withPattern(id))}
+    />
+  {/if}
+  {#if background.effect !== "none"}
     <div>
       <RangeField
         label="Pixel size"
         min={2}
         max={12}
         value={background.pixelSize ?? 4}
-        onchange={(pixelSize) =>
-          set("backgroundPixel", {
-            background: { ...background, pixelSize },
-          })}
+        onchange={(pixelSize) => setBackground("pixel", { pixelSize })}
       />
       {#if background.image === undefined}
         <RangeField
@@ -187,8 +190,7 @@
           max={4}
           step={0.25}
           value={background.speed ?? 1}
-          onchange={(speed) =>
-            set("speed", { background: { ...background, speed } })}
+          onchange={(speed) => setBackground("speed", { speed })}
         />
       {/if}
     </div>
@@ -196,22 +198,17 @@
   <p class="note">Shows beside your page on wide screens.</p>
 </Group>
 <Group label="Picture effect" active={group === "effect"}>
-  <div class="pairs">
-    {#each effects as [id, label] (id)}
-      <label>
-        <input
-          class="visually-hidden"
-          type="radio"
-          name="effect"
-          checked={pictures.effect === id}
-          onchange={() =>
-            set("effect", { pictures: { ...pictures, effect: id } })}
-        />
-        <span class="pair">{label}</span>
-      </label>
-    {/each}
-  </div>
-  {#if pictures.effect === "shader"}
+  <Choice
+    label="Shader"
+    name="pictures"
+    options={patternNames}
+    value={patternOf(pictures)}
+    onchange={(id) =>
+      set("pictures", {
+        pictures: { ...pictures, ...withPattern(id) },
+      })}
+  />
+  {#if pictures.effect !== "none"}
     <RangeField
       label="Pixel size"
       min={1}
@@ -239,7 +236,10 @@
 <style>
   .swatches {
     display: grid;
-    grid-template-columns: repeat(6, minmax(var(--touch-size), 1fr));
+    grid-template-columns: repeat(
+      auto-fit,
+      minmax(var(--touch-size), 1fr)
+    );
     gap: var(--space-3);
   }
 
@@ -264,47 +264,9 @@
     box-shadow: var(--shadow-chosen);
   }
 
-  .pairs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-  }
-
-  .pair {
-    display: grid;
-    place-items: center;
-    min-block-size: var(--touch-size);
-    padding-inline: var(--space-3);
-    cursor: pointer;
-  }
-
-  .pairs :checked + .pair {
-    box-shadow: var(--shadow-active);
-  }
-
-  :is(.swatches, .pairs) :focus-visible + span {
+  .swatches :focus-visible + span {
     outline: var(--focus-width) solid var(--color-accent);
     outline-offset: var(--space-1);
-  }
-
-  [data-font="pixelify"] {
-    font-family: "Pixelify Sans Variable", sans-serif;
-  }
-
-  [data-font="jersey-10"] {
-    font-family: "Jersey 10", sans-serif;
-  }
-
-  [data-font="geist-pixel"] {
-    font-family: "Geist Pixel Variable", sans-serif;
-  }
-
-  [data-font="bitcount"] {
-    font-family: "Bitcount Prop Single Variable", sans-serif;
-  }
-
-  [data-font="hanken"] {
-    font-family: "Hanken Grotesk Variable", sans-serif;
   }
 
   .check {
@@ -322,7 +284,7 @@
 
   [type="color"] {
     inline-size: var(--touch-size);
-    block-size: var(--open-button-size);
+    block-size: var(--touch-size);
     border: 0;
     padding: 0;
     background: none;

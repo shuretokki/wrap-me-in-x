@@ -71,6 +71,7 @@
     );
   });
   let area: CropArea | undefined;
+  let gone = false;
 
   async function adjust(next: Opened) {
     original = next;
@@ -87,6 +88,10 @@
       return;
     }
     const res = await openPicture(file);
+    if (gone) {
+      closePicture(res.unwrapOr(undefined)?.src);
+      return;
+    }
     input.value = "";
     problem = res.isErr() ? res.error : undefined;
     if (res.isOk()) {
@@ -111,6 +116,9 @@
       return;
     }
     const res = await cropPicture(original.src, area, maxWidth);
+    if (gone) {
+      return;
+    }
     problem = res.isErr() ? res.error : undefined;
     if (res.isOk()) {
       onchange(res.value);
@@ -138,6 +146,7 @@
   }
 
   onDestroy(() => {
+    gone = true;
     closePicture(original?.src);
     closePicture(source?.src);
   });

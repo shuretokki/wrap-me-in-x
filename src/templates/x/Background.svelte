@@ -1,33 +1,52 @@
 <script lang="ts">
-  import { setPictureEffect } from "../../lib/components/effect";
   import InkPicture from "../../lib/components/InkPicture.svelte";
   import type { Site } from "../../lib/content/schema";
 
   let { background }: { background: Site["background"] } = $props();
-  setPictureEffect(() => background);
 
-  function attachShader(el: HTMLCanvasElement) {
-    let active = true;
-    let detach: (() => void) | void;
-    void import("../../lib/ink/background").then((mod) => {
-      if (active) {
-        detach = mod.shaderBackground(() => background)(el);
-      }
-    });
-    return () => {
-      active = false;
-      detach?.();
+  // a new site arrives with each edit, and only a new name may
+  // start a shader again.
+  const shader = $derived(background.shader);
+
+  function attachShader(name: Site["background"]["shader"]) {
+    return (el: HTMLCanvasElement) => {
+      let active = true;
+      let detach: (() => void) | void;
+      void Promise.all([
+        import("../../lib/ink/background"),
+        import("../../lib/ink/backgrounds"),
+      ]).then(([{ shaderBackground }, { backgrounds }]) => {
+        if (active) {
+          detach = shaderBackground(
+            backgrounds[name],
+            () => background,
+          )(el);
+        }
+      });
+      return () => {
+        active = false;
+        detach?.();
+      };
     };
   }
 </script>
 
 {#if background.image !== undefined}
   <div class="background shown" aria-hidden="true">
-    <InkPicture picture={{ ...background.image, alt: "" }} quiet />
+    <InkPicture
+      picture={{ ...background.image, alt: "" }}
+      effect={background}
+      quiet
+    />
   </div>
 {:else if background.effect === "shader"}
-  <canvas class="background" aria-hidden="true" {@attach attachShader}
-  ></canvas>
+  {#key shader}
+    <canvas
+      class="background"
+      aria-hidden="true"
+      {@attach attachShader(shader)}
+    ></canvas>
+  {/key}
 {/if}
 
 <style>

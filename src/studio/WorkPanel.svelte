@@ -358,13 +358,14 @@
 <style>
   .row {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-3);
     border-block-end: var(--line-width) solid var(--color-line);
     padding-block-end: var(--space-2);
   }
 
   .pair {
-    grid-template-columns: 2fr 3fr;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
     align-items: start;
   }
 

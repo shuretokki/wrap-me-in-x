@@ -158,7 +158,12 @@
           <button
             type="button"
             aria-pressed={group === id}
-            onclick={() => void show(id)}>{label}</button
+            onclick={() => {
+              void show(id);
+              if (id === "footer") {
+                mark(id);
+              }
+            }}>{label}</button
           >
         {/each}
       </div>

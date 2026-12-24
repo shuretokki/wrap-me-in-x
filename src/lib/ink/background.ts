@@ -1,10 +1,26 @@
 import type { Attachment } from "svelte/attachments";
-import fragment from "./background.glsl?raw";
 import { scheduleCanvasFrames } from "./frames";
 import { readInkPalette, watchInkPalette } from "./ink";
 import { createShaderRenderer } from "./press";
+import type { ShaderRenderer } from "./press";
 
 const FRAME_INTERVAL_MS = 100;
+
+interface BackgroundFrame {
+  width: number;
+  height: number;
+  /** Seconds since this background started. */
+  time: number;
+  colors: ReturnType<typeof readInkPalette>;
+  pixelSize: number;
+}
+
+/** One moving pattern behind a page. */
+export interface BackgroundShader {
+  fragment: string;
+  /** Hand one frame's values to a shader. */
+  set: (gpu: ShaderRenderer, frame: BackgroundFrame) => void;
+}
 
 interface BackgroundOptions {
   /** Pace of movement, where 1 is normal and 0 holds still. */
@@ -18,12 +34,16 @@ interface BackgroundOptions {
  *
  * Canvas CSS colors set its ink and paper.
  *
+ * @param shader - Pattern to draw.
  * @param read - Reads current pace and pixel size for each frame.
  * @returns Canvas attachment. Its setup returns undefined without a
  * 2D context.
  */
 export const shaderBackground =
-  (read: () => BackgroundOptions): Attachment<HTMLCanvasElement> =>
+  (
+    shader: BackgroundShader,
+    read: () => BackgroundOptions,
+  ): Attachment<HTMLCanvasElement> =>
   (el) => {
     const ctx = el.getContext("2d");
     if (ctx === null) {
@@ -33,7 +53,7 @@ export const shaderBackground =
     let stopPressWatch: (() => void) | undefined;
     const mount = () => {
       if (press === undefined) {
-        press = createShaderRenderer(fragment);
+        press = createShaderRenderer(shader.fragment);
         stopPressWatch = press?.watch(() => loop.wake());
       }
       return press?.state() === "ready" ? press : null;
@@ -65,11 +85,13 @@ export const shaderBackground =
           return false;
         }
         wait = 0;
-        gpu.setVec3Uniform("iResolution", [w, h, 1]);
-        gpu.setVec3Uniform("uInk", colors.ink);
-        gpu.setVec3Uniform("uPaper", colors.paper);
-        gpu.setFloatUniform("uDay", Number(!colors.dark));
-        gpu.setFloatUniform("iTime", time);
+        shader.set(gpu, {
+          width: w,
+          height: h,
+          time,
+          colors,
+          pixelSize,
+        });
         gpu.print(ctx, { width: w, height: h });
         el.toggleAttribute("data-drawn", true);
         return true;
@@ -88,5 +110,6 @@ export const shaderBackground =
       stopPaletteWatch();
       stopPressWatch?.();
       loop.destroy();
+      press?.destroy();
     };
   };

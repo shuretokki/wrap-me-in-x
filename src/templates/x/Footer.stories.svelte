@@ -1,14 +1,18 @@
 <script module lang="ts">
   import content from "virtual:site";
   import preview from "../../../.storybook/preview";
-  import Ending from "./Ending.svelte";
+  import { FOOTER_WORDS } from "../../lib/content/site";
+  import Footer from "./Footer.svelte";
 
   if ("error" in content) throw new Error(content.error);
 
   const { Story } = preview.meta({
-    title: "Components/Ending",
-    component: Ending,
-    args: { profile: content.site.profile },
+    title: "Components/Footer",
+    component: Footer,
+    args: {
+      profile: content.site.profile,
+      footer: { ...FOOTER_WORDS, image: "default" },
+    },
   });
 </script>
 
@@ -20,5 +24,11 @@
     pseudo: {
       focusVisible: "a",
     },
+  }}
+/>
+<Story
+  name="Own words, no picture"
+  args={{
+    footer: { title: "Say hello", text: "", image: "none" },
   }}
 />

@@ -71,6 +71,10 @@ Set `numbers` to choose what shows under your bio, in your order:
 `following`, `followers`, `stars` (GitHub stars on linked work) and
 `posts`. Use `[]` to show none.
 
+Set `footer` to change how your page ends. `title` and `text` hold your
+words, and an empty one hides its line. `art` is `default`, `none`, or
+`image` with your own `image`. Set `hidden` to `true` for no footer.
+
 Set `contact` to an email address, a phone number that starts with
 `+`, or a link. Our last button opens it, and shows your main `url`
 without one.
@@ -83,9 +87,12 @@ role. Set `workLabel` in your profile to rename this tab.
 Edit `content/look.json` or open **Look** in Sveltia CMS.
 
 - `background` takes an `image`, an `effect` of `shader` or `none`,
-  a `pixelSize` from 1 to 12 and a `speed` from 0 to 4. A shader
-  without an image draws a moving pattern.
-- `pictures` has an `effect`: `shader` or `none`, and a `pixelSize`.
+  a `pixelSize` from 1 to 12 and a `speed` from 0 to 4. Without an
+  image, `shader` picks a moving one: `smoke`, `noise`, `warp`,
+  `dots`, `waves`, `ripple` or `swirl`. With an image, `pattern`
+  picks how to draw it.
+- `pictures` has an `effect`: `shader` or `none`, a `pixelSize`, and
+  a `pattern`: `squares`, `dots`, `lines` or `grain`.
 - `bodyFont` and `headingFont` choose fonts.
 - `motion` set to `off` starts with motion paused. A visitor's saved choice and reduced motion setting take
 priority over your starting motion setting.
@@ -137,6 +144,7 @@ this editor out.
 ## Credits
 
 - GLSL Studies’ Volumetric Clouds by [Gökay Aydoğan](https://github.com/gokayfem/shader-skills), MIT.
+- [Paper Shaders](https://github.com/paper-design/shaders) for six moving backgrounds, Apache-2.0.
 - [Lenis](https://lenis.dev/) for smooth wheel scrolling.
 - [Pixelify Sans](https://fonts.google.com/specimen/Pixelify+Sans) and
   [Atkinson Hyperlegible Next](https://fonts.google.com/specimen/Atkinson+Hyperlegible+Next) for typography.

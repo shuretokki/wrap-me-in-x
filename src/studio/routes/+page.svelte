@@ -1,6 +1,8 @@
 <script lang="ts">
   import content from "virtual:site";
   import Studio from "../Studio.svelte";
+  import "../density.css";
+  import "../theme.css";
 </script>
 
 <svelte:head>

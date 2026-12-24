@@ -1,0 +1,74 @@
+import { expect, test } from "bun:test";
+import profile from "../../content/profile.json";
+import { profileSchema } from "../../src/lib/content/schema";
+import { FOOTER_WORDS, toSite } from "../../src/lib/content/site";
+import { blank } from "../../src/studio/blank";
+import { checkDraft } from "../../src/studio/check";
+
+const image = { src: "/media/a.webp", width: 8, height: 3 };
+
+function docs(footer: unknown) {
+  const doc = profileSchema.parse({ ...profile, footer });
+  return { look: {}, profile: doc, work: [] };
+}
+const footer = (own: unknown) => toSite(docs(own)).footer;
+
+test("fills in a footer, or leaves it out", () => {
+  const image = "default";
+  expect(footer(undefined)).toEqual({ ...FOOTER_WORDS, image });
+  expect(footer({ title: "", text: "Bye." })).toEqual({
+    title: "",
+    text: "Bye.",
+    image,
+  });
+  expect(footer({ hidden: true })).toBeUndefined();
+});
+
+test("shows a footer picture only when a site chose one", () => {
+  expect(footer({ art: "image", image })?.image).toEqual(image);
+  expect(footer({ art: "image" })?.image).toBe("none");
+  expect(footer({ art: "none", image })?.image).toBe("none");
+});
+
+test("checks footer words but not a draft picture", () => {
+  const own = docs({ art: "image", image });
+  own.profile.footer = {
+    title: "a".repeat(81),
+    image: { ...image, src: "data:image/webp;base64,AA" },
+  };
+  expect([...checkDraft(own).problems.keys()]).toEqual([
+    "profile.footer.title",
+  ]);
+});
+
+test("draws smoke and square pixels unless a site chooses", () => {
+  const { background, pictures } = toSite(docs(undefined));
+  expect(background.shader).toBe("smoke");
+  expect(pictures.pattern).toBe("squares");
+  const site = toSite({
+    ...docs(undefined),
+    look: {
+      background: { shader: "waves" },
+      pictures: { pattern: "dots" },
+    },
+  });
+  expect(site.background.shader).toBe("waves");
+  expect(site.pictures.pattern).toBe("dots");
+});
+
+test("says what a post still needs", () => {
+  const post = { id: "a", title: "A", links: [], credits: [] };
+  const work = [
+    { ...post, pictures: [blank] },
+    { ...post, pictures: [image] },
+    { ...post, text: "Hi.", date: "soon", pictures: [] },
+  ];
+  const { problems } = checkDraft({ ...docs(undefined), work });
+  expect([...problems.keys()]).toEqual(["work.0.text", "work.2.date"]);
+});
+
+test("warns about colours that are hard to read", () => {
+  const look = { light: { text: "#eee" } };
+  const { problems } = checkDraft({ ...docs(undefined), look });
+  expect(problems.get("look.light.text")).toMatch(/^Hard to read/);
+});

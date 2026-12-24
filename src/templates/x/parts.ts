@@ -10,4 +10,5 @@ export const parts = [
   ["since", ".bio + .facts > :nth-child(3)"],
   ["numbers", ".facts + .facts"],
   ["work", "article"],
+  ["footer", "footer"],
 ] as const;

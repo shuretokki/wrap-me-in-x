@@ -6,8 +6,6 @@
   import "@fontsource-variable/pixelify-sans";
   import "@fontsource/jersey-10";
   import "../../routes/app.css";
-  import "../theme.css";
-  import "../density.css";
 
   let { children } = $props();
 </script>

@@ -39,11 +39,14 @@ const profile = {
 const site: Site = {
   background: {
     effect: "none",
+    pattern: "squares",
+    shader: "smoke",
     speed: 1,
     pixelSize: 4,
     image: undefined,
   },
-  pictures: { effect: "none", pixelSize: 2 },
+  pictures: { effect: "none", pattern: "squares", pixelSize: 2 },
+  footer: undefined,
   topBar: "name",
   startsPaused: false,
   profile,
