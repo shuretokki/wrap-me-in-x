@@ -60,6 +60,11 @@ in `content/projects/`. Store pictures in `static/media/` and record each
 picture’s dimensions and alternative text in its JSON file.
 Each build validates content and reports any file with invalid fields.
 
+Set `github` in `content/profile.json` to your GitHub user name for
+live numbers. Each visitor's browser then asks GitHub for your
+followers and stars. Numbers in your files show first, and stay when
+GitHub does not answer. Leave `github` out to contact nobody.
+
 Edit `content/look.json` or open **Look** in Sveltia CMS to set
 `bodyFont`, `headingFont`, `background`, or `motion`. Select
 `plain` for a solid background and `off` to start with motion

@@ -42,6 +42,37 @@ function build() {
   };
 }
 
+async function withPreview(visit: (url: string) => Promise<void>) {
+  const server = spawn(
+    process.execPath,
+    [
+      vite(),
+      "preview",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      String(PREVIEW_PORT),
+      "--strictPort",
+    ],
+    { cwd: dir, stdio: "ignore" },
+  );
+  try {
+    const url = `http://127.0.0.1:${PREVIEW_PORT}/`;
+    await expect
+      .poll(async () =>
+        fetch(url).then(
+          (res) => res.ok,
+          () => false,
+        ),
+      )
+      .toBe(true);
+    await visit(url);
+  } finally {
+    server.kill();
+    await once(server, "exit");
+  }
+}
+
 test.beforeEach(async ({ browserName: _ }, info) => {
   test.skip(
     info.project.name !== "desktop",
@@ -162,30 +193,10 @@ test("builds a site with a look of its own", async ({ page }) => {
   const fonts = assets.filter((name) => name.includes("woff2"));
   expect(fonts.join(" ")).toContain("jersey-10");
   expect(fonts.join(" ")).not.toContain("atkinson");
-  const server = spawn(
-    process.execPath,
-    [
-      vite(),
-      "preview",
-      "--host",
-      "127.0.0.1",
-      "--port",
-      String(PREVIEW_PORT),
-      "--strictPort",
-    ],
-    { cwd: dir, stdio: "ignore" },
-  );
-  try {
-    const url = `http://127.0.0.1:${PREVIEW_PORT}/`;
-    await expect
-      .poll(async () =>
-        fetch(url).then(
-          (res) => res.ok,
-          () => false,
-        ),
-      )
-      .toBe(true);
+  await withPreview(async (url) => {
     await page.emulateMedia({ colorScheme: "light" });
+    const asked: Array<string> = [];
+    page.on("request", (req) => asked.push(req.url()));
     await page.goto(url);
     await expect(page.locator("canvas.clouds")).toHaveCount(0);
     await expect(
@@ -202,8 +213,49 @@ test("builds a site with a look of its own", async ({ page }) => {
     await expect(
       page.getByRole("button", { name: "Enable Motion" }),
     ).toBeVisible();
-  } finally {
-    server.kill();
-    await once(server, "exit");
-  }
+    expect(asked.join(" ")).not.toContain("github.com");
+  });
+});
+
+test("shows live GitHub numbers over stored ones", async ({ page }) => {
+  const file = join(dir, "content/profile.json");
+  const profile = await readFile(file, "utf8");
+  await writeFile(file, profile.replace("{", '{"github":"robin",'));
+  expect(build().status).toBe(0);
+  let status = 200;
+  const headers = { "access-control-allow-origin": "*" };
+  await page.route("https://api.github.com/users/robin", (route) =>
+    route.fulfill({
+      status,
+      headers,
+      json: { followers: 4321, following: 5 },
+    }),
+  );
+  await page.route(
+    "https://api.github.com/users/robin/repos?*",
+    (route) =>
+      route.fulfill({
+        status,
+        headers,
+        json: [
+          {
+            html_url: "https://example.com/Robin/lily-pond",
+            stargazers_count: 77,
+          },
+        ],
+      }),
+  );
+  await withPreview(async (url) => {
+    await page.goto(url);
+    await expect(page.getByText("4321 Followers")).toBeVisible();
+    await expect(page.getByText("5 Following")).toBeVisible();
+    const stars = page.getByRole("link", { name: "77 GitHub stars" });
+    await expect(stars.locator("[data-letter]")).toHaveText(["7", "7"]);
+    status = 403;
+    const refused = page.waitForResponse(/api\.github\.com.*repos/);
+    await page.reload();
+    await refused;
+    await expect(page.getByText("34 Followers")).toBeVisible();
+    await expect(page.getByText("4321 Followers")).toHaveCount(0);
+  });
 });

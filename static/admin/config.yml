@@ -19,6 +19,7 @@ collections:
           - {name: bio, label: Bio, widget: text}
           - {name: location, label: Location, widget: string}
           - {name: url, label: GitHub URL, widget: string, pattern: ['^https://', 'Start with https://']}
+          - {name: github, label: GitHub user name for live counts, widget: string, required: false}
           - {name: since, label: GitHub join date text, widget: string}
           - {name: following, label: Following, widget: number, value_type: int, min: 0}
           - {name: followers, label: Followers, widget: number, value_type: int, min: 0}
