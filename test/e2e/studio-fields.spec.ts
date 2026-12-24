@@ -52,23 +52,36 @@ test("lists links below a bio by their site", async ({ page }) => {
   await group(page, "Details")
     .getByRole("button", { name: "Add link" })
     .click();
-  const address = page.locator('[data-field="social-0"]');
+  const address = page.locator('[data-field="social-1"]');
   await address.fill("instagram.com/robin");
   await address.blur();
   await expect(
-    preview(page).locator(".links").getByRole("link", {
+    preview(page).locator(".site").getByRole("link", {
       name: "Instagram",
     }),
   ).toHaveAttribute("href", "https://instagram.com/robin");
 });
 
-test("survives a main link that is only half typed", async ({
+test("survives a link that is only half typed", async ({ page }) => {
+  await page.locator('[data-field="social-0"]').fill("https://");
+  await expect(page.getByText("1 to fix")).toBeVisible();
+  await page
+    .locator('[data-field="social-0"]')
+    .fill("https://x.com/robin");
+  await expect(page.getByText("Say hi on X")).toBeVisible();
+});
+
+test("shows a page without any link or button to one", async ({
   page,
 }) => {
-  await page.locator('[data-field="url"]').fill("https://");
-  await expect(page.getByText("1 to fix")).toBeVisible();
-  await page.locator('[data-field="url"]').fill("https://x.com/robin");
-  await expect(page.getByText("Say hi on X")).toBeVisible();
+  await expect(preview(page).locator(".site")).toHaveCount(1);
+  await preview(page).locator(".site a").click();
+  await expect(page.locator('[data-field="social-0"]')).toBeFocused();
+  await page.getByRole("button", { name: "Remove link 1" }).click();
+  await expect(preview(page).locator(".site")).toHaveCount(0);
+  await expect(preview(page).locator(".action a")).toHaveCount(0);
+  await expect(preview(page).locator("footer .key")).toHaveCount(0);
+  await expect(page.getByText("to fix")).toHaveCount(0);
 });
 
 test("adds several contacts from one menu", async ({ page }) => {

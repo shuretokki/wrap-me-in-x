@@ -53,7 +53,7 @@ A bio shows four lines at most. A longer one gets a `Show more` button.
 
 ### Links, experience and CV
 
-Links to other places stand below a bio, each with an icon. A CV stands first among them and downloads a PDF. Roles show their place and years, newest first. Three show at once, and a button shows more. Each part shows only when an owner fills it in.
+Links to other places share one row and one style with a location below a bio, each with an icon. No link is required, and none counts as a main one. A CV follows them and downloads a PDF. Roles show their place and years, newest first. Three show at once, and a button shows more. Each part shows only when an owner fills it in.
 
 ### Pixel ink
 
@@ -129,7 +129,7 @@ its panel is open.
 
 ### Other pages
 
-A page for wrong addresses and a privacy page share one plain column with a way home and Settings. Our privacy page names what a browser stores, Cloudflare, and GitHub when a profile uses it. Our footer links to it, and a line below our timeline does when an owner hides that footer. A skip link leads keyboard users to content.
+A page for wrong addresses and a privacy page share one plain column with a way home and Settings. Our privacy page names what a browser stores, Cloudflare, and GitHub when a profile uses it. Nothing on a home page links to it. A skip link leads keyboard users to content.
 
 ### Content
 
@@ -137,7 +137,7 @@ Profile and post text live in JSON files under `content`. A schema checks each f
 
 A post needs a title and one of text, pictures or links. It may carry a date, up to 12 pictures, 6 links and 8 credits such as a client or a role. A picture gets its description from a name or a title when its file holds none.
 
-`contact` in a profile takes up to four email addresses, phone numbers with a country code, or links. Each gets a button in our footer, and an email address also gets a copy button. Without `contact`, this button opens a main link.
+`contact` in a profile takes up to four email addresses, phone numbers with a country code, or links. Each gets a button in our footer, and an email address also gets a copy button. Without `contact`, this button opens a first link, and nothing shows without links.
 
 A footer closes our page with a title, a line, a contact button and a picture. `footer` in a profile changes its words, layout and picture, or hides all of it. Every footer picture gets one box of 8 by 3, filled or with a whole picture inside. Banner, profile picture and footer picture can each have their own shader. `buttons` in a look change shape and colour of our main buttons.
 

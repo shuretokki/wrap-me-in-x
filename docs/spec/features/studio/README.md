@@ -28,7 +28,7 @@ Changing a page means editing JSON files. Most people cannot do that, and phones
 - **Pictures:** a chosen or dropped picture can move and zoom inside its frame. New posts start with an empty picture. Dragging a thumbnail with a mouse, a held finger or a keyboard changes an order of posts or pictures, and a chosen thumbnail shows a remove button. Removing a post asks first. A post needs no date. A date can be a year, a month or a day. A post picture stays whole or gets a wide, square or tall shape.
 - **Look:** six colour sets have plain names, and fonts show their own names. One choice sets a pair for headings and text, and custom fonts can differ. A colour comes from a picker that works with a finger, a mouse, arrow keys or a typed value. Colours of your own warn when text gets hard to read. Shaders for a background and for pictures have plain names too.
 - **Footer:** an owner writes both lines, picks a layout, a picture or none, or hides this part.
-- **Button:** an owner changes text and link of a main button, or hides it.
+- **Button:** an owner changes text and link of a main button, or hides it. Without its own link it opens a first link, and without any it stays away.
 - **Contact:** an owner adds up to four email addresses, WhatsApp numbers or links, each in a fitting field. A phone number has a list of country codes. Lists filter while somebody types, and menus and lists work with a keyboard alone. A place is a city and a country. Addresses gain `https://` by themselves.
 - **Theme:** our studio is black in every colour scheme. A preview keeps its own colours.
 - **Phones:** every control is at least 44 px high, and typing never zooms a page.

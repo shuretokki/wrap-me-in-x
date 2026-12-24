@@ -77,7 +77,7 @@ or `centered`. `art` is `default`, `none`, or
 `image` with your own `image`. Set `hidden` to `true` for no footer.
 
 Set `links` to list up to 8 other places to find you. They show below
-your bio, named after each site unless you give a `label`.
+your bio in one row, named after each site unless you give a `label`.
 
 Set `experience` to list roles, newest first. Each has a `role`, and
 may have a `place`, a `from` and a `to` date. Set `cv` to a PDF in
@@ -88,7 +88,7 @@ Set `action` to change your main button: its `text`, its `url`, or
 
 Set `contact` to an email address, a phone number that starts with
 `+`, or a link, or to a list of up to 4 of these. Each gets a button in
-your footer. Without one, a button leads to your main `url`.
+your footer. Without one, a button leads to your first link.
 
 `location` and `since` are optional lines below your bio.
 
@@ -163,7 +163,8 @@ another.
 
 A build adds a page for wrong addresses, a privacy page, a security
 policy, `robots.txt` and `llms.txt`. `--origin` on `build` or `publish`
-also fills `sitemap.xml` and share previews. Our privacy page describes
+also fills `sitemap.xml` and share previews. Our privacy page at
+`/privacy` has no link from your home page. It describes
 what this software does. Change it before you add anything that
 collects data.
 

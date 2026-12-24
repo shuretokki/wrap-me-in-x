@@ -38,9 +38,9 @@
   let { profile, onchange }: Props = $props();
   const contacts = $derived([profile.contact ?? []].flat());
 
-  // our main link can be half typed.
+  // a first link can be half typed.
   const main = $derived(
-    URL.canParse(profile.url)
+    URL.canParse(profile.links?.[0]?.url ?? "")
       ? contactLinks(profile)[0]?.text
       : undefined,
   );

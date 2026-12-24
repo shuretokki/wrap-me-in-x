@@ -38,7 +38,7 @@ export function createDraft(start: SiteDocuments) {
   let future = $state.raw<Array<SiteDocuments>>([]);
   let saving = $state<Saving>("saved");
   let last = { field: "", at: 0 };
-  const site = start.profile.url;
+  const site = start.profile.links?.[0]?.url ?? start.profile.handle;
   let running = false;
 
   // save at once, because a closing page drops a save that waits.

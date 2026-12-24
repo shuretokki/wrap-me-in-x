@@ -23,7 +23,6 @@ const fixed = new Map([
   ["name", profile("text", "name", "Name")],
   ["handle", profile("text", "handle", "Handle")],
   ["bio", profile("text", "bio", "Bio")],
-  ["url", profile("details", "url", "Main link")],
   ["cv", profile("details", "cv", "CV")],
   ["github", profile("details", "github", "GitHub")],
   ["action.url", profile("action", "action-url", "Button link")],

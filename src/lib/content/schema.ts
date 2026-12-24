@@ -24,6 +24,9 @@ function optionalField<T extends z.ZodType>(schema: T) {
   );
 }
 
+/** Full address, or empty text for none. */
+export const optionalAddress = optionalField(url);
+
 /** Year, optionally with a month and a day. */
 const partialDate = z.union([
   z.iso.date(),
@@ -55,7 +58,6 @@ export const profileSchema = z.strictObject({
   bio: text,
   /** Hidden when absent. */
   location: optionalField(text),
-  url,
   github: optionalField(
     z.string().regex(/^[a-z\d](?:-?[a-z\d]){0,38}$/i),
   ),
@@ -94,9 +96,9 @@ export const profileSchema = z.strictObject({
   ),
   /** PDF beside our pictures, or a link to one. */
   cv: optionalField(z.union([z.string().regex(cvPath), url])),
-  /** Other places to find somebody, shown below a bio. */
+  /** Places to find somebody: 8, and a main address of older files. */
   links: optionalField(
-    z.array(z.strictObject({ url, label: optionalField(text) })).max(8),
+    z.array(z.strictObject({ url, label: optionalField(text) })).max(9),
   ),
   /** Main button beside a profile picture. */
   action: optionalField(
@@ -114,6 +116,31 @@ export const profileSchema = z.strictObject({
   banner: pictureSchema,
   avatar: pictureSchema,
 });
+
+const olderProfile = z.looseObject({
+  url: z.string(),
+  links: optionalField(z.array(z.unknown())),
+});
+
+/**
+ * Move a main address of an older profile into its links.
+ *
+ * @param doc - Profile from a file or a stored draft.
+ * @returns Profile with one list of links, or `doc` itself when it
+ * holds no main address.
+ */
+export function joinLinks(doc: unknown) {
+  const old = olderProfile.safeParse(doc);
+  if (!old.success) {
+    return doc;
+  }
+  const { url: main, links = [], ...rest } = old.data;
+  const first = main === "" ? [] : [{ url: main }];
+  return { ...rest, links: [...first, ...links] };
+}
+
+/** A profile as a file holds it. */
+export const profileFileSchema = z.preprocess(joinLinks, profileSchema);
 
 /** How a picture looks before a visitor taps it. */
 const shows = optionalField(z.enum(["shader", "original"]));

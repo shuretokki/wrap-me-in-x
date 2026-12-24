@@ -18,10 +18,7 @@ const RULES = [
   "crawl/robots-txt",
   "crawl/sitemap-exists",
   "crawl/sitemap-valid",
-  "eeat/privacy-policy",
-  "legal/privacy-policy",
   "links/broken-links",
-  "links/dead-end-pages",
   "security/mixed-content",
 ];
 

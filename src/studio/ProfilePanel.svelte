@@ -45,9 +45,6 @@
       maxlength: BIO_LIMIT,
     },
   ] as const;
-  const details = [
-    { name: "url", label: "Main link", type: "url" },
-  ] as const;
 
   let { draft, problems, group, onmark }: Props = $props();
   const profile = $derived(draft.docs.profile);
@@ -84,8 +81,8 @@
   }
 </script>
 
-{#snippet fields(list: typeof text | typeof details)}
-  {#each list as { name, label, ...rest } (name)}
+{#snippet fields()}
+  {#each text as { name, label, ...rest } (name)}
     <Field
       {label}
       {name}
@@ -99,7 +96,7 @@
 {/snippet}
 
 <Group label="Text" active={group === "text"}>
-  {@render fields(text)}
+  {@render fields()}
 </Group>
 <Group label="Pictures" active={group === "pictures"}>
   <div class="pair">
@@ -143,7 +140,6 @@
     onfocus={() => onmark("location")}
     onchange={(location) => set("location", { location })}
   />
-  {@render fields(details)}
   <Field
     label="Since"
     name="since"
@@ -234,8 +230,8 @@
       label="Link"
       name="action-url"
       type="url"
-      placeholder={profile.url}
-      hint="Empty uses your main link."
+      placeholder={profile.links?.[0]?.url ?? "https://"}
+      hint="Empty uses your first link. Without any, no button shows."
       value={action.url ?? ""}
       problem={problems.get("profile.action.url")}
       onfocus={() => onmark("action")}

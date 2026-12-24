@@ -62,13 +62,13 @@ for (const path of PAGES) {
   });
 }
 
-test("opquast 15 and 112: home leads to privacy and a contact", async ({
+test("opquast 112: home leads to a contact, privacy leads home", async ({
   page,
 }) => {
   await page.goto("/");
   await expect(page.locator("footer .key").first()).toBeAttached();
-  await page.getByRole("link", { name: "Privacy" }).click();
-  await expect(page).toHaveURL("/privacy");
+  await expect(page.locator('a[href$="/privacy"]')).toHaveCount(0);
+  await page.goto("/privacy");
   await expect(
     page.getByRole("heading", { name: "Privacy", level: 1 }),
   ).toBeVisible();

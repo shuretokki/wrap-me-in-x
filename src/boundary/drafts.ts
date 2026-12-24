@@ -1,6 +1,7 @@
 import { createStore, get, promisifyRequest } from "idb-keyval";
 import { ResultAsync } from "neverthrow";
 import { z } from "zod";
+import { joinLinks } from "../lib/content/schema";
 import type { SiteDocuments } from "../lib/content/site";
 
 const VERSION = "studio-draft-4";
@@ -15,7 +16,6 @@ const shape = z.object({
   look: z.looseObject({}),
   profile: z.looseObject({
     name: z.string(),
-    url: z.string(),
     banner: picture,
     avatar: picture,
   }),
@@ -36,6 +36,11 @@ function isDraft(doc: unknown): doc is SiteDocuments {
   return shape.safeParse(doc).success;
 }
 
+// an older draft holds a main address apart from its links.
+const stored = z.looseObject({
+  profile: z.preprocess(joinLinks, z.unknown()),
+});
+
 /**
  * Read a draft that this browser keeps for one site.
  *
@@ -47,7 +52,10 @@ export function readDraft(site: string) {
   return ResultAsync.fromPromise(
     get<unknown>(`${VERSION}:${site}`, drafts),
     String,
-  ).map((doc) => (isDraft(doc) ? doc : undefined));
+  ).map((doc) => {
+    const { data } = stored.safeParse(doc);
+    return isDraft(data) ? data : undefined;
+  });
 }
 
 /**

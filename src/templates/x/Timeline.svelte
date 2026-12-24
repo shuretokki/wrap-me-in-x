@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { resolve } from "$app/paths";
   import { onMount } from "svelte";
   import Background from "./Background.svelte";
   import NameBar from "./NameBar.svelte";
@@ -151,8 +150,6 @@
     {/if}
     {#if site.footer !== undefined}
       <Footer profile={site.profile} footer={site.footer} />
-    {:else}
-      <p class="legal"><a href={resolve("/privacy")}>Privacy</a></p>
     {/if}
   </Tabs>
 </main>
@@ -232,18 +229,6 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--space-1);
     padding: var(--space-1);
-  }
-
-  .legal {
-    margin-block-start: auto;
-    padding: var(--space-4);
-  }
-
-  .legal a {
-    display: inline-grid;
-    align-items: center;
-    min-block-size: var(--touch-size);
-    color: var(--color-soft);
   }
 
   .empty {

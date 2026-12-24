@@ -29,7 +29,7 @@ const profile = {
   handle: "robin",
   bio: "Makes things.",
   location: "Earth",
-  url: "https://github.com/robin",
+  links: [{ url: "https://github.com/robin" }],
   since: "Here since 2026",
   following: 1,
   followers: 2,

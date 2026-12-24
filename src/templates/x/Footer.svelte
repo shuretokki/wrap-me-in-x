@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { resolve } from "$app/paths";
   import InkPicture from "../../lib/components/InkPicture.svelte";
   import type { Profile, Site } from "../../lib/content/schema";
   import CopyButton from "./CopyButton.svelte";
@@ -32,9 +31,9 @@
 
 <footer class={["footer", footer.layout, { calm: $calm }]}>
   <div class="top">
-    <div>
-      {#if footer.title !== ""}<p class="title">{footer.title}</p>{/if}
-      {#if footer.text !== ""}<p class="text">{footer.text}</p>{/if}
+    {#if footer.title !== ""}<p class="title">{footer.title}</p>{/if}
+    {#if footer.text !== ""}<p class="text">{footer.text}</p>{/if}
+    {#if contacts.length > 0}
       <div class="hello">
         {#each contacts as contact, i (i)}
           <KeyLink
@@ -51,8 +50,7 @@
           {/if}
         {/each}
       </div>
-    </div>
-    <a class="privacy" href={resolve("/privacy")}>Privacy</a>
+    {/if}
   </div>
   {#if picture !== undefined}
     {#key picture.src}
@@ -99,14 +97,6 @@
 
   .top:last-child {
     margin-block-end: var(--space-10);
-  }
-
-  .privacy {
-    display: inline-grid;
-    align-items: center;
-    min-block-size: var(--touch-size);
-    margin-block-start: var(--space-2);
-    color: var(--color-soft);
   }
 
   .scene {

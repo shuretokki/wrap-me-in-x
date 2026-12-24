@@ -30,6 +30,7 @@
     onfit,
   }: Props = $props();
   const links = $derived(profile.links ?? []);
+  const target = $derived(profile.action?.url ?? links[0]?.url);
   let small = $state(false);
 
   function watchLeave(update: (gone: boolean) => void) {
@@ -87,11 +88,8 @@
     {/if}
   </div>
   <div class="action">
-    {#if profile.action?.hidden !== true}
-      <KeyLink
-        href={profile.action?.url ?? profile.url}
-        text={profile.action?.text ?? "Follow"}
-      />
+    {#if profile.action?.hidden !== true && target !== undefined}
+      <KeyLink href={target} text={profile.action?.text ?? "Follow"} />
     {/if}
   </div>
   <h1 id="profile-name" {@attach watchLines}>{profile.name}</h1>
@@ -105,38 +103,26 @@
       {#if profile.location !== undefined}
         <li class="place"><Icon name="pin" />{profile.location}</li>
       {/if}
-      <li class="site">
-        <Icon name="link" /><a href={profile.url} rel="external">
-          {new URL(profile.url).host}/{profile.handle}
-        </a>
-      </li>
+      {#each links as { url, label }, i (i)}
+        <li class="site">
+          <Icon name={siteIcon(siteName(url))} />
+          <a href={url} rel="external">{label ?? siteName(url)}</a>
+        </li>
+      {/each}
+      {#if profile.cv !== undefined}
+        <li class="cv">
+          <Icon name="download" />
+          <a
+            href={profile.cv}
+            rel="external"
+            download={`${profile.name} CV.pdf`}>CV</a
+          >
+        </li>
+      {/if}
       {#if profile.since !== undefined}
         <li class="since"><Icon name="calendar" />{profile.since}</li>
       {/if}
     </ul>
-    {#if links.length > 0 || profile.cv !== undefined}
-      <ul class="facts links">
-        {#if profile.cv !== undefined}
-          <li>
-            <a
-              href={profile.cv}
-              rel="external"
-              download={`${profile.name} CV.pdf`}
-            >
-              <Icon name="download" />CV
-            </a>
-          </li>
-        {/if}
-        {#each links as { url, label }, i (i)}
-          <li>
-            <a href={url} rel="external">
-              <Icon name={siteIcon(siteName(url))} />{label ??
-                siteName(url)}
-            </a>
-          </li>
-        {/each}
-      </ul>
-    {/if}
     {#if numbers.length > 0}
       <ul class="facts numbers">
         {#each numbers as { label, val } (label)}
@@ -248,7 +234,7 @@
   .facts {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-1) var(--space-4);
+    gap: var(--space-2) var(--space-4);
     margin-block-start: var(--space-3);
   }
 
@@ -259,22 +245,11 @@
   }
 
   .facts a {
+    /* a taller link is easier to tap, and moves nothing. */
+    padding-block: var(--space-1);
+    margin-block: calc(-1 * var(--space-1));
     color: var(--color-accent);
     overflow-wrap: anywhere;
-  }
-
-  .links {
-    gap: 0 var(--space-4);
-    margin-block-start: var(--space-1);
-  }
-
-  .links a {
-    display: flex;
-    align-items: center;
-    gap: var(--space-1);
-    min-block-size: var(--touch-size);
-    color: var(--color-ink);
-    text-underline-offset: var(--space-1);
   }
 
   .facts b {

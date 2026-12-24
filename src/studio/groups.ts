@@ -36,12 +36,26 @@ export const groupOf: Record<Part, string> = {
   handle: "text",
   bio: "text",
   location: "details",
-  url: "details",
   since: "details",
   links: "details",
+  cv: "details",
   numbers: "details",
   experience: "experience",
   work: "text",
   action: "action",
   footer: "footer",
 };
+
+/**
+ * Name a field that changes one piece of a page.
+ *
+ * @param part - Piece of a page.
+ * @param idx - Position among pieces of this kind.
+ * @returns Name as a data-field attribute holds it.
+ */
+export function fieldOf(part: Part, idx: number) {
+  if (part === "links") {
+    return `social-${idx}`;
+  }
+  return part === "work" ? "title" : part;
+}
