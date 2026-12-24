@@ -40,7 +40,7 @@
   <div class="background shown" aria-hidden="true">
     <InkPicture
       picture={{ ...background.image, alt: "" }}
-      effect={background}
+      effect={{ ...background, shows: "shader", tap: false }}
     />
   </div>
 {/if}

@@ -4,18 +4,22 @@
     openPicture,
     wholePicture,
   } from "../boundary/picture-file";
+  import { linkLabel } from "../lib/content/links";
   import type { Picture, Work } from "../lib/content/schema";
+  import AddRow from "./AddRow.svelte";
   import { blank, isBlank } from "./blank";
   import Chips from "./Chips.svelte";
   import Choice from "./Choice.svelte";
   import type { Draft } from "./draft.svelte";
+  import EditRow from "./EditRow.svelte";
   import Field from "./Field.svelte";
   import Group from "./Group.svelte";
   import { pictureKeys } from "./picture-keys";
+  import LinkList from "./LinkList.svelte";
   import PicturePicker from "./PicturePicker.svelte";
   import { showNames } from "./presets";
   import { put } from "./put";
-  import WorkLinks from "./WorkLinks.svelte";
+  import SectionName from "./SectionName.svelte";
 
   interface Props {
     draft: Draft;
@@ -129,8 +133,21 @@
   }
 </script>
 
+<SectionName
+  value={draft.docs.profile.workLabel ?? ""}
+  active={group === "text"}
+  problem={problems.get("profile.workLabel")}
+  onchange={(val) =>
+    draft.change("profile.workLabel", {
+      profile: {
+        ...draft.docs.profile,
+        workLabel: val || undefined,
+      },
+    })}
+/>
 <Chips
   name="Posts"
+  careful
   {idx}
   onpick={pick}
   onadd={add}
@@ -229,7 +246,7 @@
       {/key}
     {/if}
     <Choice
-      label="Show first"
+      label="Start with"
       name="post-shows"
       options={siteWide}
       value={post.shows ?? "site"}
@@ -237,19 +254,31 @@
         set("shows", { shows: id === "site" ? undefined : id })}
     />
   </Group>
-  <WorkLinks
-    {post}
-    {problem}
-    {set}
-    max={MAX.links}
-    active={group === "links"}
-  />
+  <Group label="Links" active={group === "links"}>
+    <LinkList
+      links={post.links}
+      max={MAX.links}
+      name="link"
+      guess={(url) => linkLabel({ url, label: undefined })}
+      {problem}
+      onchange={(name, links) =>
+        set(name, {
+          links: links.map(({ url, label }) => ({ url, label })),
+        })}
+    />
+  </Group>
   <Group label="Credits" active={group === "credits"}>
     <datalist id="credit-names">
       {#each roles as role (role)}<option value={role}></option>{/each}
     </datalist>
     {#each post.credits as credit, i (i)}
-      <div class="row pair">
+      <EditRow
+        remove={`Remove credit ${i + 1}`}
+        onremove={() =>
+          set("credits!", {
+            credits: post.credits.filter((_, k) => k !== i),
+          })}
+      >
         <Field
           label="What"
           name={`credit-${i}`}
@@ -273,21 +302,12 @@
               credits: put(post.credits, i, { value }),
             })}
         />
-        <button
-          class="remove"
-          type="button"
-          onclick={() =>
-            set("credits!", {
-              credits: post.credits.filter((_, k) => k !== i),
-            })}>Remove</button
-        >
-      </div>
+      </EditRow>
     {/each}
     {#if post.credits.length < MAX.credits}
-      <button
-        class="more"
-        type="button"
-        onclick={() =>
+      <AddRow
+        text="Add credit"
+        onadd={() =>
           set("credits!", {
             credits: [
               ...post.credits,
@@ -296,55 +316,8 @@
                 value: "",
               },
             ],
-          })}>Add a credit</button
-      >
+          })}
+      />
     {/if}
   </Group>
-  <Group label="Section" active={group === "section"}>
-    <Field
-      label="Name of this section"
-      name="work-label"
-      placeholder="Work"
-      hint="Such as Projects, Writing or Music."
-      value={draft.docs.profile.workLabel ?? ""}
-      problem={problems.get("profile.workLabel")}
-      onchange={(val) =>
-        draft.change("profile.workLabel", {
-          profile: {
-            ...draft.docs.profile,
-            workLabel: val || undefined,
-          },
-        })}
-    />
-  </Group>
 {/if}
-
-<style>
-  .row {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-3);
-    border-block-end: var(--line-width) solid var(--color-line);
-    padding-block-end: var(--space-2);
-  }
-
-  .pair {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-    align-items: start;
-  }
-
-  .more,
-  .remove {
-    justify-self: start;
-    min-block-size: var(--touch-size);
-    font-weight: 600;
-  }
-
-  .more {
-    color: var(--color-accent);
-  }
-
-  .remove {
-    color: var(--color-problem);
-  }
-</style>

@@ -5,13 +5,15 @@
     onchange: (val: string) => void;
     /** Runs when a visitor starts on this field. */
     onfocus?: () => void;
-    type?: "text" | "url" | "date";
+    type?: "text" | "url" | "email" | "tel";
     long?: boolean;
     hint?: string;
     problem?: string | undefined;
     name: string;
     placeholder?: string;
     maxlength?: number;
+    /** Fixed text before a value, such as "@". */
+    prefix?: string;
     /** Suggestions to pick from. */
     list?: string;
   }
@@ -28,10 +30,19 @@
     name,
     placeholder,
     maxlength,
+    prefix,
     list,
   }: Props = $props();
   const uid = $props.id();
   const note = $derived(problem ?? hint);
+
+  // people paste addresses with and without their start.
+  function complete(val: string) {
+    const bare = type === "url" && val !== "" && !/^[a-z]+:/i.test(val);
+    if (bare) {
+      onchange(`https://${val.trim()}`);
+    }
+  }
 </script>
 
 <div class="field">
@@ -49,19 +60,25 @@
       {onfocus}
       oninput={(e) => onchange(e.currentTarget.value)}></textarea>
   {:else}
-    <input
-      id={uid}
-      data-field={name}
-      {type}
-      {list}
-      aria-invalid={problem !== undefined}
-      aria-describedby={note === undefined ? undefined : `${uid}-note`}
-      {value}
-      {placeholder}
-      {maxlength}
-      {onfocus}
-      oninput={(e) => onchange(e.currentTarget.value)}
-    />
+    <div class="box">
+      {#if prefix !== undefined}<span>{prefix}</span>{/if}
+      <input
+        id={uid}
+        data-field={name}
+        {type}
+        {list}
+        aria-invalid={problem !== undefined}
+        aria-describedby={note === undefined
+          ? undefined
+          : `${uid}-note`}
+        {value}
+        {placeholder}
+        {maxlength}
+        onblur={(e) => complete(e.currentTarget.value)}
+        {onfocus}
+        oninput={(e) => onchange(e.currentTarget.value)}
+      />
+    </div>
   {/if}
   {#if note !== undefined}
     <p id={`${uid}-note`} class={{ problem }}>{note}</p>
@@ -85,23 +102,50 @@
     color: var(--color-ink);
   }
 
+  .box {
+    display: flex;
+    align-items: center;
+  }
+
+  span {
+    flex: none;
+    padding-inline-start: var(--space-3);
+    color: var(--color-soft);
+  }
+
   input,
   textarea {
     inline-size: 100%;
+    min-inline-size: 0;
     min-block-size: var(--touch-size);
     border: 0;
-    border-block-end: var(--line-width) solid var(--color-line);
     padding: var(--space-2) var(--space-3);
-    background: var(--color-raised);
+    background: none;
     color: inherit;
     font: inherit;
     field-sizing: content;
     resize: none;
   }
 
+  .box,
+  .field > textarea {
+    border-block-end: var(--line-width) solid var(--color-line);
+    background: var(--color-raised);
+  }
+
+  span + input {
+    padding-inline-start: var(--space-1);
+  }
+
+  /* a brighter box and a white line replace a ring here. */
   :is(input, textarea):focus-visible {
-    outline: var(--line-width) solid var(--color-accent);
-    border-block-end-color: var(--color-accent);
+    outline: 0;
+  }
+
+  .box:focus-within,
+  .field > textarea:focus-visible {
+    border-block-end-color: var(--color-ink);
+    background: var(--color-focus);
   }
 
   p {
@@ -113,7 +157,8 @@
     color: var(--color-problem);
   }
 
-  [aria-invalid="true"] {
+  .box:has([aria-invalid="true"]),
+  .field > [aria-invalid="true"] {
     border-block-end-color: var(--color-problem);
   }
 </style>

@@ -86,9 +86,13 @@ test("moves a post with a keyboard and removes a chosen one", async ({
   await expect
     .poll(() => titles(page))
     .toEqual([second, first, ...rest]);
-  await expect(page.getByTitle("Remove")).toHaveCount(2);
+  await expect(posts(page).getByTitle("Remove")).toHaveCount(1);
   await posts(page).nth(0).getByRole("button").first().click();
   await posts(page).nth(0).getByTitle("Remove").click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Remove", exact: true })
+    .click();
   await expect.poll(() => titles(page)).toEqual([first, ...rest]);
 });
 

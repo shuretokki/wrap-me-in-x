@@ -1,5 +1,6 @@
 <script lang="ts">
   import ColorPicker from "svelte-awesome-color-picker";
+  import Glyph from "./Glyph.svelte";
 
   interface Props {
     label: string;
@@ -10,6 +11,7 @@
 
   let { label, value, problem, onchange }: Props = $props();
   let open = $state(false);
+  let row: HTMLDetailsElement;
 
   // this picker also passes on codes without "#" or with opacity.
   function take(hex: string | null) {
@@ -22,13 +24,32 @@
   }
 </script>
 
-<details name="colour" bind:open>
+<svelte:window
+  onkeydown={(e) => {
+    if (e.key === "Escape" && open) {
+      open = false;
+      row.querySelector("summary")?.focus();
+    }
+  }}
+  onpointerdown={(e) => {
+    if (open && !e.composedPath().includes(row)) {
+      open = false;
+    }
+  }}
+  onblur={() => {
+    // a press inside our preview reaches only its own window.
+    open = false;
+  }}
+/>
+
+<details bind:this={row} name="colour" bind:open>
   <summary>
     <svg viewBox="0 0 1 1" aria-hidden="true">
       <rect width="1" height="1" fill={value} />
     </svg>
     {label}
     <code>{value}</code>
+    {#if open}<Glyph name="check" />{/if}
   </summary>
   {#if open}
     <ColorPicker
@@ -51,12 +72,20 @@
     --cp-input-color: var(--color-page);
     --cp-button-hover-color: var(--color-line);
     --focus-color: var(--color-accent);
+    --picker-radius: var(--corner);
   }
 
   details :global(.wrapper) {
     box-sizing: content-box;
     inline-size: var(--picker-width);
     margin: 0;
+    border: 0;
+    border-radius: var(--corner);
+    clip-path: var(--notch);
+  }
+
+  details :global(.wrapper :is(.track, .thumb, input)) {
+    border-radius: var(--corner);
   }
 
   /* our only text mode needs no switch between modes. */

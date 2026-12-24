@@ -102,14 +102,14 @@ export const palettes: Array<{ name: string; colours: Colours }> = [
   },
 ];
 
-/** Every font by its own name, shown in itself. */
+/** Every font by its own name. */
 export const fontNames = [
-  ["pixelify", "Pixelify Sans", "pixelify"],
-  ["jersey-10", "Jersey 10", "jersey-10"],
-  ["geist-pixel", "Geist Pixel", "geist-pixel"],
-  ["bitcount", "Bitcount Prop Single", "bitcount"],
-  ["atkinson", "Atkinson Hyperlegible Next", "atkinson"],
-  ["hanken", "Hanken Grotesk", "hanken"],
+  ["pixelify", "Pixelify Sans"],
+  ["jersey-10", "Jersey 10"],
+  ["geist-pixel", "Geist Pixel"],
+  ["bitcount", "Bitcount Prop Single"],
+  ["atkinson", "Atkinson Hyperlegible Next"],
+  ["hanken", "Hanken Grotesk"],
 ] as const;
 
 /** Heading and text fonts that suit each other. */
@@ -122,11 +122,9 @@ export const fontPairs = [
   { headingFont: "atkinson", bodyFont: "atkinson" },
 ] as const;
 
-const none = ["none", "None"] as const;
-
 /** Ways to draw a picture, with plain names. */
 export const patternNames = [
-  none,
+  ["none", "None"],
   ["squares", "Squares"],
   ["dots", "Dots"],
   ["lines", "Lines"],
@@ -135,7 +133,7 @@ export const patternNames = [
 
 /** Moving backgrounds, with plain names. */
 export const backgroundNames = [
-  none,
+  ["none", "None"],
   ["smoke", "Smoke"],
   ["noise", "Noise"],
   ["warp", "Warp"],
@@ -159,6 +157,16 @@ export const buttonColours = [
   ["light", "Light"],
 ] as const;
 
+/** Shader of one picture, next to what all others use. */
+export const ownEffectNames = [
+  ["all", "Same as others"],
+  ["original", "Original"],
+  ["squares", "Squares"],
+  ["dots", "Dots"],
+  ["lines", "Lines"],
+  ["grain", "Grain"],
+] as const;
+
 /** What a visitor sees before a tap. */
 export const showNames = [
   ["shader", "Shader"],
@@ -167,7 +175,7 @@ export const showNames = [
 
 /** Footer arrangements. */
 export const layoutNames = [
-  ["standard", "Standard"],
+  ["standard", "Left"],
+  ["centered", "Center"],
   ["big", "Big text"],
-  ["centered", "Centered"],
 ] as const;

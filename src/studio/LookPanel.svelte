@@ -15,6 +15,9 @@
     showNames,
   } from "./presets";
   import RangeField from "./RangeField.svelte";
+  import Sample from "./Sample.svelte";
+  import ShaderSample from "./ShaderSample.svelte";
+  import Switch from "./Switch.svelte";
 
   interface Props {
     draft: Draft;
@@ -35,12 +38,10 @@
       fallback: look.headingFont ?? "pixelify",
     },
   ] as const);
-  const pairs = fontPairs.map(({ headingFont, bodyFont }) => {
-    const [head, body] = [headingFont, bodyFont].map(
-      (id) => fontNames.find(([key]) => key === id)?.[1],
-    );
-    const text = head === body ? head : `${head} + ${body}`;
-    return [headingFont, text ?? headingFont, headingFont] as const;
+  // a pair goes by its heading font, which people notice first.
+  const pairs = fontPairs.map(({ headingFont }) => {
+    const known = fontNames.find(([id]) => id === headingFont);
+    return [headingFont, known?.[1] ?? headingFont] as const;
   });
   const pair = $derived(
     look.buttonFont === undefined
@@ -94,11 +95,20 @@
   }
 </script>
 
+{#snippet font(id: string)}<Sample kind="font" {id} />{/snippet}
+{#snippet pattern(id: string)}<Sample kind="pattern" {id} />{/snippet}
+{#snippet shape(id: string)}<Sample kind="shape" {id} />{/snippet}
+{#snippet colour(id: string)}<Sample kind="color" {id} />{/snippet}
+{#snippet scene(id: (typeof backgroundNames)[number][0])}
+  <ShaderSample {id} />
+{/snippet}
+
 <ColoursGroup {look} {problems} {set} active={group === "colours"} />
 <Group label="Fonts" active={group === "fonts"}>
   <Choice
-    label="Headings and text"
+    label="Font"
     name="pair"
+    preview={font}
     options={pairs}
     value={pair}
     onchange={(id) =>
@@ -108,12 +118,13 @@
       })}
   />
   <details>
-    <summary>Choose each font</summary>
+    <summary>Custom fonts</summary>
     <div class="each">
       {#each categories as { key, label, fallback } (key)}
         <Choice
           {label}
           name={key}
+          preview={font}
           options={fontNames}
           value={look[key] ?? fallback}
           onchange={(font) => set(key, { [key]: font })}
@@ -148,17 +159,17 @@
   />
   {#if background.image !== undefined}
     <Choice
-      label="Draw this image with"
+      label="Image shader"
       name="background-pattern"
+      preview={pattern}
       options={patternNames}
       value={patternOf(background)}
       onchange={(id) => setBackground("pattern", withPattern(id))}
     />
   {/if}
   <Choice
-    label={background.image === undefined
-      ? "Moving shader"
-      : "Moving shader over this image"}
+    label="Moving shader"
+    preview={scene}
     name="background"
     options={backgroundNames}
     value={moving ? shader : "none"}
@@ -200,6 +211,7 @@
   <Choice
     label="Shader"
     name="pictures"
+    preview={pattern}
     options={patternNames}
     value={patternOf(pictures)}
     onchange={(id) => setPictures("pattern", withPattern(id))}
@@ -213,27 +225,24 @@
       onchange={(pixelSize) => setPictures("pixel", { pixelSize })}
     />
     <Choice
-      label="Show first"
+      label="Start with"
       name="shows"
       options={showNames}
       value={pictures.shows ?? "shader"}
       onchange={(shows) => setPictures("shows", { shows })}
     />
-    <label class="check">
-      <input
-        type="checkbox"
-        checked={pictures.tap !== false}
-        onchange={(e) =>
-          setPictures("tap", { tap: e.currentTarget.checked })}
-      />
-      Tap a picture to switch between both
-    </label>
+    <Switch
+      label="Tap to switch"
+      checked={pictures.tap !== false}
+      onchange={(tap) => setPictures("tap", { tap })}
+    />
   {/if}
 </Group>
 <Group label="Buttons" active={group === "buttons"}>
   <Choice
     label="Shape"
     name="button-shape"
+    preview={shape}
     options={shapeNames}
     value={look.buttons?.shape ?? "notched"}
     onchange={(shape) =>
@@ -242,6 +251,7 @@
   <Choice
     label="Colour"
     name="button-colour"
+    preview={colour}
     options={buttonColours}
     value={look.buttons?.color ?? "text"}
     onchange={(color) =>
@@ -249,33 +259,14 @@
   />
 </Group>
 <Group label="Motion" active={group === "motion"}>
-  <label class="check">
-    <input
-      type="checkbox"
-      checked={look.motion !== "off"}
-      onchange={(e) =>
-        set("motion", {
-          motion: e.currentTarget.checked ? undefined : "off",
-        })}
-    />
-    Start with motion on
-  </label>
+  <Switch
+    label="Start with motion"
+    checked={look.motion !== "off"}
+    onchange={(on) => set("motion", { motion: on ? undefined : "off" })}
+  />
 </Group>
 
 <style>
-  .check {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    min-block-size: var(--touch-size);
-  }
-
-  [type="checkbox"] {
-    inline-size: var(--icon-size);
-    block-size: var(--icon-size);
-    accent-color: var(--color-accent);
-  }
-
   summary {
     min-block-size: var(--touch-size);
     align-content: center;

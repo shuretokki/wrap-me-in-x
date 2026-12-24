@@ -5,6 +5,12 @@
   --picker-height: 160px;
   --crop-height: 260px;
   --chip-width: 88px;
+  --tile-width: 76px;
+  --tile-height: 48px;
+  --switch-width: 52px;
+  --switch-height: 28px;
+  --badge-size: 28px;
+  --small-icon-size: 16px;
   --range-label: 6rem;
   --range-value: 2.5rem;
   --picture-aspect: 1;

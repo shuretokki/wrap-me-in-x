@@ -1,10 +1,10 @@
 <script lang="ts">
-  import { getPictureEffect } from "../../lib/components/effect";
+  import { getAvatarEffect } from "../../lib/components/effect";
   import { measureLuminanceRange } from "../../lib/ink/range";
 
   let { src }: { src: string } = $props();
 
-  const effect = getPictureEffect();
+  const effect = getAvatarEffect();
   const SIZE_PX = 40;
   const bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 

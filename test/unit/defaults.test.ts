@@ -14,17 +14,16 @@ function docs(footer: unknown) {
 const footer = (own: unknown) => toSite(docs(own)).footer;
 
 test("fills in a footer, or leaves it out", () => {
-  const image = "default";
-  expect(footer(undefined)).toEqual({
+  expect(footer(undefined)).toMatchObject({
     ...FOOTER_WORDS,
-    image,
+    image: "default",
     layout: "standard",
+    word: profile.name,
+    links: [],
   });
-  expect(footer({ title: "", text: "Bye." })).toEqual({
+  expect(footer({ title: "", text: "Bye." })).toMatchObject({
     title: "",
     text: "Bye.",
-    image,
-    layout: "standard",
   });
   expect(footer({ hidden: true })).toBeUndefined();
 });
@@ -76,4 +75,34 @@ test("warns about colours that are hard to read", () => {
   const look = { light: { text: "#eee" } };
   const { problems } = checkDraft({ ...docs(undefined), look });
   expect(problems.get("look.light.text")).toMatch(/^Hard to read/);
+});
+
+test("draws one picture in its own way", () => {
+  const look = {
+    pictures: { shows: "original" as const },
+    banner: "dots" as const,
+    avatar: "original" as const,
+  };
+  const site = toSite({ ...docs(undefined), look });
+  expect(site.banner).toMatchObject({
+    effect: "shader",
+    pattern: "dots",
+    shows: "shader",
+  });
+  expect(site.avatar.effect).toBe("none");
+  expect(site.footer?.effect).toEqual(site.pictures);
+});
+
+test("names footer links by their site", () => {
+  const own = docs(undefined);
+  own.profile.links = [
+    { url: "https://www.instagram.com/robin" },
+    { url: "https://robin.example", label: "Shop" },
+    { url: "https://robin.example" },
+  ];
+  expect(toSite(own).footer?.links.map(({ text }) => text)).toEqual([
+    "Instagram",
+    "Shop",
+    "robin.example",
+  ]);
 });

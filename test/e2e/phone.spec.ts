@@ -163,3 +163,19 @@ test("swipes between pictures and projects", async ({ page }) => {
   await swipe(-140, 0);
   await expect(title).toHaveText(first ?? "");
 });
+
+test("draws background samples once their group shows", async ({
+  page,
+}) => {
+  await page.goto("http://127.0.0.1:4175/");
+  await expect(
+    page.frameLocator("iframe").locator("#profile-name"),
+  ).toBeVisible();
+  for (const name of ["Look", "Background"]) {
+    await page.getByRole("button", { name, exact: true }).click();
+  }
+  await expect(page.locator(".picture canvas[data-drawn]")).toHaveCount(
+    7,
+    { timeout: 15_000 },
+  );
+});

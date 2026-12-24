@@ -20,7 +20,7 @@ test("opens an app that fits each kind of contact", () => {
   });
   expect(reach("https://t.me/robin").text).toBe("Say hi on Telegram");
   expect(reach("https://medium.com/@robin").text).toBe(
-    "Say hi on medium.com",
+    "Say hi on Medium",
   );
   expect(reach().href).toBe(sample.url);
 });

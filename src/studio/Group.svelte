@@ -27,11 +27,6 @@
     font: 600 var(--font-group)/1.2 var(--font-heading);
   }
 
-  /* a marker shows which group holds keyboard focus. */
-  .group:focus-within h2 {
-    color: var(--color-accent);
-  }
-
   @media (width >= 56.25em) {
     .group {
       border-block-start: var(--line-width) solid var(--color-line);
