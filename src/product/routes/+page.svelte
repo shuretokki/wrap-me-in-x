@@ -8,6 +8,7 @@
   import type { Scene } from "../scene/scene";
   import Start from "../Start.svelte";
   import Turner from "../Turner.svelte";
+  import Wordmark from "../Wordmark.svelte";
 
   const steps = [
     ["One page.", "Any look."],
@@ -81,8 +82,9 @@
 <main>
   <section class="hero">
     <h1 bind:this={heading} class={{ drawn }}>
-      <span>wrap me</span>
-      <span>in x</span>
+      <span class="visually-hidden">Wrap me in X</span>
+      <Wordmark part="start" />
+      <Wordmark part="end" />
     </h1>
     <div class="foot">
       <p>A portfolio that looks like you.</p>
@@ -170,16 +172,11 @@
   }
 
   h1 {
-    align-content: center;
+    display: grid;
+    place-content: center;
+    justify-items: center;
     block-size: 88lvh;
-    font: 600 var(--font-title) / 0.8 var(--font-heading);
-    white-space: nowrap;
-  }
-
-  h1 span {
-    display: block;
-    inline-size: max-content;
-    margin-inline: auto;
+    font-size: var(--font-title);
   }
 
   .drawn {
@@ -253,17 +250,11 @@
     padding: 0 var(--space-edge) var(--space-7);
   }
 
-  @media (width >= 47.5em) or (orientation: landscape) {
+  @media (orientation: landscape) {
     h1 {
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      grid-auto-flow: column;
       gap: var(--space-word);
-      block-size: 96lvh;
-    }
-
-    h1 span {
-      margin-inline: 0;
+      block-size: 88lvh;
     }
   }
 </style>

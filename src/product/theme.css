@@ -3,13 +3,13 @@
   --color-accent: #14623a;
   --font-lead: clamp(1.1875rem, 0.8rem + 1vi, 1.625rem);
   --font-headline: clamp(3.375rem, 1.6rem + 5.4vi, 8rem);
-  --font-title: 21.5vi;
+  --font-title: 15.4vi;
   --font-closing: clamp(4rem, 1rem + 10.4vi, 13rem);
 }
 
-@media (width >= 47.5em) or (orientation: landscape) {
+@media (orientation: landscape) {
   :root {
-    --font-title: 15.2vi;
+    --font-title: min(9.5vi, 16.8lvh);
   }
 }
 

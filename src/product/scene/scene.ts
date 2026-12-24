@@ -1,19 +1,17 @@
 import { get } from "svelte/store";
 import { calm } from "../../lib/motion";
+import { buildBlocks } from "./blocks";
 import { createPainter } from "./painter";
 import {
   arcOf,
   ease,
-  FOCAL,
   mix,
   PAGE_RATIO,
   poseAt,
-  RING_PAGES,
-  RING_RADIUS,
+  shapeOf,
   viewOf,
 } from "./pose";
 import type { Pose } from "./pose";
-import { drawTitle } from "./title";
 import { createTurn } from "./turn";
 
 const HEADLINE_GAP = 0.05;
@@ -21,11 +19,16 @@ const MAX_HEADLINE_GAP_PX = 40;
 const MAX_DENSITY = 2;
 const MAX_PIXELS = 3_200_000;
 const MAX_FRAME_SEC = 0.05;
-const ENTRANCE_SEC = 1.5;
+const ENTRANCE_SEC = 0.9;
 const FOLLOW_SPEED = 9;
 const SLOT_SPEED = 7;
+const LEAN_SPEED = 5;
 const WIPE_SEC = 0.9;
 const PIXEL = 3;
+const NOD_X = 0.16; // rad
+const NOD_Y = 0.08; // rad
+const LETTER_PITCH = 0.36; // rad
+const LETTER_YAW = -0.16; // rad
 const GROUND_PIXEL = 4;
 const STILL = 0.0005;
 
@@ -95,7 +98,6 @@ export function createScene(
   }
   let painter = first;
   const root = document.documentElement;
-  const letters = document.createElement("canvas");
   const pictures = looks.map(({ src }) => {
     const img = new Image();
     img.src = src;
@@ -107,17 +109,20 @@ export function createScene(
   let time = 0; // sec
   let still = get(calm);
   let textures: Array<WebGLTexture> = [];
-  let title: WebGLTexture | undefined;
   let size = { width: 1, height: 1, density: 1, top: 0 };
   let y = 0;
   /** Page that a flat strip shows, or moves to. */
   let slot = 0;
+  let center = 0;
+  let look = { x: 0, y: 0 };
+  const goalLook = { x: 0, y: 0 };
   let entrance = 0;
   let last = 0;
   let shown = -1;
   let frame = 0;
   let live = false;
   let gone = false;
+  let loaded = false;
 
   function wake() {
     if (live && frame === 0) {
@@ -139,13 +144,13 @@ export function createScene(
     size = { width, height, density, top };
     canvas.width = Math.round(width * density);
     canvas.height = Math.round(height * density);
-    drawTitle(letters, heading, size);
-    title = painter.load(letters, title);
+    const { points, middle } = buildBlocks(heading, size);
+    painter.shape(points);
+    center = middle;
     wake();
   }
 
   function fill() {
-    title = undefined;
     textures = pictures.map((img) => painter.load(img));
     measure();
   }
@@ -170,61 +175,76 @@ export function createScene(
     return wipe < 1 || (next !== undefined && next !== tone);
   }
 
-  function drawTitleAt(pose: Pose) {
-    const shown = Math.min(pose.title, entrance * 1.5);
-    if (shown > 0 && title !== undefined) {
-      const pixel = PIXEL * size.density;
-      painter.title(title, { shift: y * 2, shown, pixel });
+  function point(e: PointerEvent) {
+    goalLook.x = e.clientX / innerWidth - 0.5;
+    goalLook.y = e.clientY / innerHeight - 0.5;
+    // a flat strip never turns towards a mouse.
+    if (shown < 0) {
+      wake();
     }
   }
 
   function drawPages(pose: Pose, at: number) {
-    const view = viewOf(pose, size);
-    const arrived = 1 - (1 - entrance) ** 4;
+    const view = viewOf(pose, { ...size, name: center });
     const shared = {
-      flatness: pose.flat,
-      radius: RING_RADIUS,
-      ratio: PAGE_RATIO,
-      scale: mix(0.6, 1, arrived),
-      shown: arrived,
-      focal: FOCAL,
+      focal: view.focal,
       aspect: size.width / size.height,
-      angles: [view.tilt, view.roll],
       place: [view.x, view.y, view.distance],
+      // a mouse turns letters and pages as one object.
+      nod: [look.x * NOD_X * (1 - pose.flat), look.y * NOD_Y],
       ground: tone.ground,
       ink: tone.ink,
       pixel: PIXEL * size.density,
     };
-    const start = at - (1 - arrived) * 3;
-    // pages beyond both edges of a screen cost time and show nothing.
-    const reach = size.width / size.height + 1;
-    const pages = Array.from({ length: RING_PAGES }, (_, idx) => {
-      const arc = arcOf(idx, start);
-      const depth = Math.cos((arc / RING_RADIUS) * (1 - pose.flat));
-      return { idx, arc, depth };
-    })
-      .filter(({ arc }) => pose.flat < 1 || Math.abs(arc) < reach)
-      .sort((a, b) => a.depth - b.depth);
     painter.ground({
       ground: tone.ground,
       before: before.ground,
       size: [canvas.width, canvas.height],
       pixel: GROUND_PIXEL * size.density,
-      shift: 0,
       time,
       wipe: ease(wipe),
     });
-    let named = false;
-    for (const { idx, arc, depth } of pages) {
-      if (depth >= 0 && !named) {
-        named = true;
-        drawTitleAt(pose);
-      }
+    if (pose.title > 0) {
+      painter.blocks({
+        ...shared,
+        place: [0, 0, view.distance],
+        middle: center,
+        unit: view.unit,
+        height: view.name,
+        shift: y * 2,
+        shown: pose.title,
+        angles: [LETTER_PITCH, LETTER_YAW, view.roll],
+      });
+    }
+    // pages beyond both edges of a screen cost time and show nothing.
+    const reach = size.width / size.height + 1;
+    for (let idx = 0; idx < view.pages; idx++) {
+      const arc = arcOf(idx, at, view.pages);
       const texture = textures[idx % textures.length];
-      if (texture !== undefined) {
-        painter.page(texture, { ...shared, arc });
+      const seen = pose.flat < 1 || Math.abs(arc) < reach;
+      if (texture !== undefined && seen) {
+        painter.page(texture, {
+          ...shared,
+          arc,
+          flatness: pose.flat,
+          bend: view.bend,
+          ratio: PAGE_RATIO,
+          angles: [view.tilt, view.roll],
+          shown: entrance,
+        });
       }
     }
+  }
+
+  // letters and pages lean towards a mouse together.
+  function lean(sec: number) {
+    const share = 1 - Math.exp(-sec * LEAN_SPEED);
+    look = {
+      x: follow(look.x, goalLook.x, share),
+      y: follow(look.y, goalLook.y, share),
+    };
+    const there = look.x === goalLook.x && look.y === goalLook.y;
+    return shown < 0 && !there;
   }
 
   // a strip always comes to rest with one whole page in its middle.
@@ -261,12 +281,15 @@ export function createScene(
       shown = pose.step;
       onstep(shown);
     }
-    const front =
-      ((Math.round(-at) % RING_PAGES) + RING_PAGES) % RING_PAGES;
+    const { pages } = shapeOf(size, pose.late);
+    const front = ((Math.round(-at) % pages) + pages) % pages;
     const tinting = tint(front, step);
+    const leaning = lean(step);
     drawPages(pose, at);
     const moving =
-      turning || tinting || settling || y !== goal || entrance < 1;
+      [turning, tinting, settling, leaning].includes(true) ||
+      y !== goal ||
+      entrance < 1;
     frame = moving ? requestAnimationFrame(draw) : 0;
   }
 
@@ -284,8 +307,18 @@ export function createScene(
       return;
     }
     painter = next;
+    start();
+  }
+
+  // pictures and a graphics context can arrive in either order.
+  function start() {
+    if (gone || !loaded || gl.isContextLost()) {
+      return;
+    }
     live = true;
     fill();
+    resize.observe(canvas);
+    onready();
   }
 
   const resize = new ResizeObserver(() => {
@@ -293,26 +326,21 @@ export function createScene(
       measure();
     }
   });
-  const { fontWeight, fontFamily } = getComputedStyle(heading);
   void Promise.all([
-    // a canvas never waits for a font, and a headline needs its size.
-    document.fonts.load(`${fontWeight} 1em ${fontFamily}`),
+    // a headline's own font decides where our strip starts.
+    document.fonts.ready,
     ...pictures.map((img) => img.decode()),
   ]).then(() => {
-    if (gone || gl.isContextLost()) {
-      return;
-    }
-    live = true;
+    loaded = true;
     y = scrollY / canvas.clientHeight;
-    fill();
-    resize.observe(canvas);
-    onready();
+    start();
   }, onfail);
   const unwatch = calm.subscribe((paused) => {
     still = paused;
     turn.setCalm(paused);
   });
   addEventListener("scroll", wake, { passive: true });
+  addEventListener("pointermove", point, { passive: true });
   canvas.addEventListener("webglcontextlost", lose);
   canvas.addEventListener("webglcontextrestored", restore);
 
@@ -327,6 +355,7 @@ export function createScene(
       turn.destroy();
       unwatch();
       removeEventListener("scroll", wake);
+      removeEventListener("pointermove", point);
       canvas.removeEventListener("webglcontextlost", lose);
       canvas.removeEventListener("webglcontextrestored", restore);
       root.style.removeProperty("--color-ground");

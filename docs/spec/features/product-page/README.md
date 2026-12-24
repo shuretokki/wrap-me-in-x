@@ -19,7 +19,7 @@ Visitors need to see what their own page could look like before making one.
 
 ## Behavior
 
-At `/`, a ring of eight sample pages turns round our name.
+At `/`, a ring of eight sample pages turns round our name. Our name stands inside this ring as solid letters, on one line or on two for a narrow screen. Letters and pages share one space, so each can cover its other, and both lean towards a mouse. A closing ring stands beside our last headline.
 
 - **Scroll:** Our ring unrolls into a flat strip. Headlines appear one at a time. `One page` comes first. `Your work` comes next. `Change it` comes last. Our strip rolls back up near page end.
 - **Look:** This page uses our own fonts, icons, buttons and motion. Its ground moves slowly in square dots. Pages at our ring's far side show in one ink.

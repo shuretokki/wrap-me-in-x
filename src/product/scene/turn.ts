@@ -2,7 +2,7 @@ import { PAGE_STEP } from "./pose";
 
 const FRICTION = 2.4;
 const NUDGE_SPEED = 7;
-const DRIFT_PAGES_PER_SEC = 0.18;
+const DRIFT_PAGES_PER_SEC = 0.25;
 const NARROW_PX = 760;
 const REACH = 6.5;
 const NARROW_REACH = 3.4;

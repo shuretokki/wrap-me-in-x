@@ -1,10 +1,11 @@
 import {
+  blockFragment,
+  blockVertex,
   groundFragment,
   PAGE_VERTICES,
   pageFragment,
   pageVertex,
   screenVertex,
-  titleFragment,
 } from "./shaders";
 
 const SHARP_ANISOTROPY = 8;
@@ -63,15 +64,23 @@ type Values = Record<string, Value>;
  */
 export function createPainter(gl: WebGL2RenderingContext) {
   const page = compile(gl, [pageVertex, pageFragment]);
-  const title = compile(gl, [screenVertex, titleFragment]);
   const ground = compile(gl, [screenVertex, groundFragment]);
+  const block = compile(gl, [blockVertex, blockFragment]);
   if (
     page === undefined ||
-    title === undefined ||
+    block === undefined ||
     ground === undefined
   ) {
     return undefined;
   }
+  const solid = gl.createVertexArray();
+  const corners = gl.createBuffer();
+  let count = 0;
+  gl.bindVertexArray(solid);
+  gl.bindBuffer(gl.ARRAY_BUFFER, corners);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
+  gl.bindVertexArray(null);
   const sharp = gl.getExtension("EXT_texture_filter_anisotropic");
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
@@ -105,17 +114,26 @@ export function createPainter(gl: WebGL2RenderingContext) {
       const { drawingBufferWidth, drawingBufferHeight } = gl;
       gl.viewport(0, 0, drawingBufferWidth, drawingBufferHeight);
       ground(values);
+      gl.disable(gl.DEPTH_TEST);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, SCREEN_VERTICES);
+      gl.clear(gl.DEPTH_BUFFER_BIT);
+      gl.enable(gl.DEPTH_TEST);
     },
     page(texture: WebGLTexture, values: Values) {
       page(values);
       gl.bindTexture(gl.TEXTURE_2D, texture);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, PAGE_VERTICES);
     },
-    title(texture: WebGLTexture, values: Values) {
-      title(values);
-      gl.bindTexture(gl.TEXTURE_2D, texture);
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, SCREEN_VERTICES);
+    shape(points: Float32Array<ArrayBuffer>) {
+      count = points.length / 4;
+      gl.bindBuffer(gl.ARRAY_BUFFER, corners);
+      gl.bufferData(gl.ARRAY_BUFFER, points, gl.STATIC_DRAW);
+    },
+    blocks(values: Values) {
+      block(values);
+      gl.bindVertexArray(solid);
+      gl.drawArrays(gl.TRIANGLES, 0, count);
+      gl.bindVertexArray(null);
     },
   };
 }

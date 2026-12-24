@@ -18,32 +18,47 @@ float grain(vec2 k) {
 }
 `;
 
-/** Bends a page round our ring, then turns and places that ring. */
-export const pageVertex = `#version 300 es
-uniform float arc, flatness, radius, ratio, scale, focal, aspect;
-uniform vec2 angles;
+const project = `
+uniform float focal, aspect;
+uniform vec2 nod;
 uniform vec3 place;
-out vec2 uv;
-out float facing;
 
 mat2 turn(float a) {
   float c = cos(a), s = sin(a);
   return mat2(c, s, -s, c);
 }
 
+// letters and pages share one camera, so each can cover its other.
+vec4 project(vec3 q, float shift) {
+  q.xz = turn(nod.x) * q.xz;
+  q.yz = turn(nod.y) * q.yz;
+  float w = place.z - q.z;
+  // our nearest and farthest distances are .5 and 60.
+  float deep = (60.5 * w - 60.) / 59.5;
+  return vec4((q.x + place.x) * focal / aspect,
+    (q.y + place.y) * focal + shift * w, deep, w);
+}
+`;
+
+/** Bends a page round our letters, then turns and places it. */
+export const pageVertex = `#version 300 es
+uniform float arc, flatness, ratio, bend;
+uniform vec2 angles;
+out vec2 uv;
+out float facing;
+${project}
 void main() {
   vec2 p = vec2(float(gl_VertexID >> 1) / ${BEND_STEPS}., gl_VertexID & 1);
   uv = vec2(p.x, 1. - p.y);
-  p = (p - .5) * scale;
+  p -= .5;
   // a growing radius unrolls our ring and keeps each page's length.
-  float r = radius / max(1. - flatness, .0005);
+  float r = bend / max(1. - flatness, .0005);
   float a = (arc + p.x * ratio) / r;
-  vec3 q = vec3(r * sin(a), p.y, radius - r + r * cos(a));
+  vec3 q = vec3(r * sin(a), p.y, bend - r + r * cos(a));
   q.yz = turn(angles.x) * q.yz;
   q.xy = turn(angles.y) * q.xy;
   facing = cos(a);
-  gl_Position = vec4((q.x + place.x) * focal / aspect,
-    (q.y + place.y) * focal, 0., place.z - q.z);
+  gl_Position = project(q, 0.);
 }`;
 
 /** Prints a page in one ink, and in full once it turns to our front. */
@@ -73,7 +88,7 @@ void main() {
   float level = dot(texture(picture, rough).rgb, vec3(.3, .59, .11));
   // a pixel that leaves earlier spoils how its neighbours read a picture.
   if (cut || shown < dot8) discard;
-  float haze = clamp(-facing, 0., 1.) * .35;
+  float haze = clamp(-facing, 0., 1.) * .5;
   vec3 print = clamp(level * .9 + haze, 0., 1.) > dot8
     ? mix(ground, vec3(1.), back ? .3 : .75) : ink;
   float front = smoothstep(-.05, .62, facing) + flatness;
@@ -82,12 +97,9 @@ void main() {
 
 /** Covers a whole screen. */
 export const screenVertex = `#version 300 es
-uniform float shift;
-out vec2 uv;
 void main() {
   vec2 p = vec2(gl_VertexID >> 1, gl_VertexID & 1);
-  uv = vec2(p.x, 1. - p.y);
-  gl_Position = vec4(p * 2. - 1. + vec2(0., shift), 0., 1.);
+  gl_Position = vec4(p * 2. - 1., 0., 1.);
 }`;
 
 /** Drifts slowly, and wipes from one ground to another. */
@@ -122,14 +134,38 @@ void main() {
   color = vec4(level > dot8 ? mix(tone, vec3(1.), .42) : tone, 1.);
 }`;
 
-export const titleFragment = `#version 300 es
+/** Stands solid letters inside our ring. */
+export const blockVertex = `#version 300 es
+layout(location = 0) in vec4 corner;
+uniform vec3 angles;
+uniform float middle, shift, unit, height;
+flat out int side;
+${project}
+void main() {
+  side = int(corner.w);
+  vec3 q = vec3(corner.x, corner.y - middle, corner.z) * unit;
+  q.xz = turn(angles.y) * q.xz;
+  q.yz = turn(angles.x) * q.yz;
+  q.xy = turn(angles.z) * q.xy;
+  q.y += height;
+  gl_Position = project(q, shift);
+}`;
+
+/** Lights each side of a letter with square dots. */
+export const blockFragment = `#version 300 es
 precision highp float;
-uniform sampler2D picture;
+uniform vec3 ground, ink;
 uniform float shown;
-in vec2 uv;
+flat in int side;
 out vec4 color;
 ${grain}
 void main() {
-  color = texture(picture, uv);
-  if (shown < grain(floor(gl_FragCoord.xy / pixel))) discard;
+  float dot8 = grain(floor(gl_FragCoord.xy / pixel));
+  if (shown < dot8) discard;
+  float light = side == 1 ? .95 : side == 2 ? .12 : side == 3 ? .6
+    : side == 4 ? .42 : 0.;
+  vec3 lit = mix(ground, vec3(1.), .72);
+  vec3 face = vec3(.09, .094, .122);
+  color = vec4(side == 0 ? face
+    : light > dot8 ? lit : ink, 1.);
 }`;
