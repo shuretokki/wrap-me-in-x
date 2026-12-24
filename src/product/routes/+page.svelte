@@ -8,7 +8,7 @@
   import type { Scene } from "../scene/scene";
   import Start from "../Start.svelte";
   import Turner from "../Turner.svelte";
-  import Wordmark from "../Wordmark.svelte";
+  import Wordmark from "../../lib/components/Wordmark.svelte";
 
   const steps = [
     ["One page.", "Any look."],

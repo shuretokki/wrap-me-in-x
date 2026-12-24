@@ -5,7 +5,7 @@
   import { watchMovementPreference } from "../../lib/motion";
   import "../../routes/app.css";
   import "../product.css";
-  import icon from "../icon.svg";
+  import icon from "../../lib/components/mark.svg";
   import Bar from "../Bar.svelte";
 
   let { children } = $props();

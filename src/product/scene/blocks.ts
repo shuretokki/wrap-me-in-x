@@ -1,5 +1,5 @@
 const DOTS_PER_UNIT = 2;
-const DEPTH_UNITS = 9;
+const DEPTH_UNITS = 5;
 const INKED = 127;
 
 type Point = readonly [number, number, number];

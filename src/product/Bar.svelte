@@ -1,7 +1,7 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
   import Start from "./Start.svelte";
-  import Wordmark from "./Wordmark.svelte";
+  import Wordmark from "../lib/components/Wordmark.svelte";
 </script>
 
 <header>

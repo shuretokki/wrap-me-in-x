@@ -30,7 +30,7 @@ Changing a page means editing JSON files. Most people cannot do that, and phones
 - **Footer:** an owner writes both lines, picks a layout, a picture or none, or hides this part.
 - **Button:** an owner changes text and link of a main button, or hides it. Without its own link it opens a first link, and without any it stays away.
 - **Contact:** an owner adds up to four email addresses, WhatsApp numbers or links, each in a fitting field. A phone number has a list of country codes. Lists filter while somebody types, and menus and lists work with a keyboard alone. A place is a city and a country. Addresses gain `https://` by themselves.
-- **Theme:** our studio is black in every colour scheme. A preview keeps its own colours.
+- **Theme:** our studio is black in every colour scheme, with our hollow W in its top bar. A preview keeps its own colours.
 - **Phones:** every control is at least 44 px high, and typing never zooms a page.
 
 Publishing does nothing yet.
