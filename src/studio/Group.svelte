@@ -24,7 +24,24 @@
   }
 
   h2 {
-    font: 600 var(--font-action)/1.2 var(--font-heading);
+    font: 600 var(--font-group)/1.2 var(--font-heading);
+  }
+
+  /* a marker shows which group holds keyboard focus. */
+  .group:focus-within h2 {
+    color: var(--color-accent);
+  }
+
+  @media (width >= 56.25em) {
+    .group {
+      border-block-start: var(--line-width) solid var(--color-line);
+      padding-block-start: var(--space-5);
+    }
+
+    .group:first-child {
+      border-block-start: 0;
+      padding-block-start: 0;
+    }
   }
 
   @media (width < 56.25em) {

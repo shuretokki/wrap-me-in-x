@@ -117,6 +117,8 @@ test("opens a picture, switches projects and returns to its thumbnail on Escape"
   });
   expect(await page.evaluate(() => window.scrollY)).toBe(y);
   await page.keyboard.press("ArrowRight");
+  await expect(view).toBeVisible();
+  await page.keyboard.press("ArrowDown");
   const next = page.getByRole("dialog", {
     name: "air-watch",
   });
@@ -131,8 +133,8 @@ test("opens a picture, switches projects and returns to its thumbnail on Escape"
       name: "Show air-watch in full colour",
     }),
   ).toHaveAttribute("aria-pressed", "true");
-  await page.keyboard.press("ArrowRight");
-  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowUp");
   await expect(next).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(next).toBeHidden();

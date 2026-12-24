@@ -131,6 +131,7 @@
   h3 {
     margin: 0;
     padding-block-start: var(--space-2);
-    font-size: inherit;
+    color: var(--color-soft);
+    font-size: var(--font-note);
   }
 </style>

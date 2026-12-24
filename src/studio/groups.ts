@@ -14,7 +14,7 @@ export const groups = {
     ["pictures", "Pictures"],
     ["links", "Links"],
     ["credits", "Credits"],
-    ["arrange", "Arrange"],
+    ["section", "Section"],
   ],
   Look: [
     ["colours", "Colours"],

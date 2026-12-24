@@ -154,6 +154,7 @@
   bind:this={viewer}
   bind:idx={viewed}
   length={pictures.length}
+  project={(idx) => pictures[idx]?.post ?? 0}
   name={(idx) => pictures[idx]?.entry.title ?? ""}
   ratio={(idx) => {
     const { width, height } = pictures[idx]?.picture ?? {

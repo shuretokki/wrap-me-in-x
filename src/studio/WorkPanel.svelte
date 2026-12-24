@@ -11,7 +11,7 @@
   import type { Draft } from "./draft.svelte";
   import Field from "./Field.svelte";
   import Group from "./Group.svelte";
-  import Moves from "./Moves.svelte";
+  import { pictureKeys } from "./picture-keys";
   import PicturePicker from "./PicturePicker.svelte";
   import { showNames } from "./presets";
   import { put } from "./put";
@@ -59,6 +59,7 @@
   const at = $derived(
     Math.min(picked, Math.max(0, (post?.pictures.length ?? 0) - 1)),
   );
+  const keys = $derived(pictureKeys(post?.pictures ?? []));
   const problem = (name: string) => problems.get(`work.${idx}.${name}`);
   const broken = (i: number) =>
     [...problems.keys()].some((key) => key.startsWith(`work.${i}.`));
@@ -73,12 +74,6 @@
     draft.change(`work.${post?.id}.${name}`, {
       work: work.map((el, i) => (i === idx ? { ...el, ...next } : el)),
     });
-  }
-
-  function shift<T>(list: Array<T>, i: number, by: number) {
-    const next = [...list];
-    next.splice(i + by, 0, ...next.splice(i, 1));
-    return next;
   }
 
   function add() {
@@ -139,8 +134,15 @@
   {idx}
   onpick={pick}
   onadd={add}
+  onorder={(order) => {
+    draft.change("work.order!", {
+      work: order.flatMap((from) => work[from] ?? []),
+    });
+    pick(order.indexOf(idx));
+  }}
+  onremove={remove}
   chips={work.map(({ id, title, pictures }, i) => ({
-    key: id,
+    id,
     src: pictures.find((el) => !isBlank(el))?.src,
     label: title,
     broken: broken(i),
@@ -192,8 +194,18 @@
         picked = i;
       }}
       onadd={() => files?.click()}
+      onorder={(order) => {
+        set("pictures!", {
+          pictures: order.flatMap((from) => post.pictures[from] ?? []),
+        });
+        picked = order.indexOf(at);
+      }}
+      onremove={() =>
+        set("pictures!", {
+          pictures: post.pictures.filter((_, i) => i !== at),
+        })}
       chips={post.pictures.map(({ src }, i) => ({
-        key: `${i}${src.slice(-24)}`,
+        id: keys[i] ?? String(i),
         src: src === blank.src ? undefined : src,
         label: i === 0 ? "Cover" : String(i + 1),
       }))}
@@ -215,18 +227,6 @@
             })}
         />
       {/key}
-      <Moves
-        idx={at}
-        total={post.pictures.length}
-        onmove={(by) => {
-          set("pictures!", { pictures: shift(post.pictures, at, by) });
-          picked = at + by;
-        }}
-        onremove={() =>
-          set("pictures!", {
-            pictures: post.pictures.filter((_, i) => i !== at),
-          })}
-      />
     {/if}
     <Choice
       label="Show first"
@@ -300,16 +300,7 @@
       >
     {/if}
   </Group>
-  <Group label="Arrange" active={group === "arrange"}>
-    <Moves
-      {idx}
-      total={work.length}
-      onmove={(by) => {
-        draft.change("work.order!", { work: shift(work, idx, by) });
-        pick(idx + by);
-      }}
-      onremove={remove}
-    />
+  <Group label="Section" active={group === "section"}>
     <Field
       label="Name of this section"
       name="work-label"

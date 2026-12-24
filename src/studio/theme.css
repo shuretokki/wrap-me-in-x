@@ -16,6 +16,8 @@
   --shadow-swatch: inset 0 0 0 var(--line-width) var(--color-line);
   --font-interface: 1rem;
   --font-note: 0.875rem;
+  --font-group: 1.5rem;
+  --font-narrow: 1.25rem;
   --swatch-page: transparent;
   --swatch-ink: transparent;
 

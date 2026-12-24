@@ -34,7 +34,8 @@
 <style>
   h3 {
     margin: 0;
-    font-size: inherit;
+    color: var(--color-soft);
+    font-size: var(--font-note);
   }
 
   .options {
@@ -48,11 +49,13 @@
     place-items: center;
     min-block-size: var(--touch-size);
     padding-inline: var(--space-3);
+    color: var(--color-soft);
     cursor: pointer;
   }
 
   :checked + span {
     box-shadow: var(--shadow-active);
+    color: var(--color-ink);
   }
 
   :focus-visible + span {
@@ -65,6 +68,7 @@
   }
 
   [data-font="jersey-10"] {
+    font-size: var(--font-narrow);
     font-family: "Jersey 10", sans-serif;
   }
 

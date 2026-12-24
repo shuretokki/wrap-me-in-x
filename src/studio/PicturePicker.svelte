@@ -310,7 +310,8 @@
 
   h3 {
     margin: 0;
-    font-size: inherit;
+    color: var(--color-soft);
+    font-size: var(--font-note);
   }
 
   .tile {

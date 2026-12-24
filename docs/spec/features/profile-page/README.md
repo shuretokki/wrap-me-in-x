@@ -57,7 +57,11 @@ Our first tab lists work as posts. Its name is `Work` unless `workLabel` says ot
 
 A picture opens from its thumbnail into a full screen viewer with
 previous and next buttons at both sides, and a close button at its top
-right. A sideways swipe also moves between pictures. A viewer always shows a whole picture at
+right. These buttons, sideways swipes, and left and right arrow keys
+stay inside one project. A bar below names a previous and a next
+project, and leads there. Upward and downward swipes or arrow keys do
+too. Text has one fixed height and scrolls inside it, which keeps every
+button in place from project to project. A viewer always shows a whole picture at
 its own shape, on a page coloured layer. Its picture is drawn once.
 Three nested boxes then slide against each other, which shows a
 window that grows from its thumbnail. Only `transform` and `opacity`

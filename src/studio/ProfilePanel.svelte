@@ -249,6 +249,7 @@
 
 <style>
   h3 {
+    color: var(--color-soft);
     margin: 0;
     font-size: inherit;
   }

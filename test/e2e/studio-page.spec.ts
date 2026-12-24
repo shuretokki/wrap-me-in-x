@@ -158,9 +158,9 @@ test("keeps a tall footer picture whole", async ({ page }) => {
 
 test("says when a page has no work", async ({ page }) => {
   await open(page, "Work");
-  const remove = group(page, "Arrange").getByRole("button", {
-    name: "Remove",
-  });
+  const remove = page
+    .locator('ul[aria-label="Posts"]')
+    .getByTitle("Remove");
   const count = await preview(page).locator("article").count();
   for (let i = 0; i < count; i++) {
     await remove.click();
@@ -172,4 +172,44 @@ test("says when a page has no work", async ({ page }) => {
   await expect(
     page.getByText("Add your first piece of work."),
   ).toBeVisible();
+});
+
+test("steps through one project, then to another in place", async ({
+  page,
+}) => {
+  await open(page, "Work");
+  const files = page.locator("input[type=file][multiple]");
+  await files.setInputFiles([PICTURE, PICTURE]);
+  await expect(
+    page.locator('ul[aria-label="Pictures"] > li'),
+  ).toHaveCount(3);
+  await page
+    .locator('[data-field="text"]')
+    .fill("One long line about this project. ".repeat(12));
+  await open(page, "Use as a visitor");
+  await preview(page).locator("article button").first().click();
+  const dialog = preview(page).locator("dialog");
+  const title = dialog.locator("h2");
+  const bar = dialog.getByRole("navigation", { name: "Projects" });
+  await expect(bar).toHaveCSS("opacity", "1");
+  const first = (await title.textContent()) ?? "";
+  const next = dialog.getByRole("button", {
+    name: "Next",
+    exact: true,
+  });
+  const spot = await next.boundingBox();
+  for (const place of ["2 / 3", "3 / 3", "1 / 3"]) {
+    await next.click();
+    await expect(bar.locator("p")).toHaveText(place);
+    await expect(title).toHaveText(first);
+  }
+  const forward = bar.getByRole("button", { name: /^Next project/ });
+  const place = await forward.boundingBox();
+  await forward.click();
+  await expect(title).not.toHaveText(first);
+  await expect(next).toHaveCount(0);
+  expect((await forward.boundingBox())?.y).toBe(place?.y);
+  await page.keyboard.press("ArrowUp");
+  await expect(title).toHaveText(first);
+  expect(await next.boundingBox()).toEqual(spot);
 });

@@ -124,37 +124,42 @@ test("keeps a long button clear of a profile picture", async ({
   expect(box?.x).toBeGreaterThan((face?.x ?? 0) + (face?.width ?? 0));
 });
 
-test("moves one picture per swipe without switching its shader", async ({
-  page,
-}) => {
+test("swipes between pictures and projects", async ({ page }) => {
   await page.goto("/");
   await page.locator("article button").first().click();
   const dialog = page.locator("dialog");
   const title = dialog.locator("h2");
-  await expect(dialog.getByRole("button", { name: "Next" })).toHaveCSS(
-    "opacity",
-    "1",
-  );
-  const before = await title.textContent();
+  const bar = dialog.getByRole("navigation", { name: "Projects" });
+  await expect(bar).toHaveCSS("opacity", "1");
+  const first = await title.textContent();
   const touch = await page.context().newCDPSession(page);
-  const send = (type: "touchStart" | "touchMove", x: number) =>
-    touch.send("Input.dispatchTouchEvent", {
-      type,
-      touchPoints: [{ x, y: 330 }],
+  const swipe = async (x: number, y: number) => {
+    const start = { x: 160, y: 300 };
+    await touch.send("Input.dispatchTouchEvent", {
+      type: "touchStart",
+      touchPoints: [start],
     });
-  await send("touchStart", 220);
-  for (const x of [190, 150, 110, 80]) {
-    await send("touchMove", x);
-  }
-  await touch.send("Input.dispatchTouchEvent", {
-    type: "touchEnd",
-    touchPoints: [],
-  });
-  await expect(title).not.toHaveText(before ?? "");
+    for (const share of [0.2, 0.5, 0.8, 1]) {
+      await touch.send("Input.dispatchTouchEvent", {
+        type: "touchMove",
+        touchPoints: [
+          { x: start.x + x * share, y: start.y + y * share },
+        ],
+      });
+    }
+    await touch.send("Input.dispatchTouchEvent", {
+      type: "touchEnd",
+      touchPoints: [],
+    });
+  };
+  await swipe(0, -140);
+  await expect(title).not.toHaveText(first ?? "");
   await expect(dialog.locator("button.picture")).toHaveAttribute(
     "aria-pressed",
     "false",
   );
-  await dialog.getByRole("button", { name: "Previous" }).click();
-  await expect(title).toHaveText(before ?? "");
+  await swipe(0, 140);
+  await expect(title).toHaveText(first ?? "");
+  await swipe(-140, 0);
+  await expect(title).toHaveText(first ?? "");
 });

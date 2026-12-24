@@ -3,14 +3,20 @@ import type { Attachment } from "svelte/attachments";
 const SWIPE_PX = 48;
 
 /**
- * Notice sideways swipes of one finger.
+ * Notice swipes of one finger.
  *
- * @param onswipe - Runs with 1 for a swipe to a next picture, or -1
- * for one back.
- * @returns Attachment for an element that does not scroll sideways.
+ * Swipes on parts that scroll by themselves do not count.
+ *
+ * @param onside - Runs with 1 for a swipe leftwards, or -1 for one
+ * rightwards.
+ * @param onrise - Runs with 1 for a swipe up, or -1 for one down.
+ * @returns Attachment for an element that does not scroll.
  */
-export const swipeSideways =
-  (onswipe: (by: number) => void): Attachment<HTMLElement> =>
+export const swipe =
+  (
+    onside: (by: number) => void,
+    onrise: (by: number) => void,
+  ): Attachment<HTMLElement> =>
   (el) => {
     let start: PointerEvent | undefined;
     const events = new AbortController();
@@ -39,8 +45,13 @@ export const swipeSideways =
         const x = e.clientX - start.clientX;
         const y = e.clientY - start.clientY;
         start = undefined;
-        if (Math.abs(x) > Math.max(SWIPE_PX, Math.abs(y))) {
-          onswipe(x < 0 ? 1 : -1);
+        if (Math.max(Math.abs(x), Math.abs(y)) < SWIPE_PX) {
+          return;
+        }
+        if (Math.abs(x) > Math.abs(y)) {
+          onside(x < 0 ? 1 : -1);
+        } else {
+          onrise(y < 0 ? 1 : -1);
         }
       },
       opt,

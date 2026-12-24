@@ -1,0 +1,144 @@
+import { expect, test } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
+import { fileURLToPath } from "node:url";
+
+test.beforeEach(async ({ page }, info) => {
+  test.skip(
+    !["desktop", "narrow-touch"].includes(info.project.name),
+    "One mouse and one finger cover dragging.",
+  );
+  await page.goto("http://127.0.0.1:4175/");
+  await expect(preview(page).locator("#profile-name")).toBeVisible();
+  await page
+    .getByRole("button", { name: "Work", exact: true })
+    .first()
+    .click();
+});
+
+const preview = (page: Page) => page.frameLocator("iframe");
+const posts = (page: Page) =>
+  page.locator('ul[aria-label="Posts"] > li');
+const titles = (page: Page) =>
+  preview(page).locator("article h2").allTextContents();
+
+async function middle(el: Locator) {
+  const box = await el.boundingBox();
+  return {
+    x: (box?.x ?? 0) + (box?.width ?? 0) / 2,
+    y: (box?.y ?? 0) + (box?.height ?? 0) / 2,
+  };
+}
+
+test("moves a post by dragging its thumbnail", async ({
+  page,
+}, info) => {
+  const [first, second, ...rest] = await titles(page);
+  const from = await middle(posts(page).nth(0));
+  const to = await middle(posts(page).nth(1));
+  const steps = [0.3, 0.6, 1, 1.1].map((share) => ({
+    x: from.x + (to.x - from.x) * share,
+    y: from.y,
+  }));
+  if (info.project.name === "desktop") {
+    await page.mouse.move(from.x, from.y);
+    await page.mouse.down();
+    for (const { x, y } of steps) {
+      await page.mouse.move(x, y, { steps: 4 });
+    }
+    await page.waitForTimeout(400);
+    await page.mouse.up();
+  } else {
+    const touch = await page.context().newCDPSession(page);
+    const send = (
+      type: "touchStart" | "touchMove" | "touchEnd",
+      touchPoints: Array<{ x: number; y: number }>,
+    ) => touch.send("Input.dispatchTouchEvent", { type, touchPoints });
+    await send("touchStart", [from]);
+    await page.waitForTimeout(400);
+    for (const point of steps) {
+      await send("touchMove", [point]);
+      await page.waitForTimeout(60);
+    }
+    await page.waitForTimeout(400);
+    await send("touchEnd", []);
+  }
+  await expect
+    .poll(() => titles(page))
+    .toEqual([second, first, ...rest]);
+  await expect(
+    posts(page).nth(1).getByRole("button").first(),
+  ).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Undo", exact: true }).click();
+  await expect
+    .poll(() => titles(page))
+    .toEqual([first, second, ...rest]);
+});
+
+test("moves a post with a keyboard and removes a chosen one", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "desktop", "Phones have no keys.");
+  const [first, second, ...rest] = await titles(page);
+  await posts(page).nth(0).focus();
+  await page.keyboard.press("Space");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Space");
+  await expect
+    .poll(() => titles(page))
+    .toEqual([second, first, ...rest]);
+  await expect(page.getByTitle("Remove")).toHaveCount(2);
+  await posts(page).nth(0).getByRole("button").first().click();
+  await posts(page).nth(0).getByTitle("Remove").click();
+  await expect.poll(() => titles(page)).toEqual([first, ...rest]);
+});
+
+test("carries one picture two places, then keeps its row alive", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "desktop", "Phones have no keys.");
+  const row = page.locator('ul[aria-label="Pictures"] > li');
+  const files = page.locator("input[type=file][multiple]");
+  await files.setInputFiles(
+    ["banner", "avatar"].map((name) =>
+      fileURLToPath(
+        new URL(`../../static/media/${name}.webp`, import.meta.url),
+      ),
+    ),
+  );
+  await expect(row).toHaveCount(3);
+  const sources = () =>
+    row
+      .locator("img")
+      .evaluateAll((els) => els.map((el) => el.getAttribute("src")));
+  const [a, b, c] = await sources();
+  await row.nth(0).focus();
+  await page.keyboard.press("Space");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowRight");
+  await expect.poll(sources).toEqual([b, c, a]);
+  await page.keyboard.press("Space");
+  await expect(row.nth(2)).toBeFocused();
+  await row.nth(1).getByRole("button").first().click();
+  await row.nth(1).getByTitle("Remove").click();
+  await expect.poll(sources).toEqual([b, a]);
+});
+
+test("frames a chosen post below our tabs", async ({ page }) => {
+  const post = preview(page).locator("article").first();
+  await post.evaluate((el) =>
+    window.scrollBy({
+      top: el.getBoundingClientRect().top + 40,
+      behavior: "instant",
+    }),
+  );
+  await post.locator(".text").click();
+  const frame = preview(page).locator("[data-frame]");
+  await expect(frame).toBeVisible();
+  const [top, tabs] = await Promise.all([
+    frame.evaluate((el) => el.getBoundingClientRect().top),
+    preview(page)
+      .getByRole("tablist")
+      .evaluate((el) => el.getBoundingClientRect().bottom),
+  ]);
+  expect(top).toBeGreaterThanOrEqual(tabs - 1);
+});
