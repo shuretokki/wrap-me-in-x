@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { Picture, PictureEffect } from "../content/schema";
+  import type { Picture, PictureEffect, Site } from "../content/schema";
   import { inkPicture } from "../ink/ink";
   import { PATTERNS } from "../ink/patterns";
   import { getPictureEffect } from "./effect";
@@ -9,8 +9,8 @@
     eager?: boolean;
     toggle?: string;
     decorative?: boolean;
-    /** Uses background colours, for a picture behind a page. */
-    quiet?: boolean;
+    /** Replaces what a site shows before a tap. */
+    shows?: Site["pictures"]["shows"] | undefined;
     /** Replaces how a site draws its pictures. */
     effect?: PictureEffect;
     onready?: () => void;
@@ -21,17 +21,25 @@
     eager = false,
     toggle,
     decorative = false,
-    quiet = false,
+    shows,
     effect: own,
     onready,
   }: Props = $props();
   const shared = getPictureEffect();
   const effect = () => own ?? shared();
   let supported = $state(true);
-  const printable = $derived(supported && effect().effect === "shader");
+  const original = $derived(
+    own === undefined && (shows ?? shared().shows) === "original",
+  );
+  const tappable = $derived(toggle !== undefined && shared().tap);
+  const drawn = $derived(
+    effect().effect === "shader" && (tappable || !original),
+  );
+  const printable = $derived(supported && drawn);
   const paint = $derived(
     inkPicture({
-      colorToggle: toggle !== undefined,
+      colorToggle: tappable,
+      startsFull: original,
       darkInk: decorative,
       pixelSize: () => effect().pixelSize,
       pattern: () => PATTERNS.indexOf(effect().pattern),
@@ -42,7 +50,8 @@
       onPrint: onready,
     }),
   );
-  let colour = $state(false);
+  // a tap flips this until an owner picks another start.
+  let colour = $derived(tappable && original);
 </script>
 
 {#snippet layers()}
@@ -58,12 +67,12 @@
     fetchpriority={eager ? undefined : "low"}
     decoding="async"
   />
-  {#if effect().effect === "shader"}
+  {#if drawn}
     <canvas aria-hidden="true" {@attach paint}></canvas>
   {/if}
 {/snippet}
 
-{#if toggle !== undefined && effect().effect === "shader"}
+{#if tappable && drawn}
   <button
     class={["picture", { tinted: printable }]}
     type="button"
@@ -77,7 +86,7 @@
     {@render layers()}
   </button>
 {:else}
-  <span class={["picture", { tinted: printable, decorative, quiet }]}>
+  <span class={["picture", { tinted: printable, decorative }]}>
     {@render layers()}
   </span>
 {/if}
@@ -113,10 +122,6 @@
     mix-blend-mode: screen;
   }
 
-  .quiet {
-    background: var(--color-page);
-  }
-
   .decorative {
     background: none;
   }
@@ -139,10 +144,6 @@
     color: var(--color-picture);
     background-color: var(--color-page);
     visibility: hidden;
-  }
-
-  .quiet canvas {
-    color: var(--color-background);
   }
 
   .picture :global([data-printed]) {

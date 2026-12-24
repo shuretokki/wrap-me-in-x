@@ -1,16 +1,17 @@
 <script lang="ts">
   import InkPicture from "../../lib/components/InkPicture.svelte";
-  import type { Picture } from "../../lib/content/schema";
+  import type { Picture, Work } from "../../lib/content/schema";
 
   interface Props {
     picture: Picture;
     label: string;
+    shows?: Work["shows"];
     onopen: () => void;
     /** Pictures that did not fit beside this one. */
     more?: number;
   }
 
-  let { picture, label, onopen, more = 0 }: Props = $props();
+  let { picture, label, shows, onopen, more = 0 }: Props = $props();
   let trigger: HTMLButtonElement;
 
   /**
@@ -29,7 +30,7 @@
   aria-label={label}
   onclick={onopen}
 >
-  <InkPicture {picture} />
+  <InkPicture {picture} {shows} />
   {#if more > 0}<span>+{more}</span>{/if}
 </button>
 

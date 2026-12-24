@@ -15,7 +15,15 @@
     };
     sync();
     system.addEventListener("change", sync);
-    return () => system.removeEventListener("change", sync);
+    // our studio changes this theme from outside.
+    const watch = new MutationObserver(sync);
+    watch.observe(document.documentElement, {
+      attributeFilter: ["data-theme"],
+    });
+    return () => {
+      system.removeEventListener("change", sync);
+      watch.disconnect();
+    };
   });
 
   function flip() {
@@ -26,7 +34,9 @@
   }
 
   function toggleTheme() {
-    if (typeof document.startViewTransition !== "function") {
+    // chromium crashes on a view transition inside a frame.
+    const framed = window.parent !== window;
+    if (framed || typeof document.startViewTransition !== "function") {
       flip();
       return;
     }

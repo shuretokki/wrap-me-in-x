@@ -6,6 +6,7 @@ export const groups = {
     ["text", "Text"],
     ["pictures", "Pictures"],
     ["details", "Details"],
+    ["action", "Button"],
     ["footer", "Footer"],
   ],
   Work: [
@@ -19,7 +20,8 @@ export const groups = {
     ["colours", "Colours"],
     ["fonts", "Fonts"],
     ["background", "Background"],
-    ["effect", "Picture effect"],
+    ["effect", "Pictures"],
+    ["buttons", "Buttons"],
     ["motion", "Motion"],
   ],
 } as const;
@@ -38,5 +40,6 @@ export const groupOf: Record<Part, string> = {
   since: "details",
   numbers: "details",
   work: "text",
+  action: "action",
   footer: "footer",
 };

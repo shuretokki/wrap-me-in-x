@@ -47,11 +47,20 @@ export const profileSchema = z.strictObject({
   footer: optionalField(
     z.strictObject({
       hidden: z.boolean().optional(),
+      layout: optionalField(z.enum(["standard", "big", "centered"])),
       /** Empty text hides a line. No text keeps our default. */
       title: z.string().trim().max(FOOTER_LIMITS.title).optional(),
       text: z.string().trim().max(FOOTER_LIMITS.text).optional(),
       art: optionalField(z.enum(["default", "image", "none"])),
       image: pictureSchema.optional(),
+    }),
+  ),
+  /** Main button beside a profile picture. */
+  action: optionalField(
+    z.strictObject({
+      hidden: z.boolean().optional(),
+      text: optionalField(text.max(16)),
+      url: optionalField(url),
     }),
   ),
   /** Name of a tab that lists work. */
@@ -62,6 +71,9 @@ export const profileSchema = z.strictObject({
   banner: pictureSchema,
   avatar: pictureSchema,
 });
+
+/** How a picture looks before a visitor taps it. */
+const shows = optionalField(z.enum(["shader", "original"]));
 
 /** One piece of work, from a photograph to a research paper. */
 export const workSchema = z.strictObject({
@@ -74,6 +86,8 @@ export const workSchema = z.strictObject({
     ]),
   ),
   pictures: z.array(pictureSchema).max(12).default([]),
+  /** Replaces how a look shows pictures, for this post only. */
+  shows,
   links: z
     .array(z.strictObject({ url, label: optionalField(text) }))
     .max(6)
@@ -133,6 +147,10 @@ export const lookSchema = z.strictObject({
       pattern,
       pixelSize,
       image: pictureSchema.optional(),
+      /** Whether a moving shader also covers an image. */
+      overlay: z.boolean().optional(),
+      /** How strongly a background shows, where 1 is full. */
+      strength: optionalField(z.number().min(0.1).max(1)),
     }),
   ),
   pictures: optionalField(
@@ -140,6 +158,16 @@ export const lookSchema = z.strictObject({
       effect: optionalField(z.enum(["none", "shader"])),
       pattern,
       pixelSize,
+      /** What a visitor sees first. */
+      shows,
+      /** Whether a tap switches between shader and original. */
+      tap: z.boolean().optional(),
+    }),
+  ),
+  buttons: optionalField(
+    z.strictObject({
+      shape: optionalField(z.enum(["notched", "square", "round"])),
+      color: optionalField(z.enum(["text", "accent", "light"])),
     }),
   ),
   topBar: optionalField(z.enum(["name", "tabs"])),
@@ -171,14 +199,19 @@ export interface Site {
     shader: (typeof BACKGROUNDS)[number];
     speed: number;
     image: Picture | undefined;
+    overlay: boolean;
   };
   /** How every picture is drawn. */
-  pictures: PictureEffect;
+  pictures: PictureEffect & {
+    shows: "shader" | "original";
+    tap: boolean;
+  };
   /** Closing part, or undefined when a site hides it. */
   footer:
     | {
         title: string;
         text: string;
+        layout: "standard" | "big" | "centered";
         image: Picture | "default" | "none";
       }
     | undefined;

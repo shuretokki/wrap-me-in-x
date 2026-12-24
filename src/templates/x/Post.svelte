@@ -18,6 +18,8 @@
   }
 
   const SHOWN = 4;
+  const TALL_RATIO = 0.9;
+  const WIDE_RATIO = 1.2;
   let {
     entry,
     author,
@@ -26,6 +28,18 @@
     viewed = false,
   }: Props = $props();
   const shown = $derived(entry.pictures.slice(0, SHOWN));
+  /** Shape of a single picture, close to its own. */
+  const shape = $derived.by(() => {
+    const [only, second] = entry.pictures;
+    if (only === undefined || second !== undefined) {
+      return "wide";
+    }
+    const ratio = only.width / only.height;
+    if (ratio < TALL_RATIO) {
+      return "tall";
+    }
+    return ratio < WIDE_RATIO ? "square" : "wide";
+  });
   const tiles: Array<ReturnType<typeof Tile>> = [];
   let heading = $state<HTMLElement>();
 
@@ -69,12 +83,13 @@
       <p class="text">{entry.text}</p>
     {/if}
     {#if shown.length > 0}
-      <div class={["art notched", { first, viewed }]}>
+      <div class={["art notched", shape, { first, viewed }]}>
         <div class={["tiles", { several: shown.length > 1 }]}>
           {#each shown as picture, idx (idx)}
             <Tile
               bind:this={tiles[idx]}
               {picture}
+              shows={entry.shows}
               label={shown.length === 1
                 ? `Open ${entry.title}`
                 : `Open ${entry.title}, picture ${idx + 1}`}
@@ -158,8 +173,14 @@
     margin-block-start: var(--space-3);
   }
 
-  .first {
+  .square,
+  .wide.first {
     aspect-ratio: 1;
+  }
+
+  .tall {
+    inline-size: 80%;
+    aspect-ratio: 3 / 4;
   }
 
   .tiles {

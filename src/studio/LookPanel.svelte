@@ -2,13 +2,17 @@
   import type { Look } from "../lib/content/schema";
   import type { Draft } from "./draft.svelte";
   import Choice from "./Choice.svelte";
+  import ColoursGroup from "./ColoursGroup.svelte";
   import Group from "./Group.svelte";
   import PicturePicker from "./PicturePicker.svelte";
   import {
     backgroundNames,
+    buttonColours,
     fontNames,
-    palettes,
+    fontPairs,
     patternNames,
+    shapeNames,
+    showNames,
   } from "./presets";
   import RangeField from "./RangeField.svelte";
 
@@ -17,31 +21,6 @@
     problems: Map<string, string>;
     group: string;
   }
-
-  const defaults = {
-    light: {
-      page: "#ffffff",
-      text: "#17181f",
-      accent: "#3448d6",
-      picture: "#2938b8",
-      background: "#dfe0e6",
-    },
-    dark: {
-      page: "#171b31",
-      text: "#e8ebf8",
-      accent: "#97a5ff",
-      picture: "#b3c2ff",
-      background: "#2a304f",
-    },
-  };
-  const themes = ["light", "dark"] as const;
-  const colours = [
-    ["page", "Page"],
-    ["text", "Text"],
-    ["accent", "Accent"],
-    ["picture", "Picture effect"],
-    ["background", "Background"],
-  ] as const;
 
   let { draft, problems, group }: Props = $props();
   const look = $derived(draft.docs.look);
@@ -56,8 +35,22 @@
       fallback: look.headingFont ?? "pixelify",
     },
   ] as const);
-  const same = (a: unknown, b: unknown) =>
-    JSON.stringify(a ?? {}) === JSON.stringify(b ?? {});
+  const pairs = fontPairs.map(({ headingFont, bodyFont }) => {
+    const [head, body] = [headingFont, bodyFont].map(
+      (id) => fontNames.find(([key]) => key === id)?.[1],
+    );
+    const text = head === body ? head : `${head} + ${body}`;
+    return [headingFont, text ?? headingFont, headingFont] as const;
+  });
+  const pair = $derived(
+    look.buttonFont === undefined
+      ? fontPairs.find(
+          (el) =>
+            el.headingFont === (look.headingFont ?? "pixelify") &&
+            el.bodyFont === (look.bodyFont ?? "atkinson"),
+        )?.headingFont
+      : undefined,
+  );
 
   function set(name: string, next: Partial<Look>) {
     draft.change(`look.${name}`, { look: { ...look, ...next } });
@@ -67,6 +60,28 @@
     set(`background.${name}`, {
       background: { ...background, ...next },
     });
+  }
+
+  const shader = $derived(background.shader ?? "smoke");
+  const moving = $derived(
+    background.image === undefined
+      ? background.effect !== "none"
+      : background.overlay === true,
+  );
+
+  function move(id: (typeof backgroundNames)[number][0]) {
+    const chosen = id === "none" ? {} : { shader: id };
+    const on = id !== "none";
+    setBackground(
+      "shader",
+      background.image === undefined
+        ? { ...chosen, effect: on ? "shader" : "none" }
+        : { ...chosen, overlay: on },
+    );
+  }
+
+  function setPictures(name: string, next: Look["pictures"]) {
+    set(`pictures.${name}`, { pictures: { ...pictures, ...next } });
   }
 
   const patternOf = (own: NonNullable<Look["pictures"]>) =>
@@ -79,103 +94,87 @@
   }
 </script>
 
-<Group label="Colours" active={group === "colours"}>
-  <div class="swatches">
-    {#each palettes as { name, colours: set_ } (name)}
-      <label>
-        <input
-          class="visually-hidden"
-          type="radio"
-          name="palette"
-          checked={same(look.light, set_.light) &&
-            same(look.dark, set_.dark)}
-          onchange={() => set("palette!", set_)}
-        />
-        <span
-          class="swatch notched"
-          style:--swatch-page={set_.light?.page ?? defaults.light.page}
-          style:--swatch-ink={set_.light?.picture ??
-            defaults.light.picture}
-        ></span>
-        {name}
-      </label>
-    {/each}
-  </div>
-  <details>
-    <summary>Your own colours</summary>
-    {#each themes as theme (theme)}
-      <h3>{theme === "light" ? "Light page" : "Dark page"}</h3>
-      {#each colours as [name, label] (name)}
-        {const problem = $derived(
-          problems.get(`look.${theme}.${name}`),
-        )}
-        <label class="check">
-          <input
-            type="color"
-            value={look[theme]?.[name] ?? defaults[theme][name]}
-            oninput={(e) =>
-              set(`${theme}.${name}`, {
-                [theme]: {
-                  ...look[theme],
-                  [name]: e.currentTarget.value,
-                },
-              })}
-          />
-          {label}
-        </label>
-        {#if problem !== undefined}<p>{problem}</p>{/if}
-      {/each}
-    {/each}
-  </details>
-</Group>
+<ColoursGroup {look} {problems} {set} active={group === "colours"} />
 <Group label="Fonts" active={group === "fonts"}>
-  {#each categories as { key, label, fallback } (key)}
-    <Choice
-      {label}
-      name={key}
-      options={fontNames}
-      value={look[key] ?? fallback}
-      fonts
-      onchange={(font) => set(key, { [key]: font })}
-    />
-  {/each}
+  <Choice
+    label="Headings and text"
+    name="pair"
+    options={pairs}
+    value={pair}
+    onchange={(id) =>
+      set("pair!", {
+        ...fontPairs.find((el) => el.headingFont === id),
+        buttonFont: undefined,
+      })}
+  />
+  <details>
+    <summary>Choose each font</summary>
+    <div class="each">
+      {#each categories as { key, label, fallback } (key)}
+        <Choice
+          {label}
+          name={key}
+          options={fontNames}
+          value={look[key] ?? fallback}
+          onchange={(font) => set(key, { [key]: font })}
+        />
+      {/each}
+    </div>
+  </details>
 </Group>
 <Group label="Background" active={group === "background"}>
   <PicturePicker
     label="Image"
     picture={background.image}
-    aspect={16 / 9}
+    shapes={[["Wide", 16 / 9]]}
     maxWidth={1920}
-    onchange={(image) => setBackground("image!", { image })}
-    onremove={() => setBackground("image!", { image: undefined })}
+    onchange={(image) =>
+      setBackground(
+        "image!",
+        background.image === undefined
+          ? {
+              image,
+              effect: "none",
+              shader: moving ? shader : undefined,
+            }
+          : { image },
+      )}
+    onremove={() =>
+      setBackground("image!", {
+        image: undefined,
+        effect: background.shader === undefined ? "none" : "shader",
+        overlay: undefined,
+      })}
   />
-  {#if background.image === undefined}
+  {#if background.image !== undefined}
     <Choice
-      label="Shader"
-      name="background"
-      options={backgroundNames}
-      value={background.effect === "none"
-        ? "none"
-        : (background.shader ?? "smoke")}
-      onchange={(id) =>
-        setBackground(
-          "shader",
-          id === "none"
-            ? { effect: id }
-            : { effect: "shader", shader: id },
-        )}
-    />
-  {:else}
-    <Choice
-      label="Shader"
+      label="Draw this image with"
       name="background-pattern"
       options={patternNames}
       value={patternOf(background)}
       onchange={(id) => setBackground("pattern", withPattern(id))}
     />
   {/if}
-  {#if background.effect !== "none"}
-    <div>
+  <Choice
+    label={background.image === undefined
+      ? "Moving shader"
+      : "Moving shader over this image"}
+    name="background"
+    options={backgroundNames}
+    value={moving ? shader : "none"}
+    onchange={move}
+  />
+  <div>
+    <RangeField
+      label="Strength"
+      min={10}
+      max={100}
+      step={5}
+      value={(background.strength ?? 1) * 100}
+      onchange={(val) =>
+        setBackground("strength", { strength: val / 100 })}
+    />
+    {#if moving || background.effect === "shader"}
       <RangeField
         label="Pixel size"
         min={2}
@@ -183,30 +182,27 @@
         value={background.pixelSize ?? 4}
         onchange={(pixelSize) => setBackground("pixel", { pixelSize })}
       />
-      {#if background.image === undefined}
-        <RangeField
-          label="Speed"
-          min={0}
-          max={4}
-          step={0.25}
-          value={background.speed ?? 1}
-          onchange={(speed) => setBackground("speed", { speed })}
-        />
-      {/if}
-    </div>
-  {/if}
+    {/if}
+    {#if moving}
+      <RangeField
+        label="Speed"
+        min={0}
+        max={4}
+        step={0.25}
+        value={background.speed ?? 1}
+        onchange={(speed) => setBackground("speed", { speed })}
+      />
+    {/if}
+  </div>
   <p class="note">Shows beside your page on wide screens.</p>
 </Group>
-<Group label="Picture effect" active={group === "effect"}>
+<Group label="Pictures" active={group === "effect"}>
   <Choice
     label="Shader"
     name="pictures"
     options={patternNames}
     value={patternOf(pictures)}
-    onchange={(id) =>
-      set("pictures", {
-        pictures: { ...pictures, ...withPattern(id) },
-      })}
+    onchange={(id) => setPictures("pattern", withPattern(id))}
   />
   {#if pictures.effect !== "none"}
     <RangeField
@@ -214,10 +210,43 @@
       min={1}
       max={8}
       value={pictures.pixelSize ?? 2}
-      onchange={(pixelSize) =>
-        set("picturePixel", { pictures: { ...pictures, pixelSize } })}
+      onchange={(pixelSize) => setPictures("pixel", { pixelSize })}
     />
+    <Choice
+      label="Show first"
+      name="shows"
+      options={showNames}
+      value={pictures.shows ?? "shader"}
+      onchange={(shows) => setPictures("shows", { shows })}
+    />
+    <label class="check">
+      <input
+        type="checkbox"
+        checked={pictures.tap !== false}
+        onchange={(e) =>
+          setPictures("tap", { tap: e.currentTarget.checked })}
+      />
+      Tap a picture to switch between both
+    </label>
   {/if}
+</Group>
+<Group label="Buttons" active={group === "buttons"}>
+  <Choice
+    label="Shape"
+    name="button-shape"
+    options={shapeNames}
+    value={look.buttons?.shape ?? "notched"}
+    onchange={(shape) =>
+      set("shape", { buttons: { ...look.buttons, shape } })}
+  />
+  <Choice
+    label="Colour"
+    name="button-colour"
+    options={buttonColours}
+    value={look.buttons?.color ?? "text"}
+    onchange={(color) =>
+      set("buttonColour", { buttons: { ...look.buttons, color } })}
+  />
 </Group>
 <Group label="Motion" active={group === "motion"}>
   <label class="check">
@@ -234,41 +263,6 @@
 </Group>
 
 <style>
-  .swatches {
-    display: grid;
-    grid-template-columns: repeat(
-      auto-fit,
-      minmax(var(--touch-size), 1fr)
-    );
-    gap: var(--space-3);
-  }
-
-  .swatches label {
-    display: grid;
-    gap: var(--space-1);
-    font-size: var(--font-note);
-    cursor: pointer;
-  }
-
-  .swatch {
-    block-size: var(--touch-size);
-    background: linear-gradient(
-      135deg,
-      var(--swatch-page) 50%,
-      var(--swatch-ink) 0
-    );
-    box-shadow: var(--shadow-swatch);
-  }
-
-  .swatches label:has(:checked) {
-    box-shadow: var(--shadow-chosen);
-  }
-
-  .swatches :focus-visible + span {
-    outline: var(--focus-width) solid var(--color-accent);
-    outline-offset: var(--space-1);
-  }
-
   .check {
     display: flex;
     align-items: center;
@@ -282,14 +276,6 @@
     accent-color: var(--color-accent);
   }
 
-  [type="color"] {
-    inline-size: var(--touch-size);
-    block-size: var(--touch-size);
-    border: 0;
-    padding: 0;
-    background: none;
-  }
-
   summary {
     min-block-size: var(--touch-size);
     align-content: center;
@@ -297,18 +283,13 @@
     cursor: pointer;
   }
 
-  h3 {
-    margin: 0;
-    padding-block-start: var(--space-2);
-    font-size: inherit;
-  }
-
-  p {
-    color: var(--color-problem);
-    font-size: var(--font-note);
+  .each {
+    display: grid;
+    gap: var(--space-4);
   }
 
   .note {
     color: var(--color-soft);
+    font-size: var(--font-note);
   }
 </style>

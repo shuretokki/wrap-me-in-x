@@ -12,6 +12,7 @@ const partSchema = z.enum([
   "since",
   "numbers",
   "work",
+  "action",
   "footer",
 ]);
 
@@ -32,6 +33,7 @@ export type ToPreview =
 
 const fromPreview = z.discriminatedUnion("type", [
   z.object({ type: z.literal("ready") }),
+  z.object({ type: z.literal("theme"), dark: z.boolean() }),
   z.object({
     type: z.literal("pick"),
     part: partSchema,

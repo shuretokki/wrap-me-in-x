@@ -107,13 +107,23 @@
       media = view;
     }}
   >
-    {#if media}
+    {#if (media ? pictures : site.work).length === 0}
+      <div class="empty">
+        <h2>{media ? "No pictures yet" : "Nothing here yet"}</h2>
+        <p>
+          {media
+            ? "Pictures from posts will show here."
+            : "New posts will show here."}
+        </p>
+      </div>
+    {:else if media}
       <div class="grid">
         {#each pictures as { entry, picture, idx }, i (`${entry.id}${idx}`)}
           <div class="art notched">
             <Tile
               bind:this={tiles[i]}
               {picture}
+              shows={entry.shows}
               label={entry.pictures.length === 1
                 ? `Open ${entry.title}`
                 : `Open ${entry.title}, picture ${idx + 1}`}
@@ -162,6 +172,7 @@
       {#key el.picture.src}
         <InkPicture
           picture={el.picture}
+          shows={el.entry.shows}
           toggle={`Show ${el.entry.title} in full colour`}
           eager
           {onready}
@@ -213,6 +224,17 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--space-1);
     padding: var(--space-1);
+  }
+
+  .empty {
+    padding: var(--space-10) var(--space-6);
+    color: var(--color-soft);
+    text-align: center;
+  }
+
+  .empty h2 {
+    color: var(--color-ink);
+    font: 600 var(--font-profile)/1.2 var(--font-heading);
   }
 
   .details p {

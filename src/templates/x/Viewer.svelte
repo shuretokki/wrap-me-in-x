@@ -4,6 +4,7 @@
   import { limitCanvases } from "../../lib/ink/frames";
   import { calm, playTogether } from "../../lib/motion";
   import { holdScroll } from "../../lib/scroll";
+  import { swipeSideways } from "./swipe";
   import ViewerButtons from "./ViewerButtons.svelte";
   import {
     measureAtRest,
@@ -218,6 +219,7 @@
   oncancel={cancel}
   onkeydown={keys}
   onwheel={holdPage}
+  {@attach swipeSideways(step)}
 >
   <div bind:this={paper} class="paper"></div>
   <div class="controls">
@@ -234,6 +236,13 @@
           </div>
         </div>
       </div>
+      <ViewerButtons
+        bind:this={buttons}
+        shown={phase === "open"}
+        several={length > 1}
+        onclose={close}
+        onstep={step}
+      />
     </div>
     <div class="text">
       <div bind:this={heading} class="title">
@@ -247,13 +256,6 @@
         {/if}
       </div>
     </div>
-    <ViewerButtons
-      bind:this={buttons}
-      shown={phase === "open"}
-      several={length > 1}
-      onclose={close}
-      onstep={step}
-    />
   </div>
 </dialog>
 
@@ -286,6 +288,7 @@
     display: grid;
     place-items: center;
     min-block-size: 0;
+    position: relative;
     container-type: size;
   }
 

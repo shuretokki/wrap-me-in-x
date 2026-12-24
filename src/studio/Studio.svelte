@@ -89,6 +89,9 @@
     if (msg?.type === "ready") {
       loads += 1;
     }
+    if (msg?.type === "theme") {
+      dark = msg.dark;
+    }
     if (msg?.type !== "pick") {
       return;
     }
@@ -160,7 +163,7 @@
             aria-pressed={group === id}
             onclick={() => {
               void show(id);
-              if (id === "footer") {
+              if (id === "footer" || id === "action") {
                 mark(id);
               }
             }}>{label}</button

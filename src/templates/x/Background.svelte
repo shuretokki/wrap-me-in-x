@@ -7,6 +7,11 @@
   // a new site arrives with each edit, and only a new name may
   // start a shader again.
   const shader = $derived(background.shader);
+  const moving = $derived(
+    background.image === undefined
+      ? background.effect === "shader"
+      : background.overlay,
+  );
 
   function attachShader(name: Site["background"]["shader"]) {
     return (el: HTMLCanvasElement) => {
@@ -36,13 +41,16 @@
     <InkPicture
       picture={{ ...background.image, alt: "" }}
       effect={background}
-      quiet
     />
   </div>
-{:else if background.effect === "shader"}
+{/if}
+{#if moving}
   {#key shader}
     <canvas
-      class="background"
+      class={[
+        "background",
+        { overlay: background.image !== undefined },
+      ]}
       aria-hidden="true"
       {@attach attachShader(shader)}
     ></canvas>
@@ -67,7 +75,13 @@
 
   .shown,
   .background:global([data-drawn]) {
-    opacity: 1;
+    opacity: var(--background-strength);
+  }
+
+  .overlay {
+    background-color: var(--color-page);
+    color: var(--color-picture);
+    mix-blend-mode: var(--background-blend);
   }
 
   @media (width < 40em) {

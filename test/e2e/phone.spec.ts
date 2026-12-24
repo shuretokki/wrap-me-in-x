@@ -104,3 +104,57 @@ test("shows a footer in our preview while its settings are open", async ({
   }
   await expect(preview.locator("footer .title")).toBeInViewport();
 });
+
+test("keeps a long button clear of a profile picture", async ({
+  page,
+}) => {
+  await page.goto("http://127.0.0.1:4175/");
+  const preview = page.frameLocator("iframe");
+  await expect(preview.locator("#profile-name")).toBeVisible();
+  for (const name of ["Profile", "Button"]) {
+    await page.getByRole("button", { name, exact: true }).click();
+  }
+  await page
+    .locator('[data-field="action-text"]')
+    .fill("Commission me ok");
+  const link = preview.locator(".action a");
+  await expect(link).toHaveAccessibleName(/Commission/);
+  const face = await preview.locator(".face").first().boundingBox();
+  const box = await link.boundingBox();
+  expect(box?.x).toBeGreaterThan((face?.x ?? 0) + (face?.width ?? 0));
+});
+
+test("moves one picture per swipe without switching its shader", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.locator("article button").first().click();
+  const dialog = page.locator("dialog");
+  const title = dialog.locator("h2");
+  await expect(dialog.getByRole("button", { name: "Next" })).toHaveCSS(
+    "opacity",
+    "1",
+  );
+  const before = await title.textContent();
+  const touch = await page.context().newCDPSession(page);
+  const send = (type: "touchStart" | "touchMove", x: number) =>
+    touch.send("Input.dispatchTouchEvent", {
+      type,
+      touchPoints: [{ x, y: 330 }],
+    });
+  await send("touchStart", 220);
+  for (const x of [190, 150, 110, 80]) {
+    await send("touchMove", x);
+  }
+  await touch.send("Input.dispatchTouchEvent", {
+    type: "touchEnd",
+    touchPoints: [],
+  });
+  await expect(title).not.toHaveText(before ?? "");
+  await expect(dialog.locator("button.picture")).toHaveAttribute(
+    "aria-pressed",
+    "false",
+  );
+  await dialog.getByRole("button", { name: "Previous" }).click();
+  await expect(title).toHaveText(before ?? "");
+});

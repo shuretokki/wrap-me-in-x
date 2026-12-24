@@ -14,6 +14,8 @@ type RGB = [number, number, number];
 interface InkPictureOptions {
   /** Whether a click switches between ink and full color. */
   colorToggle: boolean;
+  /** Whether a picture starts in full color. */
+  startsFull?: boolean;
   /** Reads one drawn pixel's side in CSS pixels for each frame. */
   pixelSize: () => number;
   /** Reads which pattern turns tones into pixels, for each frame. */
@@ -103,6 +105,7 @@ export function inkPicture(
 ): Attachment<HTMLCanvasElement> {
   const {
     colorToggle,
+    startsFull = false,
     pixelSize,
     pattern,
     darkInk = false,
@@ -123,7 +126,7 @@ export function inkPicture(
     let age = COLOR_SWITCH_MS; // ms
     let entered: number | undefined; // ms
     const sweepLight = planSweep();
-    let full = false;
+    let full = startsFull;
     let spot = { x: 0, y: 0 };
     let aim: { x: number; y: number } | undefined;
     const lamp = { x: 0, y: 0, strength: 0 };

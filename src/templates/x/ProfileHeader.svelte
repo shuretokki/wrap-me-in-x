@@ -74,12 +74,13 @@
       </button>
     {/if}
   </div>
-  <div class="follow">
-    <KeyLink
-      href={profile.url}
-      text="Follow"
-      label="Follow on GitHub"
-    />
+  <div class="action">
+    {#if profile.action?.hidden !== true}
+      <KeyLink
+        href={profile.action?.url ?? profile.url}
+        text={profile.action?.text ?? "Follow"}
+      />
+    {/if}
   </div>
   <h1 id="profile-name" {@attach watchLines}>{profile.name}</h1>
   {#if travels}
@@ -162,7 +163,8 @@
     pointer-events: auto;
   }
 
-  .follow {
+  .action {
+    min-block-size: var(--touch-size);
     position: relative;
     inline-size: max-content;
     margin-block-start: var(--space-3);
@@ -236,6 +238,10 @@
     section {
       --space-lead: var(--space-3);
       --shrunk: 0.44;
+    }
+
+    .action :global(.face) {
+      padding-inline: var(--space-3);
     }
 
     .face {

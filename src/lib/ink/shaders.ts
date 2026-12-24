@@ -17,7 +17,11 @@ float noise(vec2 p) {
 
 vec2 place(vec2 p) { return (clamp(p / uSize, 0., 1.) - .5) * uCrop + .5; }
 
-vec3 art(vec2 p) { return texture(uArt, place(p)).rgb; }
+// see-through parts count as empty paper.
+vec3 art(vec2 p) {
+  vec4 t = texture(uArt, place(p));
+  return mix(vec3(1. - step(.5, uDark)), t.rgb, t.a);
+}
 
 float luma(vec2 p) { return dot(art(p), vec3(.3, .59, .11)); }
 
@@ -55,7 +59,11 @@ void main() {
   vec2 k = floor(p / uPitch), mid = (k + .5) * uPitch;
   float grain = screen(k);
   if (length(mid - uSpot) >= uWipe - grain * 90.) {
-    color = vec4(art(p), 1.);
+    color = texture(uArt, place(p));
+    return;
+  }
+  if (texture(uArt, place(mid)).a < .5) {
+    color = vec4(0.);
     return;
   }
   float add = (noise(place(mid) * vec2(9., 6.) + vec2(uTime * .35, uTime * .2)) - .5) * .3 * uShimmer;

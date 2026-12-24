@@ -53,6 +53,7 @@ export function createShaderRenderer(fragment: string) {
   const gl = surface.getContext("webgl2", {
     antialias: false,
     depth: false,
+    premultipliedAlpha: false,
   });
   if (gl === null) {
     return null;
@@ -181,6 +182,8 @@ export function createShaderRenderer(fragment: string) {
         return;
       }
       const top = surface.height - height;
+      // replace old pixels, because a picture may be see-through.
+      ctx.globalCompositeOperation = "copy";
       ctx.drawImage(
         surface,
         0,

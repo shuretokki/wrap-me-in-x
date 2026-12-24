@@ -4,8 +4,6 @@ import { readInkPalette, watchInkPalette } from "./ink";
 import { createShaderRenderer } from "./press";
 import type { ShaderRenderer } from "./press";
 
-const FRAME_INTERVAL_MS = 100;
-
 interface BackgroundFrame {
   width: number;
   height: number;
@@ -17,6 +15,8 @@ interface BackgroundFrame {
 
 /** One moving pattern behind a page. */
 export interface BackgroundShader {
+  /** Shortest time between two drawings. */
+  interval: number; // ms
   fragment: string;
   /** Hand one frame's values to a shader. */
   set: (gpu: ShaderRenderer, frame: BackgroundFrame) => void;
@@ -60,7 +60,8 @@ export const shaderBackground =
     };
     let colors = readInkPalette(el);
     let time = 4; // sec
-    let wait = FRAME_INTERVAL_MS;
+    let wait = 0;
+    let stale = true;
     const loop = scheduleCanvasFrames(
       el,
       ({ elapsed, paused }) => {
@@ -74,7 +75,8 @@ export const shaderBackground =
         time += (elapsed / 1000) * speed;
         if (
           !paused &&
-          wait < FRAME_INTERVAL_MS &&
+          !stale &&
+          (speed === 0 || wait < shader.interval) &&
           el.width === w &&
           el.height === h
         ) {
@@ -85,6 +87,7 @@ export const shaderBackground =
           return false;
         }
         wait = 0;
+        stale = false;
         shader.set(gpu, {
           width: w,
           height: h,
@@ -97,12 +100,12 @@ export const shaderBackground =
         return true;
       },
       () => {
-        wait = FRAME_INTERVAL_MS;
+        stale = true;
       },
     );
     const stopPaletteWatch = watchInkPalette(el, (val) => {
       colors = val;
-      wait = FRAME_INTERVAL_MS;
+      stale = true;
       loop.draw();
       loop.wake();
     });

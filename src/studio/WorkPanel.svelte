@@ -4,15 +4,18 @@
     openPicture,
     wholePicture,
   } from "../boundary/picture-file";
-  import { linkLabel } from "../lib/content/links";
   import type { Picture, Work } from "../lib/content/schema";
   import { blank, isBlank } from "./blank";
   import Chips from "./Chips.svelte";
+  import Choice from "./Choice.svelte";
   import type { Draft } from "./draft.svelte";
   import Field from "./Field.svelte";
   import Group from "./Group.svelte";
   import Moves from "./Moves.svelte";
   import PicturePicker from "./PicturePicker.svelte";
+  import { showNames } from "./presets";
+  import { put } from "./put";
+  import WorkLinks from "./WorkLinks.svelte";
 
   interface Props {
     draft: Draft;
@@ -25,6 +28,13 @@
 
   const PICTURE_PX = 1536;
   const MAX = { pictures: 12, links: 6, credits: 8 };
+  const shapes = [
+    ["Whole", "whole"],
+    ["Wide", 1.5],
+    ["Square", 1],
+    ["Tall", 0.75],
+  ] as const;
+  const siteWide = [["site", "Same as others"], ...showNames] as const;
   const roles = [
     "Client",
     "Role",
@@ -63,10 +73,6 @@
     draft.change(`work.${post?.id}.${name}`, {
       work: work.map((el, i) => (i === idx ? { ...el, ...next } : el)),
     });
-  }
-
-  function put<T>(list: Array<T>, i: number, next: Partial<T>) {
-    return list.map((el, k) => (k === i ? { ...el, ...next } : el));
   }
 
   function shift<T>(list: Array<T>, i: number, by: number) {
@@ -199,7 +205,7 @@
         <PicturePicker
           label={at === 0 ? "Cover" : `Picture ${at + 1}`}
           picture={isBlank(picture) ? undefined : picture}
-          aspect={1.5}
+          {shapes}
           maxWidth={PICTURE_PX}
           onchange={(next) =>
             set("pictures!", {
@@ -222,55 +228,22 @@
           })}
       />
     {/if}
+    <Choice
+      label="Show first"
+      name="post-shows"
+      options={siteWide}
+      value={post.shows ?? "site"}
+      onchange={(id) =>
+        set("shows", { shows: id === "site" ? undefined : id })}
+    />
   </Group>
-  <Group label="Links" active={group === "links"}>
-    {#each post.links as link, i (i)}
-      <div class="row">
-        <Field
-          label={`Link ${i + 1}`}
-          name={`link-${i}`}
-          type="url"
-          placeholder="https://"
-          value={link.url}
-          problem={problem(`links.${i}.url`)}
-          onchange={(url) =>
-            set(`links.${i}.url`, {
-              links: put(post.links, i, { url }),
-            })}
-        />
-        <Field
-          label="Button text"
-          name={`link-label-${i}`}
-          placeholder={URL.canParse(link.url)
-            ? linkLabel({ url: link.url, label: undefined })
-            : "View"}
-          value={link.label ?? ""}
-          onchange={(val) =>
-            set(`links.${i}.label`, {
-              links: put(post.links, i, { label: val || undefined }),
-            })}
-        />
-        <button
-          class="remove"
-          type="button"
-          onclick={() =>
-            set("links!", {
-              links: post.links.filter((_, k) => k !== i),
-            })}>Remove link</button
-        >
-      </div>
-    {/each}
-    {#if post.links.length < MAX.links}
-      <button
-        class="more"
-        type="button"
-        onclick={() =>
-          set("links!", {
-            links: [...post.links, { url: "", label: undefined }],
-          })}>Add a link</button
-      >
-    {/if}
-  </Group>
+  <WorkLinks
+    {post}
+    {problem}
+    {set}
+    max={MAX.links}
+    active={group === "links"}
+  />
   <Group label="Credits" active={group === "credits"}>
     <datalist id="credit-names">
       {#each roles as role (role)}<option value={role}></option>{/each}

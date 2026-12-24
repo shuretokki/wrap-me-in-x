@@ -79,3 +79,10 @@ test("chooses fonts for headings, text and buttons apart", () => {
   expect(css).not.toContain("--font-text");
   expect(css).not.toContain("pixelify");
 });
+
+test("checks text on light buttons", () => {
+  const light = { page: "#ffffff", text: "#767676" };
+  expect(check({ light }).problems).toEqual([]);
+  const { problems } = check({ light, buttons: { color: "light" } });
+  expect(problems[0]).toMatch(/^light\.text: .*light buttons/);
+});

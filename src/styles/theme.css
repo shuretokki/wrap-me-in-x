@@ -20,9 +20,22 @@
   --font-name-bar: 1.25rem;
   --font-profile: clamp(1.75rem, 6vw, 2rem);
   --font-post-title: clamp(1.125rem, 6.5cqi, 2.5rem);
+  --font-footer-big: clamp(3rem, 19cqi, 7rem);
   --font-view-title: clamp(1.5rem, 8.8vi, 4.5rem);
+  --background-strength: 1;
+  --background-blend: multiply;
+  --button-shape: var(--notch);
+  --button-face: var(--color-ink);
+  --button-text: var(--color-page);
+  --button-edge: var(--color-accent);
 
   color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --background-blend: screen;
+  }
 }
 
 :root[data-theme="light"] {
@@ -30,5 +43,7 @@
 }
 
 :root[data-theme="dark"] {
+  --background-blend: screen;
+
   color-scheme: dark;
 }

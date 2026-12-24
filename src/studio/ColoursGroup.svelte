@@ -1,0 +1,136 @@
+<script lang="ts">
+  import type { Look } from "../lib/content/schema";
+  import ColourField from "./ColourField.svelte";
+  import Group from "./Group.svelte";
+  import { palettes } from "./presets";
+
+  interface Props {
+    look: Look;
+    problems: Map<string, string>;
+    active: boolean;
+    set: (name: string, next: Partial<Look>) => void;
+  }
+
+  const defaults = {
+    light: {
+      page: "#ffffff",
+      text: "#17181f",
+      accent: "#3448d6",
+      picture: "#2938b8",
+      background: "#dfe0e6",
+    },
+    dark: {
+      page: "#171b31",
+      text: "#e8ebf8",
+      accent: "#97a5ff",
+      picture: "#b3c2ff",
+      background: "#2a304f",
+    },
+  };
+  const themes = ["light", "dark"] as const;
+  const colours = [
+    ["page", "Page"],
+    ["text", "Text"],
+    ["accent", "Accent"],
+    ["picture", "Picture effect"],
+    ["background", "Background"],
+  ] as const;
+
+  let { look, problems, active, set }: Props = $props();
+  const same = (a: unknown, b: unknown) =>
+    JSON.stringify(a ?? {}) === JSON.stringify(b ?? {});
+</script>
+
+<Group label="Colours" {active}>
+  <div class="swatches">
+    {#each palettes as { name, colours: set_ } (name)}
+      <label>
+        <input
+          class="visually-hidden"
+          type="radio"
+          name="palette"
+          checked={same(look.light, set_.light) &&
+            same(look.dark, set_.dark)}
+          onchange={() => set("palette!", set_)}
+        />
+        <span
+          class="swatch notched"
+          style:--swatch-page={set_.light?.page ?? defaults.light.page}
+          style:--swatch-ink={set_.light?.picture ??
+            defaults.light.picture}
+        ></span>
+        {name}
+      </label>
+    {/each}
+  </div>
+  <details>
+    <summary>Your own colours</summary>
+    {#each themes as theme (theme)}
+      <h3>{theme === "light" ? "Light page" : "Dark page"}</h3>
+      {#each colours as [name, label] (name)}
+        {const problem = $derived(
+          problems.get(`look.${theme}.${name}`),
+        )}
+        <ColourField
+          {label}
+          value={look[theme]?.[name] ?? defaults[theme][name]}
+          {problem}
+          onchange={(hex) =>
+            set(`${theme}.${name}`, {
+              [theme]: { ...look[theme], [name]: hex },
+            })}
+        />
+      {/each}
+    {/each}
+  </details>
+</Group>
+
+<style>
+  .swatches {
+    display: grid;
+    grid-template-columns: repeat(
+      auto-fit,
+      minmax(var(--touch-size), 1fr)
+    );
+    gap: var(--space-3);
+  }
+
+  .swatches label {
+    display: grid;
+    gap: var(--space-1);
+    font-size: var(--font-note);
+    cursor: pointer;
+  }
+
+  .swatch {
+    block-size: var(--touch-size);
+    background: linear-gradient(
+      135deg,
+      var(--swatch-page) 50%,
+      var(--swatch-ink) 0
+    );
+    box-shadow: var(--shadow-swatch);
+  }
+
+  .swatches label:has(:checked) {
+    box-shadow: var(--shadow-chosen);
+  }
+
+  .swatches :focus-visible + span {
+    outline: var(--focus-width) solid var(--color-accent);
+    outline-offset: var(--space-1);
+  }
+
+  summary {
+    min-block-size: var(--touch-size);
+    align-content: center;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  h3 {
+    margin: 0;
+    padding-block-start: var(--space-2);
+    font-size: inherit;
+  }
+</style>

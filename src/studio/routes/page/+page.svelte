@@ -10,6 +10,8 @@
   const sheet = new CSSStyleSheet();
   let docs = $state.raw<SiteDocuments>();
   let editing = $state(true);
+  /** Theme our studio knows about. */
+  let dark: boolean | undefined;
   const root = document.documentElement;
 
   const send = (msg: FromPreview) =>
@@ -51,7 +53,8 @@
     }
     docs = msg.docs;
     // pictures read their ink again whenever this attribute is set.
-    root.dataset["theme"] = msg.dark ? "dark" : "light";
+    dark = msg.dark;
+    root.dataset["theme"] = dark ? "dark" : "light";
   }
 
   /** Find which editable piece holds an element. */
@@ -77,10 +80,25 @@
     }
   }
 
+  // a link would replace this preview, and many sites refuse frames.
+  function follow(e: MouseEvent) {
+    const link =
+      e.target instanceof Element &&
+      e.target.closest<HTMLAnchorElement>('a[href^="http"]');
+    if (link) {
+      e.preventDefault();
+      window.open(link.href, "_blank", "noopener");
+    }
+  }
+
   function pick(e: MouseEvent) {
     const { target } = e;
+    if (!editing) {
+      follow(e);
+      return;
+    }
     const works = target instanceof Element && target.closest(WORKING);
-    if (!editing || works) {
+    if (works) {
       return;
     }
     e.preventDefault();
@@ -97,6 +115,16 @@
   onMount(() => {
     document.adoptedStyleSheets = [sheet];
     send({ type: "ready" });
+    // our page has its own theme button.
+    const watch = new MutationObserver(() => {
+      const next = root.dataset["theme"] === "dark";
+      if (next !== dark) {
+        dark = next;
+        send({ type: "theme", dark });
+      }
+    });
+    watch.observe(root, { attributeFilter: ["data-theme"] });
+    return () => watch.disconnect();
   });
 </script>
 

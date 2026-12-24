@@ -12,6 +12,7 @@
   "exclude": ["src/service-worker", "src/**/*.stories.svelte"],
   "compilerOptions": {
     "paths": {
+      "svelte-awesome-color-picker": ["./src/studio/color-picker.d.ts"],
       "svelte-easy-crop": [
         "./node_modules/svelte-easy-crop/dist/Cropper.svelte.d.ts"
       ]

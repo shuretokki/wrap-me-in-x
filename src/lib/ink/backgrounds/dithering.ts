@@ -5,6 +5,8 @@ import {
 } from "@paper-design/shaders";
 import type { BackgroundShader } from "../background";
 
+const DITHERING_INTERVAL_MS = 33;
+
 /**
  * Draw one of Paper Shaders' dithered shapes.
  *
@@ -14,6 +16,7 @@ import type { BackgroundShader } from "../background";
 export const dithering = (
   shape: keyof typeof DitheringShapes,
 ): BackgroundShader => ({
+  interval: DITHERING_INTERVAL_MS,
   fragment: ditheringFragmentShader,
   set: (gpu, { width, height, time, colors, pixelSize }) => {
     gpu.setVec2Uniform("u_resolution", width, height);

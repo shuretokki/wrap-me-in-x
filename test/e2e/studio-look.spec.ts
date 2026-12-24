@@ -89,7 +89,7 @@ test("shows plain pictures, footer included, without a shader", async ({
   page,
 }) => {
   await open(page, "Look");
-  await group(page, "Picture effect")
+  await group(page, "Pictures")
     .getByText("None", { exact: true })
     .click();
   await expect(preview(page).locator("footer .scene img")).toHaveCSS(
