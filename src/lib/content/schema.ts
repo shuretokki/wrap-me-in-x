@@ -12,12 +12,22 @@ const pictureSchema = z.strictObject({
   height: z.int().positive(),
 });
 
+function optionalField<T extends z.ZodType>(schema: T) {
+  return z.preprocess(
+    (val) => (val === "" || val === null ? undefined : val),
+    schema.optional(),
+  );
+}
+
 export const profileSchema = z.strictObject({
   name: text,
   handle: text,
   bio: text,
   location: text,
   url,
+  github: optionalField(
+    z.string().regex(/^[a-z\d](?:-?[a-z\d]){0,38}$/i),
+  ),
   since: text,
   following: count,
   followers: count,
@@ -36,17 +46,10 @@ export const projectSchema = z.strictObject({
   picture: pictureSchema,
 });
 
-function optionalLookField<T extends z.ZodType>(schema: T) {
-  return z.preprocess(
-    (val) => (val === "" || val === null ? undefined : val),
-    schema.optional(),
-  );
-}
-
-const hex = optionalLookField(
+const hex = optionalField(
   z.string().regex(/^#(?:[\da-f]{3}|[\da-f]{6})$/i),
 );
-const palette = optionalLookField(
+const palette = optionalField(
   z.strictObject({
     page: hex,
     text: hex,
@@ -57,7 +60,7 @@ const palette = optionalLookField(
 );
 
 export const lookSchema = z.strictObject({
-  bodyFont: optionalLookField(
+  bodyFont: optionalField(
     z.enum([
       "atkinson",
       "hanken",
@@ -66,12 +69,12 @@ export const lookSchema = z.strictObject({
       "geist-pixel",
     ]),
   ),
-  headingFont: optionalLookField(
+  headingFont: optionalField(
     z.enum(["pixelify", "jersey-10", "geist-pixel", "atkinson"]),
   ),
-  background: optionalLookField(z.enum(["clouds", "plain"])),
-  topBar: optionalLookField(z.enum(["name", "tabs"])),
-  motion: optionalLookField(z.enum(["on", "off"])),
+  background: optionalField(z.enum(["clouds", "plain"])),
+  topBar: optionalField(z.enum(["name", "tabs"])),
+  motion: optionalField(z.enum(["on", "off"])),
   light: palette,
   dark: palette,
 });

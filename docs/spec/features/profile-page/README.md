@@ -132,6 +132,18 @@ and emits a stylesheet with selected fonts and token overrides.
 Each theme requires at least 4.5:1 contrast for text and accent
 against page colour. Derived soft text meets that same threshold.
 
+### Live GitHub numbers
+
+A profile may name a GitHub account in `github`. After our page
+loads, a visitor's browser sends GitHub two public requests: one for
+followers and following, one for up to 100 recently pushed
+repositories. Answers replace stored numbers, and stars match a
+project by its URL. Stored numbers stay when GitHub refuses, sends an
+unexpected answer or leaves out a repository. GitHub allows 60 such
+requests per hour for each network address. Without `github`, our page
+contacts nobody. Live numbers reach every template through its `Site`
+value.
+
 ### Templates
 
 Our X interface is a template in `src/templates/x`. It receives one
@@ -160,6 +172,13 @@ imports a template, and templates stay independent of each other.
 - **AND** each title clears its picture's notch, and optional project links appear between Code and stars.
 - **AND** a post with four actions fits at 320 CSS pixels without horizontal scrolling.
 - **AND** an accessibility scan reports no violations at 320 CSS pixels and on desktop.
+
+### Visitor sees live GitHub numbers
+
+- **GIVEN** a profile names a GitHub account.
+- **WHEN** GitHub answers with newer numbers.
+- **THEN** followers, following and stars change to those numbers.
+- **AND** stored numbers stay when GitHub refuses.
 
 ### Visitor opens a picture
 
