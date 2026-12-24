@@ -83,3 +83,9 @@ test("reports an empty folder", () => {
 test("stops when our own theme is missing", () => {
   expect(() => validateSite(site, site)).toThrow("theme");
 });
+
+test("reports a content path that is a file", () => {
+  rmSync(join(site, "content"), { recursive: true });
+  put("content", "");
+  expect(found()).toContain("content ");
+});
