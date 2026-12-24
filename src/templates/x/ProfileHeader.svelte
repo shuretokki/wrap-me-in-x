@@ -101,13 +101,17 @@
   <div class="about">
     <p class="bio">{profile.bio}</p>
     <ul class="facts">
-      <li><Icon name="pin" />{profile.location}</li>
-      <li>
+      {#if profile.location !== undefined}
+        <li class="place"><Icon name="pin" />{profile.location}</li>
+      {/if}
+      <li class="site">
         <Icon name="link" /><a href={profile.url} rel="external">
           {new URL(profile.url).host}/{profile.handle}
         </a>
       </li>
-      <li><Icon name="calendar" />{profile.since}</li>
+      {#if profile.since !== undefined}
+        <li class="since"><Icon name="calendar" />{profile.since}</li>
+      {/if}
     </ul>
     {#if numbers.length > 0}
       <ul class="facts">

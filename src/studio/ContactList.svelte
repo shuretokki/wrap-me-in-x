@@ -2,9 +2,10 @@
   import { contactKind, contactLinks } from "../lib/content/contact";
   import { contactSchema, MAX_CONTACTS } from "../lib/content/schema";
   import type { Profile } from "../lib/content/schema";
-  import AddRow from "./AddRow.svelte";
+  import AddMenu from "./AddMenu.svelte";
   import EditRow from "./EditRow.svelte";
   import Field from "./Field.svelte";
+  import PhoneField from "./PhoneField.svelte";
 
   interface Props {
     profile: Profile;
@@ -13,30 +14,25 @@
 
   const kinds = {
     email: {
-      start: "",
-      add: "Email",
       label: "Email",
       type: "email",
+      prefix: undefined,
       placeholder: "you@example.com",
       problem: "Use a full email address.",
     },
-    phone: {
-      start: "+",
-      add: "WhatsApp",
-      label: "WhatsApp",
-      type: "tel",
-      placeholder: "62 812 3456 7890",
-      problem: "Start with your country code, such as 62.",
-    },
     link: {
-      start: "https://",
-      add: "Link",
       label: "Link",
-      type: "url",
+      type: "text",
+      prefix: "https://",
       placeholder: "cal.com/you",
       problem: "Use a full address.",
     },
   } as const;
+  const options = [
+    { id: "", text: "Email", glyph: "mail" },
+    { id: "+", text: "WhatsApp", glyph: "whatsapp" },
+    { id: "https://", text: "Link", glyph: "link" },
+  ] as const;
 
   let { profile, onchange }: Props = $props();
   const contacts = $derived([profile.contact ?? []].flat());
@@ -52,18 +48,19 @@
     onchange(name, next.length === 0 ? undefined : next);
   }
 
-  /** Accept a pasted value with or without its usual start. */
-  function type(
-    i: number,
-    start: (typeof kinds)[keyof typeof kinds]["start"],
-    val: string,
-  ) {
-    const digits = val.replaceAll(/[^\d\s-]/g, "");
-    const rest = val.replace(/^https?:\/\//i, "");
-    const bare = { "": val, "+": digits, "https://": rest }[start];
+  const put = (i: number, val: string) =>
     save(
       `contact.${i}`,
-      contacts.map((el, k) => (k === i ? `${start}${bare}` : el)),
+      contacts.map((el, k) => (k === i ? val : el)),
+    );
+
+  /** Accept a pasted address with or without its start. */
+  function type(i: number, prefix: string | undefined, val: string) {
+    put(
+      i,
+      prefix === undefined
+        ? val
+        : `${prefix}${val.replace(/^https?:\/\//i, "")}`,
     );
   }
 </script>
@@ -71,8 +68,7 @@
 <div role="group" aria-label="Contact">
   <h3>Contact</h3>
   {#each contacts as val, i (i)}
-    {const kind = $derived(kinds[contactKind(val)])}
-    {const good = $derived(contactSchema.safeParse(val).success)}
+    {const kind = $derived(contactKind(val))}
     <EditRow
       single
       remove={`Remove contact ${i + 1}`}
@@ -82,28 +78,41 @@
           contacts.filter((_, k) => k !== i),
         )}
     >
-      <Field
-        label={kind.label}
-        name={`contact-${i}`}
-        type={kind.type === "url" ? "text" : kind.type}
-        inputmode={kind.type}
-        placeholder={kind.placeholder}
-        prefix={kind.start === "" ? undefined : kind.start}
-        value={val.slice(kind.start.length)}
-        problem={good ? undefined : kind.problem}
-        onchange={(next) => type(i, kind.start, next)}
-      />
+      {#if kind === "phone"}
+        <PhoneField
+          name={`contact-${i}`}
+          value={val}
+          onchange={(next) => put(i, next)}
+        />
+      {:else}
+        {const {
+          label,
+          type: input,
+          prefix,
+          ...rest
+        } = $derived(kinds[kind])}
+        <Field
+          {label}
+          name={`contact-${i}`}
+          type={input}
+          inputmode={kind === "link" ? "url" : "email"}
+          {prefix}
+          placeholder={rest.placeholder}
+          value={val.slice(prefix?.length ?? 0)}
+          problem={contactSchema.safeParse(val).success
+            ? undefined
+            : rest.problem}
+          onchange={(next) => type(i, prefix, next)}
+        />
+      {/if}
     </EditRow>
   {/each}
   {#if contacts.length < MAX_CONTACTS}
-    <div class="add">
-      {#each Object.values(kinds) as { add, start } (add)}
-        <AddRow
-          text={add}
-          onadd={() => save("contact!", [...contacts, start])}
-        />
-      {/each}
-    </div>
+    <AddMenu
+      label="Add contact"
+      {options}
+      onadd={(start) => save("contact!", [...contacts, start])}
+    />
   {/if}
   {#if contacts.length > 0}
     <p>Each one gets a button in your footer.</p>
@@ -116,12 +125,6 @@
   div {
     display: grid;
     gap: var(--space-2);
-  }
-
-  .add {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 var(--space-5);
   }
 
   h3,

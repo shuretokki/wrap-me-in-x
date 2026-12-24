@@ -1,10 +1,12 @@
 <script lang="ts">
   import briefcase from "pixelarticons/svg/briefcase.svg?raw";
   import check from "pixelarticons/svg/check.svg?raw";
+  import chevron from "pixelarticons/svg/chevron-down.svg?raw";
   import swatch from "pixelarticons/svg/colors-swatch.svg?raw";
   import eye from "pixelarticons/svg/eye.svg?raw";
   import image from "pixelarticons/svg/image.svg?raw";
   import link from "pixelarticons/svg/link.svg?raw";
+  import mail from "pixelarticons/svg/mail.svg?raw";
   import moon from "pixelarticons/svg/moon.svg?raw";
   import pencil from "pixelarticons/svg/pencil.svg?raw";
   import plus from "pixelarticons/svg/plus.svg?raw";
@@ -13,11 +15,15 @@
   import trash from "pixelarticons/svg/trash.svg?raw";
   import undo from "pixelarticons/svg/undo.svg?raw";
   import user from "pixelarticons/svg/user.svg?raw";
+  import whatsapp from "pixelarticons/svg/whatsapp.svg?raw";
   import adjust from "pixelarticons/svg/zoom-in.svg?raw";
 
   const glyphs = {
     briefcase,
     check,
+    chevron,
+    mail,
+    whatsapp,
     swatch,
     eye,
     image,
@@ -50,6 +56,8 @@
 <style>
   svg {
     flex: none;
+    inline-size: var(--glyph-size);
+    block-size: var(--glyph-size);
     fill: currentcolor;
   }
 </style>

@@ -2,7 +2,7 @@
   import { FOOTER_LIMITS } from "../lib/content/schema";
   import type { Look, Profile } from "../lib/content/schema";
   import { FOOTER_WORDS } from "../lib/content/site";
-  import { siteName } from "../lib/content/site-name";
+  import { isKnownSite, siteName } from "../lib/content/site-name";
   import Choice from "./Choice.svelte";
   import Field from "./Field.svelte";
   import Group from "./Group.svelte";
@@ -107,7 +107,10 @@
       <PicturePicker
         label="Custom picture"
         picture={footer.image}
-        shapes={[["Whole", "whole"]]}
+        shapes={[
+          ["Fill", 8 / 3],
+          ["Whole", "whole"],
+        ]}
         maxWidth={1200}
         onchange={(image) => change("image!", { image })}
       />
@@ -125,6 +128,8 @@
       max={MAX_LINKS}
       name="social"
       guess={siteName}
+      asksText={({ url, label }) =>
+        label !== undefined || !isKnownSite(url)}
       problem={(name) => problems.get(`profile.${name}`)}
       onchange={(name, links) => set(name, { links })}
     />

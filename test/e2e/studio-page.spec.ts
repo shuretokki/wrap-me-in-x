@@ -132,7 +132,11 @@ test("changes, renames and hides a main button", async ({ page }) => {
   await expect(button).toHaveCount(0);
 });
 
-test("keeps a tall footer picture whole", async ({ page }) => {
+test("gives every footer picture one box", async ({ page }) => {
+  const scene = preview(page).locator("footer .scene");
+  const size = () =>
+    scene.evaluate((el) => [el.clientWidth, el.clientHeight]);
+  const before = await size();
   await pick(page, "Footer", "Custom");
   const box = group(page, "Footer");
   const tall = await page.evaluate(() => {
@@ -142,18 +146,17 @@ test("keeps a tall footer picture whole", async ({ page }) => {
     el.getContext("2d")?.fillRect(50, 100, 100, 300);
     return el.toDataURL("image/png").split(",")[1] ?? "";
   });
-  await box.locator("input[type=file]").setInputFiles({
-    name: "tall.png",
-    mimeType: "image/png",
-    buffer: Buffer.from(tall, "base64"),
-  });
-  await box.getByRole("button", { name: "Use picture" }).click();
-  const scene = preview(page).locator("footer .scene");
-  await expect
-    .poll(() =>
-      scene.evaluate((el) => el.clientHeight / el.clientWidth),
-    )
-    .toBeCloseTo(2, 1);
+  for (const shape of ["Whole", "Fill"]) {
+    await box.locator("input[type=file]").setInputFiles({
+      name: "tall.png",
+      mimeType: "image/png",
+      buffer: Buffer.from(tall, "base64"),
+    });
+    await box.getByText(shape, { exact: true }).click();
+    await box.getByRole("button", { name: "Use picture" }).click();
+    await expect(scene.locator("img")).toBeAttached();
+    await expect.poll(size).toEqual(before);
+  }
 });
 
 test("says when a page has no work", async ({ page }) => {
@@ -250,6 +253,12 @@ test("draws one picture in its own way", async ({ page }) => {
   ).toBeAttached();
 });
 
+test("draws small remove icons", async ({ page }) => {
+  await open(page, "Work");
+  const icon = page.locator('button[title="Remove"] svg').first();
+  expect((await icon.boundingBox())?.width).toBe(16);
+});
+
 test("asks before removing a post", async ({ page }) => {
   await open(page, "Work");
   const posts = page.locator('ul[aria-label="Posts"] > li');
@@ -277,33 +286,6 @@ test("never freezes on a mistake that a switch hides", async ({
   await box.getByRole("checkbox").uncheck();
   await expect(page.getByText("1 to fix")).toHaveCount(0);
   await expect(preview(page).locator("footer")).toHaveCount(0);
-});
-
-test("adds several contacts, each with a fitting field", async ({
-  page,
-}) => {
-  const box = page.getByRole("group", { name: "Contact" });
-  const field = (i: number) =>
-    page.locator(`[data-field="contact-${i}"]`);
-  const buttons = preview(page).locator("footer .key");
-  await box.getByRole("button", { name: "WhatsApp" }).click();
-  await field(0).fill("+62 812 3456 7890");
-  await expect(field(0)).toHaveValue("62 812 3456 7890");
-  await box.getByRole("button", { name: "Link", exact: true }).click();
-  await field(1).fill("https://cal.com/robin");
-  await expect(field(1)).toHaveValue("cal.com/robin");
-  await box.getByRole("button", { name: "Email" }).click();
-  await field(2).fill("6robin@example.com");
-  await expect(field(2)).toHaveAttribute("type", "email");
-  await expect(buttons).toHaveCount(3);
-  await expect(buttons.first()).toHaveAttribute(
-    "href",
-    "https://wa.me/6281234567890",
-  );
-  await box.getByRole("button", { name: "Remove contact 1" }).click();
-  await expect(buttons).toHaveCount(2);
-  await open(page, "Undo");
-  await expect(field(0)).toHaveValue("62 812 3456 7890");
 });
 
 test("lists footer links by their site", async ({ page }) => {
@@ -345,4 +327,54 @@ test("survives a main link that is only half typed", async ({
   await expect(page.getByText("1 to fix")).toBeVisible();
   await page.locator('[data-field="url"]').fill("https://x.com/robin");
   await expect(page.getByText("Say hi on X")).toBeVisible();
+});
+
+test("adds several contacts from one menu", async ({ page }) => {
+  const box = page.getByRole("group", { name: "Contact" });
+  const field = (i: number) =>
+    page.locator(`[data-field="contact-${i}"]`);
+  const add = async (name: string) => {
+    await box.getByRole("button", { name: "Add contact" }).click();
+    await box.getByRole("button", { name, exact: true }).click();
+  };
+  const buttons = preview(page).locator("footer .key");
+  await add("WhatsApp");
+  await box.getByLabel("Code").selectOption("ID");
+  await field(0).fill("0812 3456 7890");
+  await expect(field(0)).toHaveValue(/^812/);
+  await expect(buttons.first()).toHaveAttribute(
+    "href",
+    "https://wa.me/6281234567890",
+  );
+  await box.getByLabel("Code").selectOption("SG");
+  await field(0).fill("+44 20 7946 0958");
+  await expect(box.getByLabel("Code")).toHaveValue("GB");
+  await add("Link");
+  await field(1).fill("https://cal.com/robin");
+  await expect(field(1)).toHaveValue("cal.com/robin");
+  await add("Email");
+  await field(2).fill("6robin@example.com");
+  await expect(field(2)).toHaveAttribute("type", "email");
+  await expect(buttons).toHaveCount(3);
+  await box.getByRole("button", { name: "Remove contact 1" }).click();
+  await expect(buttons).toHaveCount(2);
+  await open(page, "Undo");
+  await expect(box.getByLabel("Code")).toHaveValue("GB");
+});
+
+test("writes a place from a city and a country, or hides it", async ({
+  page,
+}) => {
+  const box = page.getByRole("group", { name: "Location" });
+  const place = preview(page).locator(".place");
+  await box.getByLabel("City").fill("Surabaya");
+  await box.getByLabel("Country").selectOption("Indonesia");
+  await expect(place).toHaveText("Surabaya, Indonesia");
+  await box.getByLabel("City").fill("");
+  await box.getByLabel("Country").selectOption("");
+  await expect(place).toHaveCount(0);
+  await box.getByRole("button", { name: /^Use / }).click();
+  await expect(place).toBeVisible();
+  await page.locator('[data-field="since"]').fill("");
+  await expect(preview(page).locator(".since")).toHaveCount(0);
 });

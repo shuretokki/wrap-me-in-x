@@ -7,6 +7,7 @@
   import FooterGroup from "./FooterGroup.svelte";
   import Group from "./Group.svelte";
   import type { Part } from "./messages";
+  import LocationField from "./LocationField.svelte";
   import OwnEffect from "./OwnEffect.svelte";
   import PicturePicker from "./PicturePicker.svelte";
   import Switch from "./Switch.svelte";
@@ -34,9 +35,7 @@
     { name: "bio", label: "Bio", long: true },
   ] as const;
   const details = [
-    { name: "location", label: "Location" },
     { name: "url", label: "Main link", type: "url" },
-    { name: "since", label: "Since" },
   ] as const;
 
   let { draft, problems, group, onmark }: Props = $props();
@@ -128,7 +127,21 @@
   </div>
 </Group>
 <Group label="Details" active={group === "details"}>
+  <LocationField
+    value={profile.location ?? ""}
+    onfocus={() => onmark("location")}
+    onchange={(location) => set("location", { location })}
+  />
   {@render fields(details)}
+  <Field
+    label="Since"
+    name="since"
+    placeholder="Here since 2020"
+    hint="Optional. Leave it empty to hide it."
+    value={profile.since ?? ""}
+    onfocus={() => onmark("since")}
+    onchange={(val) => set("since", { since: filled(val) })}
+  />
   <ContactList
     {profile}
     onchange={(name, contact) => set(name, { contact })}

@@ -17,15 +17,27 @@
     name: string;
     /** Names a link that has no text of its own. */
     guess: (url: string) => string;
+    /** Whether a link needs a text field. Leave it out for always. */
+    asksText?: (link: Link) => boolean;
     problem: (name: string) => string | undefined;
     onchange: (name: string, links: Array<Link>) => void;
   }
 
-  let { links, max, name, guess, problem, onchange }: Props = $props();
+  let {
+    links,
+    max,
+    name,
+    guess,
+    asksText = () => true,
+    problem,
+    onchange,
+  }: Props = $props();
 </script>
 
 {#each links as link, i (i)}
+  {const asks = $derived(asksText(link))}
   <EditRow
+    single={!asks}
     remove={`Remove link ${i + 1}`}
     onremove={() =>
       onchange(
@@ -34,7 +46,7 @@
       )}
   >
     <Field
-      label="Address"
+      label={asks ? "Address" : guess(link.url)}
       name={`${name}-${i}`}
       type="url"
       placeholder="https://"
@@ -43,17 +55,19 @@
       onchange={(url) =>
         onchange(`links.${i}.url`, put(links, i, { url }))}
     />
-    <Field
-      label="Text"
-      name={`${name}-label-${i}`}
-      placeholder={URL.canParse(link.url) ? guess(link.url) : "Name"}
-      value={link.label ?? ""}
-      onchange={(val) =>
-        onchange(
-          `links.${i}.label`,
-          put(links, i, { label: filled(val) }),
-        )}
-    />
+    {#if asks}
+      <Field
+        label="Text"
+        name={`${name}-label-${i}`}
+        placeholder={URL.canParse(link.url) ? guess(link.url) : "Name"}
+        value={link.label ?? ""}
+        onchange={(val) =>
+          onchange(
+            `links.${i}.label`,
+            put(links, i, { label: filled(val) }),
+          )}
+      />
+    {/if}
   </EditRow>
 {/each}
 {#if links.length < max}

@@ -44,7 +44,7 @@
   }
 
   button {
-    --icon-size: var(--small-icon-size);
+    --glyph-size: var(--small-glyph-size);
 
     display: grid;
     place-items: center;

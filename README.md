@@ -86,6 +86,8 @@ Set `contact` to an email address, a phone number that starts with
 `+`, or a link, or to a list of up to 4 of these. Each gets a button in
 your footer. Without one, a button leads to your main `url`.
 
+`location` and `since` are optional lines below your bio.
+
 A post needs a `title` and one of `text`, `pictures` or `links`.
 `date` takes a year, a month or a day. `links` name themselves unless
 you give a `label`, and `credits` hold facts such as a client or a
@@ -160,6 +162,7 @@ this editor out.
 
 - GLSL Studies’ Volumetric Clouds by [Gökay Aydoğan](https://github.com/gokayfem/shader-skills), MIT.
 - [Paper Shaders](https://github.com/paper-design/shaders) for six moving backgrounds, Apache-2.0.
+- [libphonenumber-js](https://gitlab.com/catamphetamine/libphonenumber-js) for phone numbers in our studio, MIT.
 - [svelte-dnd-action](https://github.com/isaacHagoel/svelte-dnd-action) for dragging in our studio, MIT.
 - [Svelte Awesome Color Picker](https://github.com/Ennoriel/svelte-awesome-color-picker) in our studio, MIT.
 - [Lenis](https://lenis.dev/) for smooth wheel scrolling.

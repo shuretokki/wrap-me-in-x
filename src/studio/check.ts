@@ -18,8 +18,6 @@ const hints = new Map([
   ["name", "Add a name."],
   ["handle", "Add a handle."],
   ["bio", "Add a line about yourself."],
-  ["location", "Add a place."],
-  ["since", "Add a short line."],
   ["url", ADDRESS],
   [
     "contact",
