@@ -7,7 +7,7 @@
 <header>
   <a href={resolve("/")}>
     <span class="visually-hidden">Wrap me in X</span>
-    <Wordmark part="whole" />
+    <Wordmark part="mark" />
   </a>
   <Start />
 </header>

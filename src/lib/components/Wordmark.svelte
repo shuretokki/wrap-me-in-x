@@ -6,9 +6,8 @@
   const mark =
     "M0 0h7v1h-7zM24 0h5v2h-5zM0 1h3v1h-3zM4.5 1h1.5v2h-1.5zM1 2h2v2h-2zM6 2h1v3h-1zM16 2h1v6h-1zM26 2h2v1h-2zM5.5 3h0.5v2h-0.5zM15 3h1v4h-1zM26 3h1v2h-1zM2 4h2v2h-2zM7 4h1v3h-1zM25 4h1v3h-1zM6.5 5h0.5v2h-0.5zM17 5h1v5h-1zM3 6h2v2h-2zM8 6h1v3h-1zM14 6h1v7h-1zM24 6h1v3h-1zM7.5 7h0.5v2h-0.5zM18 7h1v5h-1zM4 8h2v2h-2zM9 8h1v3h-1zM23 8h1v3h-1zM8.5 9h0.5v2h-0.5zM13 9h1v6h-1zM19 9h1v5h-1zM5 10h2v2h-2zM10 10h1v3h-1zM15 10h1v4h-1zM22 10h1v3h-1zM9.5 11h0.5v2h-0.5zM12 11h1v6h-1zM20 11h1v6h-1zM6 12h2v2h-2zM11 12h1v6h-1zM16 12h1v4h-1zM21 12h1v3h-1zM10.5 13h0.5v5h-0.5zM7 14h2v2h-2zM17 14h1v4h-1zM10 15h0.5v3h-0.5zM8 16h2v2h-2zM18 16h2v2h-2z";
 
-  // squares of our logo: whole, as two lines, or its first letter.
+  // squares of our logo: its two lines, and its first letter.
   const parts = {
-    whole: { box: "0 0 144 21", paths: [start, end] },
     start: { box: "0 0 97 21", paths: [start] },
     end: { box: "102 0 42 21", paths: [end] },
     mark: { box: "0 0 29 18", paths: [mark] },
