@@ -1,10 +1,13 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
+  import logo from "./logo.svg";
   import Start from "./Start.svelte";
 </script>
 
 <header>
-  <a href={resolve("/")}>wrap me in x</a>
+  <a href={resolve("/")}>
+    <img src={logo} alt="Wrap me in x" width="1240" height="440" />
+  </a>
   <Start />
 </header>
 
@@ -20,10 +23,14 @@
     padding-inline: var(--space-edge);
   }
 
-  header > a {
-    display: inline-flex;
+  a {
+    display: grid;
     align-items: center;
     min-block-size: var(--touch-size);
-    font-weight: 500;
+  }
+
+  img {
+    inline-size: var(--logo-width);
+    block-size: auto;
   }
 </style>

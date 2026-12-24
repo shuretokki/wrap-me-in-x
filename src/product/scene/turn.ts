@@ -23,9 +23,10 @@ export function createTurn(el: HTMLElement, wake: () => void) {
   let drag: { id: number; x: number; time: number } | undefined;
   let calm = false;
   let drifts = true;
+  let locked = false;
 
   function down(e: PointerEvent) {
-    if (drag === undefined && e.button === 0) {
+    if (drag === undefined && e.button === 0 && !locked) {
       drag = { id: e.pointerId, x: e.clientX, time: e.timeStamp };
       speed = 0;
       goal = undefined;
@@ -79,8 +80,16 @@ export function createTurn(el: HTMLElement, wake: () => void) {
     get at() {
       return at;
     },
-    get dragged() {
-      return drag !== undefined;
+    // a flat strip follows scrolling alone, or two ways would move it.
+    lock(on: boolean) {
+      if (on !== locked) {
+        locked = on;
+        speed = on ? 0 : speed;
+        if (drag !== undefined && el.hasPointerCapture(drag.id)) {
+          el.releasePointerCapture(drag.id);
+        }
+        drag = undefined;
+      }
     },
     /**
      * Move on by one frame.
@@ -90,7 +99,7 @@ export function createTurn(el: HTMLElement, wake: () => void) {
      * @returns Whether another frame will differ.
      */
     step(sec: number, free: number) {
-      const drifting = drifts && free > 0;
+      const drifting = drifts && !locked && free > 0;
       if (drag !== undefined) {
         return drifting;
       }
@@ -111,7 +120,6 @@ export function createTurn(el: HTMLElement, wake: () => void) {
     },
     setCalm(on: boolean) {
       calm = on;
-      drifts = !on;
       speed = 0;
       wake();
     },

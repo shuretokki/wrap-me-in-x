@@ -1,34 +1,6 @@
 @import "./density.css";
 @import "./theme.css";
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-  margin: 0;
-}
-
-html {
+:root {
   background: var(--color-ground);
-  color: var(--color-ink);
-  font: 400 var(--font-text) / 1.35 var(--font-body);
-  text-size-adjust: none;
-}
-
-a {
-  color: inherit;
-  text-decoration: none;
-}
-
-button {
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
-
-:focus-visible {
-  outline: var(--focus-width) solid currentcolor;
-  outline-offset: var(--space-1);
 }

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
+  import KeyLink from "../../../templates/x/KeyLink.svelte";
   import Head from "../../Head.svelte";
 </script>
 
@@ -11,7 +12,7 @@
 <main>
   <h1>Nothing<br />in here.</h1>
   <p>This address is empty. It may have moved.</p>
-  <a href={resolve("/")}>Go home</a>
+  <KeyLink href={resolve("/")} text="Go home" />
 </main>
 
 <style>
@@ -26,22 +27,10 @@
   }
 
   h1 {
-    font-weight: 400;
-    font-size: var(--font-closing);
-    line-height: 0.92;
-    letter-spacing: var(--track-title);
+    font: 600 var(--font-closing) / 0.9 var(--font-heading);
   }
 
   p {
     font-size: var(--font-lead);
-    letter-spacing: var(--track-text);
-  }
-
-  a {
-    display: inline-flex;
-    align-items: center;
-    min-block-size: var(--touch-size);
-    text-decoration: underline;
-    text-underline-offset: var(--space-1);
   }
 </style>

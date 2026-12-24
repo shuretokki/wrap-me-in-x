@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { asset } from "$app/paths";
   import "@fontsource-variable/atkinson-hyperlegible-next";
   import "@fontsource-variable/bitcount-prop-single";
   import "@fontsource-variable/geist-pixel";
@@ -11,7 +12,7 @@
 </script>
 
 <svelte:head>
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href={asset("favicon.svg")} type="image/svg+xml" />
   <meta name="robots" content="noindex" />
 </svelte:head>
 

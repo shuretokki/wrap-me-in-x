@@ -1,15 +1,15 @@
 import {
+  groundFragment,
   PAGE_VERTICES,
   pageFragment,
   pageVertex,
+  screenVertex,
   titleFragment,
-  titleVertex,
 } from "./shaders";
 
 const SHARP_ANISOTROPY = 8;
-const TITLE_VERTICES = 4;
+const SCREEN_VERTICES = 4;
 
-type Color = readonly [number, number, number];
 type Value = number | ReadonlyArray<number>;
 
 function compile(gl: WebGL2RenderingContext, stages: [string, string]) {
@@ -25,6 +25,9 @@ function compile(gl: WebGL2RenderingContext, stages: [string, string]) {
     }
   }
   gl.linkProgram(program);
+  if (gl.getProgramParameter(program, gl.LINK_STATUS) !== true) {
+    return undefined;
+  }
   const spots = new Map<string, WebGLUniformLocation | null>();
   return (values: Record<string, Value>) => {
     gl.useProgram(program);
@@ -55,11 +58,20 @@ type Values = Record<string, Value>;
  * everything from before is gone.
  *
  * @param gl - Context of a visible canvas.
- * @returns Drawing steps that share this context.
+ * @returns Drawing steps that share this context, or undefined when a
+ * device refuses one of our shaders.
  */
 export function createPainter(gl: WebGL2RenderingContext) {
   const page = compile(gl, [pageVertex, pageFragment]);
-  const title = compile(gl, [titleVertex, titleFragment]);
+  const title = compile(gl, [screenVertex, titleFragment]);
+  const ground = compile(gl, [screenVertex, groundFragment]);
+  if (
+    page === undefined ||
+    title === undefined ||
+    ground === undefined
+  ) {
+    return undefined;
+  }
   const sharp = gl.getExtension("EXT_texture_filter_anisotropic");
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
@@ -89,11 +101,11 @@ export function createPainter(gl: WebGL2RenderingContext) {
       }
       return texture;
     },
-    clear(color: Color) {
+    ground(values: Values) {
       const { drawingBufferWidth, drawingBufferHeight } = gl;
       gl.viewport(0, 0, drawingBufferWidth, drawingBufferHeight);
-      gl.clearColor(...color, 1);
-      gl.clear(gl.COLOR_BUFFER_BIT);
+      ground(values);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, SCREEN_VERTICES);
     },
     page(texture: WebGLTexture, values: Values) {
       page(values);
@@ -103,7 +115,7 @@ export function createPainter(gl: WebGL2RenderingContext) {
     title(texture: WebGLTexture, values: Values) {
       title(values);
       gl.bindTexture(gl.TEXTURE_2D, texture);
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, TITLE_VERTICES);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, SCREEN_VERTICES);
     },
   };
 }

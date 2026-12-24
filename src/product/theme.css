@@ -1,24 +1,15 @@
 :root {
   --color-ground: #a9dcb8;
-  --color-ink: #000;
-  --color-on-ink: #fff;
-  --font-body: "Host Grotesk Variable", system-ui, sans-serif;
-  --font-text: 1.125rem;
-  --font-lead: clamp(1.25rem, 0.8rem + 1.2vi, 1.75rem);
-  --font-headline: clamp(2.75rem, 1rem + 6.4vi, 9rem);
-  --font-closing: clamp(3.75rem, 1rem + 10.4vi, 14rem);
-  --font-title: calc(27.5vi - var(--space-3));
-  --track-title: -0.055em;
-  --track-text: -0.02em;
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-in: cubic-bezier(0.6, 0, 0.8, 0.2);
-  --motion-leave: 0.35s;
-  --motion-arrive: 0.7s;
+  --color-accent: #14623a;
+  --font-lead: clamp(1.1875rem, 0.8rem + 1vi, 1.625rem);
+  --font-headline: clamp(3.375rem, 1.6rem + 5.4vi, 8rem);
+  --font-title: 21.5vi;
+  --font-closing: clamp(4rem, 1rem + 10.4vi, 13rem);
 }
 
 @media (width >= 47.5em) or (orientation: landscape) {
   :root {
-    --font-title: calc(18.4vi - var(--space-3));
+    --font-title: 15.2vi;
   }
 }
 

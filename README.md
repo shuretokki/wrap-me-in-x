@@ -182,7 +182,6 @@ this editor out.
 - [Lenis](https://lenis.dev/) for smooth wheel scrolling.
 - [Pixelify Sans](https://fonts.google.com/specimen/Pixelify+Sans) and
   [Atkinson Hyperlegible Next](https://fonts.google.com/specimen/Atkinson+Hyperlegible+Next) for typography.
-- [Host Grotesk](https://fonts.google.com/specimen/Host+Grotesk) on our product page.
 - [Pixelarticons](https://pixelarticons.com/) for icons.
 
 ## Contributing

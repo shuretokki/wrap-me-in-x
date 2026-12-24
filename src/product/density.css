@@ -1,15 +1,8 @@
 :root {
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 24px;
-  --space-6: 32px;
-  --space-7: 40px;
-  --space-edge: clamp(var(--space-4), 2.4vi, var(--space-7));
-  --touch-size: 44px;
-  --space-bar: calc(var(--space-7) * 2);
-  --button-height: 72px;
-  --round: 99px;
-  --focus-width: 2px;
+  --logo-width: 124px;
+  --start-height: 68px;
+  --space-7: calc(var(--space-4) * 2);
+  --space-bar: calc(var(--space-10) * 2);
+  --space-word: clamp(var(--space-4), 3.4vi, var(--space-bar));
+  --space-edge: clamp(var(--space-4), 2.4vi, var(--space-10));
 }

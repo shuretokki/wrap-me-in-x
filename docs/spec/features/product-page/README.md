@@ -22,13 +22,15 @@ Visitors need to see what their own page could look like before making one.
 At `/`, a ring of eight sample pages turns round our name.
 
 - **Scroll:** Our ring unrolls into a flat strip. Headlines appear one at a time. `One page` comes first. `Your work` comes next. `Change it` comes last. Our strip rolls back up near page end.
-- **Colour:** Our ground takes its colour from whichever sample is in front.
-- **Controls:** Visitors drag or use `Previous page` and `Next page` to turn our ring. `Stop turning` pauses automatic turning. `Keep turning` starts it again.
+- **Look:** This page uses our own fonts, icons, buttons and motion. Its ground moves slowly in square dots. Pages at our ring's far side show in one ink.
+- **Colour:** Our ground takes its colour from whichever sample is in front, and wipes from one colour to another.
+- **Strip:** pages start right below a headline. One page always comes to rest in our middle, and only scrolling moves them.
+- **Controls:** Visitors drag or use `Previous page` and `Next page` to turn our ring. Both buttons and `Stop turning` pause automatic turning, and a screen reader then hears whose page is in front. `Keep turning` starts it again.
 - **Drawing:** Our scene stops drawing while nothing changes.
 - **Less motion:** Automatic turning starts paused. Our scene switches straight between ring and strip.
 - **Fallback:** Browsers without WebGL2 show eight named portfolio pictures in a row. A picture that fails to load leads there too.
 - **404:** Our page at `/404` keeps our product look and offers a link home.
-- **Studio:** `Make your page` links to `/studio`.
+- **Studio:** `Make your page` links to `/studio/`.
 
 ## Acceptance Criteria
 
@@ -55,7 +57,7 @@ At `/`, a ring of eight sample pages turns round our name.
 ### Visitor makes a page
 
 - **WHEN** somebody follows `Make your page`.
-- **THEN** that link leads to `/studio`.
+- **THEN** that link leads to `/studio/`.
 
 ## Open Questions
 

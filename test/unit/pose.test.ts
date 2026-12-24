@@ -1,10 +1,12 @@
 import { expect, test } from "bun:test";
 import {
   arcOf,
+  FOCAL,
+  PAGE_RATIO,
   PAGE_STEP,
   poseAt,
-  restOnPages,
   RING_PAGES,
+  RING_RADIUS,
   viewOf,
 } from "../../src/product/scene/pose";
 
@@ -38,13 +40,6 @@ test("skips every stage between ring and strip for less motion", () => {
   }
 });
 
-test("rests on whole pages only while pages lie flat", () => {
-  expect(restOnPages(2.3, 0)).toBe(2.3);
-  expect(restOnPages(-4, 1)).toBe(-4);
-  expect(restOnPages(2.1, 1)).toBeLessThan(2.02);
-  expect(restOnPages(2.9, 1)).toBeGreaterThan(2.98);
-});
-
 test("finds a shortest way round for any turn", () => {
   const half = (RING_PAGES / 2) * PAGE_STEP;
   for (const at of [-1000.5, -3, 0, 7.25, 999]) {
@@ -57,15 +52,29 @@ test("finds a shortest way round for any turn", () => {
   expect(arcOf(0, RING_PAGES)).toBeCloseTo(0);
 });
 
+const phone = { width: 390, height: 800, top: 220 };
+const desk = { width: 1440, height: 810, top: 300 };
+
 test("lays a strip straight and gives phones a view of their own", () => {
   const strip = poseAt(2.5, course);
   const ring = poseAt(0, course);
-  const { tilt, roll, x } = viewOf(strip, 1.8);
+  const { tilt, roll, x } = viewOf(strip, desk);
   expect([tilt, roll, x].map(Math.abs)).toEqual([0, 0, 0]);
-  expect(viewOf(ring, 0.5).distance).toBeGreaterThan(
-    viewOf(ring, 1.8).distance,
+  expect(viewOf(ring, phone).distance).toBeGreaterThan(
+    viewOf(ring, desk).distance,
   );
   const closing = poseAt(5.6, course);
-  expect(viewOf(closing, 0.5).x).toBe(0);
-  expect(viewOf(closing, 1.8).x).toBeGreaterThan(0);
+  expect(viewOf(closing, phone).x).toBe(0);
+  expect(viewOf(closing, desk).x).toBeGreaterThan(0);
+});
+
+test("starts a strip right below its headline on any screen", () => {
+  for (const screen of [phone, desk]) {
+    const { distance, y } = viewOf(poseAt(2.5, course), screen);
+    const scale = FOCAL / (distance - RING_RADIUS);
+    const top = ((1 - (y + 0.5) * scale) / 2) * screen.height;
+    expect(top).toBeCloseTo(screen.top);
+    const wide = (PAGE_RATIO * scale * screen.height) / 2;
+    expect(wide).toBeLessThan(screen.width * 0.9);
+  }
 });

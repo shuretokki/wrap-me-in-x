@@ -20,8 +20,8 @@ export function drawTitle(
   }
   const css = getComputedStyle(heading);
   ctx.scale(size.density, size.density);
+  ctx.fillStyle = css.color;
   ctx.font = `${css.fontWeight} ${css.fontSize} ${css.fontFamily}`;
-  ctx.letterSpacing = css.letterSpacing;
   for (const line of heading.children) {
     const { left, top, height } = line.getBoundingClientRect();
     const text = line.textContent.trim();

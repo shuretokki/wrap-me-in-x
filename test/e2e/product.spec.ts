@@ -60,7 +60,7 @@ test("shows one headline after another while scrolling", async ({
   await expect(shown).toHaveCount(0);
   await expect(
     page.getByRole("link", { name: "Make your page" }).last(),
-  ).toHaveAttribute("href", "/studio");
+  ).toHaveAttribute("href", "/studio/");
 });
 
 test("turns with a keyboard and stops on request", async ({ page }) => {
@@ -70,18 +70,46 @@ test("turns with a keyboard and stops on request", async ({ page }) => {
   await expect(
     page.getByRole("button", { name: "Keep turning" }),
   ).toBeFocused();
+  const front = page.getByText(/^Page of /);
+  const names = new Set([await front.textContent()]);
   await page.getByRole("button", { name: "Next page" }).focus();
   const seen = new Set<string>();
   for (let i = 0; i < 3; i++) {
     await page.keyboard.press("Enter");
     await page.waitForTimeout(1800);
     seen.add(await ground(page));
+    names.add(await front.textContent());
   }
   expect(seen.size).toBe(3);
+  expect(names.size).toBe(4);
   await page.waitForTimeout(2500);
   const before = await ground(page);
   await page.waitForTimeout(1000);
   expect(await ground(page)).toBe(before);
+});
+
+test("moves a flat strip by scrolling alone", async ({ page }) => {
+  await open(page);
+  await page.evaluate(() => {
+    const { clientHeight = 0 } = document.querySelector("canvas") ?? {};
+    scrollTo(0, clientHeight * 2.6);
+  });
+  const strip = async () =>
+    (await page.screenshot()).toString("base64");
+  let before = "";
+  await expect
+    .poll(async () => {
+      const last = before;
+      before = await strip();
+      return before === last;
+    })
+    .toBe(true);
+  await page.mouse.move(280, 260);
+  await page.mouse.down();
+  await page.mouse.move(60, 260, { steps: 6 });
+  await page.mouse.up();
+  await page.waitForTimeout(400);
+  expect((await strip()) === before).toBe(true);
 });
 
 test("starts still for less motion", async ({ page }) => {
@@ -98,7 +126,7 @@ test("starts still for less motion", async ({ page }) => {
 });
 
 test("never waits for a picture that is missing", async ({ page }) => {
-  await page.route("**/bram.*.webp", (route) => route.abort());
+  await page.route("**/enzo.*.webp", (route) => route.abort());
   await page.goto(HOME);
   await expect(
     page.getByRole("img", { name: /^Portfolio of / }),

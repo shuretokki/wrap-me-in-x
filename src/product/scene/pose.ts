@@ -6,6 +6,10 @@ export const RING_PAGES = 16;
 export const PAGE_STEP = PAGE_RATIO + 0.1;
 export const RING_RADIUS = (RING_PAGES * PAGE_STEP) / (2 * Math.PI);
 
+/** How strongly our camera narrows with distance. */
+export const FOCAL = 2.2;
+const STRIP_HEIGHT = 0.68;
+const STRIP_WIDTH = 0.86;
 const UNROLL_START = 0.35;
 const UNROLL_LENGTH = 0.95;
 const ROLL_UP_LENGTH = 1.05;
@@ -42,7 +46,7 @@ export const mix = (a: number, b: number, t: number) => a + (b - a) * t;
  * @param t - Progress. Values outside 0 to 1 count as its nearest end.
  * @returns Eased progress from 0 to 1.
  */
-function ease(t: number) {
+export function ease(t: number) {
   const x = Math.min(1, Math.max(0, t));
   return x * x * (3 - 2 * x);
 }
@@ -75,25 +79,42 @@ export function poseAt(y: number, course: Course): Pose {
   };
 }
 
+/** Shape of a screen, in CSS pixels. */
+interface Screen {
+  width: number;
+  height: number;
+  /** Where a flat strip starts, below its headline. */
+  top: number;
+}
+
+function stripOf({ width, height, top }: Screen) {
+  const tall = Math.min(
+    height * STRIP_HEIGHT,
+    (width * STRIP_WIDTH) / PAGE_RATIO,
+  );
+  const depth = (FOCAL * height) / (2 * tall);
+  const middle = 1 - (2 * top + tall) / height;
+  return { distance: RING_RADIUS + depth, y: (middle * depth) / FOCAL };
+}
+
 /**
  * Place a camera and our ring for one screen shape.
  *
  * @param pose - Current pose.
- * @param aspect - Width of a screen divided by its height.
+ * @param screen - Shape of a screen and room for a headline.
  * @returns Camera distance, both angles in radians and an offset.
  */
-export function viewOf(pose: Pose, aspect: number) {
+export function viewOf(pose: Pose, screen: Screen) {
   const { flat, closing } = pose;
+  const aspect = screen.width / screen.height;
   const narrow = aspect < NARROW_ASPECT;
   const near = aspect < SQUARE_ASPECT ? 6.6 : 5.35;
   const ring = narrow
-    ? { distance: 9.6, tilt: 0.62, roll: -0.36, x: 0, y: -0.1 }
-    : { distance: near, tilt: 0.4, roll: -0.2, x: 0, y: -0.02 };
-  const lift = narrow ? 1.5 : 0.75;
-  const side = narrow ? 0 : 1.5;
-  const strip = narrow
-    ? { distance: RING_RADIUS + 2.2, y: -0.3 }
-    : { distance: RING_RADIUS + 1.62, y: -0.39 };
+    ? { distance: 9.6, tilt: 0.62, roll: -0.36, y: -0.1 }
+    : { distance: near, tilt: 0.4, roll: -0.2, y: -0.14 };
+  const lift = narrow ? 1.5 : 1.05;
+  const side = narrow ? 0 : 1.6;
+  const strip = stripOf(screen);
   return {
     distance: mix(ring.distance, strip.distance, flat),
     tilt: ring.tilt * (1 - flat),
@@ -101,18 +122,6 @@ export function viewOf(pose: Pose, aspect: number) {
     x: closing * side * (1 - flat),
     y: mix(ring.y + closing * lift, strip.y, flat),
   };
-}
-
-/**
- * Let a flat strip rest on whole pages.
- *
- * @param at - Position in pages.
- * @param flat - 0 for a ring, which turns freely, and 1 for a strip.
- * @returns Position in pages that stays longer near whole numbers.
- */
-export function restOnPages(at: number, flat: number) {
-  const page = Math.floor(at);
-  return mix(at, page + ease(ease(at - page)), flat);
 }
 
 /**

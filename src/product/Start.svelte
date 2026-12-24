@@ -1,38 +1,22 @@
 <script lang="ts" module>
   // our studio is an app of its own at this address.
-  const STUDIO = "/studio";
+  const STUDIO = "/studio/";
 </script>
 
 <script lang="ts">
+  import KeyLink from "../templates/x/KeyLink.svelte";
+
   let { large = false }: { large?: boolean } = $props();
 </script>
 
-<a class={{ large }} href={STUDIO} rel="external">Make your page</a>
+<div class={{ large }}>
+  <KeyLink href={STUDIO} text="Make your page" />
+</div>
 
 <style>
-  a {
-    display: inline-flex;
-    align-items: center;
-    min-block-size: var(--touch-size);
-    padding-inline: var(--space-5);
-    border-radius: var(--round);
-    background: var(--color-ink);
-    color: var(--color-on-ink);
-    font-weight: 500;
-  }
-
   .large {
-    min-block-size: var(--button-height);
-    padding-inline: var(--space-7);
-    font-weight: 400;
-    font-size: var(--font-lead);
-    letter-spacing: var(--track-text);
-  }
-
-  @media (hover: hover) {
-    a:hover {
-      background: var(--color-on-ink);
-      color: var(--color-ink);
-    }
+    --touch-size: var(--start-height);
+    --font-action: var(--font-lead);
+    --space-5: var(--space-7);
   }
 </style>
