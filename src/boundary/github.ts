@@ -46,19 +46,16 @@ function isRepoList(doc: unknown): doc is Array<Repo> {
   return Array.isArray(doc) && doc.every(isRepo);
 }
 
+// refusals carry a JSON message, which fails each shape check.
 function get<T>(path: string, matches: (doc: unknown) => doc is T) {
-  return ResultAsync.fromPromise(
-    fetch(`${API}/${path}`, { priority: "low" }),
+  return ResultAsync.fromPromise<unknown, string>(
+    fetch(`${API}/${path}`, { priority: "low" }).then((res) =>
+      res.json(),
+    ),
     String,
-  )
-    .andThen((res) =>
-      res.ok
-        ? ResultAsync.fromPromise<unknown, string>(res.json(), String)
-        : err(`GitHub answered ${res.status}`),
-    )
-    .andThen((doc) =>
-      matches(doc) ? ok(doc) : err("GitHub sent an unexpected answer"),
-    );
+  ).andThen((doc) =>
+    matches(doc) ? ok(doc) : err("unexpected answer"),
+  );
 }
 
 /**

@@ -1,6 +1,7 @@
 <script module lang="ts">
   import { fn, userEvent, within } from "storybook/test";
   import content from "virtual:site";
+  import { profileNumbers } from "../../lib/content/counts";
   import preview from "../../../.storybook/preview";
   import ProfileHeader from "./ProfileHeader.svelte";
 
@@ -11,6 +12,7 @@
     component: ProfileHeader,
     args: {
       profile: content.site.profile,
+      numbers: profileNumbers(content.site),
       count: "3 projects",
       travels: false,
       onarrive: fn(),

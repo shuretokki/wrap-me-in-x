@@ -65,6 +65,10 @@ live numbers. Each visitor's browser then asks GitHub for your
 followers and stars. Numbers in your files show first, and stay when
 GitHub does not answer. Leave `github` out to contact nobody.
 
+Set `numbers` to choose what shows under your bio, in your order:
+`following`, `followers`, `stars` (a total for your projects) and
+`projects`. Use `[]` to show none.
+
 Edit `content/look.json` or open **Look** in Sveltia CMS to set
 `bodyFont`, `headingFont`, `background`, or `motion`. Select
 `plain` for a solid background and `off` to start with motion

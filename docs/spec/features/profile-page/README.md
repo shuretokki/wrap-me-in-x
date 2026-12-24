@@ -144,6 +144,13 @@ requests per hour for each network address. Without `github`, our page
 contacts nobody. Live numbers reach every template through its `Site`
 value.
 
+### Profile numbers
+
+`numbers` in a profile lists what shows under its bio, in order:
+following, followers, total stars of listed projects and project
+count. Without it, following and followers show. An empty list hides
+this row, and so does a profile without any of its chosen numbers.
+
 ### Templates
 
 Our X interface is a template in `src/templates/x`. It receives one

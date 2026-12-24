@@ -25,3 +25,30 @@ export function withCounts(site: Site, counts: GithubCounts): Site {
     })),
   };
 }
+
+/**
+ * List numbers that a profile chooses to show.
+ *
+ * @param site - Site with its profile and projects.
+ * @returns Labels with values in their chosen order. A number that
+ * nobody has given is left out.
+ */
+export function profileNumbers(site: Site) {
+  const { projects } = site;
+  const { following, followers, numbers } = site.profile;
+  let stars = 0;
+  for (const project of projects) {
+    stars += project.stars;
+  }
+  const all = {
+    following,
+    followers,
+    stars,
+    projects: projects.length,
+  };
+  return (numbers ?? ["following", "followers"]).flatMap((name) => {
+    const val = all[name];
+    const label = name.charAt(0).toUpperCase() + name.slice(1);
+    return val === undefined ? [] : [{ label, val }];
+  });
+}

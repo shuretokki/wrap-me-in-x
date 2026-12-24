@@ -129,8 +129,8 @@ function writeSample(app: string, dir: string, opts: ProfileOptions) {
     location: location ?? base.location,
     url: url ?? base.url,
     since: "New here",
-    following: 0,
-    followers: 0,
+    following: undefined,
+    followers: undefined,
   });
   if (!doc.success) {
     return {

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onDestroy } from "svelte";
+  import { shortDay } from "../../lib/content/day";
   import type { Profile, Project } from "../../lib/content/schema";
   import Icon from "./Icon.svelte";
   import InkPicture from "../../lib/components/InkPicture.svelte";
@@ -17,11 +18,6 @@
   }
 
   const COPY_STATUS_MS = 1600;
-  const date = new Intl.DateTimeFormat("en", {
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC",
-  });
   let {
     project,
     author,
@@ -98,7 +94,7 @@
         <span>
           @{author.handle} ·
           <time datetime={project.date}>
-            {date.format(new Date(project.date))}
+            {shortDay(project.date)}
           </time>
         </span>
       </p>

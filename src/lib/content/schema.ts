@@ -29,8 +29,11 @@ export const profileSchema = z.strictObject({
     z.string().regex(/^[a-z\d](?:-?[a-z\d]){0,38}$/i),
   ),
   since: text,
-  following: count,
-  followers: count,
+  following: optionalField(count),
+  followers: optionalField(count),
+  numbers: optionalField(
+    z.array(z.enum(["following", "followers", "stars", "projects"])),
+  ),
   banner: pictureSchema,
   avatar: pictureSchema,
 });

@@ -9,6 +9,8 @@
   import Viewer from "./Viewer.svelte";
   import { calm, watchMovementPreference } from "../../lib/motion";
   import { smoothWheel } from "../../lib/scroll";
+  import { profileNumbers } from "../../lib/content/counts";
+  import { shortDay } from "../../lib/content/day";
   import type { Site } from "../../lib/content/schema";
 
   let { site }: { site: Site } = $props();
@@ -26,11 +28,6 @@
   let tabs: ReturnType<typeof Tabs>;
   let viewer: ReturnType<typeof Viewer>;
   const posts: Array<ReturnType<typeof Post>> = [];
-  const date = new Intl.DateTimeFormat("en", {
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC",
-  });
 
   onMount(() => watchMovementPreference(site.startsPaused));
   onMount(smoothWheel);
@@ -70,6 +67,7 @@
   {/if}
   <ProfileHeader
     profile={site.profile}
+    numbers={profileNumbers(site)}
     {count}
     {travels}
     onfit={(single) => {
@@ -146,7 +144,7 @@
           <li>Made with {project.madeWith}</li>
           <li>
             Updated <time datetime={project.date}>
-              {date.format(new Date(project.date))}
+              {shortDay(project.date)}
             </time>
           </li>
         </ul>

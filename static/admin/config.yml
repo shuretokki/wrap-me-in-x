@@ -21,8 +21,14 @@ collections:
           - {name: url, label: GitHub URL, widget: string, pattern: ['^https://', 'Start with https://']}
           - {name: github, label: GitHub user name for live counts, widget: string, required: false}
           - {name: since, label: GitHub join date text, widget: string}
-          - {name: following, label: Following, widget: number, value_type: int, min: 0}
-          - {name: followers, label: Followers, widget: number, value_type: int, min: 0}
+          - {name: following, label: Following, widget: number, value_type: int, min: 0, required: false}
+          - {name: followers, label: Followers, widget: number, value_type: int, min: 0, required: false}
+          - name: numbers
+            label: Numbers under your bio
+            widget: select
+            multiple: true
+            required: false
+            options: [following, followers, stars, projects]
           - name: banner
             label: Banner
             widget: object
