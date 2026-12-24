@@ -51,12 +51,6 @@
     min-block-size: var(--touch-size);
     margin-block-start: var(--space-6);
     align-self: start;
-    color: var(--color-soft);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    button:hover {
-      color: var(--color-ink);
-    }
+    color: var(--color-remove);
   }
 </style>

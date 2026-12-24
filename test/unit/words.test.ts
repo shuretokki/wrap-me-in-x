@@ -23,7 +23,7 @@ test("opens an app that fits each kind of contact", () => {
   expect(reach("https://medium.com/@robin")?.text).toBe(
     "Say hi on Medium",
   );
-  expect(reach()?.href).toBe(sample.url);
+  expect(reach()?.href).toBe("https://example.com/robin");
 });
 
 function ok(contact: string) {
@@ -66,6 +66,8 @@ test("keeps every contact in its order", () => {
     "Send an email",
   ]);
   expect(all([])).toHaveLength(1);
+  const { links: _, ...bare } = sample;
+  expect(contactLinks(profileSchema.parse(bare))).toEqual([]);
 });
 
 test("tells emails and links from phone numbers", () => {

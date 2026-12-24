@@ -6,7 +6,7 @@
   import { checkDraft } from "./check";
   import { createDraft } from "./draft.svelte";
   import Glyph from "./Glyph.svelte";
-  import { groupOf, groups } from "./groups";
+  import { fieldOf, groupOf, groups } from "./groups";
   import type { Tab } from "./groups";
   import LookPanel from "./LookPanel.svelte";
   import { readFromPreview } from "./messages";
@@ -107,7 +107,7 @@
     await show(groupOf[msg.part]);
     // a phone keyboard would hide what somebody just tapped.
     if (matchMedia("(pointer: fine)").matches) {
-      revealField(content, isWork ? "title" : msg.part);
+      revealField(content, fieldOf(msg.part, msg.idx));
     }
   }
 

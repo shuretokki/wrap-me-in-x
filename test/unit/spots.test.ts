@@ -24,6 +24,7 @@ test("leads each problem to its own field", () => {
       "profile.bio",
       "profile.contact",
       "profile.links.1.url",
+      "profile.experience.1.role",
       "profile.workLabel",
       "work.0.links.2.url",
       "work.0.credits.0.value",
@@ -33,7 +34,8 @@ test("leads each problem to its own field", () => {
   ).toEqual([
     "Profile | text | bio | Bio",
     "Profile | details | contact-1 | Contact",
-    "Profile | footer | social-1 | Footer link 2",
+    "Profile | details | social-1 | Link 2",
+    "Profile | experience | role-1 | Role 2",
     "Work | text | work-label | Section name",
     "Work | links | link-2 | Kite: Link 3",
     "Work | credits | credit-value-0 | Kite: Credit 1",

@@ -29,7 +29,7 @@ const profile = {
   handle: "robin",
   bio: "Makes things.",
   location: "Earth",
-  url: "https://github.com/robin",
+  links: [{ url: "https://github.com/robin" }],
   since: "Here since 2026",
   following: 1,
   followers: 2,
@@ -47,7 +47,7 @@ const site: Site = {
   background: {
     effect: "none",
     pattern: "squares",
-    shader: "smoke",
+    shader: "noise",
     speed: 1,
     pixelSize: 4,
     image: undefined,

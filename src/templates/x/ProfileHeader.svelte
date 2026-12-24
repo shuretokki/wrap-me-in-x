@@ -3,7 +3,10 @@
   import type { Profile, Site } from "../../lib/content/schema";
   import InkPicture from "../../lib/components/InkPicture.svelte";
   import { scrollToTop } from "../../lib/scroll";
-  import Icon from "./Icon.svelte";
+  import Bio from "./Bio.svelte";
+  import { siteName } from "../../lib/content/site-name";
+  import Experience from "./Experience.svelte";
+  import Icon, { siteIcon } from "./Icon.svelte";
   import KeyLink from "./KeyLink.svelte";
 
   interface Props {
@@ -26,6 +29,8 @@
     onarrive,
     onfit,
   }: Props = $props();
+  const links = $derived(profile.links ?? []);
+  const target = $derived(profile.action?.url ?? links[0]?.url);
   let small = $state(false);
 
   function watchLeave(update: (gone: boolean) => void) {
@@ -83,11 +88,8 @@
     {/if}
   </div>
   <div class="action">
-    {#if profile.action?.hidden !== true}
-      <KeyLink
-        href={profile.action?.url ?? profile.url}
-        text={profile.action?.text ?? "Follow"}
-      />
+    {#if profile.action?.hidden !== true && target !== undefined}
+      <KeyLink href={target} text={profile.action?.text ?? "Follow"} />
     {/if}
   </div>
   <h1 id="profile-name" {@attach watchLines}>{profile.name}</h1>
@@ -96,22 +98,33 @@
   {/if}
   <p class="handle" {@attach watchHandle}>@{profile.handle}</p>
   <div class="about">
-    <p class="bio">{profile.bio}</p>
+    <Bio text={profile.bio} />
     <ul class="facts">
       {#if profile.location !== undefined}
         <li class="place"><Icon name="pin" />{profile.location}</li>
       {/if}
-      <li class="site">
-        <Icon name="link" /><a href={profile.url} rel="external">
-          {new URL(profile.url).host}/{profile.handle}
-        </a>
-      </li>
+      {#each links as { url, label }, i (i)}
+        <li class="site">
+          <Icon name={siteIcon(siteName(url))} />
+          <a href={url} rel="external">{label ?? siteName(url)}</a>
+        </li>
+      {/each}
+      {#if profile.cv !== undefined}
+        <li class="cv">
+          <Icon name="download" />
+          <a
+            href={profile.cv}
+            rel="external"
+            download={`${profile.name} CV.pdf`}>CV</a
+          >
+        </li>
+      {/if}
       {#if profile.since !== undefined}
         <li class="since"><Icon name="calendar" />{profile.since}</li>
       {/if}
     </ul>
     {#if numbers.length > 0}
-      <ul class="facts">
+      <ul class="facts numbers">
         {#each numbers as { label, val } (label)}
           <li><b>{val}</b> {label}</li>
         {/each}
@@ -119,6 +132,7 @@
     {/if}
   </div>
 </section>
+<Experience roles={profile.experience ?? []} />
 
 <style>
   section {
@@ -217,14 +231,10 @@
     padding: var(--space-3) var(--space-4) var(--space-4);
   }
 
-  .bio {
-    text-wrap: pretty;
-  }
-
   .facts {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-1) var(--space-4);
+    gap: var(--space-2) var(--space-4);
     margin-block-start: var(--space-3);
   }
 
@@ -235,6 +245,9 @@
   }
 
   .facts a {
+    /* a taller link is easier to tap, and moves nothing. */
+    padding-block: var(--space-1);
+    margin-block: calc(-1 * var(--space-1));
     color: var(--color-accent);
     overflow-wrap: anywhere;
   }

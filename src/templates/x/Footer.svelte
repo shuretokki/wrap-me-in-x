@@ -1,15 +1,10 @@
 <script lang="ts">
-  import { resolve } from "$app/paths";
   import InkPicture from "../../lib/components/InkPicture.svelte";
   import type { Profile, Site } from "../../lib/content/schema";
   import CopyButton from "./CopyButton.svelte";
   import { calm } from "../../lib/motion";
   import { contactLinks } from "../../lib/content/contact";
-  import { siteName } from "../../lib/content/site-name";
-  import Icon, { siteIcon } from "./Icon.svelte";
   import KeyLink from "./KeyLink.svelte";
-  import { playOnEnter } from "./play";
-  import RollText from "./RollText.svelte";
   import art from "./footer.webp?no-inline";
 
   interface Props {
@@ -34,27 +29,11 @@
   });
 </script>
 
-{#snippet links()}
-  <ul class="links">
-    {#each footer.links as { url, text }, i (i)}
-      <li>
-        <a href={url} rel="external" {@attach playOnEnter}>
-          <span class="trail">
-            <Icon name={siteIcon(siteName(url))} />
-            <RollText {text} />
-          </span>
-        </a>
-      </li>
-    {/each}
-    <li><a href={resolve("/privacy")}>Privacy</a></li>
-  </ul>
-{/snippet}
-
 <footer class={["footer", footer.layout, { calm: $calm }]}>
   <div class="top">
-    <div>
-      {#if footer.title !== ""}<p class="title">{footer.title}</p>{/if}
-      {#if footer.text !== ""}<p class="text">{footer.text}</p>{/if}
+    {#if footer.title !== ""}<p class="title">{footer.title}</p>{/if}
+    {#if footer.text !== ""}<p class="text">{footer.text}</p>{/if}
+    {#if contacts.length > 0}
       <div class="hello">
         {#each contacts as contact, i (i)}
           <KeyLink
@@ -71,8 +50,7 @@
           {/if}
         {/each}
       </div>
-    </div>
-    {@render links()}
+    {/if}
   </div>
   {#if picture !== undefined}
     {#key picture.src}
@@ -121,23 +99,6 @@
     margin-block-end: var(--space-10);
   }
 
-  .links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 var(--space-5);
-    margin-block-start: var(--space-4);
-  }
-
-  .links a {
-    display: inline-grid;
-    place-items: center;
-    min-inline-size: var(--open-button-size);
-    min-block-size: var(--touch-size);
-    color: inherit;
-    overflow-wrap: anywhere;
-    text-decoration: none;
-  }
-
   .scene {
     aspect-ratio: 8 / 3;
     margin-block-start: var(--space-6);
@@ -165,14 +126,8 @@
     text-align: center;
   }
 
-  .centered :is(.hello, .links) {
+  .centered .hello {
     justify-content: center;
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .links a:hover {
-      color: var(--color-accent);
-    }
   }
 
   @supports (animation-timeline: view()) {

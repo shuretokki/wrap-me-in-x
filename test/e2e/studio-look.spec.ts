@@ -25,7 +25,7 @@ test("draws every background and keeps pictures drawn", async ({
   const drawn = preview(page).locator("canvas.background[data-drawn]");
   await expect(drawn).toHaveCount(1);
   await drawn.evaluate((el) => (el.dataset["seen"] = ""));
-  for (const name of [...names, "Smoke"]) {
+  for (const name of [...names.slice(1), "Noise"]) {
     await group(page, "Background")
       .getByText(name, { exact: true })
       .click();

@@ -47,6 +47,14 @@ Settings grows from its top right corner and fades in over 200 ms. It shrinks ba
 
 With motion enabled, each row's icon and label rise together and fade in from 40% opacity over 180 ms on open and when its label changes. A 40 ms delay staggers entry for our second row.
 
+### Bio
+
+A bio shows four lines at most. A longer one gets a `Show more` button.
+
+### Links, experience and CV
+
+Links to other places share one row and one style with a location below a bio, each with an icon. No link is required, and none counts as a main one. A CV follows them and downloads a PDF. Roles show their place and years, newest first. Three show at once, and a button shows more. Each part shows only when an owner fills it in.
+
 ### Pixel ink
 
 Banner, profile picture and post pictures are plain images. Site owners can turn this effect off or change its pixel size. A WebGL2 layer draws each one as square pixels in one ink on paper. Pixels shimmer slowly, and a mouse acts as a lamp. Before a layer draws, CSS tints its image in that same ink. Clicking a banner, a profile picture or an opened picture switches between ink and full colour. Owners choose which one shows first, for all pictures or one post, and can turn clicks off. See-through parts of a picture stay empty. Each image stays in its markup with a text alternative, and shows as it is when WebGL2 is missing.
@@ -121,7 +129,7 @@ its panel is open.
 
 ### Other pages
 
-A page for wrong addresses and a privacy page share one plain column with a way home and Settings. Our privacy page names what a browser stores, Cloudflare, and GitHub when a profile uses it. Our footer links to it, and a line below our timeline does when an owner hides that footer. A skip link leads keyboard users to content.
+A page for wrong addresses and a privacy page share one plain column with a way home and Settings. Our privacy page names what a browser stores, Cloudflare, and GitHub when a profile uses it. Nothing on a home page links to it. A skip link leads keyboard users to content.
 
 ### Content
 
@@ -129,18 +137,18 @@ Profile and post text live in JSON files under `content`. A schema checks each f
 
 A post needs a title and one of text, pictures or links. It may carry a date, up to 12 pictures, 6 links and 8 credits such as a client or a role. A picture gets its description from a name or a title when its file holds none.
 
-`contact` in a profile takes up to four email addresses, phone numbers with a country code, or links. Each gets a button in our footer, and an email address also gets a copy button. Without `contact`, this button opens a main link.
+`contact` in a profile takes up to four email addresses, phone numbers with a country code, or links. Each gets a button in our footer, and an email address also gets a copy button. Without `contact`, this button opens a first link, and nothing shows without links.
 
-A footer closes our page with a title, a line, a contact button and a picture. `footer` in a profile changes its words, layout and picture, or hides all of it. Links to other places stand beside our contact button. Every footer picture gets one box of 8 by 3, filled or with a whole picture inside. Banner, profile picture and footer picture can each have their own shader. `buttons` in a look change shape and colour of our main buttons.
+A footer closes our page with a title, a line, a contact button and a picture. `footer` in a profile changes its words, layout and picture, or hides all of it. Every footer picture gets one box of 8 by 3, filled or with a whole picture inside. Banner, profile picture and footer picture can each have their own shader. `buttons` in a look change shape and colour of our main buttons.
 
 Owners can edit `content/look.json` or open **Look** in Sveltia
 CMS to choose fonts for headings, text and buttons, a background, starting motion and light or
 dark colours. An empty field keeps its default. `background` takes an
-image, an effect, a pixel size and a speed. Seven moving shaders fill a
-background without an image. Smoke draws in about 2 ms on a GTX 1650 at its default pixel size. An
+image, an effect, a pixel size and a speed. Six moving shaders fill a
+background without an image. An
 image shows as it is, and a moving shader can cover it. Pictures, and a
 background image, use one of four patterns: squares, dots, lines or grain. Without any
-setting, smoke moves there. An effect of `none` keeps a plain colour and
+setting, soft noise moves there. An effect of `none` keeps a plain colour and
 loads no shader. A visitor's
 stored motion choice takes priority over reduced motion, which
 takes priority over site settings.

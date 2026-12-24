@@ -6,7 +6,6 @@ import type {
   Site,
   Work,
 } from "./schema.ts";
-import { siteName } from "./site-name.ts";
 
 /** Documents that describe one person's site. */
 export interface SiteDocuments {
@@ -18,6 +17,8 @@ export interface SiteDocuments {
 
 type FooterFile = NonNullable<Profile["footer"]>;
 
+/** Background of a site that sets none. */
+export const DEFAULT_SHADER = "noise";
 const BACKGROUND_PIXEL_PX = 4;
 const PICTURE_PIXEL_PX = 2;
 
@@ -42,7 +43,7 @@ export function pictureEffect(
 function backgroundOf({ background }: Look): Site["background"] {
   return {
     ...pictureEffect(background, BACKGROUND_PIXEL_PX),
-    shader: background?.shader ?? "smoke",
+    shader: background?.shader ?? DEFAULT_SHADER,
     speed: background?.speed ?? 1,
     image: background?.image,
     overlay: background?.overlay === true,
@@ -78,7 +79,7 @@ function footerPicture({ art = "default", image }: FooterFile) {
 }
 
 function footerOf(
-  { footer = {}, links = [] }: Profile,
+  { footer = {} }: Profile,
   look: Look,
 ): Site["footer"] {
   if (footer.hidden === true) {
@@ -88,10 +89,6 @@ function footerOf(
     title: footer.title ?? FOOTER_WORDS.title,
     text: footer.text ?? FOOTER_WORDS.text,
     layout: footer.layout ?? "standard",
-    links: links.map(({ url, label }) => ({
-      url,
-      text: label ?? siteName(url),
-    })),
     effect: ownChoice(look, look.footer),
     image: footerPicture(footer),
   };

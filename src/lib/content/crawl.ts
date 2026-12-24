@@ -1,4 +1,5 @@
 import type { Site } from "./schema";
+import { siteName } from "./site-name";
 
 const PAGES = ["/", "/privacy"];
 
@@ -18,12 +19,15 @@ export function agentNotes(site: Site) {
       first === undefined ? title : `[${title}](${first.url})`;
     return text === "" ? `- ${name}` : `- ${name}: ${oneLine(text)}`;
   });
+  const places = (profile.links ?? []).map(
+    ({ url, label }) => `- [${label ?? siteName(url)}](${url})`,
+  );
   return [
     `# ${profile.name}`,
     "",
     `> ${oneLine(profile.bio)}`,
     "",
-    `- [Main link](${profile.url})`,
+    ...places,
     "",
     "## Work",
     "",

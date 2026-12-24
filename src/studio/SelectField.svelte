@@ -1,37 +1,104 @@
 <script lang="ts">
-  import Glyph from "./Glyph.svelte";
+  import { Combobox } from "bits-ui";
 
+  interface Option {
+    id: string;
+    text: string;
+    /** Shorter text for a chosen option. */
+    short?: string;
+    /** More words that find this option. */
+    also?: string;
+  }
   interface Props {
     label: string;
     value: string;
-    /** Value and text of each option. */
-    options: ReadonlyArray<readonly [string, string]>;
+    options: ReadonlyArray<Option>;
     onchange: (val: string) => void;
   }
 
   let { label, value, options, onchange }: Props = $props();
   const uid = $props.id();
+  let open = $state(false);
+  let search = $state("");
+  const chosen = $derived(options.find(({ id }) => id === value));
+  const shown = $derived(chosen?.short ?? chosen?.text ?? "");
+  const plain = (text: string) =>
+    text.normalize("NFD").replaceAll(/\p{M}/gu, "").toLowerCase();
+  const found = $derived.by(() => {
+    const words = plain(search).trim();
+    if (words === "") {
+      return options;
+    }
+    const hits = options.filter(({ text, also = "" }) =>
+      plain(`${text} ${also}`).includes(words),
+    );
+    // a name that starts with these letters is a likelier match.
+    return hits.toSorted(
+      (a, b) =>
+        Number(plain(b.text).startsWith(words)) -
+        Number(plain(a.text).startsWith(words)),
+    );
+  });
 </script>
 
 <div class="field">
   <label for={uid}>{label}</label>
-  <div class="box">
-    <select
-      id={uid}
-      {value}
-      onchange={(e) => onchange(e.currentTarget.value)}
-    >
-      {#each options as [id, text] (id)}
-        <option value={id}>{text}</option>
-      {/each}
-    </select>
-    <Glyph name="chevron" />
-  </div>
+  <Combobox.Root
+    type="single"
+    {value}
+    bind:open
+    allowDeselect={false}
+    inputValue={shown}
+    onValueChange={onchange}
+    onOpenChange={() => {
+      search = "";
+    }}
+  >
+    <div class="box">
+      <Combobox.Input
+        id={uid}
+        defaultValue={shown}
+        autocomplete="off"
+        spellcheck="false"
+        onfocus={(e) => e.currentTarget.select()}
+        onclick={() => {
+          open = true;
+        }}
+        oninput={(e) => {
+          search = e.currentTarget.value;
+        }}
+        onblur={(e) => {
+          e.currentTarget.value = shown;
+        }}
+      />
+    </div>
+    <Combobox.Portal>
+      <Combobox.Content data-list align="start" sideOffset={4}>
+        <!-- a fresh list starts at its top, where a best match is. -->
+        {#key search}
+          <Combobox.Viewport class="rows">
+            {#each found as { id, text, short } (id)}
+              <Combobox.Item
+                value={id}
+                label={short ?? text}
+                data-choice
+              >
+                {text}
+              </Combobox.Item>
+            {:else}
+              <p data-choice>Nothing matches “{search}”.</p>
+            {/each}
+          </Combobox.Viewport>
+        {/key}
+      </Combobox.Content>
+    </Combobox.Portal>
+  </Combobox.Root>
 </div>
 
 <style>
   .field {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     align-content: start;
     gap: var(--space-1);
     min-inline-size: 0;
@@ -44,11 +111,9 @@
   }
 
   .box {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    display: flex;
     align-items: center;
     border-block-end: var(--line-width) solid var(--color-line);
-    padding-inline-end: var(--space-2);
     background: var(--color-raised);
   }
 
@@ -57,30 +122,57 @@
     background: var(--color-focus);
   }
 
-  /* our arrow sits below a menu that covers its whole box. */
-  select {
-    grid-area: 1 / 1 / 2 / 3;
-    appearance: none;
-    inline-size: 100%;
+  .box :global(input) {
+    flex: 1;
+    min-inline-size: 0;
     min-block-size: var(--touch-size);
     border: 0;
-    padding-inline: var(--space-3) var(--space-6);
+    padding-inline: var(--space-3) 0;
     background: none;
     color: inherit;
     font: inherit;
     text-overflow: ellipsis;
   }
 
-  select:focus-visible {
+  .box :global(input:focus-visible) {
     outline: 0;
   }
 
-  .box > :global(svg) {
-    grid-area: 1 / 2;
-    pointer-events: none;
+  :global([data-list] .rows) {
+    overflow: auto;
+    max-block-size: min(
+      var(--menu-height),
+      var(--bits-floating-available-height)
+    );
+    overscroll-behavior: contain;
   }
 
-  option {
+  :global([data-list]) {
+    z-index: 5;
+    border: var(--line-width) solid var(--color-line);
     background: var(--color-raised);
+    color: var(--color-ink);
+  }
+
+  :global([data-list] [data-choice]) {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-block-size: var(--touch-size);
+    padding-inline: var(--space-3);
+    cursor: pointer;
+  }
+
+  :global([data-list] [data-highlighted]) {
+    outline: 0;
+    background: var(--color-ink);
+    color: var(--color-page);
+  }
+
+  :global([data-combobox-content][data-list]) {
+    min-inline-size: max(
+      var(--bits-combobox-anchor-width),
+      var(--menu-width)
+    );
   }
 </style>

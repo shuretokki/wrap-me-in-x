@@ -1,0 +1,281 @@
+<script lang="ts">
+  import { shortDay } from "../lib/content/day";
+  import Glyph from "./Glyph.svelte";
+
+  interface Props {
+    label: string;
+    name: string;
+    /** Text while no date is set. */
+    empty: string;
+    /** Year, optionally with a month and a day. */
+    value: string;
+    problem: string | undefined;
+    onchange: (date: string | undefined) => void;
+  }
+
+  const months = Array.from({ length: 12 }, (_, i) =>
+    new Intl.DateTimeFormat("en", {
+      month: "short",
+      timeZone: "UTC",
+    }).format(Date.UTC(2024, i)),
+  );
+  const FIRST_YEAR = 1900;
+
+  let { label, name, empty, value, problem, onchange }: Props =
+    $props();
+  const uid = $props.id();
+  const now = new Date().getFullYear();
+  const known = $derived(/^\d{4}(?:-\d{2}){0,2}$/.test(value));
+  const parts = $derived(known ? value.split("-") : []);
+  const year = $derived(Number(parts[0] ?? now));
+  const month = $derived(Number(parts[1] ?? 0));
+  const day = $derived(Number(parts[2] ?? 0));
+  const days = $derived(new Date(year, month, 0).getDate());
+
+  function save(...next: [number, number?, number?]) {
+    const [y, m = 0, d = 0] = next;
+    const two = (el: number) => String(el).padStart(2, "0");
+    // a shorter month has no day 31.
+    const last = new Date(y, m, 0).getDate();
+    const text = [String(y).padStart(4, "0")];
+    if (m > 0) {
+      text.push(two(m));
+    }
+    if (m > 0 && d > 0) {
+      text.push(two(Math.min(d, last)));
+    }
+    onchange(text.join("-"));
+  }
+
+  function setYear(next: number) {
+    if (next >= FIRST_YEAR && next <= now + 1) {
+      save(next, month, day);
+    }
+  }
+</script>
+
+{#snippet pick(
+  group: string,
+  text: string,
+  checked: boolean,
+  choose: () => void,
+)}
+  <label class={{ whole: text.startsWith("Whole") }}>
+    <input
+      class="visually-hidden"
+      type="radio"
+      name={`${uid}-${group}`}
+      {checked}
+      onchange={choose}
+    />
+    {text}
+  </label>
+{/snippet}
+
+<div class="field">
+  <span id={`${uid}-name`} class="name">{label}</span>
+  <div class="line">
+    <button
+      class="open"
+      type="button"
+      data-field={name}
+      popovertarget={uid}
+      aria-describedby={`${uid}-name`}
+    >
+      <Glyph name="calendar" />
+      {known ? shortDay(value) : empty}
+    </button>
+    {#if value !== ""}
+      <button
+        class="clear"
+        type="button"
+        aria-label={`Remove date: ${label}`}
+        title="Remove"
+        onclick={() => onchange(undefined)}
+        ><Glyph name="trash" /></button
+      >
+    {/if}
+  </div>
+  {#if problem !== undefined}<p role="alert">{problem}</p>{/if}
+  <div
+    id={uid}
+    class="card"
+    popover="auto"
+    role="group"
+    aria-label={`Date: ${label}`}
+  >
+    <div class="year">
+      <button
+        type="button"
+        aria-label="Year before"
+        onclick={() => setYear(year - 1)}>−</button
+      >
+      <input
+        type="text"
+        inputmode="numeric"
+        maxlength="4"
+        aria-label="Year"
+        value={year}
+        onchange={(e) => {
+          setYear(Number(e.currentTarget.value));
+          e.currentTarget.value = String(year);
+        }}
+      />
+      <button
+        type="button"
+        aria-label="Year after"
+        onclick={() => setYear(year + 1)}>+</button
+      >
+    </div>
+    <div class="months" role="radiogroup" aria-label="Month">
+      {@render pick("month", "Whole year", known && month === 0, () =>
+        save(year),
+      )}
+      {#each months as month_, i (month_)}
+        {@render pick("month", month_, month === i + 1, () =>
+          save(year, i + 1, day),
+        )}
+      {/each}
+    </div>
+    {#if month > 0}
+      <div class="days" role="radiogroup" aria-label="Day">
+        {@render pick("day", "Whole month", day === 0, () =>
+          save(year, month),
+        )}
+        {#each { length: days }, i (i)}
+          {@render pick("day", String(i + 1), day === i + 1, () =>
+            save(year, month, i + 1),
+          )}
+        {/each}
+      </div>
+    {/if}
+  </div>
+</div>
+
+<style>
+  .field {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .name {
+    color: var(--color-soft);
+    font-size: var(--font-note);
+    font-weight: 600;
+  }
+
+  .line {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .open {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-block-size: var(--touch-size);
+    border-block-end: var(--line-width) solid var(--color-line);
+    padding-inline: var(--space-3);
+    background: var(--color-raised);
+  }
+
+  .clear {
+    --glyph-size: var(--small-glyph-size);
+
+    display: grid;
+    place-items: center;
+    inline-size: var(--touch-size);
+    color: var(--color-remove);
+  }
+
+  p {
+    color: var(--color-problem);
+    font-size: var(--font-note);
+  }
+
+  .card {
+    inset: auto;
+    position-area: block-end span-inline-end;
+    position-try-fallbacks:
+      flip-block,
+      flip-inline,
+      flip-block flip-inline;
+    overflow: auto;
+    overscroll-behavior: contain;
+    max-inline-size: calc(100vi - 2 * var(--space-3));
+    margin: var(--space-1) 0;
+    border: var(--line-width) solid var(--color-line);
+    padding: var(--space-3);
+    background: var(--color-raised);
+    color: var(--color-ink);
+  }
+
+  .card:popover-open {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .year {
+    display: grid;
+    grid-template-columns: var(--touch-size) minmax(0, 1fr) var(
+        --touch-size
+      );
+  }
+
+  .year button {
+    min-block-size: var(--touch-size);
+    font-size: var(--font-group);
+  }
+
+  .year input {
+    min-inline-size: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: 600 var(--font-group)/1.2 var(--font-heading);
+    text-align: center;
+  }
+
+  .months {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    border-block-start: var(--line-width) solid var(--color-line);
+    padding-block-start: var(--space-3);
+  }
+
+  label {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-inline-size: var(--day-size);
+    min-block-size: var(--touch-size);
+    cursor: pointer;
+  }
+
+  .whole {
+    grid-column: 1 / -1;
+  }
+
+  label:has(:checked) {
+    background: var(--color-ink);
+    clip-path: var(--notch);
+    color: var(--color-page);
+    font-weight: 600;
+  }
+
+  label:has(:focus-visible) {
+    text-decoration: underline var(--line-width);
+    text-underline-offset: var(--space-1);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    label:not(:has(:checked)):hover {
+      background: var(--color-focus);
+    }
+  }
+</style>

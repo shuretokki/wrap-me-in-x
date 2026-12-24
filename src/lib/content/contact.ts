@@ -33,14 +33,16 @@ function linkTo(val: string) {
  * Turn each contact of a profile into a link.
  *
  * An email address, a phone number and an address each open their
- * own app. Without a contact, a profile's main link is used.
+ * own app. Without a contact, a profile's first link is used.
  *
  * @param profile - Profile with optional contacts.
  * @returns Links with text for their buttons, and an email address
- * that a visitor may copy.
+ * that a visitor may copy. Empty without a contact or a link.
  */
 export function contactLinks(profile: Profile) {
-  const { contact, url } = profile;
+  const { contact, links = [] } = profile;
   const all = [contact ?? []].flat();
-  return (all.length === 0 ? [url] : all).map(linkTo);
+  return (
+    all.length === 0 ? links.slice(0, 1).map(({ url }) => url) : all
+  ).map(linkTo);
 }

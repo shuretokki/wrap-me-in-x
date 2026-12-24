@@ -88,7 +88,7 @@ SPDX-FileCopyrightText = "Tri Rianto Utomo"
 SPDX-License-Identifier = "Apache-2.0"
 
 [[annotations]]
-path = ["src/lib/ink/backgrounds/smoke.glsl", "static/media/banner.webp", "static/media/avatar.webp"]
+path = ["static/media/banner.webp", "static/media/avatar.webp"]
 precedence = "override"
 SPDX-FileCopyrightText = "2026 Gökay Aydoğan"
 SPDX-License-Identifier = "MIT"

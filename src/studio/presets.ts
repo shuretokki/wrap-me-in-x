@@ -134,7 +134,6 @@ export const patternNames = [
 /** Moving backgrounds, with plain names. */
 export const backgroundNames = [
   ["none", "None"],
-  ["smoke", "Smoke"],
   ["noise", "Noise"],
   ["warp", "Warp"],
   ["dots", "Dots"],
