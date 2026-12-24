@@ -11,8 +11,7 @@
     const sync = () => {
       const theme = document.documentElement.dataset["theme"];
       dark =
-        theme === "dark" ||
-        (theme === undefined && system.matches);
+        theme === "dark" || (theme === undefined && system.matches);
     };
     sync();
     system.addEventListener("change", sync);

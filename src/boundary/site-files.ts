@@ -43,8 +43,7 @@ export const hasPictureFile = Result.fromThrowable(
     return (
       lstatSync(dir, { throwIfNoEntry: false })?.isDirectory() ===
         true &&
-      lstatSync(file, { throwIfNoEntry: false })?.isFile() ===
-        true
+      lstatSync(file, { throwIfNoEntry: false })?.isFile() === true
     );
   },
   String,
@@ -65,24 +64,21 @@ export function readPicture(dir: string, name: string) {
     : undefined;
 }
 
-const copyMedia = Result.fromThrowable(
-  (src: string, dst: string) => {
-    const dir = listDirectory(src);
-    if (dir.isErr() && dir.error !== undefined) {
-      return err(dir.error);
+const copyMedia = Result.fromThrowable((src: string, dst: string) => {
+  const dir = listDirectory(src);
+  if (dir.isErr() && dir.error !== undefined) {
+    return err(dir.error);
+  }
+  rmSync(dst, { recursive: true, force: true });
+  mkdirSync(dst, { recursive: true });
+  for (const el of dir.unwrapOr([])) {
+    const path = `/media/${el.name}`;
+    if (el.isFile() && picturePathPattern.test(path)) {
+      copyFileSync(join(src, el.name), join(dst, el.name));
     }
-    rmSync(dst, { recursive: true, force: true });
-    mkdirSync(dst, { recursive: true });
-    for (const el of dir.unwrapOr([])) {
-      const path = `/media/${el.name}`;
-      if (el.isFile() && picturePathPattern.test(path)) {
-        copyFileSync(join(src, el.name), join(dst, el.name));
-      }
-    }
-    return ok(undefined);
-  },
-  String,
-);
+  }
+  return ok(undefined);
+}, String);
 
 /**
  * Replace destination contents with supported picture files.

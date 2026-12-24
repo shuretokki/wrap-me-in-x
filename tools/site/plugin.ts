@@ -10,10 +10,7 @@ import { servePictures } from "./media.ts";
 const SITE_MODULE_ID = "virtual:site";
 const RESOLVED_SITE_MODULE_ID = `\0${SITE_MODULE_ID}`;
 
-export function sitePlugin(
-  siteRoot: string,
-  appRoot: string,
-): Plugin {
+export function sitePlugin(siteRoot: string, appRoot: string): Plugin {
   return {
     name: "site-content",
     resolveId: (id) =>

@@ -16,9 +16,9 @@ test("covers a canvas without stretching a picture", () => {
     fc.property(size, size, (canvas, picture) => {
       const { x, y } = coverShare(canvas, picture);
       expect(Math.max(x, y)).toBeCloseTo(1);
-      expect(
-        (picture.width * x) / (picture.height * y),
-      ).toBeCloseTo(canvas.width / canvas.height);
+      expect((picture.width * x) / (picture.height * y)).toBeCloseTo(
+        canvas.width / canvas.height,
+      );
     }),
   );
 });
@@ -40,12 +40,8 @@ test("shows only a window with its picture in the middle", () => {
         const middle = offset(shift.middle);
         const picture = offset(shift.picture);
         expect(outer).toEqual({ x: left, y: top });
-        expect(outer.x + middle.x + screen.width).toBe(
-          left + width,
-        );
-        expect(outer.y + middle.y + screen.height).toBe(
-          top + height,
-        );
+        expect(outer.x + middle.x + screen.width).toBe(left + width);
+        expect(outer.y + middle.y + screen.height).toBe(top + height);
         expect(outer.x + middle.x + picture.x).toBeCloseTo(
           left + width / 2 - screen.width / 2,
         );

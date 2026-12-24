@@ -14,15 +14,13 @@
     onfit: (fits: boolean) => void;
   }
 
-  let { profile, count, travels, onarrive, onfit }: Props =
-    $props();
+  let { profile, count, travels, onarrive, onfit }: Props = $props();
   let small = $state(false);
 
   function watchLeave(update: (gone: boolean) => void) {
     return (el: HTMLElement) => {
       const watch = new IntersectionObserver(
-        (entries) =>
-          update(entries.at(-1)?.isIntersecting === false),
+        (entries) => update(entries.at(-1)?.isIntersecting === false),
         { rootMargin: "0px 0px 1000%" },
       );
       watch.observe(el);
@@ -31,9 +29,7 @@
   }
 
   function watchLines(el: HTMLElement) {
-    const line = Number.parseFloat(
-      getComputedStyle(el).lineHeight,
-    );
+    const line = Number.parseFloat(getComputedStyle(el).lineHeight);
     const watch = new ResizeObserver(() =>
       onfit(el.offsetHeight < line * 2),
     );
@@ -265,8 +261,7 @@
 
     .travels .mini {
       animation-name: show;
-      animation-range: calc(var(--face-stop) * 0.7)
-        var(--face-stop);
+      animation-range: calc(var(--face-stop) * 0.7) var(--face-stop);
     }
 
     .travels h1 {
@@ -294,16 +289,12 @@
 
   @keyframes settle {
     50% {
-      transform: translateX(
-          calc(var(--touch-size) + var(--space-2))
-        )
+      transform: translateX(calc(var(--touch-size) + var(--space-2)))
         scale(0.84);
     }
 
     100% {
-      transform: translateX(
-          calc(var(--touch-size) + var(--space-2))
-        )
+      transform: translateX(calc(var(--touch-size) + var(--space-2)))
         scale(0.68);
     }
   }

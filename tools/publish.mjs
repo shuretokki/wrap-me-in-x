@@ -14,9 +14,7 @@ import { dirname, join, relative, resolve, sep } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 
-const PROJECT_ROOT = fileURLToPath(
-  new URL("../", import.meta.url),
-);
+const PROJECT_ROOT = fileURLToPath(new URL("../", import.meta.url));
 const BUILD_DIR = join(PROJECT_ROOT, "build");
 const WRANGLER_CLI = join(
   PROJECT_ROOT,
@@ -81,9 +79,7 @@ function releasePaths(value) {
             ),
         )
     ) {
-      throw new Error(
-        `Invalid release path ${JSON.stringify(path)}.`,
-      );
+      throw new Error(`Invalid release path ${JSON.stringify(path)}.`);
     }
 
     const key = path.normalize("NFC").toLowerCase();
@@ -109,9 +105,7 @@ function request(origin, path, timeout = REQUEST_TIMEOUT_MS) {
   const name =
     path === "index.html"
       ? ""
-      : path
-          .replace(/\/index\.html$/u, "/")
-          .replace(/\.html$/u, "");
+      : path.replace(/\/index\.html$/u, "/").replace(/\.html$/u, "");
   const url = new URL(
     `/${name.split("/").map(encodeURIComponent).join("/")}`,
     origin,
@@ -157,13 +151,9 @@ async function waitForFiles(origin, paths, stableFor, stage) {
     } else {
       since = undefined;
     }
-    await delay(
-      Math.max(0, Math.min(POLL_INTERVAL_MS, end - now)),
-    );
+    await delay(Math.max(0, Math.min(POLL_INTERVAL_MS, end - now)));
   }
-  const msg = misses.length
-    ? ` Missing: ${misses.join(", ")}.`
-    : "";
+  const msg = misses.length ? ` Missing: ${misses.join(", ")}.` : "";
   throw new Error(
     `${stage} did not become ready within five minutes.${msg}`,
   );
@@ -185,11 +175,9 @@ async function stageFile(dir, path, src) {
         `Cannot copy ${path} from live site (HTTP ${res.status}).`,
       );
     }
-    await writeFile(
-      dst,
-      new Uint8Array(await res.arrayBuffer()),
-      { flag: "wx" },
-    );
+    await writeFile(dst, new Uint8Array(await res.arrayBuffer()), {
+      flag: "wx",
+    });
   } else {
     await copyFile(join(src, path), dst, constants.COPYFILE_EXCL);
   }
@@ -241,9 +229,7 @@ async function smokeTest(origin) {
   const end = performance.now() + LIVE_SMOKE_MS;
   const failed = new Set();
   do {
-    const paths = await readHomeAssetPaths(origin).catch(
-      () => [],
-    );
+    const paths = await readHomeAssetPaths(origin).catch(() => []);
     if (!paths.length) {
       failed.add("/ (missing page or hashed assets)");
     }
@@ -270,22 +256,15 @@ async function smokeTest(origin) {
 
 async function publish() {
   const args = process.argv.slice(2);
-  if (
-    args.length &&
-    (args.length !== 1 || args[0] !== "--dry-run")
-  ) {
+  if (args.length && (args.length !== 1 || args[0] !== "--dry-run")) {
     throw new Error("Usage: bun run deploy [--dry-run]");
   }
-  const origin = URL.parse(
-    process.env.PUBLISH_ORIGIN ?? LIVE_ORIGIN,
-  );
+  const origin = URL.parse(process.env.PUBLISH_ORIGIN ?? LIVE_ORIGIN);
   if (
     origin?.protocol !== "https:" ||
     origin.href !== `${origin.origin}/`
   ) {
-    throw new Error(
-      "PUBLISH_ORIGIN must be an HTTPS site origin.",
-    );
+    throw new Error("PUBLISH_ORIGIN must be an HTTPS site origin.");
   }
 
   run("bun", ["run", "build"]);
@@ -302,8 +281,7 @@ async function publish() {
           .join("/"),
       )
       .filter(
-        (path) =>
-          path !== HEADERS_FILE && path !== RELEASE_MANIFEST,
+        (path) => path !== HEADERS_FILE && path !== RELEASE_MANIFEST,
       ),
   );
   await writeFile(
@@ -339,12 +317,9 @@ async function publish() {
       `${JSON.stringify(
         {
           first: old.length
-            ? [
-                ...old,
-                ...added,
-                HEADERS_FILE,
-                RELEASE_MANIFEST,
-              ].sort(comparePaths)
+            ? [...old, ...added, HEADERS_FILE, RELEASE_MANIFEST].sort(
+                comparePaths,
+              )
             : null,
           second: [
             ...paths,
@@ -365,11 +340,7 @@ async function publish() {
     const first = join(dir, "first");
     const second = join(dir, "second");
     const log = join(dir, "deploy.ndjson");
-    for (const path of [
-      ...paths,
-      HEADERS_FILE,
-      RELEASE_MANIFEST,
-    ]) {
+    for (const path of [...paths, HEADERS_FILE, RELEASE_MANIFEST]) {
       await stageFile(second, path, BUILD_DIR);
     }
 

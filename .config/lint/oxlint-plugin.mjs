@@ -20,15 +20,13 @@ export default {
           ThrowStatement(node) {
             context.report({
               node,
-              message:
-                "Return a neverthrow Result or ResultAsync.",
+              message: "Return a neverthrow Result or ResultAsync.",
             });
           },
           CatchClause(node) {
             context.report({
               node,
-              message:
-                "Use neverthrow fromThrowable or fromPromise.",
+              message: "Use neverthrow fromThrowable or fromPromise.",
             });
           },
         };

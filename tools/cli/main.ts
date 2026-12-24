@@ -105,14 +105,10 @@ async function execute(
   const dir = resolve(request.dir);
   if (command === "new") {
     const ask =
-      process.stdin.isTTY === true &&
-      options.yes !== true &&
-      !json;
+      process.stdin.isTTY === true && options.yes !== true && !json;
     const req = { app: appRoot, dir, options, interactive: ask };
     const res = await createStarterSite(req);
-    return res.isOk()
-      ? res.value
-      : { code: 1, message: res.error };
+    return res.isOk() ? res.value : { code: 1, message: res.error };
   }
   if (command === "dev") {
     return runDev(dir);
@@ -128,8 +124,7 @@ async function execute(
 }
 
 async function buildSite(dir: string, out?: string) {
-  const dst =
-    out === undefined ? join(dir, "build") : resolve(out);
+  const dst = out === undefined ? join(dir, "build") : resolve(out);
   const check = checkBuildDestination(dst);
   if (check.isErr()) {
     return { code: 1, message: check.error };

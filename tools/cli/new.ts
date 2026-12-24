@@ -70,10 +70,7 @@ function profileProblems(
     const val = opts[key];
     const flag = `--${key}`;
     if (val === undefined) {
-      if (
-        requireIdentity &&
-        (key === "name" || key === "handle")
-      ) {
+      if (requireIdentity && (key === "name" || key === "handle")) {
         problems.push({
           file: PROFILE_FILE,
           field: flag,
@@ -110,11 +107,7 @@ async function scaffold(req: StarterSiteOptions) {
   return writeSample(app, dir, opts);
 }
 
-function writeSample(
-  app: string,
-  dir: string,
-  opts: ProfileOptions,
-) {
+function writeSample(app: string, dir: string, opts: ProfileOptions) {
   const { name, handle, bio, location, url } = opts;
   const base = defaults(handle ?? "");
   const { profile, projects } = loadContent(app);

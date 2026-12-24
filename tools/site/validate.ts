@@ -55,9 +55,7 @@ export function validateSite(
   function picture(file: string, field: string, img: Picture) {
     const check = hasPictureFile(media, basename(img.src));
     if (check.isErr() || !check.value) {
-      const msg = check.isErr()
-        ? check.error
-        : `Missing ${img.src}`;
+      const msg = check.isErr() ? check.error : `Missing ${img.src}`;
       problems.push({
         file,
         field: `${field}.src`,

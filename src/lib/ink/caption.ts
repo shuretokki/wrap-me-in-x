@@ -8,10 +8,7 @@
  * @param small - Title to match.
  * @returns CSS `transform` for a large title.
  */
-export function matchTitle(
-  large: HTMLElement,
-  small: HTMLElement,
-) {
+export function matchTitle(large: HTMLElement, small: HTMLElement) {
   const [from, to] = [large, small].map((el) => {
     const { left, top } = el.getBoundingClientRect();
     const css = getComputedStyle(el);

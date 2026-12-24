@@ -1,8 +1,4 @@
-type LuminanceRange = [
-  low: number,
-  high: number,
-  exponent: number,
-];
+type LuminanceRange = [low: number, high: number, exponent: number];
 
 /**
  * Measure which tones an image uses, for even ink coverage.

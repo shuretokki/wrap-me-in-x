@@ -52,10 +52,7 @@ export function visibleBox(
  * @param start - Where this viewer starts.
  * @returns Movement and opacity for each layer.
  */
-export function planOpening(
-  layers: Layers,
-  start: Start,
-): Array<Move> {
+export function planOpening(layers: Layers, start: Start): Array<Move> {
   const { screen, box, title } = start;
   const { outer, middle, inner, heading, about } = layers;
   const shift = windowShift(screen, box);

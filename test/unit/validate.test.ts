@@ -27,9 +27,7 @@ afterEach(() => {
 const put = (path: string, text: string) =>
   writeFileSync(join(site, path), text);
 const found = () =>
-  validateSite(site, app).map(
-    ({ file, field }) => `${file} ${field}`,
-  );
+  validateSite(site, app).map(({ file, field }) => `${file} ${field}`);
 
 test("finds nothing wrong with our sample person", () => {
   expect(found()).toEqual([]);
@@ -84,4 +82,10 @@ test("reports an empty folder", () => {
 
 test("stops when our own theme is missing", () => {
   expect(() => validateSite(site, site)).toThrow("theme");
+});
+
+test("reports a content path that is a file", () => {
+  rmSync(join(site, "content"), { recursive: true });
+  put("content", "");
+  expect(found()).toContain("content ");
 });

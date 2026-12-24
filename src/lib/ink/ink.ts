@@ -2,10 +2,7 @@ import type { Attachment } from "svelte/attachments";
 import { get } from "svelte/store";
 import { calm } from "../motion";
 import { planSweep, startSweep } from "./entrance";
-import {
-  MAX_FRAME_STEP_MS,
-  scheduleCanvasFrames,
-} from "./frames";
+import { MAX_FRAME_STEP_MS, scheduleCanvasFrames } from "./frames";
 import type { CanvasFrame } from "./frames";
 import { inkPress, takePlate } from "./plates";
 import { coverShare } from "./zoom";
@@ -47,11 +44,7 @@ export function readInkPalette(element: HTMLElement) {
     ctx.fillStyle = val;
     ctx.fillRect(0, 0, 1, 1);
     const { data: px } = ctx.getImageData(0, 0, 1, 1);
-    return [
-      (px[0] ?? 0) / 255,
-      (px[1] ?? 0) / 255,
-      (px[2] ?? 0) / 255,
-    ];
+    return [(px[0] ?? 0) / 255, (px[1] ?? 0) / 255, (px[2] ?? 0) / 255];
   };
   const paper = rgb(css.backgroundColor);
   return {
@@ -176,8 +169,7 @@ export function inkPicture(
       const to = aim ?? lamp;
       lamp.x += (to.x - lamp.x) * k;
       lamp.y += (to.y - lamp.y) * k;
-      lamp.strength +=
-        (Number(aim !== undefined) - lamp.strength) * k;
+      lamp.strength += (Number(aim !== undefined) - lamp.strength) * k;
       return 1 - (1 - age / COLOR_SWITCH_MS) ** 3;
     };
     const light = ({ paused, resting }: CanvasFrame) => {
@@ -223,8 +215,7 @@ export function inkPicture(
         { width: w, height: h },
         { width: img.naturalWidth, height: img.naturalHeight },
       );
-      const wipe =
-        (full ? 1 - sweep : sweep) * (Math.hypot(w, h) + 90);
+      const wipe = (full ? 1 - sweep : sweep) * (Math.hypot(w, h) + 90);
       const step = dotStep();
       const width = Math.ceil(w / step);
       const height = Math.ceil(h / step);
@@ -239,10 +230,7 @@ export function inkPicture(
       gl.setVec3Uniform("uPaper", colors.paper);
       gl.setFloatUniform("uPitch", INK_PITCH_PX);
       gl.setFloatUniform("uWipe", wipe);
-      gl.setFloatUniform(
-        "uDark",
-        Number(colors.dark && !darkInk),
-      );
+      gl.setFloatUniform("uDark", Number(colors.dark && !darkInk));
       gl.setFloatUniform("uHover", strength);
       gl.setFloatUniform("uTime", clock);
       gl.setFloatUniform("uShimmer", shimmer);
@@ -308,8 +296,7 @@ export function inkPicture(
             age = 0;
           } else {
             age =
-              COLOR_SWITCH_MS *
-              (1 - Math.cbrt(1 - (1 - part) ** 3));
+              COLOR_SWITCH_MS * (1 - Math.cbrt(1 - (1 - part) ** 3));
           }
           loop.wake();
         },

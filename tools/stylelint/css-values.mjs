@@ -39,17 +39,13 @@ export function parseValue(value) {
   }
 }
 
-export function hasLiteral(
-  value,
-  { lengths = false, hex = false },
-) {
+export function hasLiteral(value, { lengths = false, hex = false }) {
   let found = false;
   tokenize(value, (type, start, end) => {
     if (lengths && type === tokenTypes.Dimension) {
-      found ||=
-        /^[+-]?(?:\d*\.)?\d+(?:e[+-]?\d+)?(?:px|rem)$/.test(
-          keyword(value.slice(start, end)),
-        );
+      found ||= /^[+-]?(?:\d*\.)?\d+(?:e[+-]?\d+)?(?:px|rem)$/.test(
+        keyword(value.slice(start, end)),
+      );
     }
     if (hex && type === tokenTypes.Hash) {
       found ||= /^#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/.test(
@@ -61,10 +57,7 @@ export function hasLiteral(
 }
 
 function isTokenBlock(node, selector) {
-  if (
-    node?.type !== "rule" ||
-    !selector.test(node.selector.trim())
-  ) {
+  if (node?.type !== "rule" || !selector.test(node.selector.trim())) {
     return false;
   }
   let parent = node.parent;
@@ -88,8 +81,7 @@ export function isTokenDefinitionBlock(node, file, tokenFiles) {
   }
   if (resolve(file) === resolve(tokenFiles.theme)) {
     return (
-      isTokenBlock(node, /^(?::root|\.dark)$/i) ||
-      isTopLevelTheme(node)
+      isTokenBlock(node, /^(?::root|\.dark)$/i) || isTopLevelTheme(node)
     );
   }
   return isDensityBlock(node, file, tokenFiles.density);
@@ -102,10 +94,7 @@ export function isDensityFile(file, densityFile) {
 export function isDensityBlock(node, file, densityFile) {
   return (
     isDensityFile(file, densityFile) &&
-    (isTokenBlock(
-      node,
-      /^:root(?:\[[^\]]+\]|:not\(\[[^\]]+\]\))*$/i,
-    ) ||
+    (isTokenBlock(node, /^:root(?:\[[^\]]+\]|:not\(\[[^\]]+\]\))*$/i) ||
       isTopLevelTheme(node))
   );
 }

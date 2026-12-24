@@ -7,8 +7,7 @@
   let duration = $state("");
   let easing = $state("");
   const milliseconds = $derived(
-    Number.parseFloat(duration) *
-      (duration.endsWith("ms") ? 1 : 1000),
+    Number.parseFloat(duration) * (duration.endsWith("ms") ? 1 : 1000),
   );
 
   $effect(() => {

@@ -15,8 +15,7 @@
     children: Snippet;
   }
 
-  let { media, topBar, avatar, onselect, children }: Props =
-    $props();
+  let { media, topBar, avatar, onselect, children }: Props = $props();
   let projectsTab: HTMLButtonElement;
   let mediaTab: HTMLButtonElement;
   let bar: HTMLElement;
@@ -61,10 +60,7 @@
       return;
     }
     const run = animate(indicator, {
-      transform: [
-        start,
-        next ? "translateX(100%)" : "translateX(0)",
-      ],
+      transform: [start, next ? "translateX(100%)" : "translateX(0)"],
     });
     slide = run;
     if (run !== undefined) {

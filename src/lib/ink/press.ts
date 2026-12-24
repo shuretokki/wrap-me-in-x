@@ -123,16 +123,8 @@ export function createShaderRenderer(fragment: string) {
     upload: (img: HTMLImageElement) => {
       const texture = gl.createTexture();
       gl.bindTexture(gl.TEXTURE_2D, texture);
-      gl.texParameteri(
-        gl.TEXTURE_2D,
-        gl.TEXTURE_MIN_FILTER,
-        gl.LINEAR,
-      );
-      gl.texParameteri(
-        gl.TEXTURE_2D,
-        gl.TEXTURE_MAG_FILTER,
-        gl.LINEAR,
-      );
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
       gl.texParameteri(
         gl.TEXTURE_2D,
         gl.TEXTURE_WRAP_S,
@@ -162,10 +154,7 @@ export function createShaderRenderer(fragment: string) {
       gl.uniform2f(at(name), x, y),
     setVec3Uniform: (name: string, vector: Vec3) =>
       gl.uniform3f(at(name), ...vector),
-    print: (
-      ctx: CanvasRenderingContext2D,
-      { width, height }: Size,
-    ) => {
+    print: (ctx: CanvasRenderingContext2D, { width, height }: Size) => {
       if (surface.width < width) {
         surface.width = width;
       }

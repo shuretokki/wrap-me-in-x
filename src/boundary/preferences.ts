@@ -24,8 +24,7 @@ export function readPreference(key: Preference) {
  * @returns Empty success, or an error when storage is blocked or full.
  */
 export const writePreference = Result.fromThrowable(
-  (key: Preference, value: string) =>
-    localStorage.setItem(key, value),
+  (key: Preference, value: string) => localStorage.setItem(key, value),
 );
 
 // apply stored colors before browsers render body content.

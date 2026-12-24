@@ -30,8 +30,7 @@ const fonts = {
   },
   bitcount: {
     package: "@fontsource-variable/bitcount-prop-single",
-    family:
-      '"Bitcount Prop Single Variable", system-ui, sans-serif',
+    family: '"Bitcount Prop Single Variable", system-ui, sans-serif',
     size: "1.125rem",
     wordSpacing: "0.18em",
   },
@@ -50,10 +49,7 @@ const fonts = {
  * @param read - Reads a default token.
  * @returns Imports of chosen fonts, changed tokens and word spacing.
  */
-export function fontStyles(
-  look: Look,
-  read: (name: string) => string,
-) {
+export function fontStyles(look: Look, read: (name: string) => string) {
   const body = fonts[look.bodyFont ?? "atkinson"];
   const head = fonts[look.headingFont ?? "pixelify"];
   const imports = [...new Set([body.package, head.package])].map(
@@ -68,9 +64,7 @@ export function fontStyles(
   }
   if (head.family !== "--font-pixel") {
     const family =
-      head.family === "--font-text"
-        ? read(head.family)
-        : head.family;
+      head.family === "--font-text" ? read(head.family) : head.family;
     tokens.push(`--font-pixel: ${family};`);
   }
   const spacing =

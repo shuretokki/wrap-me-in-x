@@ -54,8 +54,7 @@ export function scheduleCanvasFrames(
   release: () => void,
 ) {
   const rect = element.getBoundingClientRect();
-  const { clientWidth: w, clientHeight: h } =
-    document.documentElement;
+  const { clientWidth: w, clientHeight: h } = document.documentElement;
   // use viewport width for vertical percentage margins. See
   // https://www.w3.org/TR/intersection-observer/#intersectionobserver-root-intersection-rectangle
   const pad = w * SEEN_MARGIN_SHARE; // px
@@ -72,8 +71,7 @@ export function scheduleCanvasFrames(
   let rest = FIRST_REST_MS;
   let resumed = 0;
   let retry: ReturnType<typeof setTimeout> | undefined;
-  const still = () =>
-    !seen || document.hidden || !allows(element);
+  const still = () => !seen || document.hidden || !allows(element);
   const wake = () => {
     if (still() || raf !== 0) {
       return;
@@ -86,27 +84,20 @@ export function scheduleCanvasFrames(
     if (late < LATE_FRAME_LIMIT) {
       late = gap > LATE_FRAME_MS ? late + 1 : 0;
       if (late === LATE_FRAME_LIMIT) {
-        rest =
-          now - resumed > STEADY_RUN_MS
-            ? FIRST_REST_MS
-            : rest * 2;
+        rest = now - resumed > STEADY_RUN_MS ? FIRST_REST_MS : rest * 2;
         retry = setTimeout(sync, rest);
       }
     }
     const held = paused || late === LATE_FRAME_LIMIT;
-    const dt = held
-      ? 0
-      : Math.min(MAX_FRAME_STEP_MS, Math.max(0, gap));
+    const dt = held ? 0 : Math.min(MAX_FRAME_STEP_MS, Math.max(0, gap));
     const resting = held && !paused;
     return (
-      paint({ elapsed: dt, paused: held, resting, shown }) &&
-      !held
+      paint({ elapsed: dt, paused: held, resting, shown }) && !held
     );
   }
   function tick(now: number) {
     raf = 0;
-    const early =
-      last !== undefined && now - last < MIN_FRAME_GAP_MS;
+    const early = last !== undefined && now - last < MIN_FRAME_GAP_MS;
     if (!still() && (early || step(now))) {
       wake();
     }
@@ -148,9 +139,7 @@ export function scheduleCanvasFrames(
   );
   const view = new IntersectionObserver(
     (hits) => {
-      if (
-        hits.some((hit) => hit.intersectionRatio >= SHOWN_SHARE)
-      ) {
+      if (hits.some((hit) => hit.intersectionRatio >= SHOWN_SHARE)) {
         shown = true;
         view.disconnect();
         wake();

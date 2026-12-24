@@ -24,11 +24,7 @@
 
 <Story name="Default" template={show} />
 <Story name="Toggle" args={{ toggle: label }} template={show} />
-<Story
-  name="Decorative"
-  args={{ decorative: true }}
-  template={show}
-/>
+<Story name="Decorative" args={{ decorative: true }} template={show} />
 <Story
   name="Focus"
   args={{ toggle: label }}

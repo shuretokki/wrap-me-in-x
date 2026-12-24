@@ -4,9 +4,7 @@
   let { src }: { src: string } = $props();
 
   const SIZE_PX = 40;
-  const bayer = [
-    0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5,
-  ];
+  const bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 
   function stamp(el: HTMLCanvasElement) {
     const ctx = el.getContext("2d", { willReadFrequently: true });
@@ -21,19 +19,13 @@
 
     img.onload = () => {
       ctx.drawImage(img, 0, 0, SIZE_PX, SIZE_PX);
-      const { data: bytes } = ctx.getImageData(
-        0,
-        0,
-        SIZE_PX,
-        SIZE_PX,
-      );
+      const { data: bytes } = ctx.getImageData(0, 0, SIZE_PX, SIZE_PX);
       const [low, high, power] = measureLuminanceRange(bytes);
       draw = () => {
         const css = getComputedStyle(el);
         const theme = root.dataset["theme"];
         const dark =
-          theme === "dark" ||
-          (theme === undefined && scheme.matches);
+          theme === "dark" || (theme === undefined && scheme.matches);
         for (let y = 0; y < SIZE_PX; y++) {
           for (let x = 0; x < SIZE_PX; x++) {
             const i = (y * SIZE_PX + x) * 4;
@@ -43,13 +35,10 @@
                 (bytes[i + 2] ?? 0) * 0.11) /
               255;
             const tone =
-              Math.max(
-                0,
-                Math.min(1, (luma - low) / (high - low)),
-              ) ** power;
+              Math.max(0, Math.min(1, (luma - low) / (high - low))) **
+              power;
             const lit =
-              tone >
-              ((bayer[(y % 4) * 4 + (x % 4)] ?? 0) + 0.5) / 16;
+              tone > ((bayer[(y % 4) * 4 + (x % 4)] ?? 0) + 0.5) / 16;
             ctx.fillStyle =
               lit === dark ? css.color : css.backgroundColor;
             ctx.fillRect(x, y, 1, 1);

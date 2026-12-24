@@ -64,9 +64,7 @@ test("reports independent validation problems together", () => {
     );
     expect(made.isOk()).toBe(true);
     const rows = validateSite(site, appRoot);
-    const keys = rows.map(
-      ({ file, field }) => `${file} ${field}`,
-    );
+    const keys = rows.map(({ file, field }) => `${file} ${field}`);
     expect(keys).toEqual([
       "content/look.json light.text",
       "content/look.json light.accent",

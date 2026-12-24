@@ -3,8 +3,7 @@ import { resolve } from "node:path";
 
 const packageSubpath = /^(?:@[^/]+\/)?[^./:@][^/:]*\//u;
 const nodeModulesPath = /(?:^|[\\/])node_modules[\\/]/u;
-const installedPackage =
-  /^(?:.*\/)?node_modules\/(?:@[^/]+\/)?[^/]+/u;
+const installedPackage = /^(?:.*\/)?node_modules\/(?:@[^/]+\/)?[^/]+/u;
 
 function importsPackageInternals(dependency, baseDir) {
   if (nodeModulesPath.test(dependency.module)) {
@@ -30,8 +29,7 @@ function importsPackageInternals(dependency, baseDir) {
   );
   const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
   return (
-    !Object.hasOwn(manifest, "exports") ||
-    manifest.exports === null
+    !Object.hasOwn(manifest, "exports") || manifest.exports === null
   );
 }
 
@@ -50,9 +48,9 @@ export default function report({ modules, summary }) {
       }
     }
   }
-  const environmentIssues = (
-    summary.environment?.issues ?? []
-  ).map(({ message }) => message);
+  const environmentIssues = (summary.environment?.issues ?? []).map(
+    ({ message }) => message,
+  );
   const counts = `${summary.totalCruised} modules, ${summary.totalDependenciesCruised} dependencies cruised`;
   const findings =
     failures.length > 0

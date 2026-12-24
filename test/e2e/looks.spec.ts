@@ -29,8 +29,7 @@ async function waitForRender(page: Page) {
         }
         // cloud and avatar canvases start transparent and draw opaque pixels.
         return (
-          el.getContext("2d")?.getImageData(0, 0, 1, 1)
-            .data[3] === 255
+          el.getContext("2d")?.getImageData(0, 0, 1, 1).data[3] === 255
         );
       });
     },
@@ -70,9 +69,7 @@ for (const theme of ["light", "dark"] as const) {
         }),
       });
       await post.scrollIntoViewIfNeeded();
-      await expect(
-        post.locator("canvas[data-printed]"),
-      ).toBeAttached({
+      await expect(post.locator("canvas[data-printed]")).toBeAttached({
         timeout: RENDER_TIMEOUT_MS,
       });
       await waitForRender(page);
@@ -80,18 +77,14 @@ for (const theme of ["light", "dark"] as const) {
     });
 
     test("settings menu", async ({ page }) => {
-      await page
-        .getByRole("button", { name: "Settings" })
-        .click();
+      await page.getByRole("button", { name: "Settings" }).click();
       await expect(
         page.getByRole("button", {
           name: theme === "dark" ? "Light Mode" : "Dark Mode",
         }),
       ).toBeVisible();
       await waitForRender(page);
-      await expect(page).toHaveScreenshot(
-        `settings-${theme}.png`,
-      );
+      await expect(page).toHaveScreenshot(`settings-${theme}.png`);
     });
 
     test("Media tab", async ({ page }) => {

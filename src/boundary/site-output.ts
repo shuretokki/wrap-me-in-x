@@ -12,11 +12,7 @@ import {
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { err, ok, Result } from "neverthrow";
-import type {
-  Look,
-  Profile,
-  Project,
-} from "../lib/content/schema.ts";
+import type { Look, Profile, Project } from "../lib/content/schema.ts";
 
 type StarterFiles = Record<string, Look | Profile | Project>;
 
@@ -40,11 +36,7 @@ export function removeWorkspace(dir: string, installed = false) {
 }
 
 const stageStarter = Result.fromThrowable(
-  (
-    dir: string,
-    files: StarterFiles,
-    pictures: Map<string, string>,
-  ) => {
+  (dir: string, files: StarterFiles, pictures: Map<string, string>) => {
     const stage = makeWorkspace(dirname(dir));
     try {
       for (const [name, doc] of Object.entries(files)) {

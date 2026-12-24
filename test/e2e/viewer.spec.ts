@@ -38,9 +38,7 @@ test("lands a title on its thumbnail without a jump", async ({
     has: page.getByRole("button", { name: "Open air-watch" }),
   });
   await post.scrollIntoViewIfNeeded();
-  await post
-    .getByRole("button", { name: "Open air-watch" })
-    .click();
+  await post.getByRole("button", { name: "Open air-watch" }).click();
   const view = page.getByRole("dialog", { name: "air-watch" });
   await expect.poll(() => countMoves(view)).toBe(0);
   await page.waitForTimeout(700);
@@ -63,8 +61,7 @@ test("lands a title on its thumbnail without a jump", async ({
   await expect(dialog).toHaveAttribute("data-last", /./);
   const [top = 0, height = 0] = await dialog.evaluate(
     (el) =>
-      (el.dataset["last"] ?? "").match(/[\d.]+/g)?.map(Number) ??
-      [],
+      (el.dataset["last"] ?? "").match(/[\d.]+/g)?.map(Number) ?? [],
   );
   const box = await post
     .getByRole("heading", { name: "air-watch" })
@@ -110,8 +107,7 @@ test("keeps a half covered picture below our tabs", async ({
   const bottom = await page
     .getByRole("tablist")
     .evaluate(
-      (el) =>
-        el.parentElement?.getBoundingClientRect().bottom ?? 0,
+      (el) => el.parentElement?.getBoundingClientRect().bottom ?? 0,
     );
   const last = await dialog.evaluate((el) =>
     Number(el.dataset["last"]),
@@ -129,8 +125,7 @@ test("moves only finished layers while a picture opens", async ({
         Object.keys(frame ?? {}),
       );
       const { dataset } = document.documentElement;
-      dataset["moved"] =
-        `${dataset["moved"] ?? ""} ${names.join(" ")}`;
+      dataset["moved"] = `${dataset["moved"] ?? ""} ${names.join(" ")}`;
       return play.call(this, frames, timing);
     };
   });
@@ -138,9 +133,7 @@ test("moves only finished layers while a picture opens", async ({
   await expect(
     page.locator("main canvas[data-printed]").first(),
   ).toBeAttached({ timeout: 20_000 });
-  await page
-    .getByRole("button", { name: "Open lily-pond" })
-    .click();
+  await page.getByRole("button", { name: "Open lily-pond" }).click();
   const html = page.locator("html");
   await expect(html).toHaveAttribute(
     "data-moved",

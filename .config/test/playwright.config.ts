@@ -7,8 +7,8 @@ const launchOptions = { args: ["--enable-gpu"] };
 const MAX_DIFF_PIXEL_RATIO = 0.01;
 
 export default defineConfig({
-  testDir: "../test/e2e",
-  outputDir: "../reports/playwright",
+  testDir: "../../test/e2e",
+  outputDir: "../../reports/playwright",
   snapshotPathTemplate:
     "{testDir}/looks/{arg}-{projectName}-{platform}{ext}",
   expect: {
@@ -19,7 +19,7 @@ export default defineConfig({
   use: { baseURL },
   webServer: {
     command: `bun run build && bun run preview --host ${host} --port 4173 --strictPort`,
-    cwd: "..",
+    cwd: "../..",
     url: baseURL,
   },
   projects: [

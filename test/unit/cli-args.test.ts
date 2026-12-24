@@ -18,13 +18,7 @@ test("rejects unknown options and missing option values", () => {
 });
 
 test("reads a command with its folder and options", () => {
-  const res = parseArgs([
-    "build",
-    "me",
-    "--out",
-    "dist",
-    "--json",
-  ]);
+  const res = parseArgs(["build", "me", "--out", "dist", "--json"]);
   expect(res.json).toBe(true);
   expect(res.request).toEqual({
     command: "build",

@@ -7,10 +7,8 @@ const played = new Set<string>();
 
 type Pick = () => number;
 
-const between = (
-  range: { min: number; max: number },
-  share: number,
-) => range.min + (range.max - range.min) * share;
+const between = (range: { min: number; max: number }, share: number) =>
+  range.min + (range.max - range.min) * share;
 
 const smooth = (t: number) => {
   const x = Math.min(1, Math.max(0, t));

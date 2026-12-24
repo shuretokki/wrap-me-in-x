@@ -202,8 +202,7 @@ button:has(+ :popover-open) .shown {
 :root[data-motion] .latch::before,
 :root[data-motion] .latch::after {
   transition:
-    transform var(--release, var(--motion-spring))
-      var(--ease-spring),
+    transform var(--release, var(--motion-spring)) var(--ease-spring),
     opacity var(--motion-quick) var(--ease-settle);
 }
 

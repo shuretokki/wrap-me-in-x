@@ -36,10 +36,9 @@ export function siteAdapter(
       await base.adapt(builder);
       if (siteRoot !== appRoot) {
         const src = join(siteRoot, MEDIA_DIR);
-        const copy = copyPictures(
-          src,
-          join(pages, "media"),
-        ).andThen(() => removeBuildAdmin(pages));
+        const copy = copyPictures(src, join(pages, "media")).andThen(
+          () => removeBuildAdmin(pages),
+        );
         if (copy.isErr()) {
           throw new Error(copy.error);
         }

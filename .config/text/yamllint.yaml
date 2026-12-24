@@ -14,7 +14,7 @@ ignore: |
 
 rules:
   line-length:
-    max: 66
+    max: 72
     allow-non-breakable-inline-mappings: true
     ignore: |
       .beads/config.yaml
