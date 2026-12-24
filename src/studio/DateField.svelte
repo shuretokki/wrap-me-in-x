@@ -3,6 +3,10 @@
   import Glyph from "./Glyph.svelte";
 
   interface Props {
+    label: string;
+    name: string;
+    /** Text while no date is set. */
+    empty: string;
     /** Year, optionally with a month and a day. */
     value: string;
     problem: string | undefined;
@@ -17,7 +21,8 @@
   );
   const FIRST_YEAR = 1900;
 
-  let { value, problem, onchange }: Props = $props();
+  let { label, name, empty, value, problem, onchange }: Props =
+    $props();
   const uid = $props.id();
   const now = new Date().getFullYear();
   const known = $derived(/^\d{4}(?:-\d{2}){0,2}$/.test(value));
@@ -68,23 +73,23 @@
 {/snippet}
 
 <div class="field">
-  <span id={`${uid}-name`} class="name">When</span>
+  <span id={`${uid}-name`} class="name">{label}</span>
   <div class="line">
     <button
       class="open"
       type="button"
-      data-field="date"
+      data-field={name}
       popovertarget={uid}
       aria-describedby={`${uid}-name`}
     >
       <Glyph name="calendar" />
-      {known ? shortDay(value) : "Add a date"}
+      {known ? shortDay(value) : empty}
     </button>
     {#if value !== ""}
       <button
         class="clear"
         type="button"
-        aria-label="Remove date"
+        aria-label={`Remove date: ${label}`}
         title="Remove"
         onclick={() => onchange(undefined)}
         ><Glyph name="trash" /></button
@@ -97,7 +102,7 @@
     class="card"
     popover="auto"
     role="group"
-    aria-label="Date"
+    aria-label={`Date: ${label}`}
   >
     <div class="year">
       <button
@@ -126,8 +131,8 @@
       {@render pick("month", "Whole year", known && month === 0, () =>
         save(year),
       )}
-      {#each months as name, i (name)}
-        {@render pick("month", name, month === i + 1, () =>
+      {#each months as month_, i (month_)}
+        {@render pick("month", month_, month === i + 1, () =>
           save(year, i + 1, day),
         )}
       {/each}
@@ -180,7 +185,7 @@
     display: grid;
     place-items: center;
     inline-size: var(--touch-size);
-    color: var(--color-soft);
+    color: var(--color-remove);
   }
 
   p {

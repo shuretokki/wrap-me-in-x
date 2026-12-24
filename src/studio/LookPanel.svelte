@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Look } from "../lib/content/schema";
+  import { DEFAULT_SHADER } from "../lib/content/site";
   import type { Draft } from "./draft.svelte";
   import Choice from "./Choice.svelte";
   import ColoursGroup from "./ColoursGroup.svelte";
@@ -62,7 +63,7 @@
     });
   }
 
-  const shader = $derived(background.shader ?? "smoke");
+  const shader = $derived(background.shader ?? DEFAULT_SHADER);
   const moving = $derived(
     background.image === undefined
       ? background.effect !== "none"

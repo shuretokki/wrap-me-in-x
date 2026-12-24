@@ -5,6 +5,7 @@
   import chevron from "pixelarticons/svg/chevron-down.svg?raw";
   import swatch from "pixelarticons/svg/colors-swatch.svg?raw";
   import eye from "pixelarticons/svg/eye.svg?raw";
+  import file from "pixelarticons/svg/file.svg?raw";
   import image from "pixelarticons/svg/image.svg?raw";
   import link from "pixelarticons/svg/link.svg?raw";
   import mail from "pixelarticons/svg/mail.svg?raw";
@@ -28,6 +29,7 @@
     whatsapp,
     swatch,
     eye,
+    file,
     image,
     link,
     moon,

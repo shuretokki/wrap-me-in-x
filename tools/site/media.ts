@@ -17,7 +17,7 @@ import {
   pointAdmin,
   removeBuildAdmin,
 } from "../../src/boundary/site-output.ts";
-import { picturePathPattern } from "../../src/lib/content/schema.ts";
+import { mediaPathPattern } from "../../src/lib/content/schema.ts";
 import { MEDIA_DIR } from "./load.ts";
 
 const packageSchema = z.object({
@@ -76,7 +76,7 @@ export function allowSitePictures(siteRoot: string) {
   const dir = join(siteRoot, MEDIA_DIR);
   return ({ path, message }: { path: string; message: string }) => {
     const found =
-      picturePathPattern.test(path) &&
+      mediaPathPattern.test(path) &&
       hasPictureFile(dir, basename(path)).unwrapOr(false);
     if (!found) {
       throw new Error(message);
@@ -102,7 +102,7 @@ export function servePictures(
       next();
       return;
     }
-    const buf = picturePathPattern.test(`/media${path}`)
+    const buf = mediaPathPattern.test(`/media${path}`)
       ? readPicture(dir, basename(path))
       : undefined;
     if (buf === undefined) {
@@ -112,7 +112,8 @@ export function servePictures(
     }
     const ext = extname(path).slice(1).toLowerCase();
     const fmt = ext === "jpg" ? "jpeg" : ext;
-    res.setHeader("Content-Type", `image/${fmt}`);
+    const type = fmt === "pdf" ? "application/pdf" : `image/${fmt}`;
+    res.setHeader("Content-Type", type);
     res.setHeader("Content-Length", buf.byteLength);
     res.end(req.method === "HEAD" ? undefined : buf);
   };

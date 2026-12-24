@@ -76,8 +76,12 @@ words, and an empty one hides its line. `layout` is `standard`
 or `centered`. `art` is `default`, `none`, or
 `image` with your own `image`. Set `hidden` to `true` for no footer.
 
-Set `links` to list up to 8 other places to find you. Your footer shows
-them, named after each site unless you give a `label`.
+Set `links` to list up to 8 other places to find you. They show below
+your bio, named after each site unless you give a `label`.
+
+Set `experience` to list roles, newest first. Each has a `role`, and
+may have a `place`, a `from` and a `to` date. Set `cv` to a PDF in
+`static/media`, such as `/media/cv.pdf`, or to a link.
 
 Set `action` to change your main button: its `text`, its `url`, or
 `hidden` to leave it out.
@@ -97,7 +101,7 @@ Edit `content/look.json` or open **Look** in Sveltia CMS.
 
 - `background` takes an `image`, an `effect` of `shader` or `none`,
   a `pixelSize` from 1 to 12 and a `speed` from 0 to 4. Without an
-  image, `shader` picks a moving one: `smoke`, `noise`, `warp`,
+  image, `shader` picks a moving one: `noise`, `warp`,
   `dots`, `waves`, `ripple` or `swirl`. An image shows as it is.
   Set its `effect` to `shader` to draw it with a `pattern`, and
   `overlay` to `true` to move a shader over it. `strength` from 0.1
@@ -169,7 +173,6 @@ this editor out.
 
 ## Credits
 
-- GLSL Studies’ Volumetric Clouds by [Gökay Aydoğan](https://github.com/gokayfem/shader-skills), MIT.
 - [Paper Shaders](https://github.com/paper-design/shaders) for six moving backgrounds, Apache-2.0.
 - [libphonenumber-js](https://gitlab.com/catamphetamine/libphonenumber-js) for phone numbers in our studio, MIT.
 - [svelte-dnd-action](https://github.com/isaacHagoel/svelte-dnd-action) for dragging in our studio, MIT.

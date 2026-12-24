@@ -2,11 +2,9 @@
   import { FOOTER_LIMITS } from "../lib/content/schema";
   import type { Look, Profile } from "../lib/content/schema";
   import { FOOTER_WORDS } from "../lib/content/site";
-  import { isKnownSite, siteName } from "../lib/content/site-name";
   import Choice from "./Choice.svelte";
   import Field from "./Field.svelte";
   import Group from "./Group.svelte";
-  import LinkList from "./LinkList.svelte";
   import OwnEffect from "./OwnEffect.svelte";
   import PicturePicker from "./PicturePicker.svelte";
   import { layoutNames } from "./presets";
@@ -16,41 +14,21 @@
   interface Props {
     profile: Profile;
     effect: Look["footer"];
-    problems: Map<string, string>;
     active: boolean;
     onmark: () => void;
     set: (name: string, next: Partial<Profile>) => void;
     oneffect: (effect: Look["footer"]) => void;
   }
 
-  const MAX_LINKS = 8;
   const artNames = [
     ["default", "Default"],
     ["image", "Custom"],
     ["none", "None"],
   ] as const;
 
-  let {
-    profile,
-    effect,
-    problems,
-    active,
-    onmark,
-    set,
-    oneffect,
-  }: Props = $props();
+  let { profile, effect, active, onmark, set, oneffect }: Props =
+    $props();
   const footer = $derived(profile.footer ?? {});
-
-  function show(on: boolean) {
-    // a hidden field must not hold a mistake nobody can see.
-    const links = profile.links?.filter(
-      (_, i) => !problems.has(`profile.links.${i}.url`),
-    );
-    set("footer.hidden!", {
-      footer: { ...footer, hidden: !on },
-      links,
-    });
-  }
 
   function change(name: string, next: Profile["footer"]) {
     set(`footer.${name}`, { footer: { ...footer, ...next } });
@@ -65,7 +43,7 @@
     name="footer"
     checked={footer.hidden !== true}
     onfocus={onmark}
-    onchange={show}
+    onchange={(on) => change("hidden!", { hidden: !on })}
   />
   {#if footer.hidden !== true}
     <Choice
@@ -122,24 +100,5 @@
         onchange={oneffect}
       />
     {/if}
-    <h3>Links</h3>
-    <LinkList
-      links={profile.links ?? []}
-      max={MAX_LINKS}
-      name="social"
-      guess={siteName}
-      asksText={({ url, label }) =>
-        label !== undefined || !isKnownSite(url)}
-      problem={(name) => problems.get(`profile.${name}`)}
-      onchange={(name, links) => set(name, { links })}
-    />
   {/if}
 </Group>
-
-<style>
-  h3 {
-    margin: 0;
-    color: var(--color-soft);
-    font-size: var(--font-note);
-  }
-</style>

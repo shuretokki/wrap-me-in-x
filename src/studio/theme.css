@@ -8,10 +8,12 @@
   --color-accent: #97a5ff;
   --color-on-accent: #000;
   --color-problem: #ffb4ab;
+  --color-remove: #ff5c5c;
   --color-veil: rgb(0 0 0 / 60%);
   --shadow-active: inset 0 calc(-1 * var(--space-1)) 0
     var(--color-accent);
   --shadow-chosen: 0 var(--space-1) 0 var(--color-accent);
+  --shadow-icon: drop-shadow(0 0 2px #000) drop-shadow(0 1px 2px #000);
   --shadow-swatch: inset 0 0 0 var(--line-width) var(--color-line);
   --corner: 0;
   --font-interface: 1rem;

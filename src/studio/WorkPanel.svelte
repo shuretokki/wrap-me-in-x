@@ -185,6 +185,9 @@
       onchange={(text) => set("text", { text: text || undefined })}
     />
     <DateField
+      label="When"
+      name="date"
+      empty="Add a date"
       value={post.date ?? ""}
       problem={problem("date")}
       onchange={(date) => set("date!", { date })}

@@ -51,6 +51,10 @@ With motion enabled, each row's icon and label rise together and fade in from 40
 
 A bio shows four lines at most. A longer one gets a `Show more` button.
 
+### Links, experience and CV
+
+Links to other places stand below a bio, each with an icon. A CV stands first among them and downloads a PDF. Roles show their place and years, newest first. Three show at once, and a button shows more. Each part shows only when an owner fills it in.
+
 ### Pixel ink
 
 Banner, profile picture and post pictures are plain images. Site owners can turn this effect off or change its pixel size. A WebGL2 layer draws each one as square pixels in one ink on paper. Pixels shimmer slowly, and a mouse acts as a lamp. Before a layer draws, CSS tints its image in that same ink. Clicking a banner, a profile picture or an opened picture switches between ink and full colour. Owners choose which one shows first, for all pictures or one post, and can turn clicks off. See-through parts of a picture stay empty. Each image stays in its markup with a text alternative, and shows as it is when WebGL2 is missing.
@@ -135,16 +139,16 @@ A post needs a title and one of text, pictures or links. It may carry a date, up
 
 `contact` in a profile takes up to four email addresses, phone numbers with a country code, or links. Each gets a button in our footer, and an email address also gets a copy button. Without `contact`, this button opens a main link.
 
-A footer closes our page with a title, a line, a contact button and a picture. `footer` in a profile changes its words, layout and picture, or hides all of it. Links to other places stand beside our contact button. Every footer picture gets one box of 8 by 3, filled or with a whole picture inside. Banner, profile picture and footer picture can each have their own shader. `buttons` in a look change shape and colour of our main buttons.
+A footer closes our page with a title, a line, a contact button and a picture. `footer` in a profile changes its words, layout and picture, or hides all of it. Every footer picture gets one box of 8 by 3, filled or with a whole picture inside. Banner, profile picture and footer picture can each have their own shader. `buttons` in a look change shape and colour of our main buttons.
 
 Owners can edit `content/look.json` or open **Look** in Sveltia
 CMS to choose fonts for headings, text and buttons, a background, starting motion and light or
 dark colours. An empty field keeps its default. `background` takes an
-image, an effect, a pixel size and a speed. Seven moving shaders fill a
-background without an image. Smoke draws in about 2 ms on a GTX 1650 at its default pixel size. An
+image, an effect, a pixel size and a speed. Six moving shaders fill a
+background without an image. An
 image shows as it is, and a moving shader can cover it. Pictures, and a
 background image, use one of four patterns: squares, dots, lines or grain. Without any
-setting, smoke moves there. An effect of `none` keeps a plain colour and
+setting, soft noise moves there. An effect of `none` keeps a plain colour and
 loads no shader. A visitor's
 stored motion choice takes priority over reduced motion, which
 takes priority over site settings.

@@ -1,6 +1,5 @@
 <script lang="ts">
   import { Combobox } from "bits-ui";
-  import Glyph from "./Glyph.svelte";
 
   interface Option {
     id: string;
@@ -72,7 +71,6 @@
           e.currentTarget.value = shown;
         }}
       />
-      <Glyph name="chevron" />
     </div>
     <Combobox.Portal>
       <Combobox.Content data-list align="start" sideOffset={4}>
@@ -116,7 +114,6 @@
     display: flex;
     align-items: center;
     border-block-end: var(--line-width) solid var(--color-line);
-    padding-inline-end: var(--space-2);
     background: var(--color-raised);
   }
 
@@ -139,10 +136,6 @@
 
   .box :global(input:focus-visible) {
     outline: 0;
-  }
-
-  .box > :global(svg) {
-    pointer-events: none;
   }
 
   :global([data-list] .rows) {

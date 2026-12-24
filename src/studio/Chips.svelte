@@ -137,9 +137,7 @@
               title="Remove"
               onclick={() =>
                 careful ? question?.show() : void remove()}
-              ><span class="face"
-                ><span class="badge"><Glyph name="trash" /></span></span
-              ></button
+              ><span class="face"><Glyph name="trash" /></span></button
             >
           {/if}
         </li>
@@ -211,22 +209,13 @@
     padding-block-end: var(--space-1);
   }
 
-  /* a small badge sits in a corner of a larger place to press. */
+  /* a small icon sits in a corner of a larger place to press. */
   .remove .face {
     display: grid;
     place-items: start end;
     inline-size: 100%;
     block-size: 100%;
     padding: var(--space-1);
-  }
-
-  .badge {
-    display: grid;
-    place-items: center;
-    inline-size: var(--badge-size);
-    block-size: var(--badge-size);
-    background: var(--color-page);
-    clip-path: var(--notch);
   }
 
   .label {
@@ -251,6 +240,8 @@
     inset: 0 0 auto auto;
     inline-size: var(--touch-size);
     block-size: var(--touch-size);
+    color: var(--color-remove);
+    filter: var(--shadow-icon);
   }
 
   img,

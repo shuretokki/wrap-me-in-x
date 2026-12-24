@@ -248,12 +248,12 @@ test("asks before removing a post", async ({ page }) => {
 test("never freezes on a mistake that a switch hides", async ({
   page,
 }) => {
-  const box = group(page, "Footer");
-  await box.getByRole("button", { name: "Add link" }).click();
+  const box = group(page, "Button");
+  await page.locator('[data-field="action-url"]').fill("https://");
   await expect(page.getByText("1 to fix")).toBeVisible();
   await box.getByRole("checkbox").uncheck();
   await expect(page.getByText("1 to fix")).toHaveCount(0);
-  await expect(preview(page).locator("footer")).toHaveCount(0);
+  await expect(preview(page).locator(".action a")).toHaveCount(0);
 });
 
 test("keeps picture boxes one size and opens Look at once", async ({

@@ -24,6 +24,7 @@ const fixed = new Map([
   ["handle", profile("text", "handle", "Handle")],
   ["bio", profile("text", "bio", "Bio")],
   ["url", profile("details", "url", "Main link")],
+  ["cv", profile("details", "cv", "CV")],
   ["github", profile("details", "github", "GitHub")],
   ["action.url", profile("action", "action-url", "Button link")],
   ["action.text", profile("action", "action-text", "Button text")],
@@ -50,8 +51,13 @@ function inProfile(path: string, docs: SiteDocuments): Spot {
   }
   const [, link] = /^links\.(\d+)/.exec(path) ?? [];
   if (link !== undefined) {
-    const label = `Footer link ${Number(link) + 1}`;
-    return profile("footer", `social-${link}`, label);
+    const label = `Link ${Number(link) + 1}`;
+    return profile("details", `social-${link}`, label);
+  }
+  const [, role] = /^experience\.(\d+)/.exec(path) ?? [];
+  if (role !== undefined) {
+    const label = `Role ${Number(role) + 1}`;
+    return profile("experience", `role-${role}`, label);
   }
   return fixed.get(path) ?? profile("text", "name", "Profile");
 }

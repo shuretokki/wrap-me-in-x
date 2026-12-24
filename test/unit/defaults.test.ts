@@ -1,6 +1,9 @@
 import { expect, test } from "bun:test";
 import profile from "../../content/profile.json";
-import { profileSchema } from "../../src/lib/content/schema";
+import {
+  lookSchema,
+  profileSchema,
+} from "../../src/lib/content/schema";
 import { FOOTER_WORDS, toSite } from "../../src/lib/content/site";
 import { blank } from "../../src/studio/blank";
 import { checkDraft } from "../../src/studio/check";
@@ -18,7 +21,6 @@ test("fills in a footer, or leaves it out", () => {
     ...FOOTER_WORDS,
     image: "default",
     layout: "standard",
-    links: [],
   });
   expect(footer({ title: "", text: "Bye." })).toMatchObject({
     title: "",
@@ -44,9 +46,9 @@ test("checks footer words but not a draft picture", () => {
   ]);
 });
 
-test("draws smoke and square pixels unless a site chooses", () => {
+test("draws noise and square pixels unless a site chooses", () => {
   const { background, pictures } = toSite(docs(undefined));
-  expect(background.shader).toBe("smoke");
+  expect(background.shader).toBe("noise");
   expect(pictures.pattern).toBe("squares");
   const site = toSite({
     ...docs(undefined),
@@ -92,16 +94,8 @@ test("draws one picture in its own way", () => {
   expect(site.footer?.effect).toEqual(site.pictures);
 });
 
-test("names footer links by their site", () => {
-  const own = docs(undefined);
-  own.profile.links = [
-    { url: "https://www.instagram.com/robin" },
-    { url: "https://robin.example", label: "Shop" },
-    { url: "https://robin.example" },
-  ];
-  expect(toSite(own).footer?.links.map(({ text }) => text)).toEqual([
-    "Instagram",
-    "Shop",
-    "robin.example",
-  ]);
+test("loads a look that names a shader we removed", () => {
+  const look = lookSchema.parse({ background: { shader: "smoke" } });
+  const site = toSite({ ...docs(undefined), look });
+  expect(site.background.shader).toBe("noise");
 });

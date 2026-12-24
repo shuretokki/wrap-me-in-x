@@ -4,7 +4,9 @@
   import InkPicture from "../../lib/components/InkPicture.svelte";
   import { scrollToTop } from "../../lib/scroll";
   import Bio from "./Bio.svelte";
-  import Icon from "./Icon.svelte";
+  import { siteName } from "../../lib/content/site-name";
+  import Experience from "./Experience.svelte";
+  import Icon, { siteIcon } from "./Icon.svelte";
   import KeyLink from "./KeyLink.svelte";
 
   interface Props {
@@ -27,6 +29,7 @@
     onarrive,
     onfit,
   }: Props = $props();
+  const links = $derived(profile.links ?? []);
   let small = $state(false);
 
   function watchLeave(update: (gone: boolean) => void) {
@@ -111,8 +114,31 @@
         <li class="since"><Icon name="calendar" />{profile.since}</li>
       {/if}
     </ul>
+    {#if links.length > 0 || profile.cv !== undefined}
+      <ul class="facts links">
+        {#if profile.cv !== undefined}
+          <li>
+            <a
+              href={profile.cv}
+              rel="external"
+              download={`${profile.name} CV.pdf`}
+            >
+              <Icon name="download" />CV
+            </a>
+          </li>
+        {/if}
+        {#each links as { url, label }, i (i)}
+          <li>
+            <a href={url} rel="external">
+              <Icon name={siteIcon(siteName(url))} />{label ??
+                siteName(url)}
+            </a>
+          </li>
+        {/each}
+      </ul>
+    {/if}
     {#if numbers.length > 0}
-      <ul class="facts">
+      <ul class="facts numbers">
         {#each numbers as { label, val } (label)}
           <li><b>{val}</b> {label}</li>
         {/each}
@@ -120,6 +146,7 @@
     {/if}
   </div>
 </section>
+<Experience roles={profile.experience ?? []} />
 
 <style>
   section {
@@ -234,6 +261,20 @@
   .facts a {
     color: var(--color-accent);
     overflow-wrap: anywhere;
+  }
+
+  .links {
+    gap: 0 var(--space-4);
+    margin-block-start: var(--space-1);
+  }
+
+  .links a {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-block-size: var(--touch-size);
+    color: var(--color-ink);
+    text-underline-offset: var(--space-1);
   }
 
   .facts b {

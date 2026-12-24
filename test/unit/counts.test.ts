@@ -47,7 +47,7 @@ const site: Site = {
   background: {
     effect: "none",
     pattern: "squares",
-    shader: "smoke",
+    shader: "noise",
     speed: 1,
     pixelSize: 4,
     image: undefined,

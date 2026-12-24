@@ -4,7 +4,10 @@ import { PATTERNS } from "../ink/patterns.ts";
 const text = z.string().trim().min(1);
 const count = z.int().nonnegative();
 const url = z.url({ protocol: /^https$/ });
-export const picturePathPattern =
+const cvPath = /^\/media\/[\w.-]+\.pdf$/i;
+export const mediaPathPattern =
+  /^\/media\/[\w.-]+\.(?:webp|png|jpe?g|avif|pdf)$/i;
+const picturePathPattern =
   /^\/media\/[\w.-]+\.(?:webp|png|jpe?g|avif)$/i;
 const pictureSchema = z.strictObject({
   src: z.string().regex(picturePathPattern),
@@ -21,6 +24,12 @@ function optionalField<T extends z.ZodType>(schema: T) {
   );
 }
 
+/** Year, optionally with a month and a day. */
+const partialDate = z.union([
+  z.iso.date(),
+  z.string().regex(/^\d{4}(?:-(?:0[1-9]|1[0-2]))?$/),
+]);
+
 /** Most ways to reach somebody. */
 export const MAX_CONTACTS = 4;
 
@@ -33,6 +42,9 @@ export const contactSchema = z.union([
 
 /** Most characters that our studio takes for a bio. Files may hold more. */
 export const BIO_LIMIT = 160;
+
+/** Most roles in one profile. */
+export const MAX_EXPERIENCE = 12;
 
 /** Most characters in each footer line. */
 export const FOOTER_LIMITS = { title: 80, text: 200 };
@@ -66,7 +78,23 @@ export const profileSchema = z.strictObject({
       image: pictureSchema.optional(),
     }),
   ),
-  /** Other places to find somebody, shown in a footer. */
+  /** Jobs, studies and other roles, newest first. */
+  experience: optionalField(
+    z
+      .array(
+        z.strictObject({
+          role: text,
+          place: optionalField(text),
+          from: optionalField(partialDate),
+          /** Still going on when absent. */
+          to: optionalField(partialDate),
+        }),
+      )
+      .max(MAX_EXPERIENCE),
+  ),
+  /** PDF beside our pictures, or a link to one. */
+  cv: optionalField(z.union([z.string().regex(cvPath), url])),
+  /** Other places to find somebody, shown below a bio. */
   links: optionalField(
     z.array(z.strictObject({ url, label: optionalField(text) })).max(8),
   ),
@@ -94,12 +122,7 @@ const shows = optionalField(z.enum(["shader", "original"]));
 export const workSchema = z.strictObject({
   title: text,
   text: optionalField(text),
-  date: optionalField(
-    z.union([
-      z.iso.date(),
-      z.string().regex(/^\d{4}(?:-(?:0[1-9]|1[0-2]))?$/),
-    ]),
-  ),
+  date: optionalField(partialDate),
   pictures: z.array(pictureSchema).max(12).default([]),
   /** Replaces how a look shows pictures, for this post only. */
   shows,
@@ -127,7 +150,6 @@ const font = z.enum([
 ]);
 /** Moving shaders behind a page. */
 const BACKGROUNDS = [
-  "smoke",
   "noise",
   "warp",
   "dots",
@@ -160,7 +182,11 @@ export const lookSchema = z.strictObject({
       /** Drawn over an image, or on its own without one. */
       effect: optionalField(z.enum(["none", "shader"])),
       /** Moving shader for a background without an image. */
-      shader: optionalField(z.enum(BACKGROUNDS)),
+      shader: z.preprocess(
+        // older sites can name a shader that we removed as too slow.
+        (val) => (val === "smoke" ? undefined : val),
+        optionalField(z.enum(BACKGROUNDS)),
+      ),
       speed: optionalField(z.number().min(0).max(4)),
       pattern,
       pixelSize,
@@ -239,7 +265,6 @@ export interface Site {
         title: string;
         text: string;
         layout: "standard" | "centered";
-        links: Array<{ url: string; text: string }>;
         effect: PictureChoice;
         image: Picture | "default" | "none";
       }

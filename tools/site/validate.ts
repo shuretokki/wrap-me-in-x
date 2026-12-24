@@ -58,6 +58,14 @@ export function validateSite(
   } else {
     picture(PROFILE_FILE, "banner", profile.value.banner);
     picture(PROFILE_FILE, "avatar", profile.value.avatar);
+    const { cv } = profile.value;
+    if (cv?.startsWith("/") === true) {
+      const found = hasPictureFile(media, basename(cv)).unwrapOr(false);
+      if (!found) {
+        const message = `Missing ${cv}`;
+        problems.push({ file: PROFILE_FILE, field: "cv", message });
+      }
+    }
     const image = profile.value.footer?.image;
     if (image !== undefined) {
       picture(PROFILE_FILE, "footer.image", image);

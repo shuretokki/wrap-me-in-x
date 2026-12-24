@@ -48,15 +48,15 @@ test("closes a colour picker from outside or with Escape", async ({
   await expect(row).toBeFocused();
 });
 
-test("lists footer links by their site", async ({ page }) => {
-  await group(page, "Footer")
+test("lists links below a bio by their site", async ({ page }) => {
+  await group(page, "Details")
     .getByRole("button", { name: "Add link" })
     .click();
   const address = page.locator('[data-field="social-0"]');
   await address.fill("instagram.com/robin");
   await address.blur();
   await expect(
-    preview(page).locator("footer").getByRole("link", {
+    preview(page).locator(".links").getByRole("link", {
       name: "Instagram",
     }),
   ).toHaveAttribute("href", "https://instagram.com/robin");
@@ -179,7 +179,7 @@ test("picks a year, a month or a day, or no date", async ({ page }) => {
   const field = page.locator('[data-field="date"]');
   await expect(field).toHaveText("Add a date");
   await field.click();
-  const card = page.getByRole("group", { name: "Date" });
+  const card = page.getByRole("group", { name: "Date: When" });
   await card.getByLabel("Year", { exact: true }).fill("2024");
   await page.keyboard.press("Tab");
   await expect(post.locator("time")).toHaveText("· 2024");
@@ -192,7 +192,7 @@ test("picks a year, a month or a day, or no date", async ({ page }) => {
   await card.getByText("Whole year").click();
   await expect(field).toHaveText("2024");
   await page.keyboard.press("Escape");
-  await page.getByRole("button", { name: "Remove date" }).click();
+  await page.getByRole("button", { name: /^Remove date/ }).click();
   await expect(post.locator("time")).toHaveCount(0);
 });
 
@@ -202,4 +202,36 @@ test("limits a bio while somebody types", async ({ page }) => {
   await bio.pressSequentially("a".repeat(170), { delay: 0 });
   await expect(bio).toHaveValue("a".repeat(160));
   await expect(page.getByText("160 / 160")).toBeVisible();
+});
+
+test("lists roles with their years, and offers a CV", async ({
+  page,
+}) => {
+  const roles = preview(page).locator(".experience li");
+  await expect(roles).toHaveCount(0);
+  const box = group(page, "Experience");
+  for (const role of ["Intern", "Painter", "Lead", "Founder"]) {
+    await box.getByRole("button", { name: "Add role" }).click();
+    await page.locator('[data-field="role-0"]').fill(role);
+  }
+  await expect(roles).toHaveCount(3);
+  await expect(roles.first()).toHaveText("Founder");
+  await page.locator('[data-field="role-from-0"]').click();
+  const card = page.getByRole("group", { name: "Date: From" }).first();
+  await card.getByLabel("Year", { exact: true }).fill("2021");
+  await page.keyboard.press("Tab");
+  await expect(roles.first()).toContainText("2021 – now");
+  await page.keyboard.press("Escape");
+  await preview(page)
+    .getByRole("button", { name: "Show all 4" })
+    .click();
+  await page.locator('input[accept="application/pdf"]').setInputFiles({
+    name: "cv.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from("%PDF-1.4"),
+  });
+  const cv = preview(page).getByRole("link", { name: "CV" });
+  await expect(cv).toHaveAttribute("href", /^data:application\/pdf/);
+  await expect(cv).toHaveAttribute("download", /CV\.pdf$/);
+  await expect(page.getByText(/to fix/)).toHaveCount(0);
 });

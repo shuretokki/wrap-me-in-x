@@ -2,12 +2,16 @@
   import { BIO_LIMIT } from "../lib/content/schema";
   import type { Look, Profile } from "../lib/content/schema";
   import type { Draft } from "./draft.svelte";
+  import { isKnownSite, siteName } from "../lib/content/site-name";
   import ContactList from "./ContactList.svelte";
+  import CvField from "./CvField.svelte";
+  import ExperienceGroup from "./ExperienceGroup.svelte";
   import Field from "./Field.svelte";
   import { filled } from "./filled";
   import FooterGroup from "./FooterGroup.svelte";
   import Group from "./Group.svelte";
   import type { Part } from "./messages";
+  import LinkList from "./LinkList.svelte";
   import LocationField from "./LocationField.svelte";
   import OwnEffect from "./OwnEffect.svelte";
   import PicturePicker from "./PicturePicker.svelte";
@@ -26,6 +30,7 @@
     ["stars", "GitHub stars"],
     ["posts", "Posts"],
   ] as const;
+  const MAX_LINKS = 8;
   const DEFAULT_NUMBERS: NonNullable<Profile["numbers"]> = [
     "following",
     "followers",
@@ -148,6 +153,24 @@
     onfocus={() => onmark("since")}
     onchange={(val) => set("since", { since: filled(val) })}
   />
+  <div role="group" aria-label="Links">
+    <h3>Links</h3>
+    <LinkList
+      links={profile.links ?? []}
+      max={MAX_LINKS}
+      name="social"
+      guess={siteName}
+      asksText={({ url, label }) =>
+        label !== undefined || !isKnownSite(url)}
+      problem={(name) => problems.get(`profile.${name}`)}
+      onchange={(name, links) => set(name, { links })}
+    />
+  </div>
+  <CvField
+    cv={profile.cv}
+    {problems}
+    onchange={(name, cv) => set(name, { cv })}
+  />
   <ContactList
     {profile}
     onchange={(name, contact) => set(name, { contact })}
@@ -175,6 +198,13 @@
       set("github", { github: userName(val) || undefined })}
   />
 </Group>
+<ExperienceGroup
+  roles={profile.experience ?? []}
+  {problems}
+  active={group === "experience"}
+  onmark={() => onmark("experience")}
+  onchange={(name, experience) => set(name, { experience })}
+/>
 <Group label="Button" active={group === "action"}>
   <Switch
     label="Show button"
@@ -216,7 +246,6 @@
 
 <FooterGroup
   {profile}
-  {problems}
   {set}
   effect={draft.docs.look.footer}
   active={group === "footer"}
