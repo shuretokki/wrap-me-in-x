@@ -53,6 +53,14 @@ export function siteAdapter(
     ...base,
     async adapt(builder) {
       await base.adapt(builder);
+      // only a site has content to edit at /admin/.
+      const app = process.env["WRAP_APP"];
+      if (app === "studio" || app === "product") {
+        const removed = removeBuildAdmin(pages);
+        if (removed.isErr()) {
+          throw new Error(removed.error);
+        }
+      }
       if (siteRoot !== appRoot) {
         const src = join(siteRoot, MEDIA_DIR);
         const copy = copyPictures(src, join(pages, "media")).andThen(

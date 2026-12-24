@@ -377,7 +377,7 @@ check-styles *paths:
         formatted = [path for path in files if not path.endswith(".svelte")]
         commands = [(["oxfmt", format_mode], formatted)] if format_mode else [
             (["stylelint", "--config", ".config/styles/stylelint.config.mjs"], files),
-            (["html-validate", "--config", ".config/styles/htmlvalidate.config.mjs"], [path for path in files if path.endswith(".html") and path not in ("./src/app.html", "./src/studio/app.html")]),
+            (["html-validate", "--config", ".config/styles/htmlvalidate.config.mjs"], [path for path in files if path.endswith(".html") and path not in ("./src/app.html", "./src/studio/app.html", "./src/product/app.html")]),
             (["oxfmt", "--check"], formatted),
         ]
         for command, inputs in commands:

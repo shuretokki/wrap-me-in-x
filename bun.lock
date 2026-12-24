@@ -10,6 +10,7 @@
         "@fontsource-variable/bitcount-prop-single": "5.3.1",
         "@fontsource-variable/geist-pixel": "5.3.2",
         "@fontsource-variable/hanken-grotesk": "5.3.1",
+        "@fontsource-variable/host-grotesk": "5.3.1",
         "@fontsource-variable/pixelify-sans": "5.3.1",
         "@fontsource/jersey-10": "5.3.1",
         "@paper-design/shaders": "0.0.84",
@@ -293,6 +294,8 @@
     "@fontsource-variable/geist-pixel": ["@fontsource-variable/geist-pixel@5.3.2", "", {}, "sha512-h0Wyhl8TOypHiENDeqFDlppnpKX4yM+d9iMHNypQVvPyoJt/TWrz0Awkkg1ScOMIM1qk0/jSfN2OupTF+uovLQ=="],
 
     "@fontsource-variable/hanken-grotesk": ["@fontsource-variable/hanken-grotesk@5.3.1", "", {}, "sha512-ySeVPck2WO9F12RQchVM102SIfKWVR7mnP0cMBMO9XN2hKduqluDJkZ3mCVKRcWP9YaZj4ZZ9gKNitzGc9izFA=="],
+
+    "@fontsource-variable/host-grotesk": ["@fontsource-variable/host-grotesk@5.3.1", "", {}, "sha512-tIMo3xWZ8VIZTXdnD7RGBTb4AuiyGOeoyaMLAbPu1bH1hM4mH9HZTHRv3rvg6HsJ3TTHTpKqdKafV+tmN74GAg=="],
 
     "@fontsource-variable/pixelify-sans": ["@fontsource-variable/pixelify-sans@5.3.1", "", {}, "sha512-sg5jnOgspD2IsMOf0U/NTCEcBPK9SYywJNqmiZj03mn1UNdsm5m4vZZ8Mhd4RbpQYXFIB4Z/ELSs4Rdk1aju6A=="],
 

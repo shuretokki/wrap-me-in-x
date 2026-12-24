@@ -14,6 +14,7 @@ Feature specifications for this project.
 | [Hosting](hosting/README.md) | Implementing | Cloudflare Workers serves our built site. |
 | [Quality checks](quality-checks/README.md) | Implementing | Authors and CI check built pages, browser behavior, visual changes, transfer size, speed and dependency advisories with shared recipes. |
 | [Studio](studio/README.md) | Implementing | People change their page beside a live preview, on a phone or a computer. |
+| [Product page](product-page/README.md) | Implementing | Visitors see eight sample portfolios and can open our studio to make a page. |
 | [Command line](command-line/README.md) | Implementing | Create, check, preview and build a portfolio from its own folder. |
 
 ## Open Questions

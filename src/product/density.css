@@ -1,0 +1,15 @@
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 40px;
+  --space-edge: clamp(var(--space-4), 2.4vi, var(--space-7));
+  --touch-size: 44px;
+  --space-bar: calc(var(--space-7) * 2);
+  --button-height: 72px;
+  --round: 99px;
+  --focus-width: 2px;
+}

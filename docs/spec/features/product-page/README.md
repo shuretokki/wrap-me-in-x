@@ -1,0 +1,66 @@
+---
+format: https://specscore.md/feature-specification
+status: Implementing
+---
+
+# Feature: Product page
+
+> [SpecScore.**Studio**](https://specscore.studio): | [Explore](https://specscore.studio/app/github.com/shuretokki/wrap-me-in-x/spec/features/product-page?op=explore) | [Edit](https://specscore.studio/app/github.com/shuretokki/wrap-me-in-x/spec/features/product-page?op=edit) | [Ask question](https://specscore.studio/app/github.com/shuretokki/wrap-me-in-x/spec/features/product-page?op=ask) | [Request change](https://specscore.studio/app/github.com/shuretokki/wrap-me-in-x/spec/features/product-page?op=request-change) |
+**Status:** Implementing
+**Source Ideas:** —
+
+## Summary
+
+Visitors see eight sample portfolios and can open our studio to make a page.
+
+## Problem
+
+Visitors need to see what their own page could look like before making one.
+
+## Behavior
+
+At `/`, a ring of eight sample pages turns round our name.
+
+- **Scroll:** Our ring unrolls into a flat strip. Headlines appear one at a time. `One page` comes first. `Your work` comes next. `Change it` comes last. Our strip rolls back up near page end.
+- **Colour:** Our ground takes its colour from whichever sample is in front.
+- **Controls:** Visitors drag or use `Previous page` and `Next page` to turn our ring. `Stop turning` pauses automatic turning. `Keep turning` starts it again.
+- **Drawing:** Our scene stops drawing while nothing changes.
+- **Less motion:** Automatic turning starts paused. Our scene switches straight between ring and strip.
+- **Fallback:** Browsers without WebGL2 show eight named portfolio pictures in a row. A picture that fails to load leads there too.
+- **404:** Our page at `/404` keeps our product look and offers a link home.
+- **Studio:** `Make your page` links to `/studio`.
+
+## Acceptance Criteria
+
+### Visitor scrolls through examples
+
+- **WHEN** somebody scrolls from top to bottom with WebGL2.
+- **THEN** our ring opens into a strip, shows each headline in order and rolls back up.
+
+### Visitor turns pages with a keyboard
+
+- **WHEN** somebody uses `Previous page` or `Next page`.
+- **THEN** our ring turns one page and our ground takes its colour from that sample.
+
+### Visitor prefers less motion
+
+- **WHEN** somebody opens `/` with reduced motion enabled and WebGL2 available.
+- **THEN** `Keep turning` is available from page start.
+
+### Visitor lacks WebGL2
+
+- **WHEN** somebody opens `/` in a browser without WebGL2.
+- **THEN** eight pictures show with names that start with `Portfolio of`.
+
+### Visitor makes a page
+
+- **WHEN** somebody follows `Make your page`.
+- **THEN** that link leads to `/studio`.
+
+## Open Questions
+
+None at this time.
+
+---
+
+This document follows the <https://specscore.md/feature-specification>

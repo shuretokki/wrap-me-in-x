@@ -20,6 +20,15 @@ const studioFiles = {
   ),
 };
 
+const productFiles = {
+  theme: fileURLToPath(
+    new URL("../../src/product/theme.css", import.meta.url),
+  ),
+  density: fileURLToPath(
+    new URL("../../src/product/density.css", import.meta.url),
+  ),
+};
+
 const motionTokens = fileURLToPath(
   new URL("../../src/styles/motion.css", import.meta.url),
 );
@@ -37,6 +46,7 @@ export default {
   referenceFiles: [
     ...Object.values(tokenFiles),
     ...Object.values(studioFiles),
+    ...Object.values(productFiles),
     motionTokens,
   ].filter(existsSync),
   reportDescriptionlessDisables: true,
@@ -71,6 +81,13 @@ export default {
       rules: {
         "design/spacing-scale": [true, studioFiles],
         "design/token-boundary": [true, studioFiles],
+      },
+    },
+    {
+      files: ["../../src/product/**"],
+      rules: {
+        "design/spacing-scale": [true, productFiles],
+        "design/token-boundary": [true, productFiles],
       },
     },
   ],
