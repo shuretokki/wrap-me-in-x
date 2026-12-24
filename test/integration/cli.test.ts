@@ -2,7 +2,13 @@ import { expect, test } from "bun:test";
 import { spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { once } from "node:events";
-import { renameSync, writeFileSync } from "node:fs";
+import {
+  cpSync,
+  mkdirSync,
+  renameSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { connect } from "node:net";
 import { join, resolve } from "node:path";
 import { createInterface } from "node:readline";
@@ -19,7 +25,7 @@ import {
 } from "../../src/boundary/site-output.ts";
 
 const appRoot = resolve(import.meta.dirname, "../..");
-const cliPath = join(appRoot, "tools/cli/main.ts");
+const cliPath = join(appRoot, "tools/cli/bin.mjs");
 const COMMAND_TIMEOUT_MS = 60_000;
 const TEST_TIMEOUT_MS = 3 * COMMAND_TIMEOUT_MS;
 
@@ -207,9 +213,41 @@ test(
       expect(readText(join(out, "_headers")).isOk()).toBe(true);
       const admin = listDirectory(join(out, "admin"));
       expect(admin.isErr()).toBe(true);
+      writeFileSync(
+        join(site, "package.json"),
+        '{"repository":"github:alex/home"}',
+      );
+      run("build", site);
+      const cfg = readText(join(out, "admin/config.yml")).unwrapOr("");
+      expect(cfg).toContain("  repo: alex/home\n");
     } finally {
       removeWorkspace(dir);
     }
   },
   TEST_TIMEOUT_MS,
 );
+
+test("runs as an installed dependency of a site", () => {
+  const dir = makeWorkspace();
+  try {
+    const pkg = join(dir, "node_modules/wrap-me-in-x");
+    mkdirSync(pkg, { recursive: true });
+    for (const name of ["src", "tools", "content", "package.json"]) {
+      cpSync(join(appRoot, name), join(pkg, name), { recursive: true });
+    }
+    symlinkSync(
+      join(appRoot, "node_modules"),
+      join(pkg, "node_modules"),
+      "junction",
+    );
+    const res = spawnSync(
+      "node",
+      [join(pkg, "tools/cli/bin.mjs"), "validate", appRoot, "--json"],
+      { encoding: "utf8", timeout: COMMAND_TIMEOUT_MS },
+    );
+    expect(res.stderr).not.toContain("ERR_");
+    expect(res.status).toBe(0);
+  } finally {
+    removeWorkspace(dir);
+  }
+});

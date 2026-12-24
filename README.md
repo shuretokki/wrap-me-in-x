@@ -36,9 +36,9 @@ Run `bun run build-storybook` to build `storybook-static/`.
 
 ## Command line
 
-Use Node 24 from this checkout after `bun install`. Run
-`node tools/cli/main.ts` in place of `wrap-me-in-x` when using
-this checkout directly. Your site folder can live anywhere.
+Use Node 24. Run `node tools/cli/bin.mjs` in place of `wrap-me-in-x`
+when using this checkout directly. Your site folder can live
+anywhere, and can install this tool as a dependency.
 
 - `wrap-me-in-x new <dir> --name "Alex" --handle alex --yes`
   creates starter content and pictures in an empty folder.
@@ -95,17 +95,25 @@ template from importing another.
 
 ## Publish
 
-Cloudflare Workers serves our built files. Sign in with `bunx wrangler login`.
-Set `PUBLISH_ORIGIN` to publish against another HTTPS address.
-Publish from `main` and let each publish finish before starting another.
+Cloudflare Workers serves a built site. Name its Worker in a
+`wrangler.jsonc` file in your site folder, and sign in with
+`bunx wrangler login`. Create a new Worker once by running
+`wrap-me-in-x build .` and then `bunx wrangler deploy` in that
+folder.
 
-```sh
-bun run deploy
-```
+- `wrap-me-in-x publish <dir> --preview draft` builds and uploads to
+  a separate link that starts with `draft`.
+- `wrap-me-in-x publish <dir> --origin https://example.com` updates
+  your live site at that address. It uploads new hashed files before
+  switching pages, then checks your live home page.
+- Add `--dry-run` to `--origin` to print file lists without uploading.
 
-`bun run deploy --dry-run` builds, reads our live manifest and prints both file lists without uploading.
-`bun run deploy` stages new hashed assets before switching pages. It checks our live home page after switching.
-Run `bun run deploy:preview` to get a separate link for a branch.
+Publish from `main` and let each publish finish before starting
+another.
+
+To edit content at `/admin/`, set `repository` in your site's
+`package.json` to `github:owner/name`. Without it, a build leaves
+this editor out.
 
 ## Credits
 

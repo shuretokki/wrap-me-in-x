@@ -14,18 +14,17 @@ import { dirname, join, relative, resolve, sep } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 
-const PROJECT_ROOT = fileURLToPath(new URL("../", import.meta.url));
-const BUILD_DIR = join(PROJECT_ROOT, "build");
-const WRANGLER_CLI = join(
-  PROJECT_ROOT,
-  "node_modules",
-  "wrangler",
-  "bin",
-  "wrangler.js",
+const [siteDir = "", option, value = "", flag] = process.argv.slice(2);
+const SITE_ROOT = resolve(siteDir);
+const BUILD_DIR = join(SITE_ROOT, "build");
+const WRANGLER_CLI = fileURLToPath(
+  new URL(
+    "bin/wrangler.js",
+    import.meta.resolve("wrangler/package.json"),
+  ),
 );
 const RELEASE_MANIFEST = "release.json";
 const HEADERS_FILE = "_headers";
-const LIVE_ORIGIN = "https://wrap-me-in-x.example.workers.dev";
 const IMMUTABLE_ASSET_PREFIX = "_app/immutable/";
 const REQUEST_TIMEOUT_MS = 10_000;
 const POLL_INTERVAL_MS = 2000;
@@ -33,20 +32,23 @@ const PROPAGATION_TIMEOUT_MS = 300_000;
 const LIVE_READY_MS = 45_000;
 const LIVE_SMOKE_MS = 20_000;
 
-function run(bin, args, log) {
-  const proc = spawnSync(bin, args, {
-    cwd: PROJECT_ROOT,
-    env: log
-      ? { ...process.env, WRANGLER_OUTPUT_FILE_PATH: log }
-      : process.env,
-    stdio: "inherit",
-  });
+function wrangler(args, log) {
+  const config = join(SITE_ROOT, "wrangler.jsonc");
+  const proc = spawnSync(
+    process.execPath,
+    [WRANGLER_CLI, ...args, "--config", config],
+    {
+      cwd: SITE_ROOT,
+      env: { ...process.env, WRANGLER_OUTPUT_FILE_PATH: log },
+      stdio: "inherit",
+    },
+  );
   if (proc.error) {
     throw proc.error;
   }
   if (proc.status !== 0) {
     throw new Error(
-      `${args.slice(0, log ? 3 : 2).join(" ")} failed (${proc.signal ?? proc.status}).`,
+      `wrangler ${args.slice(0, 2).join(" ")} failed (${proc.signal ?? proc.status}).`,
     );
   }
 }
@@ -183,12 +185,8 @@ async function stageFile(dir, path, src) {
   }
 }
 
-async function upload(dir, log) {
-  run(
-    process.execPath,
-    [WRANGLER_CLI, "versions", "upload", "--assets", dir],
-    log,
-  );
+async function upload(dir, log, extra = []) {
+  wrangler(["versions", "upload", "--assets", dir, ...extra], log);
   const entry = (await readFile(log, "utf8"))
     .trim()
     .split("\n")
@@ -255,19 +253,7 @@ async function smokeTest(origin) {
 }
 
 async function publish() {
-  const args = process.argv.slice(2);
-  if (args.length && (args.length !== 1 || args[0] !== "--dry-run")) {
-    throw new Error("Usage: bun run deploy [--dry-run]");
-  }
-  const origin = URL.parse(process.env.PUBLISH_ORIGIN ?? LIVE_ORIGIN);
-  if (
-    origin?.protocol !== "https:" ||
-    origin.href !== `${origin.origin}/`
-  ) {
-    throw new Error("PUBLISH_ORIGIN must be an HTTPS site origin.");
-  }
-
-  run("bun", ["run", "build"]);
+  const origin = new URL(value);
   const files = await readdir(BUILD_DIR, {
     recursive: true,
     withFileTypes: true,
@@ -312,7 +298,7 @@ async function publish() {
       path.startsWith(IMMUTABLE_ASSET_PREFIX) && !built.has(path),
   );
 
-  if (args[0] === "--dry-run") {
+  if (flag === "--dry-run") {
     process.stdout.write(
       `${JSON.stringify(
         {
@@ -361,15 +347,8 @@ async function publish() {
       }
 
       const v1 = await upload(first, join(dir, "first.ndjson"));
-      run(
-        process.execPath,
-        [
-          WRANGLER_CLI,
-          "versions",
-          "deploy",
-          `${v1.version_id}@100`,
-          "--yes",
-        ],
+      wrangler(
+        ["versions", "deploy", `${v1.version_id}@100`, "--yes"],
         log,
       );
       await waitForFiles(
@@ -387,18 +366,18 @@ async function publish() {
       0,
       "Release preview",
     );
-    run(
-      process.execPath,
-      [
-        WRANGLER_CLI,
-        "versions",
-        "deploy",
-        `${v2.version_id}@100`,
-        "--yes",
-      ],
+    wrangler(
+      ["versions", "deploy", `${v2.version_id}@100`, "--yes"],
       log,
     );
     await smokeTest(origin);
+    const now = await request(origin, RELEASE_MANIFEST);
+    const shown = now.status === 200 ? await now.json() : [];
+    if (JSON.stringify(shown) !== JSON.stringify(paths)) {
+      throw new Error(
+        `Version ${v2.version_id} is live, and ${origin.origin} shows another release. Check --origin and wrangler.jsonc.`,
+      );
+    }
     process.stdout.write(
       `Published version ${v2.version_id}. Live smoke test passed.\n`,
     );
@@ -407,8 +386,33 @@ async function publish() {
   }
 }
 
+/**
+ * Upload a build to its own link and leave live traffic alone.
+ *
+ * @param {string} name - Name that starts this link.
+ */
+async function preview(name) {
+  const dir = await mkdtemp(join(tmpdir(), "portfolio-preview-"));
+  try {
+    const log = join(dir, "upload.ndjson");
+    const entry = await upload(BUILD_DIR, log, [
+      "--preview-alias",
+      name,
+    ]);
+    if (typeof entry.preview_alias_url !== "string") {
+      throw new Error("Wrangler did not report a preview link.");
+    }
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+}
+
 try {
-  await publish();
+  if (option === "--preview") {
+    await preview(value);
+  } else {
+    await publish();
+  }
 } catch (error) {
   const msg =
     (typeof error === "object" || typeof error === "function") &&

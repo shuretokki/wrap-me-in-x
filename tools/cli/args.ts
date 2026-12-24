@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Tri Rianto Utomo
 // SPDX-License-Identifier: Apache-2.0
 
-import { Command } from "commander";
+import { Command, InvalidArgumentError, Option } from "commander";
 
 export interface ProfileOptions {
   name?: string;
@@ -11,9 +11,12 @@ export interface ProfileOptions {
   url?: string;
 }
 
-type Action = "new" | "validate" | "dev" | "build";
+type Action = "new" | "validate" | "dev" | "build" | "publish";
 interface Options extends ProfileOptions {
   out?: string;
+  origin?: string;
+  preview?: string;
+  dryRun?: boolean;
   yes?: boolean;
 }
 
@@ -21,6 +24,25 @@ export interface CliRequest {
   command: Action;
   dir: string;
   options: Options;
+}
+
+function readOrigin(val: string) {
+  const url = URL.parse(val);
+  if (url?.protocol !== "https:" || url.href !== `${url.origin}/`) {
+    throw new InvalidArgumentError(
+      "Use an HTTPS address without a path.",
+    );
+  }
+  return url.origin;
+}
+
+function readPreviewName(val: string) {
+  if (!/^[a-z][a-z\d-]*$/.test(val)) {
+    throw new InvalidArgumentError(
+      "Use lower case letters and digits.",
+    );
+  }
+  return val;
 }
 
 export function parseArgs(args: Array<string>) {
@@ -65,12 +87,33 @@ export function parseArgs(args: Array<string>) {
     "--out <dir>",
     "Choose an output folder",
   );
+  add("publish", "Build a site and upload it to Cloudflare")
+    .addOption(
+      new Option("--origin <url>", "Live HTTPS address")
+        .argParser(readOrigin)
+        .conflicts("preview"),
+    )
+    .addOption(
+      new Option(
+        "--preview <name>",
+        "Upload to a separate link with this name",
+      )
+        .argParser(readPreviewName)
+        .conflicts("dryRun"),
+    )
+    .option("--dry-run", "List files without uploading");
 
   if (args.length === 0) {
     return { json, help: cli.helpInformation(), code: 2 };
   }
   try {
     cli.parse(args, { from: "user" });
+    if (request?.command === "publish") {
+      const { origin, preview } = request.options;
+      if (origin === undefined && preview === undefined) {
+        return { json, message: "Set --origin or --preview" };
+      }
+    }
     if (request !== undefined) {
       return { json, request };
     }
@@ -81,5 +124,8 @@ export function parseArgs(args: Array<string>) {
     const msg = String(error).replace(/^.*error: /i, "");
     return { json, message: msg };
   }
-  return { json, message: "Choose new, validate, dev or build" };
+  return {
+    json,
+    message: "Choose new, validate, dev, build or publish",
+  };
 }

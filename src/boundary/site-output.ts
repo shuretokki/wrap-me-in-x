@@ -4,6 +4,7 @@ import {
   mkdirSync,
   mkdtempSync,
   readdirSync,
+  readFileSync,
   renameSync,
   rmdirSync,
   rmSync,
@@ -111,6 +112,25 @@ export function checkBuildDestination(dir: string) {
       : err(`Output must be empty or a site build: ${dir}`),
   );
 }
+
+/**
+ * Point a built editor at a site's own repository.
+ *
+ * @param dir - Directory that contains generated files.
+ * @param repo - GitHub repository as owner/name.
+ * @returns Empty success or a message if its config is unusable.
+ */
+export const pointAdmin = Result.fromThrowable(
+  (dir: string, repo: string) => {
+    const file = join(dir, "admin/config.yml");
+    const src = readFileSync(file, "utf8");
+    writeFileSync(
+      file,
+      src.replace(/^ {2}repo: .*$/m, `  repo: ${repo}`),
+    );
+  },
+  String,
+);
 
 /**
  * Remove admin assets from a completed build.
