@@ -155,6 +155,7 @@
   <Dialog
     bind:this={question}
     title={`Remove ${chips[idx]?.label ?? "this"}?`}
+    picture={chips[idx]?.src}
     action="Remove"
     stay="Keep"
     onaction={() => void remove()}
@@ -244,7 +245,7 @@
   }
 
   .remove {
-    --icon-size: var(--small-icon-size);
+    --glyph-size: var(--small-glyph-size);
 
     position: absolute;
     inset: 0 0 auto auto;

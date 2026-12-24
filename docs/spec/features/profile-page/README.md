@@ -119,6 +119,10 @@ Post links roll their letters over a dotted line. Icon buttons
 show two corners, and Settings turns its dots into a cross while
 its panel is open.
 
+### Other pages
+
+A page for wrong addresses and a privacy page share one plain column with a way home and Settings. Our privacy page names what a browser stores, Cloudflare, and GitHub when a profile uses it. Our footer links to it, and a line below our timeline does when an owner hides that footer. A skip link leads keyboard users to content.
+
 ### Content
 
 Profile and post text live in JSON files under `content`. A schema checks each file during a build, and a bad file stops that build. Sveltia CMS edits these same files at `/admin/`.
@@ -127,7 +131,7 @@ A post needs a title and one of text, pictures or links. It may carry a date, up
 
 `contact` in a profile takes up to four email addresses, phone numbers with a country code, or links. Each gets a button in our footer, and an email address also gets a copy button. Without `contact`, this button opens a main link.
 
-A footer closes our page with a title, a line, a contact button and a picture. `footer` in a profile changes its words, layout and picture, or hides all of it. Links to other places stand beside our contact button. A picture of an owner's own keeps its whole height. Banner, profile picture and footer picture can each have their own shader. `buttons` in a look change shape and colour of our main buttons.
+A footer closes our page with a title, a line, a contact button and a picture. `footer` in a profile changes its words, layout and picture, or hides all of it. Links to other places stand beside our contact button. Every footer picture gets one box of 8 by 3, filled or with a whole picture inside. Banner, profile picture and footer picture can each have their own shader. `buttons` in a look change shape and colour of our main buttons.
 
 Owners can edit `content/look.json` or open **Look** in Sveltia
 CMS to choose fonts for headings, text and buttons, a background, starting motion and light or

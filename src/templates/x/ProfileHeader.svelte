@@ -5,7 +5,6 @@
   import { scrollToTop } from "../../lib/scroll";
   import Icon from "./Icon.svelte";
   import KeyLink from "./KeyLink.svelte";
-  import MiniAvatar from "./MiniAvatar.svelte";
 
   interface Props {
     profile: Profile;
@@ -80,9 +79,7 @@
         aria-label="Back to top"
         inert={!small}
         onclick={scrollToTop}
-      >
-        <MiniAvatar src={profile.avatar.src} />
-      </button>
+      ></button>
     {/if}
   </div>
   <div class="action">
@@ -101,13 +98,17 @@
   <div class="about">
     <p class="bio">{profile.bio}</p>
     <ul class="facts">
-      <li><Icon name="pin" />{profile.location}</li>
-      <li>
+      {#if profile.location !== undefined}
+        <li class="place"><Icon name="pin" />{profile.location}</li>
+      {/if}
+      <li class="site">
         <Icon name="link" /><a href={profile.url} rel="external">
           {new URL(profile.url).host}/{profile.handle}
         </a>
       </li>
-      <li><Icon name="calendar" />{profile.since}</li>
+      {#if profile.since !== undefined}
+        <li class="since"><Icon name="calendar" />{profile.since}</li>
+      {/if}
     </ul>
     {#if numbers.length > 0}
       <ul class="facts">
@@ -162,15 +163,12 @@
     clip-path: var(--notch);
   }
 
+  /* this button only covers our picture once that has shrunk. */
   .mini {
     position: absolute;
     inset: 0 auto auto 0;
-    display: grid;
-    place-items: center;
     inline-size: var(--touch-size);
     block-size: var(--touch-size);
-    background: var(--color-page);
-    opacity: 0;
     pointer-events: auto;
   }
 
@@ -270,7 +268,6 @@
     }
 
     .travels .avatar,
-    .travels .mini,
     .travels h1,
     .travels .count {
       /* stylelint-disable-next-line defensive-css/require-prefers-reduced-motion -- reduced motion removes our travels class */
@@ -280,11 +277,6 @@
 
     .travels .avatar {
       animation-range: 0 var(--face-stop);
-    }
-
-    .travels .mini {
-      animation-name: show;
-      animation-range: calc(var(--face-stop) * 0.7) var(--face-stop);
     }
 
     .travels h1 {

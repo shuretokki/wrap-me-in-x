@@ -73,7 +73,7 @@ test("says what a post still needs", () => {
 test("warns about colours that are hard to read", () => {
   const look = { light: { text: "#eee" } };
   const { problems } = checkDraft({ ...docs(undefined), look });
-  expect(problems.get("look.light.text")).toMatch(/^Hard to read/);
+  expect(problems.get("look.light.text")).toMatch(/darker one/);
 });
 
 test("draws one picture in its own way", () => {

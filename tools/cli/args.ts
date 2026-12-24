@@ -90,10 +90,14 @@ export function parseArgs(args: Array<string>) {
   add("validate", "Check site files");
   add("dev", "Preview a site");
   add("studio", "Try our editor with a site's content");
-  add("build", "Build a static site").option(
-    "--out <dir>",
-    "Choose an output folder",
-  );
+  add("build", "Build a static site")
+    .option("--out <dir>", "Choose an output folder")
+    .addOption(
+      new Option(
+        "--origin <url>",
+        "Live HTTPS address, for a sitemap and share previews",
+      ).argParser(readOrigin),
+    );
   add("publish", "Build a site and upload it to Cloudflare")
     .addOption(
       new Option("--origin <url>", "Live HTTPS address")

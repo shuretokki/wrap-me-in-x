@@ -9,8 +9,11 @@
   --tile-height: 48px;
   --switch-width: 52px;
   --switch-height: 28px;
-  --badge-size: 28px;
-  --small-icon-size: 16px;
+  --badge-size: 24px;
+  --glyph-size: 24px;
+  --small-glyph-size: 16px;
+  --menu-width: 180px;
+  --code-width: 112px;
   --range-label: 6rem;
   --range-value: 2.5rem;
   --picker-width: 256px;

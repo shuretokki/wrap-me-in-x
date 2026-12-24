@@ -252,6 +252,17 @@ async function smokeTest(origin) {
   }
 }
 
+async function warnAboutMissingPage(origin) {
+  const ours = await readFile(join(BUILD_DIR, "404.html"), "utf8");
+  const res = await request(origin, `missing-${Date.now()}`);
+  const shown = await res.text();
+  if (res.status !== 404 || shown !== ours) {
+    throw new Error(
+      'Visitors do not see your own page at wrong addresses. Add "not_found_handling": "404-page" to "assets" in wrangler.jsonc.',
+    );
+  }
+}
+
 async function publish() {
   const origin = new URL(value);
   const files = await readdir(BUILD_DIR, {
@@ -378,6 +389,12 @@ async function publish() {
         `Version ${v2.version_id} is live, and ${origin.origin} shows another release. Check --origin and wrangler.jsonc.`,
       );
     }
+    // this site is live already, and only deserves a hint here.
+    await warnAboutMissingPage(origin).catch(
+      (/** @type {unknown} */ error) => {
+        process.stderr.write(`${String(error)}\n`);
+      },
+    );
     process.stdout.write(
       `Published version ${v2.version_id}. Live smoke test passed.\n`,
     );

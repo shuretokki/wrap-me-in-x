@@ -1,0 +1,57 @@
+<script lang="ts">
+  import PageHead from "../../lib/components/PageHead.svelte";
+  import { contactLinks } from "../../lib/content/contact";
+  import PlainPage from "../../templates/x/PlainPage.svelte";
+  import type { PageProps } from "./$types";
+
+  let { data }: PageProps = $props();
+  const { profile } = $derived(data.site);
+  const contacts = $derived(contactLinks(profile));
+</script>
+
+<PageHead
+  site={data.site}
+  origin={data.origin}
+  title={`Privacy · ${profile.name}`}
+  description={`What this site of ${profile.name} stores and shares about visitors.`}
+  path="/privacy"
+/>
+
+<PlainPage site={data.site}>
+  <h1>Privacy</h1>
+  <p>
+    This site belongs to {profile.name}. It has no accounts, no ads, no
+    cookies and no visitor statistics.
+  </p>
+  <h2>What stays on your device</h2>
+  <p>
+    Settings remembers your choice of light or dark, and of movement.
+    While a tab is open, your browser also remembers how far you
+    scrolled on each page. All of this stays with you.
+  </p>
+  <h2>Who else is involved</h2>
+  <p>
+    Cloudflare delivers this site. To do that and to block attacks, it
+    handles technical details such as your IP address. Read
+    <a href="https://www.cloudflare.com/privacypolicy/" rel="external"
+      >Cloudflare’s privacy policy</a
+    >.
+  </p>
+  {#if profile.github !== undefined}
+    <p>
+      Your browser asks GitHub for public numbers, such as stars. GitHub
+      then sees your IP address. Read
+      <a
+        href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement"
+        rel="external">GitHub’s privacy statement</a
+      >.
+    </p>
+  {/if}
+  <p>Links lead to other sites, which have rules of their own.</p>
+  <h2>Questions</h2>
+  <ul>
+    {#each contacts as { href, text, email }, i (i)}
+      <li><a {href} rel="external">{email ?? text}</a></li>
+    {/each}
+  </ul>
+</PlainPage>

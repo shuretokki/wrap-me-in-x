@@ -86,6 +86,8 @@ Set `contact` to an email address, a phone number that starts with
 `+`, or a link, or to a list of up to 4 of these. Each gets a button in
 your footer. Without one, a button leads to your main `url`.
 
+`location` and `since` are optional lines below your bio.
+
 A post needs a `title` and one of `text`, `pictures` or `links`.
 `date` takes a year, a month or a day. `links` name themselves unless
 you give a `label`, and `credits` hold facts such as a client or a
@@ -142,6 +144,9 @@ Cloudflare Workers serves a built site. Name its Worker in a
 `wrap-me-in-x build .` and then `bunx wrangler deploy` in that
 folder.
 
+Add `"not_found_handling": "404-page"` to `assets` in that file.
+Visitors then see your own page at a wrong address.
+
 - `wrap-me-in-x publish <dir> --preview draft` builds and uploads to
   a separate link that starts with `draft`.
 - `wrap-me-in-x publish <dir> --origin https://example.com` updates
@@ -152,6 +157,12 @@ folder.
 Publish from `main` and let each publish finish before starting
 another.
 
+A build adds a page for wrong addresses, a privacy page, a security
+policy, `robots.txt` and `llms.txt`. `--origin` on `build` or `publish`
+also fills `sitemap.xml` and share previews. Our privacy page describes
+what this software does. Change it before you add anything that
+collects data.
+
 To edit content at `/admin/`, set `repository` in your site's
 `package.json` to `github:owner/name`. Without it, a build leaves
 this editor out.
@@ -160,6 +171,7 @@ this editor out.
 
 - GLSL Studies’ Volumetric Clouds by [Gökay Aydoğan](https://github.com/gokayfem/shader-skills), MIT.
 - [Paper Shaders](https://github.com/paper-design/shaders) for six moving backgrounds, Apache-2.0.
+- [libphonenumber-js](https://gitlab.com/catamphetamine/libphonenumber-js) for phone numbers in our studio, MIT.
 - [svelte-dnd-action](https://github.com/isaacHagoel/svelte-dnd-action) for dragging in our studio, MIT.
 - [Svelte Awesome Color Picker](https://github.com/Ennoriel/svelte-awesome-color-picker) in our studio, MIT.
 - [Lenis](https://lenis.dev/) for smooth wheel scrolling.

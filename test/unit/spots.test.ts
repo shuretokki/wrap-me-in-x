@@ -1,0 +1,44 @@
+import { expect, test } from "bun:test";
+import profile from "../../content/profile.json";
+import { profileSchema } from "../../src/lib/content/schema";
+import { spotOf } from "../../src/studio/spots";
+
+const docs = {
+  look: {},
+  profile: {
+    ...profileSchema.parse(profile),
+    contact: ["me@example.com", "+"],
+  },
+  work: [
+    { id: "a", title: "Kite", pictures: [], links: [], credits: [] },
+  ],
+};
+const at = (key: string) => {
+  const { tab, group, field, label } = spotOf(key, docs);
+  return [tab, group, field, label].join(" | ");
+};
+
+test("leads each problem to its own field", () => {
+  expect(
+    [
+      "profile.bio",
+      "profile.contact",
+      "profile.links.1.url",
+      "profile.workLabel",
+      "work.0.links.2.url",
+      "work.0.credits.0.value",
+      "work.0.date",
+      "look.dark.accent",
+    ].map(at),
+  ).toEqual([
+    "Profile | text | bio | Bio",
+    "Profile | details | contact-1 | Contact",
+    "Profile | footer | social-1 | Footer link 2",
+    "Work | text | work-label | Section name",
+    "Work | links | link-2 | Kite: Link 3",
+    "Work | credits | credit-value-0 | Kite: Credit 1",
+    "Work | text | date | Kite: When",
+    "Look | colours | dark-accent | Dark page: accent",
+  ]);
+  expect(spotOf("work.0.title", docs).post).toBe(0);
+});

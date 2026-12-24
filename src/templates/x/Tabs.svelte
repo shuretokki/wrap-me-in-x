@@ -120,7 +120,7 @@
       type="button"
       id="tab-work"
       role="tab"
-      aria-controls="work"
+      aria-controls="content"
       aria-selected={!media}
       tabindex={media ? -1 : 0}
       onclick={(e) => select(false, e.detail > 0)}
@@ -132,7 +132,7 @@
       type="button"
       id="tab-media"
       role="tab"
-      aria-controls="work"
+      aria-controls="content"
       aria-selected={media}
       tabindex={media ? 0 : -1}
       onclick={(e) => select(true, e.detail > 0)}
@@ -151,7 +151,8 @@
 </div>
 <div
   bind:this={panel}
-  id="work"
+  id="content"
+  tabindex="-1"
   class="work"
   role="tabpanel"
   aria-labelledby={media ? "tab-media" : "tab-work"}

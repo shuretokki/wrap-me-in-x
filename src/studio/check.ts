@@ -3,8 +3,9 @@ import {
   profileSchema,
   workSchema,
 } from "../lib/content/schema";
-import type { Work } from "../lib/content/schema";
+import type { Look, Work } from "../lib/content/schema";
 import type { SiteDocuments } from "../lib/content/site";
+import { luminance } from "../lib/look/contrast";
 import { lookStyles } from "../lib/look/css";
 import { isBlank } from "./blank";
 import theme from "../styles/theme.css?raw";
@@ -13,24 +14,31 @@ import theme from "../styles/theme.css?raw";
 const profileText = profileSchema.omit({ banner: true, avatar: true });
 const workText = workSchema.omit({ pictures: true });
 
-const ADDRESS = "Use a full address that starts with https://";
+const MIDDLE_LUMINANCE = 0.18;
+const ADDRESS =
+  "This address is not complete. Copy it from your browser, such as https://example.com.";
 const hints = new Map([
-  ["name", "Add a name."],
-  ["handle", "Add a handle."],
-  ["bio", "Add a line about yourself."],
-  ["location", "Add a place."],
-  ["since", "Add a short line."],
+  ["name", "Your page needs a name. Type yours or a studio name."],
+  ["handle", "Your page needs a handle, such as robin."],
+  ["bio", "Say in one line what you do."],
   ["url", ADDRESS],
   [
     "contact",
-    "Use an email, a number that starts with +, or a full link.",
+    "One contact is not complete. Finish it, or remove it with its bin.",
   ],
-  ["github", "Use only your GitHub user name."],
-  ["title", "Add a title."],
-  ["date", "Use a year, such as 2026, or 2026-05, or 2026-05-21."],
-  ["label", "Add a name."],
-  ["value", "Fill this in, or remove it."],
+  [
+    "github",
+    "Use only your user name, such as robin for github.com/robin.",
+  ],
+  ["title", "Give this a title, so people know what it is."],
+  [
+    "date",
+    "Use a year such as 2026, a month such as 2026-05, or a day such as 2026-05-21.",
+  ],
+  ["label", "Type a name, or remove this row with its bin."],
+  ["value", "Fill this in, or remove this row with its bin."],
 ]);
+const UNKNOWN = "Something here does not fit. Undo your last change.";
 
 interface Issue {
   path: Array<PropertyKey>;
@@ -44,7 +52,7 @@ function collect(
   for (const { path } of issues) {
     const field = path.map(String).join(".");
     const name = field.split(".").at(-1) ?? field;
-    problems.set(`${prefix}${field}`, hints.get(name) ?? "Check this.");
+    problems.set(`${prefix}${field}`, hints.get(name) ?? UNKNOWN);
   }
 }
 
@@ -59,9 +67,17 @@ function checkWork(
   if (pictures.every(isBlank) && links.length === 0 && text === "") {
     problems.set(
       `work.${idx}.text`,
-      "Add some text, a picture or a link.",
+      "This post is empty. Add some text, a picture or a link.",
     );
   }
+}
+
+function colourHint(look: Look, field: string) {
+  const theme = field.startsWith("dark") ? "dark" : "light";
+  const page =
+    look[theme]?.page ?? (theme === "dark" ? "#000000" : "#ffffff");
+  const way = luminance(page) > MIDDLE_LUMINANCE ? "darker" : "lighter";
+  return `This colour is hard to read on your ${theme} page. Pick a ${way} one.`;
 }
 
 /**
@@ -85,8 +101,8 @@ export function checkDraft(docs: SiteDocuments) {
   const fits = lookSchema.safeParse({ ...plain, background: effect });
   collect(problems, "look.", fits.error?.issues ?? []);
   const css = fits.success
-    ? lookStyles(docs.look, theme, (field, msg) => {
-        problems.set(`look.${field}`, `Hard to read: ${msg}`);
+    ? lookStyles(docs.look, theme, (field) => {
+        problems.set(`look.${field}`, colourHint(docs.look, field));
       })
     : "";
   return { css: css.replaceAll(/@import [^;]+;\n?/g, ""), problems };

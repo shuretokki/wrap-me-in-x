@@ -1,10 +1,15 @@
 <script lang="ts">
+  import { resolve } from "$app/paths";
   import InkPicture from "../../lib/components/InkPicture.svelte";
   import type { Profile, Site } from "../../lib/content/schema";
   import CopyButton from "./CopyButton.svelte";
   import { calm } from "../../lib/motion";
   import { contactLinks } from "../../lib/content/contact";
+  import { siteName } from "../../lib/content/site-name";
+  import Icon, { siteIcon } from "./Icon.svelte";
   import KeyLink from "./KeyLink.svelte";
+  import { playOnEnter } from "./play";
+  import RollText from "./RollText.svelte";
   import art from "./footer.webp?no-inline";
 
   interface Props {
@@ -30,13 +35,19 @@
 </script>
 
 {#snippet links()}
-  {#if footer.links.length > 0}
-    <ul class="links">
-      {#each footer.links as { url, text }, i (i)}
-        <li><a href={url} rel="external">{text}</a></li>
-      {/each}
-    </ul>
-  {/if}
+  <ul class="links">
+    {#each footer.links as { url, text }, i (i)}
+      <li>
+        <a href={url} rel="external" {@attach playOnEnter}>
+          <span class="trail">
+            <Icon name={siteIcon(siteName(url))} />
+            <RollText {text} />
+          </span>
+        </a>
+      </li>
+    {/each}
+    <li><a href={resolve("/privacy")}>Privacy</a></li>
+  </ul>
 {/snippet}
 
 <footer class={["footer", footer.layout, { calm: $calm }]}>
@@ -133,13 +144,21 @@
     margin-inline: calc(-1 * var(--space-4));
   }
 
-  /* a picture of your own keeps its whole height. */
+  /* every picture fits one box, and stands on its lower edge. */
   .own {
-    aspect-ratio: auto;
+    display: grid;
+    justify-items: center;
   }
 
-  .own :global(:is(.picture, img)) {
-    block-size: auto;
+  .own :global(.picture) {
+    inline-size: fit-content;
+    max-inline-size: 100%;
+    min-block-size: 0;
+  }
+
+  .own :global(img) {
+    inline-size: auto;
+    max-inline-size: 100%;
   }
 
   .centered {

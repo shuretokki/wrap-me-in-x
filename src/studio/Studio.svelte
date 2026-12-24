@@ -13,6 +13,8 @@
   import type { Part, ToPreview } from "./messages";
   import ProfilePanel from "./ProfilePanel.svelte";
   import PublishDialog from "./PublishDialog.svelte";
+  import { revealField } from "./reveal";
+  import type { Spot } from "./spots";
   import Toolbar from "./Toolbar.svelte";
   import WorkPanel from "./WorkPanel.svelte";
 
@@ -105,13 +107,16 @@
     await show(groupOf[msg.part]);
     // a phone keyboard would hide what somebody just tapped.
     if (matchMedia("(pointer: fine)").matches) {
-      const name = isWork ? "title" : msg.part;
-      const el = content.querySelector<HTMLElement>(
-        `[data-field="${name}"]`,
-      );
-      el?.scrollIntoView({ block: "center" });
-      el?.focus({ preventScroll: true });
+      revealField(content, isWork ? "title" : msg.part);
     }
+  }
+
+  async function fix(spot: Spot) {
+    ({ tab } = spot);
+    post = spot.post ?? post;
+    openSheet();
+    await show(spot.group);
+    revealField(content, spot.field);
   }
 
   function keys(e: KeyboardEvent) {
@@ -136,7 +141,8 @@
 <div class={["studio", { open }]}>
   <Toolbar
     {draft}
-    broken={check.problems.size}
+    problems={check.problems}
+    onfix={(spot) => void fix(spot)}
     bind:dark
     bind:trying
     bind:narrow

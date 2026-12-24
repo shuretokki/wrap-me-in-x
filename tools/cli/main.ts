@@ -93,6 +93,7 @@ function runScript(
 function buildVite(
   dir: string,
   work: { cache: string; output: string },
+  origin: string | undefined,
 ) {
   const pkg = import.meta.resolve("vite/package.json");
   const file = fileURLToPath(new URL("bin/vite.js", pkg));
@@ -101,6 +102,8 @@ function buildVite(
     WRAP_SITE_DIR: dir,
     WRAP_WORK_DIR: work.cache,
     WRAP_BUILD_DIR: work.output,
+    // an address left in a shell must not reach this site.
+    WRAP_SITE_ORIGIN: origin ?? "",
   });
 }
 
@@ -108,7 +111,7 @@ async function publishSite(
   dir: string,
   options: CliRequest["options"],
 ): Promise<Report> {
-  const doc = await buildSite(dir);
+  const doc = await buildSite(dir, options);
   if (doc.code !== 0) {
     return doc;
   }
@@ -148,10 +151,14 @@ async function execute(
   }
   return command === "publish"
     ? publishSite(dir, options)
-    : buildSite(dir, options.out);
+    : buildSite(dir, options);
 }
 
-async function buildSite(dir: string, out?: string): Promise<Report> {
+async function buildSite(
+  dir: string,
+  options: CliRequest["options"],
+): Promise<Report> {
+  const { out } = options;
   const dst = out === undefined ? join(dir, "build") : resolve(out);
   const check = checkBuildDestination(dst);
   if (check.isErr()) {
@@ -163,7 +170,7 @@ async function buildSite(dir: string, out?: string): Promise<Report> {
     let installed = false;
     try {
       const work = { cache, output: join(stage, "build") };
-      await buildVite(dir, work);
+      await buildVite(dir, work, options.origin);
       const move = installBuild(stage, dst);
       installed = move.isOk();
       return move.isOk()

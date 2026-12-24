@@ -73,6 +73,7 @@
         )}
         <ColourField
           {label}
+          name={`${theme}-${name}`}
           value={look[theme]?.[name] ?? defaults[theme][name]}
           {problem}
           onchange={(hex) =>

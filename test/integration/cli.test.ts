@@ -211,6 +211,13 @@ test(
       );
       expect(pic.unwrapOr(false)).toBe(true);
       expect(readText(join(out, "_headers")).isOk()).toBe(true);
+      const robots = readText(join(out, "robots.txt")).unwrapOr("");
+      expect(robots).not.toContain("Sitemap");
+      run("build", site, ["--origin", "https://alex.example"]);
+      const map = readText(join(out, "sitemap.xml")).unwrapOr("");
+      expect(map).toContain("<loc>https://alex.example/privacy</loc>");
+      const lost = readText(join(out, "404.html")).unwrapOr("");
+      expect(lost).toContain("Page not found");
       const admin = listDirectory(join(out, "admin"));
       expect(admin.isErr()).toBe(true);
       writeFileSync(

@@ -38,12 +38,14 @@ export const profileSchema = z.strictObject({
   name: text,
   handle: text,
   bio: text,
-  location: text,
+  /** Hidden when absent. */
+  location: optionalField(text),
   url,
   github: optionalField(
     z.string().regex(/^[a-z\d](?:-?[a-z\d]){0,38}$/i),
   ),
-  since: text,
+  /** Such as "Here since 2020". Hidden when absent. */
+  since: optionalField(text),
   following: optionalField(count),
   followers: optionalField(count),
   /** Email addresses, phone numbers with country code, or links. */

@@ -88,9 +88,13 @@
   function follow(e: MouseEvent) {
     const link =
       e.target instanceof Element &&
-      e.target.closest<HTMLAnchorElement>('a[href^="http"]');
-    if (link) {
-      e.preventDefault();
+      e.target.closest<HTMLAnchorElement>("a[href]");
+    if (!link || link.protocol === "mailto:") {
+      return;
+    }
+    e.preventDefault();
+    // our studio has no other pages of this site to show.
+    if (link.origin !== location.origin) {
       window.open(link.href, "_blank", "noopener");
     }
   }

@@ -31,6 +31,8 @@ Browser tests and build audits run separately from `just check`, which can run w
 - `just audit-perf` measures home three times each on desktop and mobile.
   Median accessibility and best practices scores below 0.95 fail. A median performance score below 0.70 warns.
   Lighthouse saves reports under `reports/lighthouse/`.
+- `just audit-site` builds, starts a local server and runs a fixed list of SquirrelScan rules offline. Any warning or error fails. Its total score does not count.
+- `test/e2e/pages.spec.ts` and `test/unit/headers.test.ts` name each [Opquast](https://checklists.opquast.com/en/web-quality-assurance/) rule they check, under CC BY-SA 4.0. They cover a title, a language, a description, an icon, headings, a way home, a contact, a privacy page, a sitemap, a 404 page, zoom, caching and response headers.
 - `just audit-deps` runs `bun audit` against installed dependencies. Both `just check full` and CI's browser job run this recipe.
 - Oxlint rejects blank JSDoc blocks, default values in `@param` tags, `@throws` tags without descriptions and missing `@yields` tags for generators.
 - Renovate groups minor and patch updates and can merge them after required checks pass. Its weekly workflow needs an `APP_CLIENT_ID` variable and an `APP_PRIVATE_KEY` secret.

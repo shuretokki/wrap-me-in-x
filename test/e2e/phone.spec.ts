@@ -163,3 +163,66 @@ test("swipes between pictures and projects", async ({ page }) => {
   await swipe(-140, 0);
   await expect(title).toHaveText(first ?? "");
 });
+
+test("picks a colour with a finger and keeps its panel still", async ({
+  page,
+}) => {
+  await page.goto("http://127.0.0.1:4175/");
+  await expect(
+    page.frameLocator("iframe").locator("#profile-name"),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Look", exact: true }).click();
+  await page.getByText("Custom colours").click();
+  const row = page.locator('[data-field="light-accent"]');
+  await row.click();
+  const area = page.locator(".wrapper .picker").first();
+  await area.scrollIntoViewIfNeeded();
+  const panel = page.locator(".content");
+  const before = await panel.evaluate((el) => el.scrollTop);
+  const code = await row.locator("code").textContent();
+  const { x, y } = await area.evaluate((el) => {
+    const rect = el.getBoundingClientRect();
+    return {
+      x: rect.x + rect.width / 2,
+      y: rect.y + rect.height * 0.8,
+    };
+  });
+  const touch = await page.context().newCDPSession(page);
+  await touch.send("Input.dispatchTouchEvent", {
+    type: "touchStart",
+    touchPoints: [{ x, y }],
+  });
+  for (const up of [10, 25, 40, 60]) {
+    await touch.send("Input.dispatchTouchEvent", {
+      type: "touchMove",
+      touchPoints: [{ x, y: y - up }],
+    });
+  }
+  await touch.send("Input.dispatchTouchEvent", {
+    type: "touchEnd",
+    touchPoints: [],
+  });
+  await expect(row.locator("code")).not.toHaveText(code ?? "");
+  expect(await panel.evaluate((el) => el.scrollTop)).toBe(before);
+});
+
+test("keeps every button on screen while something needs a fix", async ({
+  page,
+}) => {
+  await page.goto("http://127.0.0.1:4175/");
+  await expect(
+    page.frameLocator("iframe").locator("#profile-name"),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: "Profile", exact: true })
+    .click();
+  await page.locator('[data-field="bio"]').fill("");
+  await page.getByRole("button", { name: /^1 to fix/ }).click();
+  await expect(page.getByText("One thing to fix")).toBeInViewport();
+  const wide = await page
+    .locator("header, [popover]:popover-open")
+    .evaluateAll((els) =>
+      els.map((el) => el.scrollWidth - el.clientWidth),
+    );
+  expect(wide).toEqual([0, 0]);
+});
