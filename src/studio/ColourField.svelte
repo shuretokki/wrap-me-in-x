@@ -4,12 +4,14 @@
 
   interface Props {
     label: string;
+    /** Finds this colour from our list of problems. */
+    name: string;
     value: string;
     problem: string | undefined;
     onchange: (hex: string) => void;
   }
 
-  let { label, value, problem, onchange }: Props = $props();
+  let { label, name, value, problem, onchange }: Props = $props();
   let open = $state(false);
   let row: HTMLDetailsElement;
 
@@ -43,7 +45,7 @@
 />
 
 <details bind:this={row} name="colour" bind:open>
-  <summary>
+  <summary data-field={name}>
     <svg viewBox="0 0 1 1" aria-hidden="true">
       <rect width="1" height="1" fill={value} />
     </svg>
@@ -85,6 +87,11 @@
 
   details :global(.wrapper *) {
     border-radius: var(--corner);
+  }
+
+  /* a finger here picks a colour, and must not scroll our panel. */
+  details :global(.wrapper :is(.picker, .slider)) {
+    touch-action: none;
   }
 
   /* our only text mode needs no switch between modes. */

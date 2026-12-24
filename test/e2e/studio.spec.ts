@@ -43,7 +43,7 @@ test("edits what a visitor taps and keeps a draft", async ({
   await preview(page).locator(".bio").click();
   await field(page, "bio").fill("");
   await expect(
-    page.getByText("Add a line about yourself."),
+    page.locator(".content").getByText("Say in one line"),
   ).toBeVisible();
   await expect(preview(page).locator(".bio")).toHaveText(
     "Paints boats.",
@@ -64,11 +64,13 @@ test("starts a post with an empty picture and checks it", async ({
   );
   await field(page, "text").fill("");
   await expect(
-    page.getByText("Add some text, a picture or a link."),
+    page.locator(".content").getByText("This post is empty."),
   ).toBeVisible();
   await field(page, "text").fill("A poster.");
   await field(page, "date").fill("soon");
-  await expect(page.getByText(/^Use a year/)).toBeVisible();
+  await expect(
+    page.locator(".content").getByText(/^Use a year/),
+  ).toBeVisible();
   await field(page, "date").fill("2025");
   await expect(post.locator("time")).toHaveText("· 2025");
 });

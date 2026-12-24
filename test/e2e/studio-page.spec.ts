@@ -378,3 +378,26 @@ test("writes a place from a city and a country, or hides it", async ({
   await page.locator('[data-field="since"]').fill("");
   await expect(preview(page).locator(".since")).toHaveCount(0);
 });
+
+test("leads from a list of problems to each field", async ({
+  page,
+}) => {
+  await page.locator('[data-field="bio"]').fill("");
+  await open(page, "Look");
+  const colours = group(page, "Colours");
+  await colours.getByText("Custom colours").click();
+  await colours.locator("summary", { hasText: "Text" }).first().click();
+  await colours.getByLabel("hex").fill("#f2f2f2");
+  await colours.getByText("Custom colours").click();
+  await page.getByRole("button", { name: /^2 to fix/ }).click();
+  await page.getByRole("button", { name: /^Bio/ }).click();
+  const bio = page.locator('[data-field="bio"]');
+  await expect(bio).toBeFocused();
+  await bio.fill("Paints boats.");
+  await page.getByRole("button", { name: /^1 to fix/ }).click();
+  await page.getByRole("button", { name: /^Light page: text/ }).click();
+  await expect(
+    page.locator('[data-field="light-text"]'),
+  ).toBeInViewport();
+  await expect(colours.getByText(/Pick a darker one/)).toBeVisible();
+});

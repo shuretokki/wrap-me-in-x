@@ -1,11 +1,14 @@
 <script lang="ts">
   import type { Draft } from "./draft.svelte";
+  import FixList from "./FixList.svelte";
   import Glyph from "./Glyph.svelte";
+  import type { Spot } from "./spots";
 
   interface Props {
     draft: Draft;
-    /** Fields that need a fix before visitors can see them. */
-    broken: number;
+    /** What visitors cannot see yet, by its place in a draft. */
+    problems: Map<string, string>;
+    onfix: (spot: Spot) => void;
     dark: boolean;
     trying: boolean;
     narrow: boolean;
@@ -14,7 +17,8 @@
 
   let {
     draft,
-    broken,
+    problems,
+    onfix,
     dark = $bindable(),
     trying = $bindable(),
     narrow = $bindable(),
@@ -37,15 +41,20 @@
     onclick={draft.undo}><Glyph name="undo" /></button
   >
   <button
+    class="redo"
     type="button"
     aria-label="Redo"
     title="Redo"
     disabled={!draft.canRedo}
     onclick={draft.redo}><Glyph name="redo" /></button
   >
-  <p class={{ problem: broken > 0 }} role="status">
-    {broken > 0 ? `${broken} to fix` : saving[draft.saving]}
-  </p>
+  <div class="state" role="status">
+    {#if problems.size > 0}
+      <FixList {problems} {onfix} docs={draft.docs} />
+    {:else}
+      {saving[draft.saving]}
+    {/if}
+  </div>
   <button
     type="button"
     aria-label="Dark theme"
@@ -104,15 +113,11 @@
     box-shadow: var(--shadow-active);
   }
 
-  p {
+  .state {
     flex: 1;
     color: var(--color-soft);
     font-size: var(--font-note);
     white-space: nowrap;
-  }
-
-  .problem {
-    color: var(--color-problem);
   }
 
   .publish {
@@ -124,7 +129,13 @@
   }
 
   @media (width < 56.25em) {
-    .wide {
+    header {
+      gap: 0;
+      padding-inline: var(--space-1);
+    }
+
+    .wide,
+    .redo:has(~ .state :global(button)) {
       display: none;
     }
   }
