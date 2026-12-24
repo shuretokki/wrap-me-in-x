@@ -1,22 +1,27 @@
 <script lang="ts" generics="T extends string">
+  import type { Snippet } from "svelte";
+
   interface Props {
     label: string;
     /** Groups these options, unique on this page. */
     name: string;
-    /** Value, text and a font to show that text in. */
-    options: ReadonlyArray<readonly [T, string, string?]>;
+    /** Value and text of each option. */
+    options: ReadonlyArray<readonly [T, string]>;
     /** Chosen option, or nothing when none fits. */
     value: T | undefined;
     onchange: (val: T) => void;
+    /** Draws a small picture of an option, and turns all into tiles. */
+    preview?: Snippet<[T]>;
   }
 
-  let { label, name, options, value, onchange }: Props = $props();
+  let { label, name, options, value, onchange, preview }: Props =
+    $props();
 </script>
 
 <div role="group" aria-label={label}>
   <h3>{label}</h3>
-  <div class="options">
-    {#each options as [id, text, font] (id)}
+  <div class={preview === undefined ? "segments" : "tiles"}>
+    {#each options as [id, text] (id)}
       <label>
         <input
           class="visually-hidden"
@@ -25,7 +30,10 @@
           checked={value === id}
           onchange={() => onchange(id)}
         />
-        <span data-font={font}>{text}</span>
+        {#if preview !== undefined}
+          <span class="picture">{@render preview(id)}</span>
+        {/if}
+        <span class="text">{text}</span>
       </label>
     {/each}
   </div>
@@ -33,54 +41,92 @@
 
 <style>
   h3 {
-    margin: 0;
+    margin: 0 0 var(--space-2);
     color: var(--color-soft);
     font-size: var(--font-note);
   }
 
-  .options {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-  }
-
-  span {
+  label {
+    position: relative;
     display: grid;
-    place-items: center;
-    min-block-size: var(--touch-size);
-    padding-inline: var(--space-3);
     color: var(--color-soft);
     cursor: pointer;
   }
 
-  :checked + span {
-    box-shadow: var(--shadow-active);
+  .segments {
+    display: flex;
+    flex-wrap: wrap;
+    padding: var(--space-1);
+    background: var(--color-raised);
+    clip-path: var(--notch);
+  }
+
+  .segments label {
+    flex: 1 0 auto;
+    place-items: center;
+    min-block-size: var(--touch-size);
+    padding-inline: var(--space-3);
+  }
+
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(
+      auto-fill,
+      minmax(var(--tile-width), 1fr)
+    );
+    gap: var(--space-3) var(--space-2);
+  }
+
+  .tiles label {
+    align-content: start;
+    gap: var(--space-1);
+    min-block-size: var(--touch-size);
+    font-size: var(--font-note);
+    text-align: center;
+  }
+
+  .picture {
+    display: grid;
+    overflow: hidden;
+    place-items: center;
+    block-size: var(--tile-height);
+    padding: var(--space-1);
+    background: var(--color-raised);
+    clip-path: var(--notch);
+  }
+
+  .segments label:has(:checked) {
+    background: var(--color-ink);
+    clip-path: var(--notch);
+    color: var(--color-page);
+  }
+
+  .tiles label:has(:checked) {
     color: var(--color-ink);
   }
 
-  :focus-visible + span {
+  .tiles :checked + .picture {
+    background: var(--color-ink);
+    color: var(--color-page);
+  }
+
+  .text {
+    overflow-wrap: anywhere;
+  }
+
+  .segments label:has(:focus-visible) {
     outline: var(--focus-width) solid var(--color-accent);
-    outline-offset: var(--space-1);
+    outline-offset: calc(-1 * var(--focus-width));
   }
 
-  [data-font="pixelify"] {
-    font-family: "Pixelify Sans Variable", sans-serif;
+  .tiles label:has(:focus-visible) .text {
+    text-decoration: underline var(--focus-width) var(--color-accent);
+    text-underline-offset: var(--space-1);
   }
 
-  [data-font="jersey-10"] {
-    font-size: var(--font-narrow);
-    font-family: "Jersey 10", sans-serif;
-  }
-
-  [data-font="geist-pixel"] {
-    font-family: "Geist Pixel Variable", sans-serif;
-  }
-
-  [data-font="bitcount"] {
-    font-family: "Bitcount Prop Single Variable", sans-serif;
-  }
-
-  [data-font="hanken"] {
-    font-family: "Hanken Grotesk Variable", sans-serif;
+  @media (hover: hover) and (pointer: fine) {
+    label:not(:has(:checked)):hover {
+      color: var(--color-ink);
+    }
   }
 </style>

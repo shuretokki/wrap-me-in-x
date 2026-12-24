@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { Picture, PictureEffect, Site } from "../content/schema";
+  import type { Picture, PictureChoice } from "../content/schema";
   import { inkPicture } from "../ink/ink";
   import { PATTERNS } from "../ink/patterns";
   import { getPictureEffect } from "./effect";
@@ -10,9 +10,9 @@
     toggle?: string;
     decorative?: boolean;
     /** Replaces what a site shows before a tap. */
-    shows?: Site["pictures"]["shows"] | undefined;
+    shows?: PictureChoice["shows"] | undefined;
     /** Replaces how a site draws its pictures. */
-    effect?: PictureEffect;
+    effect?: PictureChoice;
     onready?: () => void;
   }
 
@@ -28,10 +28,8 @@
   const shared = getPictureEffect();
   const effect = () => own ?? shared();
   let supported = $state(true);
-  const original = $derived(
-    own === undefined && (shows ?? shared().shows) === "original",
-  );
-  const tappable = $derived(toggle !== undefined && shared().tap);
+  const original = $derived((shows ?? effect().shows) === "original");
+  const tappable = $derived(toggle !== undefined && effect().tap);
   const drawn = $derived(
     effect().effect === "shader" && (tappable || !original),
   );

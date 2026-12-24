@@ -1,0 +1,56 @@
+<script lang="ts">
+  import type { Snippet } from "svelte";
+  import Glyph from "./Glyph.svelte";
+
+  interface Props {
+    /** What a remove button does, for screen readers. */
+    remove: string;
+    onremove: () => void;
+    /** Two fields that share one line. */
+    children: Snippet;
+  }
+
+  let { remove, onremove, children }: Props = $props();
+</script>
+
+<div class="row">
+  <div class="fields">{@render children()}</div>
+  <button
+    type="button"
+    aria-label={remove}
+    title="Remove"
+    onclick={onremove}><Glyph name="trash" /></button
+  >
+</div>
+
+<style>
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--touch-size);
+    gap: var(--space-1);
+  }
+
+  .fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: var(--space-2);
+  }
+
+  button {
+    --icon-size: var(--small-icon-size);
+
+    display: grid;
+    place-items: center;
+    min-block-size: var(--touch-size);
+    margin-block-start: var(--space-6);
+    align-self: start;
+    color: var(--color-soft);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    button:hover {
+      color: var(--color-ink);
+    }
+  }
+</style>

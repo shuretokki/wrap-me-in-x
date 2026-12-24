@@ -36,6 +36,13 @@ const profile = {
   banner: picture,
   avatar: picture,
 };
+const choice = {
+  effect: "none",
+  pattern: "squares",
+  pixelSize: 2,
+  shows: "shader",
+  tap: true,
+} as const;
 const site: Site = {
   background: {
     effect: "none",
@@ -46,13 +53,9 @@ const site: Site = {
     image: undefined,
     overlay: false,
   },
-  pictures: {
-    effect: "none",
-    pattern: "squares",
-    pixelSize: 2,
-    shows: "shader",
-    tap: true,
-  },
+  pictures: choice,
+  banner: choice,
+  avatar: choice,
   footer: undefined,
   topBar: "name",
   startsPaused: false,

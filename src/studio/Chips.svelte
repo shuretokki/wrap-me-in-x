@@ -6,6 +6,7 @@
   import { dndzone, TRIGGERS } from "svelte-dnd-action";
   import type { DndEvent } from "svelte-dnd-action";
   import type { Chip } from "./chip";
+  import Dialog from "./Dialog.svelte";
   import Glyph from "./Glyph.svelte";
 
   interface Props {
@@ -18,12 +19,23 @@
     /** Receives old positions in their new order. */
     onorder: (order: Array<number>) => void;
     onremove: () => void;
+    /** Asks before removing, for things that take work to redo. */
+    careful?: boolean;
   }
 
   const MOVE_MS = 160;
   const HOLD_MS = 180;
-  let { name, chips, idx, onpick, onadd, onorder, onremove }: Props =
-    $props();
+  let {
+    name,
+    chips,
+    idx,
+    onpick,
+    onadd,
+    onorder,
+    onremove,
+    careful = false,
+  }: Props = $props();
+  let question = $state<ReturnType<typeof Dialog>>();
   let list: HTMLElement;
   let adder: HTMLElement;
   /** Order while somebody drags, before it counts. */
@@ -123,8 +135,11 @@
               type="button"
               aria-label={`Remove ${label}`}
               title="Remove"
-              onclick={() => void remove()}
-              ><span class="face"><Glyph name="trash" /></span></button
+              onclick={() =>
+                careful ? question?.show() : void remove()}
+              ><span class="face"
+                ><span class="badge"><Glyph name="trash" /></span></span
+              ></button
             >
           {/if}
         </li>
@@ -135,6 +150,18 @@
     <p>Drag to change their order.</p>
   {/if}
 </div>
+
+{#if careful}
+  <Dialog
+    bind:this={question}
+    title={`Remove ${chips[idx]?.label ?? "this"}?`}
+    action="Remove"
+    stay="Keep"
+    onaction={() => void remove()}
+  >
+    Undo brings it back while this studio is open.
+  </Dialog>
+{/if}
 
 <style>
   .chips {
@@ -183,11 +210,22 @@
     padding-block-end: var(--space-1);
   }
 
+  /* a small badge sits in a corner of a larger place to press. */
   .remove .face {
     display: grid;
-    place-items: center;
+    place-items: start end;
     inline-size: 100%;
     block-size: 100%;
+    padding: var(--space-1);
+  }
+
+  .badge {
+    display: grid;
+    place-items: center;
+    inline-size: var(--badge-size);
+    block-size: var(--badge-size);
+    background: var(--color-page);
+    clip-path: var(--notch);
   }
 
   .label {
@@ -206,12 +244,12 @@
   }
 
   .remove {
+    --icon-size: var(--small-icon-size);
+
     position: absolute;
     inset: 0 0 auto auto;
     inline-size: var(--touch-size);
     block-size: var(--touch-size);
-    background: var(--color-veil);
-    color: var(--color-problem);
   }
 
   img,

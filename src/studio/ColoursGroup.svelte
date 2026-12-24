@@ -64,7 +64,7 @@
     {/each}
   </div>
   <details>
-    <summary>Your own colours</summary>
+    <summary>Custom colours</summary>
     {#each themes as theme (theme)}
       <h3>{theme === "light" ? "Light page" : "Dark page"}</h3>
       {#each colours as [name, label] (name)}

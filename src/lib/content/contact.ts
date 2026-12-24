@@ -1,4 +1,5 @@
 import type { Profile } from "./schema";
+import { siteName } from "./site-name";
 
 /**
  * Turn a profile's contact into one link.
@@ -23,19 +24,5 @@ export function contactLink(profile: Profile) {
       text: "Chat on WhatsApp",
     };
   }
-  const known = {
-    "github.com": "GitHub",
-    "wa.me": "WhatsApp",
-    "t.me": "Telegram",
-    "linkedin.com": "LinkedIn",
-    "x.com": "X",
-    "instagram.com": "Instagram",
-    "cal.com": "Cal.com",
-    "calendly.com": "Calendly",
-  };
-  const host = new URL(val).host.replace(/^www\./, "");
-  const site = Object.entries(known).find(
-    ([name]) => name === host,
-  )?.[1];
-  return { href: val, text: `Say hi on ${site ?? host}` };
+  return { href: val, text: `Say hi on ${siteName(val)}` };
 }

@@ -1,6 +1,7 @@
 :root {
   --color-page: #000;
   --color-raised: #161616;
+  --color-focus: #262626;
   --color-ink: #fff;
   --color-soft: #a3a3a3;
   --color-line: #2e2e2e;
@@ -11,13 +12,11 @@
   --shadow-active: inset 0 calc(-1 * var(--space-1)) 0
     var(--color-accent);
   --shadow-chosen: 0 var(--space-1) 0 var(--color-accent);
-  --shadow-field: inset 0 calc(-1 * var(--line-width)) 0
-    var(--color-accent);
   --shadow-swatch: inset 0 0 0 var(--line-width) var(--color-line);
+  --corner: 0;
   --font-interface: 1rem;
   --font-note: 0.875rem;
   --font-group: 1.5rem;
-  --font-narrow: 1.25rem;
   --swatch-page: transparent;
   --swatch-ink: transparent;
 

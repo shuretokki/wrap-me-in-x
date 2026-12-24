@@ -91,14 +91,14 @@ test("starts pictures as originals and stops taps", async ({
 
 test("names fonts and picks a pair or each one", async ({ page }) => {
   await open(page, "Look");
-  await pick(page, "Fonts", "Geist Pixel + Hanken Grotesk");
+  await pick(page, "Fonts", "Geist Pixel");
   const name = preview(page).locator("#profile-name");
   await expect(name).toHaveCSS("font-family", /Geist Pixel/);
   await expect(preview(page).locator(".bio")).toHaveCSS(
     "font-family",
     /Hanken Grotesk/,
   );
-  await group(page, "Fonts").getByText("Choose each font").click();
+  await group(page, "Fonts").getByText("Custom fonts").click();
   await group(page, "Fonts")
     .getByRole("group", { name: "Headings", exact: true })
     .getByText("Jersey 10")
@@ -111,7 +111,7 @@ test("picks a colour by typing or with arrow keys", async ({
 }) => {
   await open(page, "Look");
   const box = group(page, "Colours");
-  await box.getByText("Your own colours").click();
+  await box.getByText("Custom colours").click();
   await box.locator("summary", { hasText: "Accent" }).first().click();
   await box.getByLabel("hex").fill("#7a1f1f");
   const link = preview(page).locator(".facts a").first();
@@ -133,7 +133,7 @@ test("changes, renames and hides a main button", async ({ page }) => {
 });
 
 test("keeps a tall footer picture whole", async ({ page }) => {
-  await pick(page, "Footer", "Your own");
+  await pick(page, "Footer", "Custom");
   const box = group(page, "Footer");
   const tall = await page.evaluate(() => {
     const el = document.createElement("canvas");
@@ -164,6 +164,10 @@ test("says when a page has no work", async ({ page }) => {
   const count = await preview(page).locator("article").count();
   for (let i = 0; i < count; i++) {
     await remove.click();
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: "Remove", exact: true })
+      .click();
   }
   const note = preview(page).getByText("Nothing here yet");
   await expect(note).toBeVisible();
@@ -212,4 +216,124 @@ test("steps through one project, then to another in place", async ({
   await page.keyboard.press("ArrowUp");
   await expect(title).toHaveText(first);
   expect(await next.boundingBox()).toEqual(spot);
+});
+
+test("closes a colour picker from outside or with Escape", async ({
+  page,
+}) => {
+  await open(page, "Look");
+  const box = group(page, "Colours");
+  await box.getByText("Custom colours").click();
+  const row = box.locator("summary", { hasText: "Accent" }).first();
+  const picker = box.getByLabel("color picker").first();
+  await row.click();
+  await expect(picker).toBeVisible();
+  await group(page, "Fonts").getByRole("heading").first().click();
+  await expect(picker).toHaveCount(0);
+  await row.click();
+  await page.keyboard.press("Escape");
+  await expect(picker).toHaveCount(0);
+  await expect(row).toBeFocused();
+});
+
+test("draws one picture in its own way", async ({ page }) => {
+  const banner = preview(page).locator(".banner");
+  await expect(banner.locator("canvas")).toHaveCount(1);
+  await group(page, "Pictures")
+    .getByRole("group", { name: "Shader" })
+    .last()
+    .getByText("Original")
+    .click();
+  await expect(banner.locator("canvas")).toHaveCount(0);
+  await expect(
+    preview(page).locator(".avatar canvas").first(),
+  ).toBeAttached();
+});
+
+test("guides a contact by its kind", async ({ page }) => {
+  const box = group(page, "Details");
+  const field = page.locator('[data-field="contact"]');
+  const button = preview(page).locator("footer .key");
+  await box.getByText("WhatsApp", { exact: true }).click();
+  await expect(field).toHaveAttribute("type", "tel");
+  await field.fill("62 812 3456 7890");
+  await expect(field).toHaveValue("+62 812 3456 7890");
+  await expect(button).toHaveAttribute(
+    "href",
+    "https://wa.me/6281234567890",
+  );
+  await box.getByText("Link", { exact: true }).click();
+  await field.fill("cal.com/robin");
+  await field.blur();
+  await expect(button).toHaveAttribute("href", "https://cal.com/robin");
+  await expect(box.getByText("Say hi on Cal.com")).toBeVisible();
+});
+
+test("fills a footer with giant text and links", async ({ page }) => {
+  await pick(page, "Footer", "Big text");
+  const word = preview(page).locator("footer .word");
+  for (const text of ["Hi", "A longer name"]) {
+    await page.locator('[data-field="footer-word"]').fill(text);
+    await expect
+      .poll(() =>
+        word.evaluate((el) => {
+          const letters = el.firstElementChild?.clientWidth ?? 0;
+          return letters / el.clientWidth;
+        }),
+      )
+      .toBeCloseTo(1, 1);
+  }
+  await group(page, "Footer")
+    .getByRole("button", { name: "Add link" })
+    .click();
+  const address = page.locator('[data-field="social-0"]');
+  await address.fill("instagram.com/robin");
+  await address.blur();
+  await expect(
+    preview(page).locator("footer").getByRole("link", {
+      name: "Instagram",
+    }),
+  ).toHaveAttribute("href", "https://instagram.com/robin");
+});
+
+test("asks before removing a post", async ({ page }) => {
+  await open(page, "Work");
+  const posts = page.locator('ul[aria-label="Posts"] > li');
+  const count = await posts.count();
+  await posts.getByTitle("Remove").click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Keep", exact: true })
+    .click();
+  await expect(posts).toHaveCount(count);
+  await posts.getByTitle("Remove").click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Remove", exact: true })
+    .click();
+  await expect(posts).toHaveCount(count - 1);
+});
+
+test("never freezes on a mistake that a switch hides", async ({
+  page,
+}) => {
+  const box = group(page, "Footer");
+  await box.getByRole("button", { name: "Add link" }).click();
+  await expect(page.getByText("1 to fix")).toBeVisible();
+  await box.getByRole("checkbox").uncheck();
+  await expect(page.getByText("1 to fix")).toHaveCount(0);
+  await expect(preview(page).locator("footer")).toHaveCount(0);
+});
+
+test("follows undo with a fitting contact field", async ({ page }) => {
+  const box = group(page, "Details");
+  const field = page.locator('[data-field="contact"]');
+  await box.getByText("Email", { exact: true }).click();
+  await field.fill("6robin@example.com");
+  await expect(field).toHaveAttribute("type", "email");
+  await box.getByText("WhatsApp", { exact: true }).click();
+  await expect(field).toHaveValue("");
+  await open(page, "Undo");
+  await expect(field).toHaveValue("6robin@example.com");
+  await expect(field).toHaveAttribute("type", "email");
 });

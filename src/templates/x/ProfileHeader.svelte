@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { profileNumbers } from "../../lib/content/counts";
-  import type { Profile } from "../../lib/content/schema";
+  import type { Profile, Site } from "../../lib/content/schema";
   import InkPicture from "../../lib/components/InkPicture.svelte";
   import { scrollToTop } from "../../lib/scroll";
   import Icon from "./Icon.svelte";
@@ -9,6 +9,8 @@
 
   interface Props {
     profile: Profile;
+    /** How both pictures are drawn. */
+    effects: Pick<Site, "banner" | "avatar">;
     numbers: ReturnType<typeof profileNumbers>;
     count: string;
     travels: boolean;
@@ -16,8 +18,15 @@
     onfit: (fits: boolean) => void;
   }
 
-  let { profile, numbers, count, travels, onarrive, onfit }: Props =
-    $props();
+  let {
+    profile,
+    effects,
+    numbers,
+    count,
+    travels,
+    onarrive,
+    onfit,
+  }: Props = $props();
   let small = $state(false);
 
   function watchLeave(update: (gone: boolean) => void) {
@@ -50,6 +59,7 @@
   <div class="banner" {@attach watchBanner}>
     <InkPicture
       picture={profile.banner}
+      effect={effects.banner}
       toggle="Show banner in full colour"
       eager
     />
@@ -58,6 +68,7 @@
     <div class="avatar notched" inert={travels && small}>
       <InkPicture
         picture={profile.avatar}
+        effect={effects.avatar}
         toggle="Show profile picture in full colour"
         eager
       />

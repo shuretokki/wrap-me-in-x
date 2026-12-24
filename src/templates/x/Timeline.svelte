@@ -2,7 +2,10 @@
   import { onMount } from "svelte";
   import Background from "./Background.svelte";
   import NameBar from "./NameBar.svelte";
-  import { setPictureEffect } from "../../lib/components/effect";
+  import {
+    setAvatarEffect,
+    setPictureEffect,
+  } from "../../lib/components/effect";
   import InkPicture from "../../lib/components/InkPicture.svelte";
   import Footer from "./Footer.svelte";
   import Post from "./Post.svelte";
@@ -71,6 +74,7 @@
   });
 
   setPictureEffect(() => site.pictures);
+  setAvatarEffect(() => site.avatar);
 </script>
 
 <Background background={site.background} />
@@ -87,6 +91,7 @@
   {/if}
   <ProfileHeader
     profile={site.profile}
+    effects={site}
     numbers={profileNumbers(site)}
     {count}
     {travels}

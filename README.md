@@ -73,8 +73,13 @@ Set `numbers` to choose what shows under your bio, in your order:
 
 Set `footer` to change how your page ends. `title` and `text` hold your
 words, and an empty one hides its line. `layout` is `standard`, `big`
-or `centered`. `art` is `default`, `none`, or
+or `centered`. A `big` one ends with a giant `word`, your name unless
+you set one, and `style` puts it on `plain` paper or a colour `band`.
+`art` is `default`, `none`, or
 `image` with your own `image`. Set `hidden` to `true` for no footer.
+
+Set `links` to list up to 8 other places to find you. Your footer shows
+them, named after each site unless you give a `label`.
 
 Set `action` to change your main button: its `text`, its `url`, or
 `hidden` to leave it out.
@@ -101,6 +106,8 @@ Edit `content/look.json` or open **Look** in Sveltia CMS.
   a `pattern`: `squares`, `dots`, `lines` or `grain`. `shows` picks
   what comes first: `shader` or `original`. A tap switches between
   both unless `tap` is `false`. A post can set its own `shows`.
+- `banner`, `avatar` and `footer` give one picture its own shader:
+  `original`, `squares`, `dots`, `lines` or `grain`.
 - `buttons` has a `shape`: `notched`, `square` or `round`, and a
   `color`: `text`, `accent` or `light`.
 - `bodyFont` and `headingFont` choose fonts.

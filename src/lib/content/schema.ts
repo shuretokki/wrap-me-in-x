@@ -51,9 +51,17 @@ export const profileSchema = z.strictObject({
       /** Empty text hides a line. No text keeps our default. */
       title: z.string().trim().max(FOOTER_LIMITS.title).optional(),
       text: z.string().trim().max(FOOTER_LIMITS.text).optional(),
+      /** Giant text of a big layout. */
+      word: optionalField(text.max(24)),
+      /** Whether giant text stands on plain paper or a colour band. */
+      style: optionalField(z.enum(["plain", "band"])),
       art: optionalField(z.enum(["default", "image", "none"])),
       image: pictureSchema.optional(),
     }),
+  ),
+  /** Other places to find somebody, shown in a footer. */
+  links: optionalField(
+    z.array(z.strictObject({ url, label: optionalField(text) })).max(8),
   ),
   /** Main button beside a profile picture. */
   action: optionalField(
@@ -132,6 +140,9 @@ const palette = optionalField(
   }),
 );
 
+/** Shader of one picture. Nothing follows all other pictures. */
+const ownEffect = optionalField(z.enum(["original", ...PATTERNS]));
+
 export const lookSchema = z.strictObject({
   bodyFont: optionalField(font),
   headingFont: optionalField(font),
@@ -164,6 +175,10 @@ export const lookSchema = z.strictObject({
       tap: z.boolean().optional(),
     }),
   ),
+  /** How these pictures differ from all others. */
+  banner: ownEffect,
+  avatar: ownEffect,
+  footer: ownEffect,
   buttons: optionalField(
     z.strictObject({
       shape: optionalField(z.enum(["notched", "square", "round"])),
@@ -192,6 +207,12 @@ export interface PictureEffect {
   pixelSize: number;
 }
 
+/** How a picture is drawn, and what a tap does. */
+export interface PictureChoice extends PictureEffect {
+  shows: "shader" | "original";
+  tap: boolean;
+}
+
 /** Everything a template needs to show one person's site. */
 export interface Site {
   /** What shows behind a template. */
@@ -202,16 +223,19 @@ export interface Site {
     overlay: boolean;
   };
   /** How every picture is drawn. */
-  pictures: PictureEffect & {
-    shows: "shader" | "original";
-    tap: boolean;
-  };
+  pictures: PictureChoice;
+  banner: PictureChoice;
+  avatar: PictureChoice;
   /** Closing part, or undefined when a site hides it. */
   footer:
     | {
         title: string;
         text: string;
         layout: "standard" | "big" | "centered";
+        word: string;
+        style: "plain" | "band";
+        links: Array<{ url: string; text: string }>;
+        effect: PictureChoice;
         image: Picture | "default" | "none";
       }
     | undefined;
