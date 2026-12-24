@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { profileNumbers } from "../../lib/content/counts";
   import type { Profile } from "../../lib/content/schema";
   import InkPicture from "../../lib/components/InkPicture.svelte";
   import { scrollToTop } from "../../lib/scroll";
@@ -8,13 +9,15 @@
 
   interface Props {
     profile: Profile;
+    numbers: ReturnType<typeof profileNumbers>;
     count: string;
     travels: boolean;
     onarrive: (arrived: boolean) => void;
     onfit: (fits: boolean) => void;
   }
 
-  let { profile, count, travels, onarrive, onfit }: Props = $props();
+  let { profile, numbers, count, travels, onarrive, onfit }: Props =
+    $props();
   let small = $state(false);
 
   function watchLeave(update: (gone: boolean) => void) {
@@ -94,10 +97,13 @@
       </li>
       <li><Icon name="calendar" />{profile.since}</li>
     </ul>
-    <ul class="facts">
-      <li><b>{profile.following}</b> Following</li>
-      <li><b>{profile.followers}</b> Followers</li>
-    </ul>
+    {#if numbers.length > 0}
+      <ul class="facts">
+        {#each numbers as { label, val } (label)}
+          <li><b>{val}</b> {label}</li>
+        {/each}
+      </ul>
+    {/if}
   </div>
 </section>
 

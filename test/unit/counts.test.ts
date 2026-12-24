@@ -1,6 +1,9 @@
 import { afterEach, expect, spyOn, test } from "bun:test";
 import { readGithubCounts } from "../../src/boundary/github";
-import { withCounts } from "../../src/lib/content/counts";
+import {
+  profileNumbers,
+  withCounts,
+} from "../../src/lib/content/counts";
 import { profileSchema } from "../../src/lib/content/schema";
 import type { Site } from "../../src/lib/content/schema";
 
@@ -65,7 +68,7 @@ test("shows newer counts and keeps stars GitHub did not list", async () => {
 });
 
 test.each([
-  ["a used up limit", Response.json({}, { status: 403 }), "403"],
+  ["a used up limit", Response.json({}, { status: 403 }), "unexpected"],
   ["a changed answer", Response.json({ followers: -1 }), "unexpected"],
   ["broken JSON", new Response("<html>"), "SyntaxError"],
 ])("reports %s", async (_name, res, msg) => {
@@ -77,7 +80,7 @@ test.each([
 test("reports a refused repository list beside a good account", async () => {
   answer(Response.json(account), Response.json({}, { status: 403 }));
   const counts = await readGithubCounts("robin");
-  expect(counts._unsafeUnwrapErr()).toContain("403");
+  expect(counts._unsafeUnwrapErr()).toContain("unexpected");
 });
 
 test("reports a lost connection", async () => {
@@ -95,4 +98,27 @@ test("accepts a GitHub user name and rejects a URL", () => {
   expect(check("")).toBe(true);
   expect(check("https://github.com/robin")).toBe(false);
   expect(check("robin/../orgs")).toBe(false);
+});
+
+function shown(numbers?: Site["profile"]["numbers"]) {
+  const row = profileNumbers({
+    ...site,
+    profile: { ...profile, numbers },
+  });
+  return row.map(({ label, val }) => `${val} ${label}`);
+}
+
+test("shows chosen numbers in their order", () => {
+  expect(shown()).toEqual(["1 Following", "2 Followers"]);
+  expect(shown(["stars", "projects"])).toEqual([
+    "10 Stars",
+    "2 Projects",
+  ]);
+  expect(shown([])).toEqual([]);
+});
+
+test("leaves out a number that nobody gave", () => {
+  const { followers: _, ...rest } = profile;
+  const row = profileNumbers({ ...site, profile: rest });
+  expect(row.map(({ label }) => label)).toEqual(["Following"]);
 });
