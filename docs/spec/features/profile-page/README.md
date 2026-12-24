@@ -119,6 +119,10 @@ Post links roll their letters over a dotted line. Icon buttons
 show two corners, and Settings turns its dots into a cross while
 its panel is open.
 
+### Other pages
+
+A page for wrong addresses and a privacy page share one plain column with a way home and Settings. Our privacy page names what a browser stores, Cloudflare, and GitHub when a profile uses it. Our footer links to it, and a line below our timeline does when an owner hides that footer. A skip link leads keyboard users to content.
+
 ### Content
 
 Profile and post text live in JSON files under `content`. A schema checks each file during a build, and a bad file stops that build. Sveltia CMS edits these same files at `/admin/`.

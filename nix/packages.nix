@@ -24,6 +24,7 @@ pkgs:
   pkgs.yamllint
   pkgs.zizmor
   (pkgs.callPackage ./pkgs/specscore.nix { })
+  (pkgs.callPackage ./pkgs/squirrelscan.nix { })
   pkgs.beads
   pkgs.bun
   pkgs.coreutils

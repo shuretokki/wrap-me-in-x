@@ -27,7 +27,7 @@
     bind:this={heading}
     class={["title", { long: (name?.length ?? 0) > LONG_NAME }]}
   >
-    {#if name !== undefined}<h2 id="viewer-title">{name}</h2>{/if}
+    {#if name !== undefined}<h2>{name}</h2>{/if}
   </div>
   <div bind:this={about} class="about">{@render children()}</div>
 </div>

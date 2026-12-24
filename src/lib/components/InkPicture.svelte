@@ -50,15 +50,28 @@
   );
   // a tap flips this until an owner picks another start.
   let colour = $derived(tappable && original);
+
+  // an "onload" attribute adds an inline script to built pages, which
+  // our security policy blocks.
+  function watchLoad(el: HTMLImageElement) {
+    if (printable) {
+      return undefined;
+    }
+    const events = new AbortController();
+    const done = () => onready?.();
+    el.addEventListener("load", done, { signal: events.signal });
+    if (el.complete) {
+      done();
+    }
+    return () => events.abort();
+  }
 </script>
 
 {#snippet layers()}
   <img
     src={picture.src}
     alt={picture.alt ?? ""}
-    onload={() => {
-      if (!printable) onready?.();
-    }}
+    {@attach watchLoad}
     width={picture.width}
     height={picture.height}
     loading="eager"

@@ -33,7 +33,11 @@ After switching, request our home page and its referenced hashed files repeatedl
 
 `--dry-run` prints both file lists without uploading. `--preview <name>` uploads a build with its own URL and leaves live traffic on its current version.
 
-`static/_headers` sets response headers. Files with a hash in their name stay cached for a year. Other sites cannot frame our pages, and search engines skip `/admin/`.
+Every build holds a page for wrong addresses, a privacy page, `robots.txt`, `llms.txt` and `sitemap.xml`. `--origin` puts full addresses into our sitemap, main address tags and share previews. `not_found_handling` in `wrangler.jsonc` makes Cloudflare answer 404 with our page. After publishing, a wrong address is tried once, and a hint appears when no page of ours comes back.
+
+Each page carries a content security policy with fingerprints of its scripts. It allows our own files and GitHub's API.
+
+`static/_headers` sets response headers. Browsers use HTTPS only for a year after one visit, and keep pictures for an hour, because a new picture can use an old name. Files with a hash in their name stay cached for a year. Other sites cannot frame our pages, and search engines skip `/admin/`.
 
 ## Acceptance Criteria
 

@@ -144,6 +144,9 @@ Cloudflare Workers serves a built site. Name its Worker in a
 `wrap-me-in-x build .` and then `bunx wrangler deploy` in that
 folder.
 
+Add `"not_found_handling": "404-page"` to `assets` in that file.
+Visitors then see your own page at a wrong address.
+
 - `wrap-me-in-x publish <dir> --preview draft` builds and uploads to
   a separate link that starts with `draft`.
 - `wrap-me-in-x publish <dir> --origin https://example.com` updates
@@ -153,6 +156,12 @@ folder.
 
 Publish from `main` and let each publish finish before starting
 another.
+
+A build adds a page for wrong addresses, a privacy page, a security
+policy, `robots.txt` and `llms.txt`. `--origin` on `build` or `publish`
+also fills `sitemap.xml` and share previews. Our privacy page describes
+what this software does. Change it before you add anything that
+collects data.
 
 To edit content at `/admin/`, set `repository` in your site's
 `package.json` to `github:owner/name`. Without it, a build leaves

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { resolve } from "$app/paths";
   import InkPicture from "../../lib/components/InkPicture.svelte";
   import type { Profile, Site } from "../../lib/content/schema";
   import CopyButton from "./CopyButton.svelte";
@@ -34,20 +35,19 @@
 </script>
 
 {#snippet links()}
-  {#if footer.links.length > 0}
-    <ul class="links">
-      {#each footer.links as { url, text }, i (i)}
-        <li>
-          <a href={url} rel="external" {@attach playOnEnter}>
-            <span class="trail">
-              <Icon name={siteIcon(siteName(url))} />
-              <RollText {text} />
-            </span>
-          </a>
-        </li>
-      {/each}
-    </ul>
-  {/if}
+  <ul class="links">
+    {#each footer.links as { url, text }, i (i)}
+      <li>
+        <a href={url} rel="external" {@attach playOnEnter}>
+          <span class="trail">
+            <Icon name={siteIcon(siteName(url))} />
+            <RollText {text} />
+          </span>
+        </a>
+      </li>
+    {/each}
+    <li><a href={resolve("/privacy")}>Privacy</a></li>
+  </ul>
 {/snippet}
 
 <footer class={["footer", footer.layout, { calm: $calm }]}>

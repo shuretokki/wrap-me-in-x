@@ -278,6 +278,11 @@ audit-html:
 audit-bundle:
     bun run asset-budget
 
+# Check pages, links and accessibility of a fresh build with SquirrelScan.
+[group("checks")]
+audit-site:
+    node tools/audit-site.mjs {{ require("squirrel") }}
+
 # Scan installed dependencies for known vulnerabilities.
 [group("checks")]
 audit-deps:

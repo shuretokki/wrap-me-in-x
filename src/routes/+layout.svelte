@@ -13,4 +13,24 @@
   <svelte:element this={"script"}>{THEME_BOOTSTRAP}</svelte:element>
 </svelte:head>
 
+<a class="skip" href="#content">Skip to content</a>
 {@render children()}
+
+<style>
+  .skip {
+    position: fixed;
+    z-index: 6;
+    inset: var(--space-2) auto auto var(--space-2);
+    display: grid;
+    place-items: center;
+    min-block-size: var(--touch-size);
+    padding-inline: var(--space-4);
+    background: var(--color-ink);
+    color: var(--color-page);
+  }
+
+  .skip:not(:focus) {
+    clip-path: inset(50%);
+    pointer-events: none;
+  }
+</style>

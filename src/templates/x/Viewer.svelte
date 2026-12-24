@@ -254,7 +254,7 @@
 <dialog
   bind:this={dialog}
   class={[phase, { calm: $calm }]}
-  aria-labelledby="viewer-title"
+  aria-label={idx === undefined ? "Picture viewer" : name(idx)}
   oncancel={cancel}
   onkeydown={keys}
   onwheel={holdPage}

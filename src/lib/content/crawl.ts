@@ -1,0 +1,66 @@
+import type { Site } from "./schema";
+
+const PAGES = ["/", "/privacy"];
+
+const oneLine = (text: string) => text.replaceAll(/\s+/g, " ");
+
+/**
+ * Describe a site for agents, as https://llmstxt.org/ proposes.
+ *
+ * @param site - Site that a build shows.
+ * @returns Markdown with a name, a bio and each piece of work.
+ */
+export function agentNotes(site: Site) {
+  const { profile, work } = site;
+  const rows = work.map(({ title, text = "", links }) => {
+    const [first] = links;
+    const name =
+      first === undefined ? title : `[${title}](${first.url})`;
+    return text === "" ? `- ${name}` : `- ${name}: ${oneLine(text)}`;
+  });
+  return [
+    `# ${profile.name}`,
+    "",
+    `> ${oneLine(profile.bio)}`,
+    "",
+    `- [Main link](${profile.url})`,
+    "",
+    "## Work",
+    "",
+    ...rows,
+    "",
+  ].join("\n");
+}
+
+/**
+ * List every page for search engines.
+ *
+ * @param origin - Live address without a path. Without one, this list
+ * stays empty, because a sitemap needs full addresses.
+ * @returns Sitemap as XML.
+ */
+export function sitemap(origin: string | undefined) {
+  const pages =
+    origin === undefined ? [] : PAGES.map((path) => origin + path);
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ...pages.map((url) => `  <url><loc>${url}</loc></url>`),
+    "</urlset>",
+    "",
+  ].join("\n");
+}
+
+/**
+ * Tell crawlers where to look.
+ *
+ * @param origin - Live address without a path, when it is known.
+ * @returns Rules as robots.txt holds them.
+ */
+export function crawlRules(origin: string | undefined) {
+  const rows = ["User-agent: *", "Allow: /", "Disallow: /admin/"];
+  if (origin !== undefined) {
+    rows.push("", `Sitemap: ${origin}/sitemap.xml`);
+  }
+  return `${rows.join("\n")}\n`;
+}

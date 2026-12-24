@@ -22,6 +22,7 @@ export default defineConfig({
       command: `bun run build && bun run preview --host ${host} --port 4173 --strictPort`,
       cwd: "../..",
       url: baseURL,
+      env: { WRAP_SITE_ORIGIN: "https://robin.example" },
     },
     {
       command: `bun run build && bun run preview --host ${host} --port 4175 --strictPort`,
