@@ -8,7 +8,7 @@ import {
 } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { err, ok, Result } from "neverthrow";
-import { picturePathPattern } from "../lib/content/schema.ts";
+import { mediaPathPattern } from "../lib/content/schema.ts";
 
 function missing(err: unknown) {
   return (
@@ -73,7 +73,7 @@ const copyMedia = Result.fromThrowable((src: string, dst: string) => {
   mkdirSync(dst, { recursive: true });
   for (const el of dir.unwrapOr([])) {
     const path = `/media/${el.name}`;
-    if (el.isFile() && picturePathPattern.test(path)) {
+    if (el.isFile() && mediaPathPattern.test(path)) {
       copyFileSync(join(src, el.name), join(dst, el.name));
     }
   }

@@ -1,9 +1,11 @@
 <script lang="ts">
   import briefcase from "pixelarticons/svg/briefcase.svg?raw";
+  import calendar from "pixelarticons/svg/calendar.svg?raw";
   import check from "pixelarticons/svg/check.svg?raw";
   import chevron from "pixelarticons/svg/chevron-down.svg?raw";
   import swatch from "pixelarticons/svg/colors-swatch.svg?raw";
   import eye from "pixelarticons/svg/eye.svg?raw";
+  import file from "pixelarticons/svg/file.svg?raw";
   import image from "pixelarticons/svg/image.svg?raw";
   import link from "pixelarticons/svg/link.svg?raw";
   import mail from "pixelarticons/svg/mail.svg?raw";
@@ -20,12 +22,14 @@
 
   const glyphs = {
     briefcase,
+    calendar,
     check,
     chevron,
     mail,
     whatsapp,
     swatch,
     eye,
+    file,
     image,
     link,
     moon,

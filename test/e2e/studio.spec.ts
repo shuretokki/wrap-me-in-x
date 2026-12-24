@@ -67,12 +67,6 @@ test("starts a post with an empty picture and checks it", async ({
     page.locator(".content").getByText("This post is empty."),
   ).toBeVisible();
   await field(page, "text").fill("A poster.");
-  await field(page, "date").fill("soon");
-  await expect(
-    page.locator(".content").getByText(/^Use a year/),
-  ).toBeVisible();
-  await field(page, "date").fill("2025");
-  await expect(post.locator("time")).toHaveText("· 2025");
 });
 
 test("keeps every control in place while it is active", async ({

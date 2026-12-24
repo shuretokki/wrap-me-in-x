@@ -1,2 +1,2 @@
 [files]
-extend-exclude = ["flake.lock", ".beads/", "bun.lock", "node_modules/", "dist/", "coverage/", "reports/", ".stryker-tmp/", "playwright-report/", "test-results/", "src/lib/ink/backgrounds/smoke.glsl"]
+extend-exclude = ["flake.lock", ".beads/", "bun.lock", "node_modules/", "dist/", "coverage/", "reports/", ".stryker-tmp/", "playwright-report/", "test-results/"]

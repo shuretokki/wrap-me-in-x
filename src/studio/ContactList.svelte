@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tick } from "svelte";
   import { contactKind, contactLinks } from "../lib/content/contact";
   import { contactSchema, MAX_CONTACTS } from "../lib/content/schema";
   import type { Profile } from "../lib/content/schema";
@@ -37,9 +38,9 @@
   let { profile, onchange }: Props = $props();
   const contacts = $derived([profile.contact ?? []].flat());
 
-  // our main link can be half typed.
+  // a first link can be half typed.
   const main = $derived(
-    URL.canParse(profile.url)
+    URL.canParse(profile.links?.[0]?.url ?? "")
       ? contactLinks(profile)[0]?.text
       : undefined,
   );
@@ -111,7 +112,14 @@
     <AddMenu
       label="Add contact"
       {options}
-      onadd={(start) => save("contact!", [...contacts, start])}
+      onadd={async (start) => {
+        const at = contacts.length;
+        save("contact!", [...contacts, start]);
+        await tick();
+        document
+          .querySelector<HTMLElement>(`[data-field="contact-${at}"]`)
+          ?.focus();
+      }}
     />
   {/if}
   {#if contacts.length > 0}

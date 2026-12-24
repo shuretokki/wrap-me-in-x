@@ -3,6 +3,7 @@
   import right from "pixelarticons/svg/arrow-right.svg?raw";
   import calendar from "pixelarticons/svg/calendar.svg?raw";
   import close from "pixelarticons/svg/close.svg?raw";
+  import download from "pixelarticons/svg/download.svg?raw";
   import external from "pixelarticons/svg/external-link.svg?raw";
   import github from "pixelarticons/svg/github.svg?raw";
   import link from "pixelarticons/svg/link.svg?raw";
@@ -40,6 +41,7 @@
     right,
     calendar,
     close,
+    download,
     external,
     github,
     link,

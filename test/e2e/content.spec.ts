@@ -205,7 +205,7 @@ test("builds a site with a look of its own", async ({ page }) => {
       "rgb(255, 248, 231)",
     );
     await expect(
-      page.getByRole("link", { name: "example.com/robin" }),
+      page.getByRole("link", { name: "example.com", exact: true }),
     ).toHaveCSS("color", "rgb(138, 43, 226)");
     await page.getByRole("button", { name: "Settings" }).click();
     await expect(

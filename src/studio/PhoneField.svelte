@@ -36,7 +36,12 @@
   <SelectField
     label="Code"
     value={country}
-    options={countries.map((el) => [el.code, `${el.dial} ${el.name}`])}
+    options={countries.map(({ code, name, dial }) => ({
+      id: code,
+      text: `${name} ${dial}`,
+      short: dial,
+      also: code,
+    }))}
     onchange={pick}
   />
   <Field

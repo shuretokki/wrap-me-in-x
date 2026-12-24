@@ -4,7 +4,10 @@
 import { join } from "node:path";
 import { ResultAsync } from "neverthrow";
 import { writeStarter } from "../../src/boundary/site-output.ts";
-import { profileSchema } from "../../src/lib/content/schema.ts";
+import {
+  optionalAddress,
+  profileSchema,
+} from "../../src/lib/content/schema.ts";
 import {
   loadContent,
   LOOK_FILE,
@@ -22,13 +25,7 @@ const profileFields: Array<keyof ProfileOptions> = [
 ];
 const SAMPLE_WORK_FILE = `${WORK_DIR}/bookbinder.json`;
 
-function defaults(handle: string) {
-  return {
-    bio: "My portfolio",
-    location: "Earth",
-    url: `https://example.com/${encodeURIComponent(handle)}`,
-  };
-}
+const defaults = { bio: "My portfolio", location: "Earth", url: "" };
 
 async function promptMissing(options: ProfileOptions) {
   const { text, isCancel } = await import("@clack/prompts");
@@ -36,7 +33,6 @@ async function promptMissing(options: ProfileOptions) {
     if (options[key] !== undefined) {
       continue;
     }
-    const base = defaults(options.handle ?? "");
     const val = await text({
       message: `Profile ${key}`,
       output: process.stderr,
@@ -45,7 +41,7 @@ async function promptMissing(options: ProfileOptions) {
             validate: (val) =>
               val?.trim() ? undefined : `Enter ${key}`,
           }
-        : { defaultValue: base[key] }),
+        : { defaultValue: defaults[key] }),
     });
     if (isCancel(val)) {
       throw new Error("Site creation cancelled");
@@ -60,6 +56,8 @@ interface StarterSiteOptions {
   options: ProfileOptions;
   interactive: boolean;
 }
+
+const rules = { ...profileSchema.shape, url: optionalAddress };
 
 function profileProblems(
   opts: ProfileOptions,
@@ -77,7 +75,7 @@ function profileProblems(
           message: `Missing ${flag}`,
         });
       }
-    } else if (!profileSchema.shape[key].safeParse(val).success) {
+    } else if (!rules[key].safeParse(val).success) {
       const rule =
         key === "url" ? "be an https:// address" : "contain text";
       problems.push({
@@ -109,7 +107,6 @@ async function scaffold(req: StarterSiteOptions) {
 
 function writeSample(app: string, dir: string, opts: ProfileOptions) {
   const { name, handle, bio, location, url } = opts;
-  const base = defaults(handle ?? "");
   const { profile, work } = loadContent(app);
   const book = work.find(({ file }) => file === SAMPLE_WORK_FILE);
   if ("error" in profile) {
@@ -123,9 +120,9 @@ function writeSample(app: string, dir: string, opts: ProfileOptions) {
     ...profile.value,
     name,
     handle,
-    bio: bio ?? base.bio,
-    location: location ?? base.location,
-    url: url ?? base.url,
+    bio: bio ?? defaults.bio,
+    location: location ?? defaults.location,
+    links: url === undefined || url === "" ? undefined : [{ url }],
     since: "New here",
     following: undefined,
     followers: undefined,

@@ -67,10 +67,6 @@
     image-rendering: pixelated;
   }
 
-  .scene.smoke {
-    mask-image: url("./samples/smoke.webp");
-  }
-
   .scene.noise {
     mask-image: url("./samples/noise.webp");
   }

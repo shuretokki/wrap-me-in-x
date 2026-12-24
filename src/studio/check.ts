@@ -36,6 +36,11 @@ const hints = new Map([
     "Use a year such as 2026, a month such as 2026-05, or a day such as 2026-05-21.",
   ],
   ["label", "Type a name, or remove this row with its bin."],
+  ["cv", ADDRESS],
+  [
+    "role",
+    "Say what you did, such as Designer, or remove this row with its bin.",
+  ],
   ["value", "Fill this in, or remove this row with its bin."],
 ]);
 const UNKNOWN = "Something here does not fit. Undo your last change.";
@@ -80,6 +85,21 @@ function colourHint(look: Look, field: string) {
   return `This colour is hard to read on your ${theme} page. Pick a ${way} one.`;
 }
 
+function checkProfile(
+  problems: Map<string, string>,
+  profile: SiteDocuments["profile"],
+) {
+  const { banner: _, avatar: __, footer, cv, ...about } = profile;
+  const { image: ____, ...words } = footer ?? {};
+  const res = profileText.safeParse({
+    ...about,
+    footer: words,
+    // a chosen file stays as data until somebody publishes.
+    cv: cv?.startsWith("data:") === true ? undefined : cv,
+  });
+  collect(problems, "profile.", res.error?.issues ?? []);
+}
+
 /**
  * Check a draft and write its colours and fonts as CSS.
  *
@@ -89,10 +109,7 @@ function colourHint(look: Look, field: string) {
  */
 export function checkDraft(docs: SiteDocuments) {
   const problems = new Map<string, string>();
-  const { banner: _, avatar: __, footer, ...about } = docs.profile;
-  const { image: ____, ...words } = footer ?? {};
-  const res = profileText.safeParse({ ...about, footer: words });
-  collect(problems, "profile.", res.error?.issues ?? []);
+  checkProfile(problems, docs.profile);
   for (const [idx, entry] of docs.work.entries()) {
     checkWork(problems, entry, idx);
   }

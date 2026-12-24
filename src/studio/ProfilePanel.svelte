@@ -1,12 +1,17 @@
 <script lang="ts">
+  import { BIO_LIMIT } from "../lib/content/schema";
   import type { Look, Profile } from "../lib/content/schema";
   import type { Draft } from "./draft.svelte";
+  import { isKnownSite, siteName } from "../lib/content/site-name";
   import ContactList from "./ContactList.svelte";
+  import CvField from "./CvField.svelte";
+  import ExperienceGroup from "./ExperienceGroup.svelte";
   import Field from "./Field.svelte";
   import { filled } from "./filled";
   import FooterGroup from "./FooterGroup.svelte";
   import Group from "./Group.svelte";
   import type { Part } from "./messages";
+  import LinkList from "./LinkList.svelte";
   import LocationField from "./LocationField.svelte";
   import OwnEffect from "./OwnEffect.svelte";
   import PicturePicker from "./PicturePicker.svelte";
@@ -25,6 +30,7 @@
     ["stars", "GitHub stars"],
     ["posts", "Posts"],
   ] as const;
+  const MAX_LINKS = 8;
   const DEFAULT_NUMBERS: NonNullable<Profile["numbers"]> = [
     "following",
     "followers",
@@ -32,10 +38,12 @@
   const text = [
     { name: "name", label: "Name" },
     { name: "handle", label: "Handle", prefix: "@" },
-    { name: "bio", label: "Bio", long: true },
-  ] as const;
-  const details = [
-    { name: "url", label: "Main link", type: "url" },
+    {
+      name: "bio",
+      label: "Bio",
+      long: true,
+      maxlength: BIO_LIMIT,
+    },
   ] as const;
 
   let { draft, problems, group, onmark }: Props = $props();
@@ -73,8 +81,8 @@
   }
 </script>
 
-{#snippet fields(list: typeof text | typeof details)}
-  {#each list as { name, label, ...rest } (name)}
+{#snippet fields()}
+  {#each text as { name, label, ...rest } (name)}
     <Field
       {label}
       {name}
@@ -88,7 +96,7 @@
 {/snippet}
 
 <Group label="Text" active={group === "text"}>
-  {@render fields(text)}
+  {@render fields()}
 </Group>
 <Group label="Pictures" active={group === "pictures"}>
   <div class="pair">
@@ -132,7 +140,6 @@
     onfocus={() => onmark("location")}
     onchange={(location) => set("location", { location })}
   />
-  {@render fields(details)}
   <Field
     label="Since"
     name="since"
@@ -141,6 +148,24 @@
     value={profile.since ?? ""}
     onfocus={() => onmark("since")}
     onchange={(val) => set("since", { since: filled(val) })}
+  />
+  <div role="group" aria-label="Links">
+    <h3>Links</h3>
+    <LinkList
+      links={profile.links ?? []}
+      max={MAX_LINKS}
+      name="social"
+      guess={siteName}
+      asksText={({ url, label }) =>
+        label !== undefined || !isKnownSite(url)}
+      problem={(name) => problems.get(`profile.${name}`)}
+      onchange={(name, links) => set(name, { links })}
+    />
+  </div>
+  <CvField
+    cv={profile.cv}
+    {problems}
+    onchange={(name, cv) => set(name, { cv })}
   />
   <ContactList
     {profile}
@@ -169,6 +194,13 @@
       set("github", { github: userName(val) || undefined })}
   />
 </Group>
+<ExperienceGroup
+  roles={profile.experience ?? []}
+  {problems}
+  active={group === "experience"}
+  onmark={() => onmark("experience")}
+  onchange={(name, experience) => set(name, { experience })}
+/>
 <Group label="Button" active={group === "action"}>
   <Switch
     label="Show button"
@@ -198,8 +230,8 @@
       label="Link"
       name="action-url"
       type="url"
-      placeholder={profile.url}
-      hint="Empty uses your main link."
+      placeholder={profile.links?.[0]?.url ?? "https://"}
+      hint="Empty uses your first link. Without any, no button shows."
       value={action.url ?? ""}
       problem={problems.get("profile.action.url")}
       onfocus={() => onmark("action")}
@@ -210,7 +242,6 @@
 
 <FooterGroup
   {profile}
-  {problems}
   {set}
   effect={draft.docs.look.footer}
   active={group === "footer"}

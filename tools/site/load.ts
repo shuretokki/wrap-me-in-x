@@ -10,7 +10,7 @@ import {
 } from "../../src/boundary/site-files.ts";
 import {
   lookSchema,
-  profileSchema,
+  profileFileSchema,
   workSchema,
 } from "../../src/lib/content/schema.ts";
 import type { Site } from "../../src/lib/content/schema.ts";
@@ -108,7 +108,7 @@ function readWork(root: string) {
 export function loadContent(root: string) {
   return {
     look: readLook(root),
-    profile: read(root, PROFILE_FILE, profileSchema),
+    profile: read(root, PROFILE_FILE, profileFileSchema),
     work: readWork(root),
   };
 }
