@@ -97,7 +97,7 @@ If a browser supports View Transitions, our page cross-fades over 260 ms when a 
 
 Lengths and easing curves are design tokens in `src/styles/motion.css`. Styles use them directly, and `src/lib/motion.ts` reads those same tokens. Clouds fade in once they have drawn.
 
-Motion's DOM functions drive viewer and tab animation. Every call goes through `src/lib/motion.ts`, and lint rules reject a direct import.
+Browsers run our viewer, tab and letter animation themselves through `playTogether` in `src/lib/motion.ts`. We use no animation library.
 
 Shimmer and clouds move for longer than five seconds, which [WCAG 2.2.2](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html) allows only with a way to pause them. In Settings, `Disable Motion` and `Enable Motion` let a visitor stop or resume movement and store that choice. A reduced motion preference starts our page paused. While paused, Settings fades in place and its labels change instantly.
 

@@ -54,18 +54,6 @@ export default defineConfig({
       files: ["**/src/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"],
       plugins: ["jsdoc", "typescript"],
       rules: {
-        "eslint/no-restricted-imports": [
-          "error",
-          {
-            paths: [
-              {
-                name: "motion",
-                message: "Import animate from $lib/motion.",
-              },
-            ],
-            patterns: ["motion/*"],
-          },
-        ],
         "jsdoc/check-tag-names": "error",
         "jsdoc/empty-tags": "error",
         "jsdoc/no-blank-blocks": "error",

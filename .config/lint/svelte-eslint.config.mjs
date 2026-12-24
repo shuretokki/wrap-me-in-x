@@ -37,18 +37,6 @@ export default [
       "svelte/no-top-level-browser-globals": "error",
       "svelte/prefer-const": "error",
       "svelte/require-store-callbacks-use-set-param": "error",
-      "no-restricted-imports": [
-        "error",
-        {
-          paths: [
-            {
-              name: "motion",
-              message: "Import animate from $lib/motion.",
-            },
-          ],
-          patterns: ["motion/*"],
-        },
-      ],
     },
   },
 ];

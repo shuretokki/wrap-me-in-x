@@ -1,4 +1,3 @@
-import { animate as play } from "motion";
 import { get, readonly, writable } from "svelte/store";
 import {
   readPreference,
@@ -62,49 +61,11 @@ type Ease = "settle" | "travel";
 
 function readTiming(pace: Pace, ease: Ease) {
   const css = getComputedStyle(document.documentElement);
-  const [x1 = 0, y1 = 0, x2 = 1, y2 = 1] =
-    css
-      .getPropertyValue(`--ease-${ease}`)
-      .match(/[\d.]+/g)
-      ?.map(Number) ?? [];
   const time = css.getPropertyValue(`--motion-${pace}`).trim();
-  const unit = time.endsWith("ms") ? 1000 : 1;
+  const unit = time.endsWith("ms") ? 1 : 1000;
   return {
-    duration: Number.parseFloat(time) / unit,
-    ease: [x1, y1, x2, y2] as const,
-  };
-}
-
-function track(run: ReturnType<typeof play>) {
-  active.add(run);
-  void run.then(() => {
-    active.delete(run);
-  });
-}
-
-/**
- * Animate one element, unless movement is paused.
- *
- * @param element - Element to animate.
- * @param frames - First and last transform.
- * @returns Controls for this animation, or undefined while movement is paused.
- */
-export function animate(
-  element: HTMLElement,
-  frames: { transform: Array<string> },
-) {
-  if (get(calm)) {
-    return undefined;
-  }
-  const run = play(element, frames, readTiming("base", "settle"));
-  track(run);
-  return {
-    finished: run,
-    cancel: () => {
-      active.delete(run);
-      run.cancel();
-      element.style.transform = "";
-    },
+    duration: Number.parseFloat(time) * unit,
+    easing: css.getPropertyValue(`--ease-${ease}`).trim(),
   };
 }
 
@@ -123,14 +84,18 @@ export interface Move {
  *
  * @param moves - Elements with their keyframes.
  * @param pace - Motion token that sets their length.
+ * @param ease - Motion token that sets their curve.
  * @returns `finished` once all end, `hurry` to end them soon, `hold` to stop each element where it is, and `clear` to return all to their own styles.
  */
-export function playTogether(moves: Array<Move>, pace: Pace) {
-  const { duration, ease } = readTiming(pace, "travel");
+export function playTogether(
+  moves: Array<Move>,
+  pace: Pace,
+  ease: Ease = "travel",
+) {
+  const timing = readTiming(pace, ease);
   const runs = moves.map(({ element, frames, delay = 0 }) =>
     element.animate(frames, {
-      duration: duration * 1000,
-      easing: `cubic-bezier(${ease.join(", ")})`,
+      ...timing,
       delay,
       fill: "both",
     }),
