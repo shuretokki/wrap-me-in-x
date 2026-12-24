@@ -8,6 +8,7 @@ void main() {
 }`;
 
 type Vec3 = [number, number, number];
+type Vec4 = [...Vec3, number];
 interface Size {
   width: number;
   height: number;
@@ -31,6 +32,11 @@ function link(gl: WebGL2RenderingContext, frag: string) {
   gl.linkProgram(program);
   return program;
 }
+
+/** Drawing controls of a shader. */
+export type ShaderRenderer = NonNullable<
+  ReturnType<typeof createShaderRenderer>
+>;
 
 /**
  * Create a WebGL2 renderer that many canvases share.
@@ -154,6 +160,8 @@ export function createShaderRenderer(fragment: string) {
       gl.uniform2f(at(name), x, y),
     setVec3Uniform: (name: string, vector: Vec3) =>
       gl.uniform3f(at(name), ...vector),
+    setVec4Uniform: (name: string, vector: Vec4) =>
+      gl.uniform4f(at(name), ...vector),
     print: (ctx: CanvasRenderingContext2D, { width, height }: Size) => {
       if (surface.width < width) {
         surface.width = width;
@@ -188,6 +196,12 @@ export function createShaderRenderer(fragment: string) {
     shrink: () => {
       surface.width = 1;
       surface.height = 1;
+    },
+    // browsers allow few contexts, and drop our oldest one beyond that.
+    destroy: () => {
+      clearTimeout(poll);
+      watchers.clear();
+      gl.getExtension("WEBGL_lose_context")?.loseContext();
     },
   };
 }

@@ -16,6 +16,8 @@ interface InkPictureOptions {
   colorToggle: boolean;
   /** Reads one drawn pixel's side in CSS pixels for each frame. */
   pixelSize: () => number;
+  /** Reads which pattern turns tones into pixels, for each frame. */
+  pattern: () => number;
   /** Whether dark tones print as ink on dark paper too. */
   darkInk?: boolean;
   /** Runs when this device cannot draw ink. */
@@ -102,6 +104,7 @@ export function inkPicture(
   const {
     colorToggle,
     pixelSize,
+    pattern,
     darkInk = false,
     onUnavailable,
     onPrint,
@@ -231,6 +234,7 @@ export function inkPicture(
       gl.setVec3Uniform("uInk", colors.ink);
       gl.setVec3Uniform("uPaper", colors.paper);
       gl.setFloatUniform("uPitch", pixelSize());
+      gl.setFloatUniform("uPattern", pattern());
       gl.setFloatUniform("uWipe", wipe);
       gl.setFloatUniform("uDark", Number(colors.dark && !darkInk));
       gl.setFloatUniform("uHover", strength);

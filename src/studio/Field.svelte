@@ -11,6 +11,7 @@
     problem?: string | undefined;
     name: string;
     placeholder?: string;
+    maxlength?: number;
     /** Suggestions to pick from. */
     list?: string;
   }
@@ -26,6 +27,7 @@
     problem,
     name,
     placeholder,
+    maxlength,
     list,
   }: Props = $props();
   const uid = $props.id();
@@ -43,6 +45,7 @@
       aria-describedby={note === undefined ? undefined : `${uid}-note`}
       {value}
       {placeholder}
+      {maxlength}
       {onfocus}
       oninput={(e) => onchange(e.currentTarget.value)}></textarea>
   {:else}
@@ -55,6 +58,7 @@
       aria-describedby={note === undefined ? undefined : `${uid}-note`}
       {value}
       {placeholder}
+      {maxlength}
       {onfocus}
       oninput={(e) => onchange(e.currentTarget.value)}
     />
@@ -67,6 +71,7 @@
 <style>
   .field {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-1);
   }
 

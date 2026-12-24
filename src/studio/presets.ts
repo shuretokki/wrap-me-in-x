@@ -111,3 +111,26 @@ export const fontNames = [
   ["atkinson", "Sans"],
   ["hanken", "Round sans"],
 ] as const;
+
+const none = ["none", "None"] as const;
+
+/** Ways to draw a picture, with plain names. */
+export const patternNames = [
+  none,
+  ["squares", "Squares"],
+  ["dots", "Dots"],
+  ["lines", "Lines"],
+  ["grain", "Grain"],
+] as const;
+
+/** Moving backgrounds, with plain names. */
+export const backgroundNames = [
+  none,
+  ["smoke", "Smoke"],
+  ["noise", "Noise"],
+  ["warp", "Warp"],
+  ["dots", "Dots"],
+  ["waves", "Waves"],
+  ["ripple", "Ripple"],
+  ["swirl", "Swirl"],
+] as const;

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { PATTERNS } from "../ink/patterns.ts";
 
 const text = z.string().trim().min(1);
 const count = z.int().nonnegative();
@@ -26,6 +27,9 @@ const contact = z.union([
   url,
 ]);
 
+/** Most characters in each footer line. */
+export const FOOTER_LIMITS = { title: 80, text: 200 };
+
 export const profileSchema = z.strictObject({
   name: text,
   handle: text,
@@ -40,6 +44,16 @@ export const profileSchema = z.strictObject({
   followers: optionalField(count),
   /** Email address, phone number with country code, or link. */
   contact: optionalField(contact),
+  footer: optionalField(
+    z.strictObject({
+      hidden: z.boolean().optional(),
+      /** Empty text hides a line. No text keeps our default. */
+      title: z.string().trim().max(FOOTER_LIMITS.title).optional(),
+      text: z.string().trim().max(FOOTER_LIMITS.text).optional(),
+      art: optionalField(z.enum(["default", "image", "none"])),
+      image: pictureSchema.optional(),
+    }),
+  ),
   /** Name of a tab that lists work. */
   workLabel: optionalField(text.max(20)),
   numbers: optionalField(
@@ -82,6 +96,17 @@ const font = z.enum([
   "geist-pixel",
   "bitcount",
 ]);
+/** Moving shaders behind a page. */
+const BACKGROUNDS = [
+  "smoke",
+  "noise",
+  "warp",
+  "dots",
+  "waves",
+  "ripple",
+  "swirl",
+] as const;
+const pattern = optionalField(z.enum(PATTERNS));
 const pixelSize = optionalField(z.int().min(1).max(12));
 const palette = optionalField(
   z.strictObject({
@@ -102,14 +127,18 @@ export const lookSchema = z.strictObject({
     z.strictObject({
       /** Drawn over an image, or on its own without one. */
       effect: optionalField(z.enum(["none", "shader"])),
+      /** Moving shader for a background without an image. */
+      shader: optionalField(z.enum(BACKGROUNDS)),
       speed: optionalField(z.number().min(0).max(4)),
+      pattern,
       pixelSize,
       image: pictureSchema.optional(),
     }),
   ),
   pictures: optionalField(
     z.strictObject({
-      effect: z.enum(["none", "shader"]),
+      effect: optionalField(z.enum(["none", "shader"])),
+      pattern,
       pixelSize,
     }),
   ),
@@ -127,17 +156,32 @@ export type WorkFile = z.input<typeof workSchema>;
 export type Work = z.infer<typeof workSchema> & { id: string };
 export type Picture = z.infer<typeof pictureSchema>;
 
+/** How a picture is drawn. */
+export interface PictureEffect {
+  effect: "none" | "shader";
+  pattern: (typeof PATTERNS)[number];
+  /** Side of one drawn pixel in CSS pixels. */
+  pixelSize: number;
+}
+
 /** Everything a template needs to show one person's site. */
 export interface Site {
   /** What shows behind a template. */
-  background: {
-    effect: "none" | "shader";
+  background: PictureEffect & {
+    shader: (typeof BACKGROUNDS)[number];
     speed: number;
-    pixelSize: number;
     image: Picture | undefined;
   };
   /** How every picture is drawn. */
-  pictures: { effect: "none" | "shader"; pixelSize: number };
+  pictures: PictureEffect;
+  /** Closing part, or undefined when a site hides it. */
+  footer:
+    | {
+        title: string;
+        text: string;
+        image: Picture | "default" | "none";
+      }
+    | undefined;
   /** Whether movement waits for a visitor to start it. */
   startsPaused: boolean;
   /** Whether a name bar sits above our tabs, or tabs stand alone. */

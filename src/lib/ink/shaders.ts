@@ -3,7 +3,7 @@ precision highp float;
 uniform sampler2D uArt;
 uniform vec2 uSize, uCrop, uSpot, uMouse;
 uniform vec3 uInk, uPaper, uRange;
-uniform float uStep, uRows, uPitch, uHover, uWipe, uDark, uTime, uShimmer;
+uniform float uStep, uRows, uPitch, uHover, uWipe, uDark, uTime, uShimmer, uPattern;
 out vec4 color;
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -40,10 +40,20 @@ float bayer(vec2 p) {
   return v + .008;
 }
 
+float screen(vec2 k) {
+  if (uPattern < .5) return bayer(k);
+  if (uPattern < 1.5) {
+    vec2 q = mat2(.7071, -.7071, .7071, .7071) * k * 1.0472;
+    return .5 + .245 * (cos(q.x) + cos(q.y));
+  }
+  if (uPattern < 2.5) return .01 + 1.96 * abs(fract((k.x + k.y) / 6.) - .5);
+  return .01 + .98 * hash(k);
+}
+
 void main() {
   vec2 p = vec2(gl_FragCoord.x, uRows - gl_FragCoord.y) * uStep;
   vec2 k = floor(p / uPitch), mid = (k + .5) * uPitch;
-  float grain = bayer(k);
+  float grain = screen(k);
   if (length(mid - uSpot) >= uWipe - grain * 90.) {
     color = vec4(art(p), 1.);
     return;

@@ -1,6 +1,9 @@
 <script lang="ts">
   import type { Profile } from "../lib/content/schema";
+  import { FOOTER_LIMITS } from "../lib/content/schema";
+  import { FOOTER_WORDS } from "../lib/content/site";
   import type { Draft } from "./draft.svelte";
+  import Choice from "./Choice.svelte";
   import Field from "./Field.svelte";
   import Group from "./Group.svelte";
   import type { Part } from "./messages";
@@ -13,6 +16,11 @@
     onmark: (part: Part) => void;
   }
 
+  const artNames = [
+    ["default", "Default"],
+    ["image", "Your own"],
+    ["none", "None"],
+  ] as const;
   const choices = [
     ["following", "Following"],
     ["followers", "Followers"],
@@ -38,6 +46,7 @@
   const profile = $derived(draft.docs.profile);
   const numbers = $derived(profile.numbers ?? DEFAULT_NUMBERS);
 
+  const footer = $derived(profile.footer ?? {});
   const contactHint = $derived(
     profile.contact?.includes("@") === true
       ? "Everyone who visits can see this address."
@@ -48,6 +57,10 @@
     draft.change(`profile.${name}`, {
       profile: { ...profile, ...next },
     });
+  }
+
+  function setFooter(name: string, next: Profile["footer"]) {
+    set(`footer.${name}`, { footer: { ...footer, ...next } });
   }
 
   function toggle(name: (typeof choices)[number][0], on: boolean) {
@@ -129,6 +142,54 @@
     onchange={(val) =>
       set("github", { github: val === "" ? undefined : val })}
   />
+</Group>
+<Group label="Footer" active={group === "footer"}>
+  <label>
+    <input
+      type="checkbox"
+      data-field="footer"
+      onfocus={() => onmark("footer")}
+      checked={footer.hidden !== true}
+      onchange={(e) =>
+        setFooter("hidden!", { hidden: !e.currentTarget.checked })}
+    />
+    Show a footer
+  </label>
+  {#if footer.hidden !== true}
+    <Field
+      label="Title"
+      name="footer-title"
+      maxlength={FOOTER_LIMITS.title}
+      value={footer.title ?? FOOTER_WORDS.title}
+      hint="Leave a line empty to hide it."
+      onfocus={() => onmark("footer")}
+      onchange={(title) => setFooter("title", { title })}
+    />
+    <Field
+      label="Line below"
+      name="footer-text"
+      maxlength={FOOTER_LIMITS.text}
+      value={footer.text ?? FOOTER_WORDS.text}
+      onfocus={() => onmark("footer")}
+      onchange={(text) => setFooter("text", { text })}
+    />
+    <Choice
+      label="Picture"
+      name="footer-art"
+      options={artNames}
+      value={footer.art ?? "default"}
+      onchange={(art) => setFooter("art!", { art })}
+    />
+    {#if footer.art === "image"}
+      <PicturePicker
+        label="Footer picture"
+        picture={footer.image}
+        aspect={8 / 3}
+        maxWidth={1200}
+        onchange={(image) => setFooter("image!", { image })}
+      />
+    {/if}
+  {/if}
 </Group>
 
 <style>

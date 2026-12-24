@@ -40,6 +40,17 @@ collections:
               - {name: width, label: Width, widget: number, value_type: int, min: 1}
               - {name: height, label: Height, widget: number, value_type: int, min: 1}
           - {name: avatar, label: Avatar, widget: object, fields: *picture}
+          - name: footer
+            label: Footer
+            widget: object
+            required: false
+            collapsed: true
+            fields:
+              - {name: hidden, label: Hide footer, widget: boolean, required: false}
+              - {name: title, label: Title, widget: string, required: false}
+              - {name: text, label: Line below, widget: string, required: false}
+              - {name: art, label: Picture, widget: select, options: [default, image, none], required: false}
+              - {name: image, label: Your own picture, widget: object, required: false, fields: *picture}
       - name: look
         label: Look
         file: content/look.json
@@ -62,6 +73,8 @@ collections:
             collapsed: true
             fields:
               - {name: effect, label: Effect, widget: select, options: [shader, none], required: false}
+              - {name: shader, label: Moving shader, widget: select, options: [smoke, noise, warp, dots, waves, ripple, swirl], required: false}
+              - &pattern {name: pattern, label: Picture shader, widget: select, options: [squares, dots, lines, grain], required: false}
               - {name: speed, label: Shader speed, widget: number, value_type: float, min: 0, max: 4, required: false}
               - &pixel {name: pixelSize, label: Pixel size, widget: number, value_type: int, min: 1, max: 12, required: false}
               - {name: image, label: Image, widget: object, required: false, fields: *picture}
@@ -71,6 +84,7 @@ collections:
             required: false
             fields:
               - {name: effect, label: Effect, widget: select, options: [shader, none]}
+              - *pattern
               - *pixel
           - name: topBar
             label: Top bar

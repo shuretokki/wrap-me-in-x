@@ -122,11 +122,16 @@ A post needs a title and one of text, pictures or links. It may carry a date, up
 
 `contact` in a profile takes an email address, a phone number with a country code, or a link. Our last button opens it, and an email address also gets a copy button. Without `contact`, this button opens a main link.
 
+A footer closes our page with a title, a line, a contact button and a picture. `footer` in a profile changes its words and picture, or hides all of it.
+
 Owners can edit `content/look.json` or open **Look** in Sveltia
 CMS to choose fonts for headings, text and buttons, a background, starting motion and light or
 dark colours. An empty field keeps its default. `background` takes an
-image, an effect, a pixel size and a speed. Without an image or an
-effect, a page keeps its plain colour and loads no shader. A visitor's
+image, an effect, a pixel size and a speed. Seven moving shaders fill a
+background without an image. Pictures, and a background image, use one
+of four patterns: squares, dots, lines or grain. Without any
+setting, smoke moves there. An effect of `none` keeps a plain colour and
+loads no shader. A visitor's
 stored motion choice takes priority over reduced motion, which
 takes priority over site settings.
 

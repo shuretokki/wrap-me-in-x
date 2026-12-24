@@ -1,6 +1,13 @@
 :root {
-  --color-problem: light-dark(#b3261e, #ffb4ab);
-  --color-veil: rgb(0 0 0 / 40%);
+  --color-page: #000;
+  --color-raised: #161616;
+  --color-ink: #fff;
+  --color-soft: #a3a3a3;
+  --color-line: #2e2e2e;
+  --color-accent: #97a5ff;
+  --color-on-accent: #000;
+  --color-problem: #ffb4ab;
+  --color-veil: rgb(0 0 0 / 60%);
   --shadow-active: inset 0 calc(-1 * var(--space-1)) 0
     var(--color-accent);
   --shadow-chosen: 0 var(--space-1) 0 var(--color-accent);
@@ -11,4 +18,6 @@
   --font-note: 0.875rem;
   --swatch-page: transparent;
   --swatch-ink: transparent;
+
+  color-scheme: dark;
 }

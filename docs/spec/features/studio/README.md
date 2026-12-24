@@ -26,7 +26,10 @@ Changing a page means editing JSON files. Most people cannot do that, and phones
 - **Drafts:** each change saves in this browser at once. Undo and redo cover 100 steps, and quick changes to one field count as one step.
 - **Checks:** a field explains what is wrong. A preview keeps its last working state until each problem is gone.
 - **Pictures:** a chosen or dropped picture can move and zoom inside its frame. New posts start with an empty picture.
-- **Look:** six colour sets and six fonts have plain names. Colours of your own warn when text gets hard to read.
+- **Look:** six colour sets and six fonts have plain names. Colours of your own warn when text gets hard to read. Shaders for a background and for pictures have plain names too.
+- **Footer:** an owner writes both lines, picks a picture or none, or hides this part.
+- **Theme:** our studio is black in every colour scheme. A preview keeps its own colours.
+- **Phones:** every control is at least 44 px high, and typing never zooms a page.
 
 Publishing does nothing yet.
 
