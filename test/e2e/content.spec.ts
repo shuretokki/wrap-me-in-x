@@ -223,12 +223,14 @@ test("shows live GitHub numbers over stored ones", async ({ page }) => {
   await writeFile(file, profile.replace("{", '{"github":"robin",'));
   expect(build().status).toBe(0);
   let status = 200;
+  const refusal = { message: "API rate limit exceeded" };
   const headers = { "access-control-allow-origin": "*" };
   await page.route("https://api.github.com/users/robin", (route) =>
     route.fulfill({
       status,
       headers,
-      json: { followers: 4321, following: 5 },
+      json:
+        status === 200 ? { followers: 4321, following: 5 } : refusal,
     }),
   );
   await page.route(
@@ -237,12 +239,15 @@ test("shows live GitHub numbers over stored ones", async ({ page }) => {
       route.fulfill({
         status,
         headers,
-        json: [
-          {
-            html_url: "https://example.com/Robin/lily-pond",
-            stargazers_count: 77,
-          },
-        ],
+        json:
+          status === 200
+            ? [
+                {
+                  html_url: "https://example.com/Robin/lily-pond",
+                  stargazers_count: 77,
+                },
+              ]
+            : refusal,
       }),
   );
   await withPreview(async (url) => {
