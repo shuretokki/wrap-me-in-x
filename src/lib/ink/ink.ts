@@ -8,13 +8,14 @@ import { inkPress, takePlate } from "./plates";
 import { coverShare } from "./zoom";
 
 const COLOR_SWITCH_MS = 450;
-const INK_PITCH_PX = 2;
 const LAMP_EASING_MS = 110;
 
 type RGB = [number, number, number];
 interface InkPictureOptions {
   /** Whether a click switches between ink and full color. */
   colorToggle: boolean;
+  /** Reads one drawn pixel's side in CSS pixels for each frame. */
+  pixelSize: () => number;
   /** Whether dark tones print as ink on dark paper too. */
   darkInk?: boolean;
   /** Runs when this device cannot draw ink. */
@@ -100,6 +101,7 @@ export function inkPicture(
 ): Attachment<HTMLCanvasElement> {
   const {
     colorToggle,
+    pixelSize,
     darkInk = false,
     onUnavailable,
     onPrint,
@@ -198,7 +200,7 @@ export function inkPicture(
     };
     let fitted = "";
     const dotStep = () =>
-      !full && age === COLOR_SWITCH_MS ? INK_PITCH_PX : 1;
+      !full && age === COLOR_SWITCH_MS ? pixelSize() : 1;
     const render = (frame: CanvasFrame) => {
       const { clientWidth: w, clientHeight: h } = box;
       const loaded = img.complete && img.naturalWidth > 0;
@@ -228,7 +230,7 @@ export function inkPicture(
       gl.setVec2Uniform("uMouse", x * w, y * h);
       gl.setVec3Uniform("uInk", colors.ink);
       gl.setVec3Uniform("uPaper", colors.paper);
-      gl.setFloatUniform("uPitch", INK_PITCH_PX);
+      gl.setFloatUniform("uPitch", pixelSize());
       gl.setFloatUniform("uWipe", wipe);
       gl.setFloatUniform("uDark", Number(colors.dark && !darkInk));
       gl.setFloatUniform("uHover", strength);

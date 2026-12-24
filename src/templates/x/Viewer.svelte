@@ -4,7 +4,7 @@
   import { limitCanvases } from "../../lib/ink/frames";
   import { calm, playTogether } from "../../lib/motion";
   import { holdScroll } from "../../lib/scroll";
-  import Icon from "./Icon.svelte";
+  import ViewerButtons from "./ViewerButtons.svelte";
   import {
     measureAtRest,
     planClosing,
@@ -16,6 +16,8 @@
     idx: number | undefined;
     length: number;
     name: (idx: number) => string;
+    /** Width divided by height of a picture. */
+    ratio: (idx: number) => number;
     thumbnail: (idx: number) => HTMLElement | undefined;
     title: (idx: number) => HTMLElement | undefined;
     ceiling: () => number;
@@ -30,6 +32,7 @@
     idx = $bindable(),
     length,
     name,
+    ratio,
     thumbnail,
     title,
     ceiling,
@@ -37,12 +40,13 @@
     details,
   }: Props = $props();
   let dialog: HTMLDialogElement;
+  let paper: HTMLDivElement;
   let outer: HTMLDivElement;
   let middle: HTMLDivElement;
   let inner: HTMLDivElement;
   let heading: HTMLDivElement;
   let about: HTMLDivElement;
-  let closeButton: HTMLButtonElement;
+  let buttons: ReturnType<typeof ViewerButtons>;
   let phase = $state<"waiting" | "open" | "closing">("waiting");
   let opened: number | undefined;
   let ready = () => {};
@@ -53,12 +57,9 @@
 
   function plan(project: number, source: HTMLElement) {
     return planOpening(
-      { outer, middle, inner, heading, about },
+      { paper, outer, middle, inner, heading, about },
       {
-        screen: {
-          width: dialog.clientWidth,
-          height: dialog.clientHeight,
-        },
+        frame: outer.getBoundingClientRect(),
         box: shownPart(source),
         title: title(project),
       },
@@ -87,7 +88,7 @@
     });
     holdScroll(true);
     dialog.showModal();
-    closeButton.focus({ preventScroll: true });
+    buttons.focus();
     await drawn;
     if (phase !== "waiting" || ready !== resolve) {
       return;
@@ -112,7 +113,7 @@
     const early = travel !== undefined;
     travel?.hold();
     const moves = measureAtRest([outer, middle, inner, heading], () =>
-      planClosing(plan(project, target), about, early),
+      planClosing(plan(project, target), [about, paper], early),
     );
     limitCanvases(() => false);
     travel = playTogether(moves, "shrink");
@@ -162,6 +163,13 @@
     target?.focus({ preventScroll: true });
   }
 
+  // a picture can vanish while somebody edits this page.
+  $effect(() => {
+    if (idx !== undefined && idx >= length) {
+      void close();
+    }
+  });
+
   function cancel(e: Event) {
     e.preventDefault();
     void close();
@@ -177,7 +185,7 @@
       idx = next;
     });
     if (!dialog.contains(document.activeElement)) {
-      closeButton.focus({ preventScroll: true });
+      buttons.focus();
     }
   }
 
@@ -211,16 +219,22 @@
   onkeydown={keys}
   onwheel={holdPage}
 >
-  <div bind:this={outer} class="window">
-    <div bind:this={middle} class="window">
-      <div bind:this={inner} class="window">
-        {#if idx !== undefined}
-          {@render picture(idx, () => ready())}
-        {/if}
+  <div bind:this={paper} class="paper"></div>
+  <div class="controls">
+    <div
+      class="stage"
+      style:--picture-ratio={idx === undefined ? undefined : ratio(idx)}
+    >
+      <div bind:this={outer} class="frame">
+        <div bind:this={middle} class="window">
+          <div bind:this={inner} class="window">
+            {#if idx !== undefined}
+              {@render picture(idx, () => ready())}
+            {/if}
+          </div>
+        </div>
       </div>
     </div>
-  </div>
-  <div class="controls">
     <div class="text">
       <div bind:this={heading} class="title">
         {#if idx !== undefined}
@@ -233,35 +247,13 @@
         {/if}
       </div>
     </div>
-    <button
-      bind:this={closeButton}
-      class="close notched"
-      type="button"
-      aria-label="Close"
-      onclick={close}
-    >
-      <span class="latch"><Icon name="close" /></span>
-    </button>
-    <div class="steps">
-      {#if length > 1}
-        <button
-          class="notched"
-          type="button"
-          aria-label="Previous"
-          onclick={() => step(-1)}
-        >
-          <span class="latch"><Icon name="left" /></span>
-        </button>
-        <button
-          class="notched"
-          type="button"
-          aria-label="Next"
-          onclick={() => step(1)}
-        >
-          <span class="latch"><Icon name="right" /></span>
-        </button>
-      {/if}
-    </div>
+    <ViewerButtons
+      bind:this={buttons}
+      shown={phase === "open"}
+      several={length > 1}
+      onclose={close}
+      onstep={step}
+    />
   </div>
 </dialog>
 
@@ -280,6 +272,29 @@
     background: transparent;
     color: var(--color-ink);
     touch-action: pinch-zoom;
+  }
+
+  .paper {
+    position: absolute;
+    inset: 0;
+    background: var(--color-page);
+  }
+
+  .stage {
+    --picture-ratio: 1;
+
+    display: grid;
+    place-items: center;
+    min-block-size: 0;
+    container-type: size;
+  }
+
+  .frame {
+    overflow: hidden;
+    inline-size: min(100cqi, 100cqb * var(--picture-ratio));
+    aspect-ratio: var(--picture-ratio);
+    pointer-events: auto;
+    will-change: transform;
   }
 
   .window {
@@ -308,19 +323,18 @@
   .controls {
     position: absolute;
     inset: 0 0 auto;
-    block-size: 100dvh;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    block-size: 100svh;
     pointer-events: none;
   }
 
-  .text > *,
-  .steps,
-  .close {
+  .text > * {
     pointer-events: auto;
   }
 
   .text {
-    position: absolute;
-    inset-block-end: 0;
+    min-inline-size: 0;
     max-inline-size: 100%;
   }
 
@@ -329,7 +343,7 @@
     max-inline-size: 100%;
     padding-inline: var(--space-4);
     background: var(--color-page);
-    font: 600 var(--font-view-title)/1.4 var(--font-pixel);
+    font: 600 var(--font-view-title)/1.4 var(--font-heading);
     font-variant-ligatures: none;
     overflow-wrap: anywhere;
     transform-origin: 0 0;
@@ -342,46 +356,24 @@
   .about {
     overflow: auto;
     overscroll-behavior: contain;
-    max-block-size: 50dvh;
+    max-block-size: 40svh;
     padding: 0 var(--space-6) var(--space-6) var(--space-4);
     background: var(--color-page);
     touch-action: pan-y pinch-zoom;
   }
 
-  .steps,
-  .close {
-    position: absolute;
-    inset-block-start: var(--space-4);
-    opacity: 0;
-    transition: opacity var(--motion-quick) var(--ease-settle);
-  }
+  @media (orientation: landscape) and (height < 30em) {
+    .controls {
+      grid-template: none / minmax(0, 1fr) minmax(0, 2fr);
+    }
 
-  button {
-    position: relative;
-    display: grid;
-    place-items: center;
-    inline-size: var(--touch-size);
-    block-size: var(--touch-size);
-    background: var(--color-page);
-  }
+    .text {
+      align-self: end;
+      order: -1;
+    }
 
-  .open :is(.steps, .close) {
-    opacity: 1;
-    transition-delay: calc(var(--motion-grow) / 2);
-    transition-duration: var(--motion-base);
-  }
-
-  .calm :is(.steps, .close) {
-    transition-delay: 0ms;
-  }
-
-  .close {
-    inset-inline-start: var(--space-4);
-  }
-
-  .steps {
-    display: flex;
-    gap: var(--space-2);
-    inset-inline-end: var(--space-4);
+    .title {
+      font-size: var(--font-profile);
+    }
   }
 </style>

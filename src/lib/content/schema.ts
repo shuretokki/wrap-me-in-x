@@ -7,7 +7,8 @@ export const picturePathPattern =
   /^\/media\/[\w.-]+\.(?:webp|png|jpe?g|avif)$/i;
 const pictureSchema = z.strictObject({
   src: z.string().regex(picturePathPattern),
-  alt: text,
+  /** Filled in from names when absent. */
+  alt: text.optional(),
   width: z.int().positive(),
   height: z.int().positive(),
 });
@@ -18,6 +19,12 @@ function optionalField<T extends z.ZodType>(schema: T) {
     schema.optional(),
   );
 }
+
+const contact = z.union([
+  z.email(),
+  z.string().regex(/^\+[\d\s-]{7,20}$/),
+  url,
+]);
 
 export const profileSchema = z.strictObject({
   name: text,
@@ -31,51 +38,81 @@ export const profileSchema = z.strictObject({
   since: text,
   following: optionalField(count),
   followers: optionalField(count),
+  /** Email address, phone number with country code, or link. */
+  contact: optionalField(contact),
+  /** Name of a tab that lists work. */
+  workLabel: optionalField(text.max(20)),
   numbers: optionalField(
-    z.array(z.enum(["following", "followers", "stars", "projects"])),
+    z.array(z.enum(["following", "followers", "stars", "posts"])),
   ),
   banner: pictureSchema,
   avatar: pictureSchema,
 });
 
-export const projectSchema = z.strictObject({
-  name: text,
-  date: z.iso.date(),
-  text,
-  madeWith: text,
-  stars: count,
-  url,
-  link: z.strictObject({ label: text, url }).optional(),
-  picture: pictureSchema,
+/** One piece of work, from a photograph to a research paper. */
+export const workSchema = z.strictObject({
+  title: text,
+  text: optionalField(text),
+  date: optionalField(
+    z.union([
+      z.iso.date(),
+      z.string().regex(/^\d{4}(?:-(?:0[1-9]|1[0-2]))?$/),
+    ]),
+  ),
+  pictures: z.array(pictureSchema).max(12).default([]),
+  links: z
+    .array(z.strictObject({ url, label: optionalField(text) }))
+    .max(6)
+    .default([]),
+  /** Facts such as a client, a role or materials. */
+  credits: z
+    .array(z.strictObject({ label: text, value: text }))
+    .max(8)
+    .default([]),
 });
 
 const hex = optionalField(
   z.string().regex(/^#(?:[\da-f]{3}|[\da-f]{6})$/i),
 );
+const font = z.enum([
+  "atkinson",
+  "hanken",
+  "pixelify",
+  "jersey-10",
+  "geist-pixel",
+  "bitcount",
+]);
+const pixelSize = optionalField(z.int().min(1).max(12));
 const palette = optionalField(
   z.strictObject({
     page: hex,
     text: hex,
     accent: hex,
     picture: hex,
-    clouds: hex,
+    background: hex,
   }),
 );
 
 export const lookSchema = z.strictObject({
-  bodyFont: optionalField(
-    z.enum([
-      "atkinson",
-      "hanken",
-      "jersey-10",
-      "bitcount",
-      "geist-pixel",
-    ]),
+  bodyFont: optionalField(font),
+  headingFont: optionalField(font),
+  /** Follows headings when absent. */
+  buttonFont: optionalField(font),
+  background: optionalField(
+    z.strictObject({
+      /** Drawn over an image, or on its own without one. */
+      effect: optionalField(z.enum(["none", "shader"])),
+      speed: optionalField(z.number().min(0).max(4)),
+      pixelSize,
+      image: pictureSchema.optional(),
+    }),
   ),
-  headingFont: optionalField(
-    z.enum(["pixelify", "jersey-10", "geist-pixel", "atkinson"]),
+  pictures: optionalField(
+    z.strictObject({
+      effect: z.enum(["none", "shader"]),
+      pixelSize,
+    }),
   ),
-  background: optionalField(z.enum(["clouds", "plain"])),
   topBar: optionalField(z.enum(["name", "tabs"])),
   motion: optionalField(z.enum(["on", "off"])),
   light: palette,
@@ -84,18 +121,28 @@ export const lookSchema = z.strictObject({
 
 export type Look = z.infer<typeof lookSchema>;
 export type Profile = z.infer<typeof profileSchema>;
-export type Project = z.infer<typeof projectSchema>;
+/** One piece of work as its file holds it. */
+export type WorkFile = z.input<typeof workSchema>;
+/** A piece of work with a name that never changes. */
+export type Work = z.infer<typeof workSchema> & { id: string };
 export type Picture = z.infer<typeof pictureSchema>;
 
 /** Everything a template needs to show one person's site. */
 export interface Site {
-  /** Artwork behind a template. */
-  background: "clouds" | "plain";
+  /** What shows behind a template. */
+  background: {
+    effect: "none" | "shader";
+    speed: number;
+    pixelSize: number;
+    image: Picture | undefined;
+  };
+  /** How every picture is drawn. */
+  pictures: { effect: "none" | "shader"; pixelSize: number };
   /** Whether movement waits for a visitor to start it. */
   startsPaused: boolean;
   /** Whether a name bar sits above our tabs, or tabs stand alone. */
   topBar: "name" | "tabs";
   profile: Profile;
-  /** Projects, newest first. */
-  projects: Array<Project>;
+  /** Work in display order, with stars where GitHub gave some. */
+  work: Array<Work & { stars?: number }>;
 }

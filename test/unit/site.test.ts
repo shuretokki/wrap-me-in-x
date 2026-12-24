@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { join, resolve } from "node:path";
 import profile from "../../content/profile.json";
-import post from "../../content/projects/bookbinder.json";
+import post from "../../content/work/bookbinder.json";
 import {
   makeWorkspace,
   removeWorkspace,
@@ -20,11 +20,13 @@ test("loads an external site and sorts projects", () => {
       {
         "content/profile.json": { ...profile, name: "Alex Vale" },
         "content/look.json": {
-          background: "plain",
+          background: { effect: "none" },
           motion: "off",
         },
-        "content/projects/a.json": { ...post, name: "Zine" },
-        "content/projects/b.json": { ...post, name: "Book" },
+        "content/work/a.json": { ...post, title: "Zine" },
+        "content/work/b.json": { ...post, title: "Book" },
+        "content/work/c.json": { title: "Undated", text: "Old." },
+        "content/work/d.json": { ...post, title: "New", date: "2099" },
       },
       new Map(),
     );
@@ -34,12 +36,11 @@ test("loads an external site and sorts projects", () => {
       throw new Error(doc.error);
     }
     expect(doc.site.profile.name).toBe("Alex Vale");
-    expect(doc.site.background).toBe("plain");
+    expect(doc.site.background.effect).toBe("none");
     expect(doc.site.startsPaused).toBe(true);
-    expect(doc.site.projects.map(({ name }) => name)).toEqual([
-      "Book",
-      "Zine",
-    ]);
+    expect(
+      doc.site.work.map(({ id, title }) => `${id} ${title}`),
+    ).toEqual(["d New", "b Book", "a Zine", "c Undated"]);
   } finally {
     removeWorkspace(dir);
   }
@@ -56,9 +57,9 @@ test("reports independent validation problems together", () => {
         "content/look.json": {
           light: { accent: "#fff", text: "#fff" },
         },
-        "content/projects/a.json": post,
-        "content/projects/b.json": post,
-        "content/projects/c.json": { ...post, stars: -1 },
+        "content/work/a.json": post,
+        "content/work/b.json": post,
+        "content/work/c.json": { ...post, date: "2026-05-99" },
       },
       new Map(),
     );
@@ -70,10 +71,9 @@ test("reports independent validation problems together", () => {
       "content/look.json light.accent",
       "content/profile.json banner.src",
       "content/profile.json avatar.src",
-      "content/projects/a.json picture.src",
-      "content/projects/b.json url",
-      "content/projects/b.json picture.src",
-      "content/projects/c.json stars",
+      "content/work/a.json pictures.0.src",
+      "content/work/b.json pictures.0.src",
+      "content/work/c.json date",
     ]);
   } finally {
     removeWorkspace(dir);

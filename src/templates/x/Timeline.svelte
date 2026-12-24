@@ -1,9 +1,13 @@
 <script lang="ts">
   import { onMount } from "svelte";
+  import Background from "./Background.svelte";
   import NameBar from "./NameBar.svelte";
+  import { setPictureEffect } from "../../lib/components/effect";
   import InkPicture from "../../lib/components/InkPicture.svelte";
   import Ending from "./Ending.svelte";
   import Post from "./Post.svelte";
+  import Tile from "./Tile.svelte";
+  import { linkLabel } from "../../lib/content/links";
   import ProfileHeader from "./ProfileHeader.svelte";
   import Tabs from "./Tabs.svelte";
   import Viewer from "./Viewer.svelte";
@@ -18,9 +22,21 @@
   let arrived = $state(false);
   let fits = $state(true);
   let follows = $state(false);
-  const count = $derived(
-    `${site.projects.length} ${media ? "picture" : "project"}${site.projects.length === 1 ? "" : "s"}`,
+  // one list for our viewer, whichever tab opens it.
+  const pictures = $derived(
+    site.work.flatMap((entry, post) =>
+      entry.pictures.map((picture, idx) => ({
+        entry,
+        post,
+        picture,
+        idx,
+      })),
+    ),
   );
+  const count = $derived.by(() => {
+    const total = media ? pictures.length : site.work.length;
+    return `${total} ${media ? "picture" : "post"}${total === 1 ? "" : "s"}`;
+  });
   const travels = $derived(
     site.topBar === "name" && !$calm && follows && fits,
   );
@@ -28,6 +44,25 @@
   let tabs: ReturnType<typeof Tabs>;
   let viewer: ReturnType<typeof Viewer>;
   const posts: Array<ReturnType<typeof Post>> = [];
+  const tiles: Array<ReturnType<typeof Tile>> = [];
+
+  function open(post: number, idx: number) {
+    viewer.open(
+      pictures.findIndex((el) => el.post === post && el.idx === idx),
+    );
+  }
+
+  function thumbnail(idx: number) {
+    const el = pictures[idx];
+    return media
+      ? tiles[idx]?.button()
+      : el && posts[el.post]?.pictureButton(el.idx);
+  }
+
+  function title(idx: number) {
+    const el = pictures[idx];
+    return media || el?.idx !== 0 ? undefined : posts[el.post]?.title();
+  }
 
   onMount(() => watchMovementPreference(site.startsPaused));
   onMount(smoothWheel);
@@ -35,25 +70,10 @@
     follows = CSS.supports("animation-timeline: scroll()");
   });
 
-  function attachClouds(el: HTMLCanvasElement) {
-    let active = true;
-    let detach: (() => void) | void;
-    void import("../../lib/ink/clouds").then(({ clouds }) => {
-      if (active) {
-        detach = clouds(el);
-      }
-    });
-    return () => {
-      active = false;
-      detach?.();
-    };
-  }
+  setPictureEffect(() => site.pictures);
 </script>
 
-{#if site.background === "clouds"}
-  <canvas class="clouds" aria-hidden="true" {@attach attachClouds}
-  ></canvas>
-{/if}
+<Background background={site.background} />
 <main class="timeline">
   <p class="visually-hidden" aria-live="polite">{count}</p>
   {#if site.topBar === "name"}
@@ -82,23 +102,38 @@
     avatar={site.profile.avatar.src}
     bind:this={tabs}
     {media}
+    label={site.profile.workLabel ?? "Work"}
     onselect={(view) => {
       media = view;
     }}
   >
-    <div class={{ grid: media }}>
-      {#each site.projects as project, idx (project.url)}
+    {#if media}
+      <div class="grid">
+        {#each pictures as { entry, picture, idx }, i (`${entry.id}${idx}`)}
+          <div class="art notched">
+            <Tile
+              bind:this={tiles[i]}
+              {picture}
+              label={entry.pictures.length === 1
+                ? `Open ${entry.title}`
+                : `Open ${entry.title}, picture ${idx + 1}`}
+              onopen={() => viewer.open(i)}
+            />
+          </div>
+        {/each}
+      </div>
+    {:else}
+      {#each site.work as entry, i (entry.id)}
         <Post
-          bind:this={posts[idx]}
-          {project}
+          bind:this={posts[i]}
+          {entry}
           author={site.profile}
-          first={idx === 0}
-          {media}
-          viewed={viewed === idx}
-          onopen={() => viewer.open(idx)}
+          first={i === 0}
+          viewed={viewed !== undefined && pictures[viewed]?.post === i}
+          onopen={(idx) => open(i, idx)}
         />
       {/each}
-    </div>
+    {/if}
     <Ending profile={site.profile} />
   </Tabs>
 </main>
@@ -106,19 +141,26 @@
 <Viewer
   bind:this={viewer}
   bind:idx={viewed}
-  length={site.projects.length}
-  name={(idx) => site.projects[idx]?.name ?? ""}
-  thumbnail={(idx) => posts[idx]?.pictureButton()}
-  title={(idx) => posts[idx]?.title()}
+  length={pictures.length}
+  name={(idx) => pictures[idx]?.entry.title ?? ""}
+  ratio={(idx) => {
+    const { width, height } = pictures[idx]?.picture ?? {
+      width: 1,
+      height: 1,
+    };
+    return width / height;
+  }}
+  {thumbnail}
+  {title}
   ceiling={() => tabs.bottom()}
 >
   {#snippet picture(idx, onready)}
-    {const project = $derived(site.projects[idx])}
-    {#if project !== undefined}
-      {#key project.url}
+    {const el = $derived(pictures[idx])}
+    {#if el !== undefined}
+      {#key el.picture.src}
         <InkPicture
-          picture={project.picture}
-          toggle={`Show ${project.name} in full colour`}
+          picture={el.picture}
+          toggle={`Show ${el.entry.title} in full colour`}
           eager
           {onready}
         />
@@ -126,27 +168,24 @@
     {/if}
   {/snippet}
   {#snippet details(idx)}
-    {const project = $derived(site.projects[idx])}
-    {#if project !== undefined}
+    {const entry = $derived(pictures[idx]?.entry)}
+    {#if entry !== undefined}
       <div class="details">
-        <p>{project.text}</p>
+        {#if entry.text !== undefined}<p>{entry.text}</p>{/if}
         <ul>
-          <li>
-            <a href={project.url} rel="external">See it on GitHub</a>
-          </li>
-          {#if project.link}
+          {#each entry.links as link, i (i)}
             <li>
-              <a href={project.link.url} rel="external"
-                >{project.link.label}</a
-              >
+              <a href={link.url} rel="external">{linkLabel(link)}</a>
+            </li>
+          {/each}
+          {#each entry.credits as { label, value }, i (i)}
+            <li>{label}: {value}</li>
+          {/each}
+          {#if entry.date !== undefined}
+            <li>
+              <time datetime={entry.date}>{shortDay(entry.date)}</time>
             </li>
           {/if}
-          <li>Made with {project.madeWith}</li>
-          <li>
-            Updated <time datetime={project.date}>
-              {shortDay(project.date)}
-            </time>
-          </li>
         </ul>
       </div>
     {/if}
@@ -154,24 +193,6 @@
 </Viewer>
 
 <style>
-  .clouds {
-    position: fixed;
-    inset: 0;
-    display: block;
-    inline-size: 100%;
-    block-size: 100%;
-    color: var(--color-cloud-ink);
-    background-color: var(--color-page);
-    image-rendering: pixelated;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity var(--motion-reveal) ease-in-out;
-  }
-
-  .clouds:global([data-drawn]) {
-    opacity: 1;
-  }
-
   .timeline {
     position: relative;
     inline-size: min(100%, var(--space-profile-width));
@@ -179,6 +200,10 @@
     margin-inline: auto;
     border-inline: var(--line-width) solid var(--color-line);
     background: var(--color-page);
+  }
+
+  .art {
+    aspect-ratio: 1;
   }
 
   .grid {
@@ -203,15 +228,11 @@
   }
 
   .details a {
-    color: var(--color-lapis);
+    color: var(--color-accent);
     overflow-wrap: anywhere;
   }
 
   @media (width < 40em) {
-    .clouds {
-      display: none;
-    }
-
     .timeline {
       border-inline: 0;
     }

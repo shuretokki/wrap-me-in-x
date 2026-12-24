@@ -10,9 +10,10 @@ Feature specifications for this project.
 
 | Feature | Status | Description |
 |---------|--------|-------------|
-| [Profile page](profile-page/README.md) | Implementing | A visitor sees who built this site and which projects they made, in one timeline. |
+| [Profile page](profile-page/README.md) | Implementing | A visitor sees who built this site and what they made, in one timeline. |
 | [Hosting](hosting/README.md) | Implementing | Cloudflare Workers serves our built site. |
 | [Quality checks](quality-checks/README.md) | Implementing | Authors and CI check built pages, browser behavior, visual changes, transfer size, speed and dependency advisories with shared recipes. |
+| [Studio](studio/README.md) | Implementing | People change their page beside a live preview, on a phone or a computer. |
 | [Command line](command-line/README.md) | Implementing | Create, check, preview and build a portfolio from its own folder. |
 
 ## Open Questions

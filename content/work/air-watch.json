@@ -1,0 +1,29 @@
+{
+  "title": "air-watch",
+  "text": "A tiny rooftop sensor that tells you when to open a window.",
+  "date": "2026-12-09",
+  "pictures": [
+    {
+      "src": "/media/air-watch.webp",
+      "alt": "Small air sensor on a rooftop above a hazy city",
+      "width": 1536,
+      "height": 1024
+    }
+  ],
+  "links": [
+    {
+      "label": "Code",
+      "url": "https://example.com/robin/air-watch"
+    },
+    {
+      "label": "Try it",
+      "url": "https://example.com/robin/air-watch/try"
+    }
+  ],
+  "credits": [
+    {
+      "label": "Made with",
+      "value": "C"
+    }
+  ]
+}

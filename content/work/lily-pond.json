@@ -1,0 +1,29 @@
+{
+  "title": "lily-pond",
+  "text": "A quiet pond that grows one lily for every kind word.",
+  "date": "2026-12-21",
+  "pictures": [
+    {
+      "src": "/media/lily-pond.webp",
+      "alt": "Lily pads on a still pond, one lotus in bloom, beside a magnifying glass",
+      "width": 1536,
+      "height": 1024
+    }
+  ],
+  "links": [
+    {
+      "label": "Code",
+      "url": "https://example.com/robin/lily-pond"
+    },
+    {
+      "label": "Docs",
+      "url": "https://example.com/robin/lily-pond/docs"
+    }
+  ],
+  "credits": [
+    {
+      "label": "Made with",
+      "value": "Svelte"
+    }
+  ]
+}

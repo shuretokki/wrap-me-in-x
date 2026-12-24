@@ -14,6 +14,7 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { openTab } from "./tabs";
 
 const PREVIEW_PORT = 4174;
 const SOURCES = [
@@ -106,7 +107,7 @@ test.afterEach(async () => {
 });
 
 test("fails a production build and names a project with a missing field", async () => {
-  const bad = "content/projects/broken-project.json";
+  const bad = "content/work/broken-project.json";
   await writeFile(join(dir, bad), '{"name":"broken-project"}');
   const { status, log } = build();
   expect(status).not.toBe(0);
@@ -145,25 +146,22 @@ test("builds another person's site from content alone", async () => {
       avatar: picture,
     }),
   );
-  await rm(join(dir, "content/projects"), { recursive: true });
-  await mkdir(join(dir, "content/projects"));
+  await rm(join(dir, "content/work"), { recursive: true });
+  await mkdir(join(dir, "content/work"));
   await writeFile(
-    join(dir, "content/projects/kite.json"),
+    join(dir, "content/work/kite.json"),
     JSON.stringify({
-      name: "kite",
-      date: "2026-01-02",
-      text: "Flies.",
-      madeWith: "Paper",
-      stars: 1,
-      url: "https://example.com/robin/kite",
-      picture,
+      title: "kite",
+      date: "2026-01",
+      links: [{ url: "https://example.com/robin/kite" }],
+      pictures: [picture],
     }),
   );
   expect(build().status).toBe(0);
   const html = await readFile(join(dir, "build/index.html"), "utf8");
   expect(html).toContain("<title>Robin Example · Portfolio");
   expect(html).toContain('content="Makes example things."');
-  expect(html).toContain("1 project<");
+  expect(html).toContain("1 post<");
   const assets = join(dir, "build/_app");
   const names = await readdir(assets, { recursive: true });
   const code = await Promise.all(
@@ -181,7 +179,7 @@ test("builds a site with a look of its own", async ({ page }) => {
     join(dir, "content/look.json"),
     JSON.stringify({
       bodyFont: "jersey-10",
-      background: "plain",
+      background: { effect: "none" },
       motion: "off",
       light: { page: "#fff8e7", accent: "#8a2be2" },
     }),
@@ -198,7 +196,7 @@ test("builds a site with a look of its own", async ({ page }) => {
     const asked: Array<string> = [];
     page.on("request", (req) => asked.push(req.url()));
     await page.goto(url);
-    await expect(page.locator("canvas.clouds")).toHaveCount(0);
+    await expect(page.locator("canvas.background")).toHaveCount(0);
     await expect(
       page.locator("main canvas[data-printed]").first(),
     ).toBeAttached({ timeout: 20_000 });
@@ -221,6 +219,15 @@ test("shows live GitHub numbers over stored ones", async ({ page }) => {
   const file = join(dir, "content/profile.json");
   const profile = await readFile(file, "utf8");
   await writeFile(file, profile.replace("{", '{"github":"robin",'));
+  const post = join(dir, "content/work/lily-pond.json");
+  const text = await readFile(post, "utf8");
+  await writeFile(
+    post,
+    text.replace(
+      "https://example.com/robin",
+      "https://github.com/robin",
+    ),
+  );
   expect(build().status).toBe(0);
   let status = 200;
   const refusal = { message: "API rate limit exceeded" };
@@ -243,7 +250,7 @@ test("shows live GitHub numbers over stored ones", async ({ page }) => {
           status === 200
             ? [
                 {
-                  html_url: "https://example.com/Robin/lily-pond",
+                  html_url: "https://github.com/Robin/lily-pond",
                   stargazers_count: 77,
                 },
               ]
@@ -254,13 +261,68 @@ test("shows live GitHub numbers over stored ones", async ({ page }) => {
     await page.goto(url);
     await expect(page.getByText("4321 Followers")).toBeVisible();
     await expect(page.getByText("5 Following")).toBeVisible();
-    const stars = page.getByRole("link", { name: "77 GitHub stars" });
-    await expect(stars.locator("[data-letter]")).toHaveText(["7", "7"]);
+    const stars = page.locator("article", { hasText: "lily-pond" });
+    await expect(stars.getByText("77", { exact: true })).toBeVisible();
     status = 403;
     const refused = page.waitForResponse(/api\.github\.com.*repos/);
     await page.reload();
     await refused;
     await expect(page.getByText("34 Followers")).toBeVisible();
     await expect(page.getByText("4321 Followers")).toHaveCount(0);
+    await expect(page.getByText("GitHub stars")).toHaveCount(0);
+  });
+});
+
+test("shows posts from people who write no code", async ({ page }) => {
+  await rm(join(dir, "content/work"), { recursive: true });
+  await mkdir(join(dir, "content/work"));
+  const picture = {
+    src: "/media/avatar.webp",
+    width: 400,
+    height: 400,
+  };
+  const files = {
+    festival: {
+      title: "Harbour festival",
+      date: "2099",
+      pictures: Array.from({ length: 6 }, () => picture),
+      credits: [{ label: "Client", value: "City" }],
+    },
+    essay: {
+      title: "What the river remembers",
+      links: [{ url: "https://medium.com/@robin/river" }],
+    },
+  };
+  await Promise.all(
+    Object.entries(files).map(([id, post]) =>
+      writeFile(
+        join(dir, `content/work/${id}.json`),
+        JSON.stringify(post),
+      ),
+    ),
+  );
+  expect(build().status).toBe(0);
+  await withPreview(async (url) => {
+    await page.goto(url);
+    const posts = page.locator("article");
+    const tiles = posts.first().getByRole("button", { name: /^Open/ });
+    await expect(tiles).toHaveCount(4);
+    await expect(page.getByText("+2")).toBeVisible();
+    await expect(page.getByText("GitHub stars")).toHaveCount(0);
+    await expect(posts.last().getByRole("link")).toHaveAccessibleName(
+      "Read: What the river remembers",
+    );
+    await page
+      .getByRole("button", { name: "Open Harbour festival, picture 4" })
+      .click();
+    const view = page.getByRole("dialog");
+    await expect(view.getByText("Client: City")).toBeVisible();
+    const shape = await view
+      .locator(".frame")
+      .evaluate((el) => el.clientWidth / el.clientHeight);
+    expect(shape).toBeCloseTo(1, 1);
+    await page.keyboard.press("Escape");
+    await openTab(page, "Pictures");
+    await expect(page.locator(".grid button")).toHaveCount(6);
   });
 });

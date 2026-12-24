@@ -18,6 +18,8 @@ import {
 import {
   installBuild,
   makeWorkspace,
+  pointAdmin,
+  removeBuildAdmin,
   removeWorkspace,
   writeStarter,
 } from "../../src/boundary/site-output";
@@ -162,4 +164,15 @@ test("refuses to build over a single file", () => {
   const out = join(dir, "out");
   expect(installBuild(join(dir, "stage"), out).isErr()).toBe(true);
   expect(readFileSync(out, "utf8")).toBe("a file");
+});
+
+test("points an editor at a site's repository or removes it", () => {
+  put("admin/config.yml", "backend:\n  name: github\n  repo: a/b\n");
+  expect(pointAdmin(dir, "robin/home").isOk()).toBe(true);
+  expect(readFileSync(join(dir, "admin/config.yml"), "utf8")).toBe(
+    "backend:\n  name: github\n  repo: robin/home\n",
+  );
+  expect(removeBuildAdmin(dir).isOk()).toBe(true);
+  expect(existsSync(join(dir, "admin"))).toBe(false);
+  expect(pointAdmin(dir, "robin/home").isErr()).toBe(true);
 });

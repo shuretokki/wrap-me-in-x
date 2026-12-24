@@ -13,9 +13,9 @@ import {
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { err, ok, Result } from "neverthrow";
-import type { Look, Profile, Project } from "../lib/content/schema.ts";
+import type { Look, Profile, WorkFile } from "../lib/content/schema.ts";
 
-type StarterFiles = Record<string, Look | Profile | Project>;
+type StarterFiles = Record<string, Look | Profile | WorkFile>;
 
 export function makeWorkspace(parent = tmpdir()) {
   mkdirSync(parent, { recursive: true });

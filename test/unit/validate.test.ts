@@ -37,11 +37,11 @@ test("finds nothing wrong with our sample person", () => {
 test("names each broken file and field at once", () => {
   put("content/look.json", '{"light":{"accent":"#ffee88"}}');
   put("content/profile.json", "{oops");
-  put("content/projects/extra.json", '{"name":"extra"}');
+  put("content/work/extra.json", '{"text":"extra"}');
   const problems = found();
   expect(problems).toContain("content/look.json light.accent");
   expect(problems).toContain("content/profile.json ");
-  expect(problems).toContain("content/projects/extra.json url");
+  expect(problems).toContain("content/work/extra.json title");
   expect(loadSite(site)).toHaveProperty(
     "error",
     "Invalid /content/profile.json: Invalid JSON syntax",
@@ -51,16 +51,14 @@ test("names each broken file and field at once", () => {
 test("reports pictures that are not there", () => {
   rmSync(join(site, "static/media/bookbinder.webp"));
   expect(found()).toEqual([
-    "content/projects/bookbinder.json picture.src",
+    "content/work/bookbinder.json pictures.0.src",
   ]);
 });
 
-test("reports two projects with one address", () => {
-  cpSync(
-    join(site, "content/projects/bookbinder.json"),
-    join(site, "content/projects/copy.json"),
-  );
-  expect(found()).toEqual(["content/projects/copy.json url"]);
+test("checks a background image like any other picture", () => {
+  const image = { src: "/media/none.webp", width: 9, height: 9 };
+  put("content/look.json", JSON.stringify({ background: { image } }));
+  expect(found()).toEqual(["content/look.json background.image.src"]);
 });
 
 test("reports files that nothing reads", () => {

@@ -46,6 +46,8 @@ anywhere, and can install this tool as a dependency.
   and field.
 - `wrap-me-in-x dev <dir>` previews your site and reloads when
   you edit content or look settings.
+- `wrap-me-in-x studio <dir>` opens our editor beside a live preview.
+  Drafts stay in your browser for now.
 - `wrap-me-in-x build <dir>` writes a static site to
   `<dir>/build`. Use `--out <dir>` to choose another destination.
 
@@ -56,7 +58,7 @@ See our [command line spec][command-line-spec] for its contract.
 ## Edit content
 
 Edit `content/profile.json` for profile details. Add one JSON file per project
-in `content/projects/`. Store pictures in `static/media/` and record each
+in `content/work/`. Store pictures in `static/media/` and record each
 picture’s dimensions and alternative text in its JSON file.
 Each build validates content and reports any file with invalid fields.
 
@@ -66,17 +68,30 @@ followers and stars. Numbers in your files show first, and stay when
 GitHub does not answer. Leave `github` out to contact nobody.
 
 Set `numbers` to choose what shows under your bio, in your order:
-`following`, `followers`, `stars` (a total for your projects) and
-`projects`. Use `[]` to show none.
+`following`, `followers`, `stars` (GitHub stars on linked work) and
+`posts`. Use `[]` to show none.
 
-Edit `content/look.json` or open **Look** in Sveltia CMS to set
-`bodyFont`, `headingFont`, `background`, or `motion`. Select
-`plain` for a solid background and `off` to start with motion
-paused. A visitor's saved choice and reduced motion setting take
+Set `contact` to an email address, a phone number that starts with
+`+`, or a link. Our last button opens it, and shows your main `url`
+without one.
+
+A post needs a `title` and one of `text`, `pictures` or `links`.
+`date` takes a year, a month or a day. `links` name themselves unless
+you give a `label`, and `credits` hold facts such as a client or a
+role. Set `workLabel` in your profile to rename this tab.
+
+Edit `content/look.json` or open **Look** in Sveltia CMS.
+
+- `background` takes an `image`, an `effect` of `shader` or `none`,
+  a `pixelSize` from 1 to 12 and a `speed` from 0 to 4. A shader
+  without an image draws a moving pattern.
+- `pictures` has an `effect`: `shader` or `none`, and a `pixelSize`.
+- `bodyFont` and `headingFont` choose fonts.
+- `motion` set to `off` starts with motion paused. A visitor's saved choice and reduced motion setting take
 priority over your starting motion setting.
 
 Under `light` or `dark`, set `page`, `text`, `accent`, `picture`,
-or `clouds` using opaque hex colours such as `#fff` or `#3448d6`.
+or `background` using opaque hex colours such as `#fff` or `#3448d6`.
 Leave any field blank to use its default. A build fails if text or
 accent has less than 4.5:1 contrast against its page. Its error
 names `content/look.json`, its theme, both colours by role and

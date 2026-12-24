@@ -11,7 +11,13 @@ export interface ProfileOptions {
   url?: string;
 }
 
-type Action = "new" | "validate" | "dev" | "build" | "publish";
+type Action =
+  | "new"
+  | "validate"
+  | "dev"
+  | "studio"
+  | "build"
+  | "publish";
 interface Options extends ProfileOptions {
   out?: string;
   origin?: string;
@@ -83,6 +89,7 @@ export function parseArgs(args: Array<string>) {
     .option("--yes", "Use defaults for optional fields");
   add("validate", "Check site files");
   add("dev", "Preview a site");
+  add("studio", "Try our editor with a site's content");
   add("build", "Build a static site").option(
     "--out <dir>",
     "Choose an output folder",
@@ -126,6 +133,6 @@ export function parseArgs(args: Array<string>) {
   }
   return {
     json,
-    message: "Choose new, validate, dev, build or publish",
+    message: "Choose new, validate, dev, studio, build or publish",
   };
 }

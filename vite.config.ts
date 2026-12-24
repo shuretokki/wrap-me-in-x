@@ -9,6 +9,8 @@ import { sitePlugin } from "./tools/site/plugin.ts";
 const appRoot = import.meta.dirname;
 const siteRoot = resolve(process.env["WRAP_SITE_DIR"] || appRoot);
 const workDir = process.env["WRAP_WORK_DIR"];
+// sites never ship our studio, which has routes of its own.
+const studio = process.env["WRAP_APP"] === "studio";
 
 const viteConfig: UserConfig = {
   plugins: [
@@ -17,6 +19,12 @@ const viteConfig: UserConfig = {
     sveltekit({
       adapter: siteAdapter(appRoot, siteRoot),
       prerender: { handleHttpError: allowSitePictures(siteRoot) },
+      ...(studio && {
+        files: {
+          routes: "src/studio/routes",
+          appTemplate: "src/studio/app.html",
+        },
+      }),
       outDir:
         workDir === undefined ? ".svelte-kit" : join(workDir, "kit"),
     }),

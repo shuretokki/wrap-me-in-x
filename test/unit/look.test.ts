@@ -1,11 +1,19 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { lookSchema } from "../../src/lib/content/schema";
-import { lookStyles } from "../../tools/look/css";
+import { lookStyles } from "../../src/lib/look/css";
+import { palettes } from "../../src/studio/presets";
 
 const theme = readFileSync("src/styles/theme.css", "utf8");
-const styles = (look: unknown) =>
-  lookStyles(lookSchema.parse(look), theme);
+function check(look: unknown) {
+  const problems: Array<string> = [];
+  const css = lookStyles(lookSchema.parse(look), theme, (field, msg) =>
+    problems.push(`${field}: ${msg}`),
+  );
+  return { css, problems };
+}
+
+const styles = (look: unknown) => check(look).css;
 
 test("keeps our default look for an empty file", () => {
   const css = styles({});
@@ -25,20 +33,24 @@ test("changes only what a site sets", () => {
   });
   expect(css).toContain("bitcount-prop-single");
   expect(css).not.toContain("atkinson");
-  expect(css).toContain("--color-lapis: light-dark(#8a2be2, #97a5ff);");
+  expect(css).toContain(
+    "--color-accent: light-dark(#8a2be2, #97a5ff);",
+  );
   expect(css).toContain("word-spacing: 0.18em");
   expect(css).not.toContain("--color-page");
 });
 
 test("derives quiet colours from a new page colour", () => {
   const css = styles({ light: { page: "#fff8e7" } });
-  for (const token of ["raised", "line", "soft", "on-lapis"]) {
+  for (const token of ["raised", "line", "soft", "on-accent"]) {
     expect(css).toContain(`--color-${token}: light-dark(`);
   }
 });
 
 test("names a pair that is hard to read", () => {
-  expect(() => styles({ light: { accent: "#ffee88" } })).toThrow(
+  const { problems } = check({ light: { accent: "#ffee88" } });
+  expect(problems).toHaveLength(1);
+  expect(problems[0]).toMatch(
     /light accent on page is 1\.\d+:1, need 4\.5:1/,
   );
 });
@@ -50,4 +62,20 @@ test("rejects unknown fonts and broken colours", () => {
   expect(lookSchema.safeParse({ dark: { page: "navy" } }).success).toBe(
     false,
   );
+});
+
+for (const { name, colours } of palettes) {
+  test(`keeps ${name} readable on light and dark pages`, () => {
+    expect(check(colours).problems).toEqual([]);
+  });
+}
+
+test("chooses fonts for headings, text and buttons apart", () => {
+  const css = styles({ headingFont: "hanken", buttonFont: "bitcount" });
+  expect(css).toContain('--font-heading: "Hanken Grotesk Variable"');
+  expect(css).toContain(
+    '--font-button: "Bitcount Prop Single Variable"',
+  );
+  expect(css).not.toContain("--font-text");
+  expect(css).not.toContain("pixelify");
 });

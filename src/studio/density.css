@@ -1,0 +1,18 @@
+:root {
+  --panel-width: 380px;
+  --phone-width: 390px;
+  --dialog-width: 44ch;
+  --picker-height: 160px;
+  --crop-height: 260px;
+  --chip-width: 88px;
+  --range-label: 6rem;
+  --range-value: 2.5rem;
+  --picture-aspect: 1;
+}
+
+@media (width < 56.25em) {
+  :root {
+    --picker-height: 104px;
+    --crop-height: 220px;
+  }
+}

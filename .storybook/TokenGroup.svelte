@@ -35,7 +35,7 @@
         ></span>
       {:else if group === "notch"}
         <span class="sample notched" aria-hidden="true"></span>
-      {:else if name === "--font-text" || name === "--font-pixel"}
+      {:else if name === "--font-text" || name === "--font-heading"}
         <p style:font-family={`var(${name})`}>Aa Bb 012</p>
       {:else}
         <p style:font-size={`var(${name})`}>Aa Bb 012</p>
@@ -58,7 +58,7 @@
     block-size: var(--space-10);
     max-inline-size: 100%;
     border: var(--line-width) solid var(--color-line);
-    background: var(--color-lapis);
+    background: var(--color-accent);
   }
 
   .measure {

@@ -1,11 +1,17 @@
 import type { Site } from "./lib/content/schema";
+import type { SiteDocuments } from "./lib/content/site";
 
 declare global {
-  type SiteContent = { site: Site } | { error: string };
+  type SiteContent =
+    | { docs: SiteDocuments; site: Site }
+    | { error: string };
   namespace App {
     interface Locals {}
     interface PageData {}
-    interface PageState {}
+    interface PageState {
+      /** Whether settings cover part of a narrow studio. */
+      sheet?: boolean;
+    }
     interface Platform {}
   }
 }

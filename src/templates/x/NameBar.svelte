@@ -78,7 +78,7 @@
 
   .name {
     overflow: hidden;
-    font: 600 var(--font-name-bar)/1.1 var(--font-pixel);
+    font: 600 var(--font-name-bar)/1.1 var(--font-heading);
     text-overflow: ellipsis;
     white-space: nowrap;
   }

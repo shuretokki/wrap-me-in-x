@@ -1,51 +1,60 @@
 import type { GithubCounts } from "../../boundary/github";
-import type { Site } from "./schema";
+import type { Site, Work } from "./schema";
 
-function repoUrl(link: string) {
-  const { origin, pathname } = new URL(link.toLowerCase());
-  return origin + pathname.replace(/\/$/, "");
+const REPOSITORY =
+  /^https:\/\/(?:www\.)?(github\.com\/[^/?#]+\/[^/?#]+)/i;
+
+/**
+ * Find GitHub repositories among links.
+ *
+ * @param links - Links of one piece of work.
+ * @returns Repository addresses in lower case, in link order.
+ */
+function repositories(links: Work["links"]) {
+  return links.flatMap(({ url }) => {
+    const path = REPOSITORY.exec(url)?.[1];
+    return path === undefined ? [] : [`https://${path}`.toLowerCase()];
+  });
 }
 
 /**
- * Replace stored counts with newer ones from GitHub.
+ * Add newer numbers from GitHub.
  *
- * @param site - Site with counts from its content files.
- * @param counts - Counts for this site's GitHub account.
- * @returns Copy of a site. Projects that GitHub did not list keep
- * their stored stars.
+ * @param site - Site with numbers from its content files.
+ * @param counts - Numbers for this site's GitHub account.
+ * @returns Copy of a site. Work gets stars only when it links a
+ * repository that GitHub listed.
  */
 export function withCounts(site: Site, counts: GithubCounts): Site {
   const { followers, following, stars } = counts;
   return {
     ...site,
     profile: { ...site.profile, followers, following },
-    projects: site.projects.map((project) => ({
-      ...project,
-      stars: stars.get(repoUrl(project.url)) ?? project.stars,
-    })),
+    work: site.work.map((entry) => {
+      const count = repositories(entry.links)
+        .map((repo) => stars.get(repo))
+        .find((val) => val !== undefined);
+      return count === undefined ? entry : { ...entry, stars: count };
+    }),
   };
 }
 
 /**
  * List numbers that a profile chooses to show.
  *
- * @param site - Site with its profile and projects.
+ * @param site - Site with its profile and work.
  * @returns Labels with values in their chosen order. A number that
  * nobody has given is left out.
  */
 export function profileNumbers(site: Site) {
-  const { projects } = site;
   const { following, followers, numbers } = site.profile;
-  let stars = 0;
-  for (const project of projects) {
-    stars += project.stars;
+  let stars: number | undefined;
+  for (const entry of site.work) {
+    if (entry.stars !== undefined) {
+      stars = (stars ?? 0) + entry.stars;
+    }
   }
-  const all = {
-    following,
-    followers,
-    stars,
-    projects: projects.length,
-  };
+  const all = { following, followers, stars, posts: site.work.length };
   return (numbers ?? ["following", "followers"]).flatMap((name) => {
     const val = all[name];
     const label = name.charAt(0).toUpperCase() + name.slice(1);

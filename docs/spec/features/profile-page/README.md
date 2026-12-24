@@ -11,21 +11,21 @@ status: Implementing
 
 ## Summary
 
-A visitor sees who built this site and which projects they made, in one timeline.
+A visitor sees who built this site and what they made, in one timeline.
 
 ## Problem
 
-Our site has a placeholder page. Visitors cannot see who built it or which projects exist, and content cannot change without editing markup.
+Our site has a placeholder page. Visitors cannot see who built it or what that person made, and content cannot change without editing markup.
 
 ## Behavior
 
 ### Layout
 
-One column holds a banner, a profile picture, a short bio, two tabs and a timeline. Clouds fill both sides on wide screens. Narrow screens show only this column.
+One column holds a banner, a profile picture, a short bio, two tabs and a timeline. A background fills both sides on wide screens. Narrow screens show only this column.
 
 Our profile picture and name appear once. While a visitor scrolls,
 both shrink and travel into a bar at our screen's top, where a
-project count joins them. Scroll position drives this through CSS
+post count joins them. Scroll position drives this through CSS
 scroll timelines, which follow a finger both ways. Activating that
 small picture returns to our page's top. Settings floats at our top
 right corner, and tabs stick below this bar.
@@ -49,21 +49,21 @@ With motion enabled, each row's icon and label rise together and fade in from 40
 
 ### Pixel ink
 
-Banner, profile picture and project pictures are plain images. A WebGL2 layer draws each one as square pixels in one ink on paper. Pixels shimmer slowly, and a mouse acts as a lamp. Before a layer draws, CSS tints its image in that same ink. Clicking a banner or profile picture switches between ink and full colour. Each image stays in its markup with a text alternative, and shows as it is when WebGL2 is missing.
+Banner, profile picture and post pictures are plain images. Site owners can turn this effect off or change its pixel size. A WebGL2 layer draws each one as square pixels in one ink on paper. Pixels shimmer slowly, and a mouse acts as a lamp. Before a layer draws, CSS tints its image in that same ink. Clicking a banner or profile picture switches between ink and full colour. Each image stays in its markup with a text alternative, and shows as it is when WebGL2 is missing.
 
 ### Timeline and media
 
-Projects tab shows each project's date, text, picture and name. Padding keeps each title clear of its picture's notched corner. Actions appear in order: Code, an optional project link, stars and Copy link. At 320 CSS pixels, action icons, star counts and a project link's label fit without horizontal scrolling. Media tab shows only pictures in a grid.
+Our first tab lists work as posts. Its name is `Work` unless `workLabel` says otherwise. A post shows a title, and optionally a date, text, pictures and links. Up to four pictures share one frame, and a number covers any that did not fit. A title without pictures stands above its text. Links name themselves from their address unless they carry a label. Stars appear only for a linked repository that GitHub listed. Pictures tab shows every picture in a grid.
 
 A picture opens from its thumbnail into a full screen viewer with
-previous and next actions. Its full size picture is drawn once.
+previous and next actions. A viewer always shows a whole picture at
+its own shape, on a page coloured layer. Its picture is drawn once.
 Three nested boxes then slide against each other, which shows a
-window that grows from its thumbnail. Only `transform` and
-`opacity` change, and all canvases hold still meanwhile. A title
-travels letter on letter, and its description fades in near an
-end. Closing plays this backwards and returns focus to a
-thumbnail. Our page keeps its scrollbar and position. An optional
-project link follows `See it on GitHub` in viewer details.
+window that grows from its thumbnail. Only `transform` and `opacity`
+change, and all canvases hold still meanwhile. A title travels letter
+on letter from a first picture, and its description fades in near an
+end. Closing plays this backwards and returns focus to a thumbnail.
+Our page keeps its scrollbar and position.
 
 A closing picture aims at whichever part of its thumbnail shows
 below our tabs. It fades out there while that thumbnail shows
@@ -74,7 +74,7 @@ them in place when a visitor switches to a shorter tab.
 
 ### End of page
 
-Each tab ends with a short closing line, a link to our profile and
+Each tab ends with a short closing line, a contact button and
 a sea of pixel ink. Dark tones print as ink in both themes, which
 lets this sea fade into our page. Where a browser supports scroll
 driven animation, ink rises as a visitor reaches our page's end.
@@ -89,17 +89,17 @@ each control shows a system outline.
 
 ### Theme
 
-Colours follow a system preference until a visitor chooses `Dark Mode` or `Light Mode` in Settings. Each label names its destination, and Settings stores a visitor's choice. Light pages are white. Ink, paper and clouds read their colours from our CSS tokens.
+Colours follow a system preference until a visitor chooses `Dark Mode` or `Light Mode` in Settings. Each label names its destination, and Settings stores a visitor's choice. Light pages are white. Ink, paper and background read their colours from our CSS tokens.
 
 If a browser supports View Transitions, our page cross-fades over 260 ms when a visitor switches themes. Other browsers apply colours immediately.
 
 ### Motion
 
-Lengths and easing curves are design tokens in `src/styles/motion.css`. Styles use them directly, and `src/lib/motion.ts` reads those same tokens. Clouds fade in once they have drawn.
+Lengths and easing curves are design tokens in `src/styles/motion.css`. Styles use them directly, and `src/lib/motion.ts` reads those same tokens. A background shader fades in once it has drawn.
 
 Browsers run our viewer, tab and letter animation themselves through `playTogether` in `src/lib/motion.ts`. We use no animation library.
 
-Shimmer and clouds move for longer than five seconds, which [WCAG 2.2.2](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html) allows only with a way to pause them. In Settings, `Disable Motion` and `Enable Motion` let a visitor stop or resume movement and store that choice. A reduced motion preference starts our page paused. While paused, Settings fades in place and its labels change instantly.
+Shimmer and a background shader move for longer than five seconds, which [WCAG 2.2.2](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html) allows only with a way to pause them. In Settings, `Disable Motion` and `Enable Motion` let a visitor stop or resume movement and store that choice. A reduced motion preference starts our page paused. While paused, Settings fades in place and its labels change instantly.
 
 ### Buttons
 
@@ -116,14 +116,17 @@ its panel is open.
 
 ### Content
 
-Profile and project text live in JSON files under `content`. A schema checks each file during a build, and a bad file stops that build. Sveltia CMS edits these same files at `/admin/`.
+Profile and post text live in JSON files under `content`. A schema checks each file during a build, and a bad file stops that build. Sveltia CMS edits these same files at `/admin/`.
 
-Each project may include one extra link with a label and an HTTPS URL.
+A post needs a title and one of text, pictures or links. It may carry a date, up to 12 pictures, 6 links and 8 credits such as a client or a role. A picture gets its description from a name or a title when its file holds none.
+
+`contact` in a profile takes an email address, a phone number with a country code, or a link. Our last button opens it, and an email address also gets a copy button. Without `contact`, this button opens a main link.
 
 Owners can edit `content/look.json` or open **Look** in Sveltia
-CMS to choose fonts, a background, starting motion and light or
-dark colours. An empty field keeps its default. A plain background
-uses page colour and skips loading our cloud shader. A visitor's
+CMS to choose fonts for headings, text and buttons, a background, starting motion and light or
+dark colours. An empty field keeps its default. `background` takes an
+image, an effect, a pixel size and a speed. Without an image or an
+effect, a page keeps its plain colour and loads no shader. A visitor's
 stored motion choice takes priority over reduced motion, which
 takes priority over site settings.
 
@@ -137,8 +140,8 @@ against page colour. Derived soft text meets that same threshold.
 A profile may name a GitHub account in `github`. After our page
 loads, a visitor's browser sends GitHub two public requests: one for
 followers and following, one for up to 100 recently pushed
-repositories. Answers replace stored numbers, and stars match a
-project by its URL. Stored numbers stay when GitHub refuses, sends an
+repositories. Answers replace stored numbers, and stars join posts
+that link a listed repository. Stored numbers stay when GitHub refuses, sends an
 unexpected answer or leaves out a repository. GitHub allows 60 such
 requests per hour for each network address. Without `github`, our page
 contacts nobody. Live numbers reach every template through its `Site`
@@ -147,7 +150,7 @@ value.
 ### Profile numbers
 
 `numbers` in a profile lists what shows under its bio, in order:
-following, followers, total stars of listed projects and project
+following, followers, total stars of linked work and post
 count. Without it, following and followers show. An empty list hides
 this row, and so does a profile without any of its chosen numbers.
 
@@ -162,21 +165,21 @@ imports a template, and templates stay independent of each other.
 
 ### Another person uses our X template
 
-- **WHEN** someone replaces our profile and project files.
+- **WHEN** someone replaces our profile and work files.
 - **THEN** a build succeeds, and its pages and scripts hold no name or handle from our own site.
 
 ### Visitor opens our page for a first visit
 
 - **WHEN** a visitor opens our page with an empty shader cache.
 - **THEN** pictures show their CSS tint while a shared ink program links.
-- **AND** on browsers with parallel shader compilation, our page responds to input while ink and cloud programs link.
+- **AND** on browsers with parallel shader compilation, our page responds to input while ink and background programs link.
 - **AND** this page creates at most two WebGL2 contexts. Visible pictures print once their program is ready, including when movement is paused.
 
 ### Visitor reads our timeline
 
 - **WHEN** a visitor opens our home page.
-- **THEN** they see each project in date order, newest first.
-- **AND** each title clears its picture's notch, and optional project links appear between Code and stars.
+- **THEN** they see each post in date order, newest first. Posts without a date come last.
+- **AND** each title clears its picture's notch, and each link names what a visitor does there.
 - **AND** a post with four actions fits at 320 CSS pixels without horizontal scrolling.
 - **AND** an accessibility scan reports no violations at 320 CSS pixels and on desktop.
 
@@ -189,9 +192,8 @@ imports a template, and templates stay independent of each other.
 
 ### Visitor opens a picture
 
-- **WHEN** a visitor opens a project picture.
-- **THEN** a viewer shows its name, text and code link.
-- **AND** any optional project link appears immediately after `See it on GitHub`.
+- **WHEN** a visitor opens a post picture.
+- **THEN** a viewer shows that whole picture at its own shape, with its title, text, links and credits.
 - **AND** Escape closes this viewer and focus goes to a thumbnail of whichever picture was showing.
 
 ### Visitor opens a picture that is half behind our tabs
@@ -249,7 +251,7 @@ imports a template, and templates stay independent of each other.
 ### Visitor prefers less motion
 
 - **WHEN** a visitor asks for reduced motion.
-- **THEN** pictures and clouds hold still.
+- **THEN** pictures and background hold still.
 - **AND** Settings fades in place and its labels change instantly.
 - **AND** our viewer opens at full size and fades in and out over 150 ms each way.
 
@@ -264,12 +266,12 @@ imports a template, and templates stay independent of each other.
 ### Visitor pauses movement
 
 - **WHEN** a visitor activates `Disable Motion` in Settings.
-- **THEN** shimmer and clouds hold still, and stay still after a reload.
+- **THEN** shimmer and background hold still, and stay still after a reload.
 - **AND** activating `Enable Motion` in Settings resumes them.
 
 ### Owner writes a broken content file
 
-- **WHEN** a project file misses a required field or uses a non-HTTPS project link.
+- **WHEN** a post file misses its title or uses a link without HTTPS.
 - **THEN** our build fails and names that file.
 
 ### Owner chooses unreadable colours

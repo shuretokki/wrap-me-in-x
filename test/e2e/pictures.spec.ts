@@ -44,7 +44,7 @@ test("prints each picture on its own canvas", async ({ page }) => {
     reducedMotion: "reduce",
   });
   await page.goto("/");
-  await openTab(page, "Media");
+  await openTab(page, "Pictures");
   await page.locator(".art").last().scrollIntoViewIfNeeded();
   const prints = page.locator(".art canvas[data-printed]");
   await expect(prints).toHaveCount(3, { timeout: 20_000 });

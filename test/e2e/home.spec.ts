@@ -25,7 +25,7 @@ test("renders an accessible timeline in date order without overflow", async ({
   ]);
   await expect(
     main.getByRole("link", {
-      name: "Docs for lily-pond",
+      name: "Docs: lily-pond",
     }),
   ).toHaveAttribute("href", "https://example.com/robin/lily-pond/docs");
   const { violations } = await new AxeBuilder({
@@ -50,16 +50,18 @@ test("moves tab selection and focus with arrows, Home and End", async ({
     timeout: 15_000,
   });
   const projects = page.getByRole("tab", {
-    name: "Projects",
+    name: "Work",
   });
-  const media = page.getByRole("tab", { name: "Media" });
+  const media = page.getByRole("tab", { name: "Pictures" });
   await projects.focus();
   await page.keyboard.press("ArrowRight");
   await expect(media).toBeFocused();
   await expect(media).toHaveAttribute("aria-selected", "true");
   await expect(projects).toHaveAttribute("tabindex", "-1");
   await expect(
-    page.getByRole("tabpanel", { name: "Media" }).getByRole("button"),
+    page
+      .getByRole("tabpanel", { name: "Pictures" })
+      .getByRole("button"),
   ).toHaveCount(3);
   await page.keyboard.press("Home");
   await expect(projects).toBeFocused();
@@ -97,7 +99,7 @@ test("opens a picture, switches projects and returns to its thumbnail on Escape"
     ),
   ).toBeVisible();
   await expect(
-    view.getByRole("link", { name: "See it on GitHub" }),
+    view.getByRole("link", { name: "Code" }),
   ).toHaveAttribute("href", "https://example.com/robin/lily-pond");
   const y = await page.evaluate(() => window.scrollY);
   await expect(page.locator("html")).toHaveCSS("overflow", "visible");
@@ -123,7 +125,7 @@ test("opens a picture, switches projects and returns to its thumbnail on Escape"
     .getByRole("button", {
       name: "Show air-watch in full colour",
     })
-    .click({ position: { x: 300, y: 90 } });
+    .click();
   await expect(
     next.getByRole("button", {
       name: "Show air-watch in full colour",
@@ -249,7 +251,7 @@ test("shows the original pictures when WebGL2 is unavailable", async ({
 
 function canvasSnapshots(page: Page) {
   return page
-    .locator("canvas.clouds, main canvas[data-printed]")
+    .locator("canvas.background, main canvas[data-printed]")
     .evaluateAll((nodes: Array<HTMLCanvasElement>) =>
       nodes.map((el) => el.toDataURL()),
     );

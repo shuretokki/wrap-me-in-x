@@ -183,7 +183,7 @@ test(
         "--yes",
       ]);
       const media = join(site, "static/media");
-      const file = join(site, "content/projects/bookbinder.json");
+      const file = join(site, "content/work/bookbinder.json");
       renameSync(
         join(media, "bookbinder.webp"),
         join(media, "own-picture.webp"),

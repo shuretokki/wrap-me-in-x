@@ -3,6 +3,7 @@
   "entry": [
     "test/**/*.{test,spec}.{ts,tsx,mts,cts}",
     "tools/publish.mjs",
+    "src/studio/routes/**/+*.{ts,svelte}",
     ".config/lint/oxlint.config.ts",
     ".config/lint/oxlint-plugin.mjs",
     ".config/styles/htmlvalidate.config.mjs",

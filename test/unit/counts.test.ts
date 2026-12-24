@@ -14,14 +14,15 @@ const picture = {
   width: 1,
   height: 1,
 };
-const project = {
-  name: "kite",
-  date: "2026-01-02",
-  text: "Flies.",
-  madeWith: "Paper",
-  stars: 1,
-  url: "https://github.com/robin/Kite/?tab=readme-ov-file",
-  picture,
+const entry = {
+  id: "kite",
+  title: "kite",
+  pictures: [picture],
+  links: [
+    { url: "https://github.com/someone/else" },
+    { url: "https://github.com/robin/Kite/?tab=readme-ov-file" },
+  ],
+  credits: [],
 };
 const profile = {
   name: "Robin",
@@ -36,13 +37,19 @@ const profile = {
   avatar: picture,
 };
 const site: Site = {
-  background: "plain",
+  background: {
+    effect: "none",
+    speed: 1,
+    pixelSize: 4,
+    image: undefined,
+  },
+  pictures: { effect: "none", pixelSize: 2 },
   topBar: "name",
   startsPaused: false,
   profile,
-  projects: [
-    project,
-    { ...project, url: "https://example.com/elsewhere", stars: 9 },
+  work: [
+    entry,
+    { ...entry, id: "poster", links: [{ url: "https://example.com" }] },
   ],
 };
 
@@ -53,7 +60,7 @@ function answer(user: Response, repos: Response) {
   net.mockResolvedValueOnce(user).mockResolvedValueOnce(repos);
 }
 
-test("shows newer counts and keeps stars GitHub did not list", async () => {
+test("gives stars only to work with a listed repository", async () => {
   const repos = [
     {
       html_url: "https://github.com/Robin/kite",
@@ -64,7 +71,7 @@ test("shows newer counts and keeps stars GitHub did not list", async () => {
   const res = await readGithubCounts("robin");
   const live = withCounts(site, res._unsafeUnwrap());
   expect(live.profile).toEqual({ ...profile, ...account });
-  expect(live.projects.map((el) => el.stars)).toEqual([12, 9]);
+  expect(live.work.map((el) => el.stars)).toEqual([12, undefined]);
 });
 
 test.each([
@@ -110,10 +117,7 @@ function shown(numbers?: Site["profile"]["numbers"]) {
 
 test("shows chosen numbers in their order", () => {
   expect(shown()).toEqual(["1 Following", "2 Followers"]);
-  expect(shown(["stars", "projects"])).toEqual([
-    "10 Stars",
-    "2 Projects",
-  ]);
+  expect(shown(["stars", "posts"])).toEqual(["2 Posts"]);
   expect(shown([])).toEqual([]);
 });
 

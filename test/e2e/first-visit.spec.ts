@@ -33,9 +33,9 @@ test("keeps a page responsive while its shader compiles", async ({
   const printed = page.locator("canvas[data-printed]");
   await expect(html).toHaveAttribute("data-contexts", /^[12]$/);
   await expect(printed).toHaveCount(0);
-  await page.getByRole("tab", { name: "Media" }).click();
+  await page.getByRole("tab", { name: "Pictures" }).click();
   await expect(
-    page.getByRole("tab", { name: "Media" }),
+    page.getByRole("tab", { name: "Pictures" }),
   ).toHaveAttribute("aria-selected", "true");
   await expect(printed.first()).toBeAttached({ timeout: 20_000 });
   await expect(html).toHaveAttribute("data-contexts", /^[12]$/);

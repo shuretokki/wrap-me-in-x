@@ -17,7 +17,7 @@
     const [el] = canvas.getAllByRole("button", {
       name: /^Open /,
     });
-    if (el === undefined) throw new Error("Add a project.");
+    if (el === undefined) throw new Error("Add a post.");
     await userEvent.click(el);
   }
 </script>

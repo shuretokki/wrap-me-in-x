@@ -28,7 +28,8 @@ Authors need an app checkout to preview changes to their content.
   valid documents, report failed contrast checks, duplicate URLs
   and missing pictures.
 - `dev <dir>` serves site pictures and reloads after content or
-  look edits, including project additions and removals.
+  look edits, including post additions and removals.
+- `studio <dir>` opens our editor with that site's content.
 - `build <dir>` validates before building. Output goes to
   `<dir>/build` or to a path given with `--out`.
 - `publish <dir>` builds, then uploads to Cloudflare. `--origin`
@@ -62,7 +63,7 @@ Authors need an app checkout to preview changes to their content.
 ### Author edits a running site
 
 - **WHEN** an author changes look settings or adds or removes a
-  project during `dev`.
+  post during `dev`.
 - **THEN** their open preview refreshes with those changes.
 
 ### Author validates broken content

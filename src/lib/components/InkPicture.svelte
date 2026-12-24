@@ -1,12 +1,15 @@
 <script lang="ts">
   import type { Picture } from "../content/schema";
   import { inkPicture } from "../ink/ink";
+  import { getPictureEffect } from "./effect";
 
   interface Props {
     picture: Picture;
     eager?: boolean;
     toggle?: string;
     decorative?: boolean;
+    /** Uses background colours, for a picture behind a page. */
+    quiet?: boolean;
     onready?: () => void;
   }
 
@@ -15,15 +18,19 @@
     eager = false,
     toggle,
     decorative = false,
+    quiet = false,
     onready,
   }: Props = $props();
-  let printable = $state(true);
+  const effect = getPictureEffect();
+  let supported = $state(true);
+  const printable = $derived(supported && effect().effect === "shader");
   const paint = $derived(
     inkPicture({
       colorToggle: toggle !== undefined,
       darkInk: decorative,
+      pixelSize: () => effect().pixelSize,
       onUnavailable: () => {
-        printable = false;
+        supported = false;
         onready?.();
       },
       onPrint: onready,
@@ -35,17 +42,22 @@
 {#snippet layers()}
   <img
     src={picture.src}
-    alt={picture.alt}
+    alt={picture.alt ?? ""}
+    onload={() => {
+      if (!printable) onready?.();
+    }}
     width={picture.width}
     height={picture.height}
     loading="eager"
     fetchpriority={eager ? undefined : "low"}
     decoding="async"
   />
-  <canvas aria-hidden="true" {@attach paint}></canvas>
+  {#if effect().effect === "shader"}
+    <canvas aria-hidden="true" {@attach paint}></canvas>
+  {/if}
 {/snippet}
 
-{#if toggle !== undefined}
+{#if toggle !== undefined && effect().effect === "shader"}
   <button
     class={["picture", { tinted: printable }]}
     type="button"
@@ -59,7 +71,7 @@
     {@render layers()}
   </button>
 {:else}
-  <span class={["picture", { tinted: printable, decorative }]}>
+  <span class={["picture", { tinted: printable, decorative, quiet }]}>
     {@render layers()}
   </span>
 {/if}
@@ -95,6 +107,10 @@
     mix-blend-mode: screen;
   }
 
+  .quiet {
+    background: var(--color-page);
+  }
+
   .decorative {
     background: none;
   }
@@ -114,9 +130,13 @@
     inset: 0 auto auto 0;
     image-rendering: pixelated;
     pointer-events: none;
-    color: var(--color-print-ink);
+    color: var(--color-picture);
     background-color: var(--color-page);
     visibility: hidden;
+  }
+
+  .quiet canvas {
+    color: var(--color-background);
   }
 
   .picture :global([data-printed]) {
