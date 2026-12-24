@@ -250,52 +250,6 @@ test("draws one picture in its own way", async ({ page }) => {
   ).toBeAttached();
 });
 
-test("guides a contact by its kind", async ({ page }) => {
-  const box = group(page, "Details");
-  const field = page.locator('[data-field="contact"]');
-  const button = preview(page).locator("footer .key");
-  await box.getByText("WhatsApp", { exact: true }).click();
-  await expect(field).toHaveAttribute("type", "tel");
-  await field.fill("62 812 3456 7890");
-  await expect(field).toHaveValue("+62 812 3456 7890");
-  await expect(button).toHaveAttribute(
-    "href",
-    "https://wa.me/6281234567890",
-  );
-  await box.getByText("Link", { exact: true }).click();
-  await field.fill("cal.com/robin");
-  await field.blur();
-  await expect(button).toHaveAttribute("href", "https://cal.com/robin");
-  await expect(box.getByText("Say hi on Cal.com")).toBeVisible();
-});
-
-test("fills a footer with giant text and links", async ({ page }) => {
-  await pick(page, "Footer", "Big text");
-  const word = preview(page).locator("footer .word");
-  for (const text of ["Hi", "A longer name"]) {
-    await page.locator('[data-field="footer-word"]').fill(text);
-    await expect
-      .poll(() =>
-        word.evaluate((el) => {
-          const letters = el.firstElementChild?.clientWidth ?? 0;
-          return letters / el.clientWidth;
-        }),
-      )
-      .toBeCloseTo(1, 1);
-  }
-  await group(page, "Footer")
-    .getByRole("button", { name: "Add link" })
-    .click();
-  const address = page.locator('[data-field="social-0"]');
-  await address.fill("instagram.com/robin");
-  await address.blur();
-  await expect(
-    preview(page).locator("footer").getByRole("link", {
-      name: "Instagram",
-    }),
-  ).toHaveAttribute("href", "https://instagram.com/robin");
-});
-
 test("asks before removing a post", async ({ page }) => {
   await open(page, "Work");
   const posts = page.locator('ul[aria-label="Posts"] > li');
@@ -325,15 +279,70 @@ test("never freezes on a mistake that a switch hides", async ({
   await expect(preview(page).locator("footer")).toHaveCount(0);
 });
 
-test("follows undo with a fitting contact field", async ({ page }) => {
-  const box = group(page, "Details");
-  const field = page.locator('[data-field="contact"]');
-  await box.getByText("Email", { exact: true }).click();
-  await field.fill("6robin@example.com");
-  await expect(field).toHaveAttribute("type", "email");
-  await box.getByText("WhatsApp", { exact: true }).click();
-  await expect(field).toHaveValue("");
+test("adds several contacts, each with a fitting field", async ({
+  page,
+}) => {
+  const box = page.getByRole("group", { name: "Contact" });
+  const field = (i: number) =>
+    page.locator(`[data-field="contact-${i}"]`);
+  const buttons = preview(page).locator("footer .key");
+  await box.getByRole("button", { name: "WhatsApp" }).click();
+  await field(0).fill("+62 812 3456 7890");
+  await expect(field(0)).toHaveValue("62 812 3456 7890");
+  await box.getByRole("button", { name: "Link", exact: true }).click();
+  await field(1).fill("https://cal.com/robin");
+  await expect(field(1)).toHaveValue("cal.com/robin");
+  await box.getByRole("button", { name: "Email" }).click();
+  await field(2).fill("6robin@example.com");
+  await expect(field(2)).toHaveAttribute("type", "email");
+  await expect(buttons).toHaveCount(3);
+  await expect(buttons.first()).toHaveAttribute(
+    "href",
+    "https://wa.me/6281234567890",
+  );
+  await box.getByRole("button", { name: "Remove contact 1" }).click();
+  await expect(buttons).toHaveCount(2);
   await open(page, "Undo");
-  await expect(field).toHaveValue("6robin@example.com");
-  await expect(field).toHaveAttribute("type", "email");
+  await expect(field(0)).toHaveValue("62 812 3456 7890");
+});
+
+test("lists footer links by their site", async ({ page }) => {
+  await group(page, "Footer")
+    .getByRole("button", { name: "Add link" })
+    .click();
+  const address = page.locator('[data-field="social-0"]');
+  await address.fill("instagram.com/robin");
+  await address.blur();
+  await expect(
+    preview(page).locator("footer").getByRole("link", {
+      name: "Instagram",
+    }),
+  ).toHaveAttribute("href", "https://instagram.com/robin");
+});
+
+test("keeps picture boxes one size and opens Look at once", async ({
+  page,
+}) => {
+  await pick(page, "Footer", "Custom");
+  const box = group(page, "Footer").locator(".tile");
+  const before = await box.boundingBox();
+  await group(page, "Footer")
+    .locator("input[type=file]")
+    .setInputFiles(PICTURE);
+  await page.getByRole("button", { name: "Use picture" }).click();
+  await expect(box.locator("img")).toBeVisible();
+  const after = await box.boundingBox();
+  expect(after?.height).toBe(before?.height);
+  expect(after?.width).toBe(before?.width);
+  await open(page, "Look");
+  await expect(page.locator(".panel canvas")).toHaveCount(0);
+});
+
+test("survives a main link that is only half typed", async ({
+  page,
+}) => {
+  await page.locator('[data-field="url"]').fill("https://");
+  await expect(page.getByText("1 to fix")).toBeVisible();
+  await page.locator('[data-field="url"]').fill("https://x.com/robin");
+  await expect(page.getByText("Say hi on X")).toBeVisible();
 });

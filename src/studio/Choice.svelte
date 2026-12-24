@@ -90,7 +90,6 @@
     overflow: hidden;
     place-items: center;
     block-size: var(--tile-height);
-    padding: var(--space-1);
     background: var(--color-raised);
     clip-path: var(--notch);
   }

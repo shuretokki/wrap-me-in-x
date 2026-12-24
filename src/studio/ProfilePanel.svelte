@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Look, Profile } from "../lib/content/schema";
   import type { Draft } from "./draft.svelte";
-  import ContactField from "./ContactField.svelte";
+  import ContactList from "./ContactList.svelte";
   import Field from "./Field.svelte";
   import { filled } from "./filled";
   import FooterGroup from "./FooterGroup.svelte";
@@ -129,14 +129,9 @@
 </Group>
 <Group label="Details" active={group === "details"}>
   {@render fields(details)}
-  <ContactField
+  <ContactList
     {profile}
-    problem={problems.get("profile.contact")}
-    onchange={(contact) =>
-      // clearing counts as its own step for undo.
-      set(contact === undefined ? "contact!" : "contact", {
-        contact,
-      })}
+    onchange={(name, contact) => set(name, { contact })}
   />
   <div role="group" aria-label="Numbers">
     <h3>Numbers</h3>

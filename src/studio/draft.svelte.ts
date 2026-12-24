@@ -6,6 +6,23 @@ const HISTORY_LIMIT = 100;
 
 type Saving = "saved" | "saving" | "failed";
 
+// some drafts hold a big footer, which we offered for one day.
+function keepKnownFooter(docs: SiteDocuments): SiteDocuments {
+  const { footer } = docs.profile;
+  if (footer === undefined) {
+    return docs;
+  }
+  const { hidden, title, text, art, image, layout } = footer;
+  const known = layout === "centered" ? layout : undefined;
+  return {
+    ...docs,
+    profile: {
+      ...docs.profile,
+      footer: { hidden, title, text, art, image, layout: known },
+    },
+  };
+}
+
 /**
  * Keep one draft with undo, and save it in this browser.
  *
@@ -66,7 +83,7 @@ export function createDraft(start: SiteDocuments) {
     restore: () =>
       readDraft(site).map((stored) => {
         if (stored !== undefined && docs === start) {
-          docs = stored;
+          docs = keepKnownFooter(stored);
         }
         return docs;
       }),

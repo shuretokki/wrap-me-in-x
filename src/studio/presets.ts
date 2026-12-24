@@ -177,5 +177,4 @@ export const showNames = [
 export const layoutNames = [
   ["standard", "Left"],
   ["centered", "Center"],
-  ["big", "Big text"],
 ] as const;

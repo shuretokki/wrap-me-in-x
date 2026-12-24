@@ -61,9 +61,6 @@
     }
     return all === undefined ? FALLBACK_RATIO : all.width / all.height;
   });
-  const shown = $derived(
-    picture === undefined ? aspect : picture.width / picture.height,
-  );
   let crop = $state({ x: 0, y: 0 });
   let zoom = $state(1);
   const frame = $state({ width: 0, height: 0 });
@@ -180,12 +177,7 @@
   }
 </script>
 
-<div
-  class="picker"
-  role="group"
-  aria-labelledby={`${uid}-label`}
-  style:--picture-aspect={shown}
->
+<div class="picker" role="group" aria-labelledby={`${uid}-label`}>
   <h3 id={`${uid}-label`}>{label}</h3>
   <input
     bind:this={input}
@@ -317,11 +309,8 @@
   .tile {
     position: relative;
     overflow: hidden;
-    inline-size: min(
-      100%,
-      calc(var(--picker-height) * var(--picture-aspect))
-    );
-    aspect-ratio: var(--picture-aspect);
+    inline-size: 100%;
+    block-size: var(--picker-height);
     background: var(--color-raised);
   }
 
@@ -329,7 +318,7 @@
     display: block;
     inline-size: 100%;
     block-size: 100%;
-    object-fit: cover;
+    object-fit: contain;
   }
 
   .empty {

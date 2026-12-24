@@ -12,8 +12,10 @@
     name: string;
     placeholder?: string;
     maxlength?: number;
+    /** Keyboard that a phone shows. */
+    inputmode?: "email" | "tel" | "url";
     /** Fixed text before a value, such as "@". */
-    prefix?: string;
+    prefix?: string | undefined;
     /** Suggestions to pick from. */
     list?: string;
   }
@@ -31,6 +33,7 @@
     placeholder,
     maxlength,
     prefix,
+    inputmode,
     list,
   }: Props = $props();
   const uid = $props.id();
@@ -66,6 +69,7 @@
         id={uid}
         data-field={name}
         {type}
+        {inputmode}
         {list}
         aria-invalid={problem !== undefined}
         aria-describedby={note === undefined

@@ -29,7 +29,7 @@ Changing a page means editing JSON files. Most people cannot do that, and phones
 - **Look:** six colour sets have plain names, and fonts show their own names. One choice sets a pair for headings and text, and custom fonts can differ. A colour comes from a picker that works with a finger, a mouse, arrow keys or a typed value. Colours of your own warn when text gets hard to read. Shaders for a background and for pictures have plain names too.
 - **Footer:** an owner writes both lines, picks a layout, a picture or none, or hides this part.
 - **Button:** an owner changes text and link of a main button, or hides it.
-- **Contact:** an owner picks email, WhatsApp or a link, gets a fitting field, and reads what their button will say. Addresses gain `https://` by themselves.
+- **Contact:** an owner adds up to four email addresses, WhatsApp numbers or links, each in a fitting field. Addresses gain `https://` by themselves.
 - **Theme:** our studio is black in every colour scheme. A preview keeps its own colours.
 - **Phones:** every control is at least 44 px high, and typing never zooms a page.
 
