@@ -173,6 +173,7 @@ this editor out.
 - [Paper Shaders](https://github.com/paper-design/shaders) for six moving backgrounds, Apache-2.0.
 - [libphonenumber-js](https://gitlab.com/catamphetamine/libphonenumber-js) for phone numbers in our studio, MIT.
 - [svelte-dnd-action](https://github.com/isaacHagoel/svelte-dnd-action) for dragging in our studio, MIT.
+- [Bits UI](https://bits-ui.com) for lists and menus in our studio, MIT.
 - [Svelte Awesome Color Picker](https://github.com/Ennoriel/svelte-awesome-color-picker) in our studio, MIT.
 - [Lenis](https://lenis.dev/) for smooth wheel scrolling.
 - [Pixelify Sans](https://fonts.google.com/specimen/Pixelify+Sans) and

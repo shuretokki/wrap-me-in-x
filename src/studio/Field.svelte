@@ -84,6 +84,9 @@
       />
     </div>
   {/if}
+  {#if long && maxlength !== undefined}
+    <p class="count">{value.length} / {maxlength}</p>
+  {/if}
   {#if note !== undefined}
     <p id={`${uid}-note`} class={{ problem }}>{note}</p>
   {/if}
@@ -155,6 +158,11 @@
   p {
     color: var(--color-soft);
     font-size: var(--font-note);
+  }
+
+  .count {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
   }
 
   .problem {

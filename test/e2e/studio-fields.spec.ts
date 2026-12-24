@@ -1,0 +1,205 @@
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
+
+test.beforeEach(async ({ page }, info) => {
+  test.skip(
+    info.project.name !== "desktop",
+    "A wide screen shows every group at once.",
+  );
+  await page.goto("http://127.0.0.1:4175/");
+  await expect(preview(page).locator("#profile-name")).toBeVisible();
+});
+
+const preview = (page: Page) => page.frameLocator("iframe");
+const open = (page: Page, name: string) =>
+  page.getByRole("button", { name, exact: true }).first().click();
+const group = (page: Page, name: string) =>
+  page.getByRole("region", { name, exact: true });
+
+test("picks a colour by typing or with arrow keys", async ({
+  page,
+}) => {
+  await open(page, "Look");
+  const box = group(page, "Colours");
+  await box.getByText("Custom colours").click();
+  await box.locator("summary", { hasText: "Accent" }).first().click();
+  await box.getByLabel("hex").fill("#7a1f1f");
+  const link = preview(page).locator(".facts a").first();
+  await expect(link).toHaveCSS("color", "rgb(122, 31, 31)");
+  await box.getByRole("slider").last().press("ArrowRight");
+  await expect(link).not.toHaveCSS("color", "rgb(122, 31, 31)");
+});
+
+test("closes a colour picker from outside or with Escape", async ({
+  page,
+}) => {
+  await open(page, "Look");
+  const box = group(page, "Colours");
+  await box.getByText("Custom colours").click();
+  const row = box.locator("summary", { hasText: "Accent" }).first();
+  const picker = box.getByLabel("color picker").first();
+  await row.click();
+  await expect(picker).toBeVisible();
+  await group(page, "Fonts").getByRole("heading").first().click();
+  await expect(picker).toHaveCount(0);
+  await row.click();
+  await page.keyboard.press("Escape");
+  await expect(picker).toHaveCount(0);
+  await expect(row).toBeFocused();
+});
+
+test("lists footer links by their site", async ({ page }) => {
+  await group(page, "Footer")
+    .getByRole("button", { name: "Add link" })
+    .click();
+  const address = page.locator('[data-field="social-0"]');
+  await address.fill("instagram.com/robin");
+  await address.blur();
+  await expect(
+    preview(page).locator("footer").getByRole("link", {
+      name: "Instagram",
+    }),
+  ).toHaveAttribute("href", "https://instagram.com/robin");
+});
+
+test("survives a main link that is only half typed", async ({
+  page,
+}) => {
+  await page.locator('[data-field="url"]').fill("https://");
+  await expect(page.getByText("1 to fix")).toBeVisible();
+  await page.locator('[data-field="url"]').fill("https://x.com/robin");
+  await expect(page.getByText("Say hi on X")).toBeVisible();
+});
+
+test("adds several contacts from one menu", async ({ page }) => {
+  const box = page.getByRole("group", { name: "Contact" });
+  const field = (i: number) =>
+    page.locator(`[data-field="contact-${i}"]`);
+  const add = async (name: string) => {
+    await box.getByRole("button", { name: "Add contact" }).click();
+    await page.getByRole("menuitem", { name }).click();
+  };
+  const buttons = preview(page).locator("footer .key");
+  await add("WhatsApp");
+  const code = box.getByRole("combobox", { name: "Code" });
+  await code.click();
+  await code.fill("indo");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(code).toHaveValue("+62");
+  await field(0).fill("0812 3456 7890");
+  await expect(field(0)).toHaveValue(/^812/);
+  await expect(buttons.first()).toHaveAttribute(
+    "href",
+    "https://wa.me/6281234567890",
+  );
+  await field(0).fill("+44 20 7946 0958");
+  await expect(code).toHaveValue("+44");
+  await add("Link");
+  await field(1).fill("https://cal.com/robin");
+  await expect(field(1)).toHaveValue("cal.com/robin");
+  await add("Email");
+  await field(2).fill("6robin@example.com");
+  await expect(field(2)).toHaveAttribute("type", "email");
+  await expect(buttons).toHaveCount(3);
+  await box.getByRole("button", { name: "Remove contact 1" }).click();
+  await expect(buttons).toHaveCount(2);
+  await open(page, "Undo");
+  await expect(code).toHaveValue("+44");
+});
+
+test("writes a place from a city and a country, or hides it", async ({
+  page,
+}) => {
+  const box = page.getByRole("group", { name: "Location" });
+  const place = preview(page).locator(".place");
+  await box.getByLabel("City").fill("Surabaya");
+  const country = box.getByRole("combobox", { name: "Country" });
+  await country.click();
+  await country.fill("cote");
+  await expect(page.getByRole("option")).toHaveText(["Côte d’Ivoire"]);
+  await country.fill("in");
+  const best = page.getByRole("option").first();
+  await expect(best).toHaveText("India");
+  await expect(best).toHaveAttribute("data-highlighted", "");
+  await country.fill("indonesia");
+  await page.getByRole("option", { name: "Indonesia" }).click();
+  await expect(place).toHaveText("Surabaya, Indonesia");
+  await box.getByLabel("City").fill("");
+  await country.click();
+  await page.getByRole("option", { name: "No country" }).click();
+  await expect(place).toHaveCount(0);
+  await box.getByRole("button", { name: /^Use / }).click();
+  await expect(place).toBeVisible();
+  await page.locator('[data-field="since"]').fill("");
+  await expect(preview(page).locator(".since")).toHaveCount(0);
+});
+
+test("leads from a list of problems to each field", async ({
+  page,
+}) => {
+  await page.locator('[data-field="bio"]').fill("");
+  await open(page, "Look");
+  const colours = group(page, "Colours");
+  await colours.getByText("Custom colours").click();
+  await colours.locator("summary", { hasText: "Text" }).first().click();
+  await colours.getByLabel("hex").fill("#f2f2f2");
+  await colours.getByText("Custom colours").click();
+  await page.getByRole("button", { name: /^2 to fix/ }).click();
+  await page.getByRole("button", { name: /^Bio/ }).click();
+  const bio = page.locator('[data-field="bio"]');
+  await expect(bio).toBeFocused();
+  await bio.fill("Paints boats.");
+  await page.getByRole("button", { name: /^1 to fix/ }).click();
+  await page.getByRole("button", { name: /^Light page: text/ }).click();
+  await expect(
+    page.locator('[data-field="light-text"]'),
+  ).toBeInViewport();
+  await expect(colours.getByText(/Pick a darker one/)).toBeVisible();
+});
+
+test("opens a menu and picks from it with keys alone", async ({
+  page,
+}) => {
+  await page.getByRole("button", { name: "Add contact" }).focus();
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("l");
+  await expect(
+    page.getByRole("menuitem", { name: "Link" }),
+  ).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator('[data-field="contact-0"]')).toBeFocused();
+});
+
+test("picks a year, a month or a day, or no date", async ({ page }) => {
+  await open(page, "Work");
+  await open(page, "Add");
+  const post = preview(page).locator("article").first();
+  await expect(post.locator("time")).toHaveCount(0);
+  const field = page.locator('[data-field="date"]');
+  await expect(field).toHaveText("Add a date");
+  await field.click();
+  const card = page.getByRole("group", { name: "Date" });
+  await card.getByLabel("Year", { exact: true }).fill("2024");
+  await page.keyboard.press("Tab");
+  await expect(post.locator("time")).toHaveText("· 2024");
+  await card.getByText("Mar", { exact: true }).click();
+  await expect(post.locator("time")).toHaveText("· Mar 2024");
+  await card.getByText("31", { exact: true }).click();
+  await expect(post.locator("time")).toHaveText("· Mar 31, 2024");
+  await card.getByText("Feb", { exact: true }).click();
+  await expect(post.locator("time")).toHaveText("· Feb 29, 2024");
+  await card.getByText("Whole year").click();
+  await expect(field).toHaveText("2024");
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Remove date" }).click();
+  await expect(post.locator("time")).toHaveCount(0);
+});
+
+test("limits a bio while somebody types", async ({ page }) => {
+  const bio = page.locator('[data-field="bio"]');
+  await bio.fill("");
+  await bio.pressSequentially("a".repeat(170), { delay: 0 });
+  await expect(bio).toHaveValue("a".repeat(160));
+  await expect(page.getByText("160 / 160")).toBeVisible();
+});

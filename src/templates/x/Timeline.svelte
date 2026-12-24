@@ -145,7 +145,6 @@
           {entry}
           author={site.profile}
           first={i === 0}
-          viewed={viewed !== undefined && pictures[viewed]?.post === i}
           onopen={(idx) => open(i, idx)}
         />
       {/each}

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { BIO_LIMIT } from "../lib/content/schema";
   import type { Look, Profile } from "../lib/content/schema";
   import type { Draft } from "./draft.svelte";
   import ContactList from "./ContactList.svelte";
@@ -32,7 +33,12 @@
   const text = [
     { name: "name", label: "Name" },
     { name: "handle", label: "Handle", prefix: "@" },
-    { name: "bio", label: "Bio", long: true },
+    {
+      name: "bio",
+      label: "Bio",
+      long: true,
+      maxlength: BIO_LIMIT,
+    },
   ] as const;
   const details = [
     { name: "url", label: "Main link", type: "url" },

@@ -33,8 +33,12 @@
       label="Country"
       value={place.country}
       options={[
-        ["", "None"],
-        ...countries.map(({ name }) => [name, name] as const),
+        { id: "", text: "No country" },
+        ...countries.map(({ name, code }) => ({
+          id: name,
+          text: name,
+          also: code,
+        })),
       ]}
       onchange={(country) => save(place.city, country)}
     />

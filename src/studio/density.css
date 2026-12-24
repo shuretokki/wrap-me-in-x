@@ -12,7 +12,11 @@
   --badge-size: 24px;
   --glyph-size: 24px;
   --small-glyph-size: 16px;
-  --menu-width: 180px;
+  --menu-width: 220px;
+  --menu-height: 320px;
+  --day-size: 40px;
+  --bits-floating-available-height: 100dvh;
+  --bits-combobox-anchor-width: 0px;
   --code-width: 112px;
   --range-label: 6rem;
   --range-value: 2.5rem;

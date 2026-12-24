@@ -31,6 +31,9 @@ export const contactSchema = z.union([
   url,
 ]);
 
+/** Most characters that our studio takes for a bio. Files may hold more. */
+export const BIO_LIMIT = 160;
+
 /** Most characters in each footer line. */
 export const FOOTER_LIMITS = { title: 80, text: 200 };
 

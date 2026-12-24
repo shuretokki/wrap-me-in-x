@@ -11,6 +11,7 @@
   import Chips from "./Chips.svelte";
   import Choice from "./Choice.svelte";
   import type { Draft } from "./draft.svelte";
+  import DateField from "./DateField.svelte";
   import EditRow from "./EditRow.svelte";
   import Field from "./Field.svelte";
   import Group from "./Group.svelte";
@@ -85,7 +86,6 @@
       id: crypto.randomUUID(),
       title: "New post",
       text: "Say what it is in a sentence or two.",
-      date: String(new Date().getFullYear()),
       pictures: [blank],
       links: [],
       credits: [],
@@ -184,13 +184,10 @@
       problem={problem("text")}
       onchange={(text) => set("text", { text: text || undefined })}
     />
-    <Field
-      label="When"
-      name="date"
-      hint="Optional. A year is enough."
+    <DateField
       value={post.date ?? ""}
       problem={problem("date")}
-      onchange={(date) => set("date", { date: date || undefined })}
+      onchange={(date) => set("date!", { date })}
     />
   </Group>
   <Group label="Pictures" active={group === "pictures"}>

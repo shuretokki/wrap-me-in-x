@@ -1,5 +1,6 @@
 <script lang="ts">
   import briefcase from "pixelarticons/svg/briefcase.svg?raw";
+  import calendar from "pixelarticons/svg/calendar.svg?raw";
   import check from "pixelarticons/svg/check.svg?raw";
   import chevron from "pixelarticons/svg/chevron-down.svg?raw";
   import swatch from "pixelarticons/svg/colors-swatch.svg?raw";
@@ -20,6 +21,7 @@
 
   const glyphs = {
     briefcase,
+    calendar,
     check,
     chevron,
     mail,

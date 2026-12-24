@@ -14,19 +14,12 @@
     author: Profile;
     onopen: (picture: number) => void;
     first?: boolean;
-    viewed?: boolean;
   }
 
   const SHOWN = 4;
   const TALL_RATIO = 0.9;
   const WIDE_RATIO = 1.2;
-  let {
-    entry,
-    author,
-    onopen,
-    first = false,
-    viewed = false,
-  }: Props = $props();
+  let { entry, author, onopen, first = false }: Props = $props();
   const shown = $derived(entry.pictures.slice(0, SHOWN));
   /** Shape of a single picture, close to its own. */
   const shape = $derived.by(() => {
@@ -83,7 +76,7 @@
       <p class="text">{entry.text}</p>
     {/if}
     {#if shown.length > 0}
-      <div class={["art notched", shape, { first, viewed }]}>
+      <div class={["art notched", shape, { first }]}>
         <div class={["tiles", { several: shown.length > 1 }]}>
           {#each shown as picture, idx (idx)}
             <Tile
@@ -100,7 +93,6 @@
             />
           {/each}
         </div>
-        <span class="open"><Icon name="plus" /></span>
         <h2 bind:this={heading}>{entry.title}</h2>
       </div>
     {/if}
@@ -198,29 +190,10 @@
     grid-row: span 2;
   }
 
-  .open,
   .art h2 {
     position: absolute;
     background: var(--color-page);
     pointer-events: none;
-    transition: opacity var(--motion-quick) var(--ease-settle);
-  }
-
-  .open {
-    inset-inline-end: var(--space-3);
-    inset-block-start: var(--space-3);
-    display: grid;
-    place-items: center;
-    inline-size: var(--open-button-size);
-    block-size: var(--open-button-size);
-    clip-path: var(--notch);
-  }
-
-  .viewed .open {
-    opacity: 0;
-  }
-
-  .art h2 {
     inset-inline-start: 0;
     inset-block-end: 0;
     max-inline-size: 100%;
@@ -262,11 +235,6 @@
     .actions :is(a, :global(button)):hover,
     .art:hover h2 {
       color: var(--color-accent);
-    }
-
-    .art:hover .open {
-      background: var(--color-accent);
-      color: var(--color-on-accent);
     }
   }
 </style>

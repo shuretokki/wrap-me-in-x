@@ -3,6 +3,7 @@
   import type { Profile, Site } from "../../lib/content/schema";
   import InkPicture from "../../lib/components/InkPicture.svelte";
   import { scrollToTop } from "../../lib/scroll";
+  import Bio from "./Bio.svelte";
   import Icon from "./Icon.svelte";
   import KeyLink from "./KeyLink.svelte";
 
@@ -96,7 +97,7 @@
   {/if}
   <p class="handle" {@attach watchHandle}>@{profile.handle}</p>
   <div class="about">
-    <p class="bio">{profile.bio}</p>
+    <Bio text={profile.bio} />
     <ul class="facts">
       {#if profile.location !== undefined}
         <li class="place"><Icon name="pin" />{profile.location}</li>
@@ -215,10 +216,6 @@
 
   .about {
     padding: var(--space-3) var(--space-4) var(--space-4);
-  }
-
-  .bio {
-    text-wrap: pretty;
   }
 
   .facts {

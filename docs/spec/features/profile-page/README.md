@@ -47,6 +47,10 @@ Settings grows from its top right corner and fades in over 200 ms. It shrinks ba
 
 With motion enabled, each row's icon and label rise together and fade in from 40% opacity over 180 ms on open and when its label changes. A 40 ms delay staggers entry for our second row.
 
+### Bio
+
+A bio shows four lines at most. A longer one gets a `Show more` button.
+
 ### Pixel ink
 
 Banner, profile picture and post pictures are plain images. Site owners can turn this effect off or change its pixel size. A WebGL2 layer draws each one as square pixels in one ink on paper. Pixels shimmer slowly, and a mouse acts as a lamp. Before a layer draws, CSS tints its image in that same ink. Clicking a banner, a profile picture or an opened picture switches between ink and full colour. Owners choose which one shows first, for all pictures or one post, and can turn clicks off. See-through parts of a picture stay empty. Each image stays in its markup with a text alternative, and shows as it is when WebGL2 is missing.
