@@ -58,6 +58,6 @@
   .mark {
     inline-size: var(--space-10);
     block-size: var(--space-10);
-    background: var(--color-lapis);
+    background: var(--color-accent);
   }
 </style>

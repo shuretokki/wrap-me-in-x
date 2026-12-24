@@ -175,7 +175,7 @@
     inline-size: fit-content;
     margin-block-start: var(--space-lead);
     margin-inline-start: var(--space-4);
-    font: 600 var(--font-profile)/1.1 var(--font-pixel);
+    font: 600 var(--font-profile)/1.1 var(--font-heading);
     transform-origin: 0 0;
   }
 
@@ -224,7 +224,7 @@
   }
 
   .facts a {
-    color: var(--color-lapis);
+    color: var(--color-accent);
     overflow-wrap: anywhere;
   }
 

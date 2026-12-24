@@ -17,11 +17,23 @@ export default defineConfig({
   timeout: 60_000,
   workers: 1,
   use: { baseURL },
-  webServer: {
-    command: `bun run build && bun run preview --host ${host} --port 4173 --strictPort`,
-    cwd: "../..",
-    url: baseURL,
-  },
+  webServer: [
+    {
+      command: `bun run build && bun run preview --host ${host} --port 4173 --strictPort`,
+      cwd: "../..",
+      url: baseURL,
+    },
+    {
+      command: `bun run build && bun run preview --host ${host} --port 4175 --strictPort`,
+      cwd: "../..",
+      url: `http://${host}:4175`,
+      env: {
+        WRAP_APP: "studio",
+        WRAP_WORK_DIR: "node_modules/.cache/studio",
+        WRAP_BUILD_DIR: "node_modules/.cache/studio/build",
+      },
+    },
+  ],
   projects: [
     {
       name: "desktop",

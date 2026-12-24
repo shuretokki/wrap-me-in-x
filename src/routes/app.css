@@ -50,7 +50,7 @@ button {
 }
 
 :focus-visible {
-  outline: var(--focus-width) solid var(--color-lapis);
+  outline: var(--focus-width) solid var(--color-accent);
   outline-offset: calc(-1 * var(--focus-width));
 }
 

@@ -97,6 +97,7 @@ function buildVite(
   const pkg = import.meta.resolve("vite/package.json");
   const file = fileURLToPath(new URL("bin/vite.js", pkg));
   return runScript("Vite build", [file, "build"], {
+    WRAP_APP: "site",
     WRAP_SITE_DIR: dir,
     WRAP_WORK_DIR: work.cache,
     WRAP_BUILD_DIR: work.output,
@@ -134,7 +135,8 @@ async function execute(
     const res = await createStarterSite(req);
     return res.isOk() ? res.value : { code: 1, message: res.error };
   }
-  if (command === "dev") {
+  if (command === "dev" || command === "studio") {
+    process.env["WRAP_APP"] = command;
     return runDev(dir);
   }
   const problems = validateSite(dir, appRoot);

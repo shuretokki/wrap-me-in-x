@@ -1,19 +1,20 @@
 // SPDX-FileCopyrightText: Tri Rianto Utomo
 // SPDX-License-Identifier: Apache-2.0
 
-import type { Look } from "../../src/lib/content/schema.ts";
+import type { Look } from "../content/schema.ts";
 
 const fonts = {
   atkinson: {
     package: "@fontsource-variable/atkinson-hyperlegible-next",
-    family: "--font-text",
-    size: "--font-body",
+    family:
+      '"Atkinson Hyperlegible Next Variable", system-ui, sans-serif',
+    size: "1.0625rem",
     wordSpacing: "normal",
   },
   pixelify: {
     package: "@fontsource-variable/pixelify-sans",
-    family: "--font-pixel",
-    size: "--font-body",
+    family: '"Pixelify Sans Variable", system-ui, sans-serif',
+    size: "1.0625rem",
     wordSpacing: "normal",
   },
   hanken: {
@@ -43,29 +44,32 @@ const fonts = {
 };
 
 /**
- * Choose fonts for body text and headings.
+ * Choose fonts for text, headings and buttons.
  *
  * @param look - Checked look settings.
- * @param read - Reads a default token.
  * @returns Imports of chosen fonts, changed tokens and word spacing.
  */
-export function fontStyles(look: Look, read: (name: string) => string) {
-  const body = fonts[look.bodyFont ?? "atkinson"];
-  const head = fonts[look.headingFont ?? "pixelify"];
-  const imports = [...new Set([body.package, head.package])].map(
+export function fontStyles(look: Look) {
+  const { bodyFont, headingFont, buttonFont } = look;
+  const body = fonts[bodyFont ?? "atkinson"];
+  const head = fonts[headingFont ?? "pixelify"];
+  const button = buttonFont === undefined ? head : fonts[buttonFont];
+  const packages = [body, head, button].map((el) => el.package);
+  const imports = [...new Set(packages)].map(
     (pkg) => `@import "${pkg}";`,
   );
   const tokens: Array<string> = [];
-  if (body.family !== "--font-text") {
+  if (bodyFont !== undefined) {
     tokens.push(
       `--font-text: ${body.family};`,
       `--font-body: ${body.size};`,
     );
   }
-  if (head.family !== "--font-pixel") {
-    const family =
-      head.family === "--font-text" ? read(head.family) : head.family;
-    tokens.push(`--font-pixel: ${family};`);
+  if (headingFont !== undefined) {
+    tokens.push(`--font-heading: ${head.family};`);
+  }
+  if (buttonFont !== undefined) {
+    tokens.push(`--font-button: ${button.family};`);
   }
   const spacing =
     body.wordSpacing === "normal"

@@ -1,11 +1,14 @@
 <script lang="ts">
   import InkPicture from "../../lib/components/InkPicture.svelte";
   import type { Profile } from "../../lib/content/schema";
+  import CopyButton from "./CopyButton.svelte";
   import { calm } from "../../lib/motion";
+  import { contactLink } from "../../lib/content/contact";
   import KeyLink from "./KeyLink.svelte";
   import sea from "./sea.webp?no-inline";
 
   let { profile }: { profile: Profile } = $props();
+  const contact = $derived(contactLink(profile));
   const picture = { src: sea, alt: "", width: 640, height: 240 };
 </script>
 
@@ -13,7 +16,10 @@
   <p class="title">That’s everything so far.</p>
   <p class="ask">Want to build something together?</p>
   <div class="hello">
-    <KeyLink href={profile.url} text="Say hi on GitHub" />
+    <KeyLink href={contact.href} text={contact.text} />
+    {#if contact.email !== undefined}
+      <CopyButton text={contact.email} label="Copy email" />
+    {/if}
   </div>
   <div class="sea"><InkPicture {picture} decorative /></div>
 </footer>
@@ -26,7 +32,7 @@
   }
 
   .title {
-    font: 600 var(--font-profile)/1.2 var(--font-pixel);
+    font: 600 var(--font-profile)/1.2 var(--font-heading);
   }
 
   .ask {
@@ -35,6 +41,10 @@
   }
 
   .hello {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4);
     margin-block-start: var(--space-4);
   }
 

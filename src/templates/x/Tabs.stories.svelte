@@ -6,7 +6,7 @@
   import Tabs from "./Tabs.svelte";
 
   if ("error" in content) throw new Error(content.error);
-  const { profile, projects } = content.site;
+  const { profile } = content.site;
 
   const { Story } = preview.meta({
     title: "Components/Tabs",
@@ -21,6 +21,7 @@
 {#snippet panel(topBar: Site["topBar"])}
   <div class="component-frame">
     <Tabs
+      label="Work"
       {media}
       {topBar}
       avatar={profile.avatar.src}
@@ -28,19 +29,19 @@
         media = next;
       }}
     >
-      <p>{media ? "Media" : "Projects"} by {profile.name}</p>
+      <p>{media ? "Pictures" : "Work"} by {profile.name}</p>
     </Tabs>
   </div>
 {/snippet}
 
-<Story name="Projects">
+<Story name="Work">
   {#snippet template()}{@render panel("name")}{/snippet}
 </Story>
 <Story
-  name="Media"
+  name="Pictures"
   play={async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const el = canvas.getByRole("tab", { name: "Media" });
+    const el = canvas.getByRole("tab", { name: "Pictures" });
     await userEvent.click(el);
   }}
 >

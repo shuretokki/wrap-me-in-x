@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Tri Rianto Utomo
 // SPDX-License-Identifier: Apache-2.0
 
-import type { Look } from "../../src/lib/content/schema.ts";
+import type { Look } from "../content/schema.ts";
 import {
   luminance,
   contrastProblem,
@@ -14,34 +14,35 @@ const LINE_INK_PERCENT = 14;
 
 type Theme = "light" | "dark";
 type Palette = NonNullable<Look[Theme]>;
-type ReadToken = (name: string) => string;
-type ReportContrast = (field: string, message: string) => void;
+type Report = (field: string, message: string) => void;
+/** Our default theme file with somewhere to send its problems. */
+interface Source {
+  theme: string;
+  report: Report;
+}
 
 function mix(base: string, added: string, percent: number) {
   return `color-mix(in srgb-linear, ${base}, ${added} ${percent}%)`;
 }
 
-function readColor(read: ReadToken, token: string, theme: Theme) {
+function readColor(source: Source, token: string, theme: Theme) {
   const [, light, dark] =
-    /^light-dark\(\s*(#[\da-f]{3,6})\s*,\s*(#[\da-f]{3,6})\s*\)$/i.exec(
-      read(token),
-    ) ?? [];
+    new RegExp(
+      `${token}:\\s*light-dark\\(\\s*(#[\\da-f]{3,6})\\s*,\\s*(#[\\da-f]{3,6})\\s*\\)`,
+      "i",
+    ).exec(source.theme) ?? [];
   const val = theme === "light" ? light : dark;
   if (val === undefined) {
-    throw new Error(`Expected two hex colours for ${token}`);
+    source.report("", `Expected two hex colours for ${token}`);
   }
-  return val;
+  return val ?? "#000";
 }
 
-function themeStyles(
-  look: Palette,
-  theme: Theme,
-  read: ReadToken,
-  report: ReportContrast,
-) {
-  const page = look.page ?? readColor(read, "--color-page", theme);
-  const text = look.text ?? readColor(read, "--color-ink", theme);
-  const accent = look.accent ?? readColor(read, "--color-lapis", theme);
+function themeStyles(look: Palette, theme: Theme, source: Source) {
+  const page = look.page ?? readColor(source, "--color-page", theme);
+  const text = look.text ?? readColor(source, "--color-ink", theme);
+  const accent =
+    look.accent ?? readColor(source, "--color-accent", theme);
   const paper = luminance(page);
   const ink = luminance(text);
   for (const [field, level] of Object.entries({
@@ -51,7 +52,7 @@ function themeStyles(
     const label = `${theme} ${field} on page`;
     const msg = contrastProblem(label, paper, level);
     if (msg !== undefined) {
-      report(`${theme}.${field}`, msg);
+      source.report(`${theme}.${field}`, msg);
     }
   }
   const neutral =
@@ -65,12 +66,12 @@ function themeStyles(
   return {
     "--color-page": look.page,
     "--color-ink": look.text,
-    "--color-lapis": look.accent,
-    "--color-on-lapis": look.page,
-    "--color-print-ink": look.picture,
+    "--color-accent": look.accent,
+    "--color-on-accent": look.page,
+    "--color-picture": look.picture,
     "--color-picture-base":
       theme === "light" ? look.picture : look.page,
-    "--color-cloud-ink": look.clouds,
+    "--color-background": look.background,
     ...neutral,
   };
 }
@@ -80,41 +81,25 @@ function themeStyles(
  *
  * @param look - Checked look settings.
  * @param theme - Source of our default theme file.
- * @param report - Callback for each contrast failure. By default,
- * a contrast failure throws an error.
+ * @param report - Receives each colour pair that is hard to read,
+ * and each default colour that our theme file lacks.
  * @returns Font imports, changed tokens and word spacing as CSS.
- * @throws Error if a required theme token is missing or invalid,
- * or if a contrast failure has no callback.
  */
-export function lookStyles(
-  look: Look,
-  theme: string,
-  report: ReportContrast = (_, msg) => {
-    throw new Error(msg);
-  },
-) {
-  const read = (name: string) => {
-    const val = new RegExp(`${name}:\\s*([^;]+);`).exec(theme)?.[1];
-    if (val === undefined) {
-      throw new Error(`Missing ${name} in our default theme`);
-    }
-    return val.trim();
-  };
+export function lookStyles(look: Look, theme: string, report: Report) {
+  const source = { theme, report };
   const light = new Map<string, string | undefined>(
-    Object.entries(
-      themeStyles(look.light ?? {}, "light", read, report),
-    ),
+    Object.entries(themeStyles(look.light ?? {}, "light", source)),
   );
   const dark = new Map<string, string | undefined>(
-    Object.entries(themeStyles(look.dark ?? {}, "dark", read, report)),
+    Object.entries(themeStyles(look.dark ?? {}, "dark", source)),
   );
-  const { imports, tokens, spacing } = fontStyles(look, read);
+  const { imports, tokens, spacing } = fontStyles(look);
   for (const name of new Set([...light.keys(), ...dark.keys()])) {
     const day = light.get(name);
     const night = dark.get(name);
     if (day !== undefined || night !== undefined) {
       tokens.push(
-        `${name}: light-dark(${day ?? readColor(read, name, "light")}, ${night ?? readColor(read, name, "dark")});`,
+        `${name}: light-dark(${day ?? readColor(source, name, "light")}, ${night ?? readColor(source, name, "dark")});`,
       );
     }
   }

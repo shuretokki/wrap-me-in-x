@@ -13,7 +13,7 @@
     args: {
       profile: content.site.profile,
       numbers: profileNumbers(content.site),
-      count: "3 projects",
+      count: "3 posts",
       travels: false,
       onarrive: fn(),
       onfit: fn(),

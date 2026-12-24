@@ -1,8 +1,10 @@
 <script lang="ts">
+  import { getPictureEffect } from "../../lib/components/effect";
   import { measureLuminanceRange } from "../../lib/ink/range";
 
   let { src }: { src: string } = $props();
 
+  const effect = getPictureEffect();
   const SIZE_PX = 40;
   const bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 
@@ -59,21 +61,27 @@
   }
 </script>
 
-<canvas
-  width={SIZE_PX}
-  height={SIZE_PX}
-  aria-hidden="true"
-  {@attach stamp}
-></canvas>
+{#if effect().effect === "shader"}
+  <canvas
+    width={SIZE_PX}
+    height={SIZE_PX}
+    aria-hidden="true"
+    {@attach stamp}
+  ></canvas>
+{:else}
+  <img {src} alt="" width={SIZE_PX} height={SIZE_PX} />
+{/if}
 
 <style>
-  canvas {
+  canvas,
+  img {
     display: block;
     inline-size: var(--mini-avatar-size);
     block-size: var(--mini-avatar-size);
-    color: var(--color-print-ink);
+    color: var(--color-picture);
     background: var(--color-page);
     clip-path: var(--notch);
+    object-fit: cover;
     image-rendering: pixelated;
   }
 </style>

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Tri Rianto Utomo
 // SPDX-License-Identifier: Apache-2.0
 
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import type { ZodType } from "zod";
 import { parseJsonWithIssues } from "../../src/boundary/json.ts";
 import {
@@ -11,13 +11,15 @@ import {
 import {
   lookSchema,
   profileSchema,
-  projectSchema,
+  workSchema,
 } from "../../src/lib/content/schema.ts";
 import type { Site } from "../../src/lib/content/schema.ts";
+import { toSite } from "../../src/lib/content/site.ts";
+import type { SiteDocuments } from "../../src/lib/content/site.ts";
 
 export const PROFILE_FILE = "content/profile.json";
 export const LOOK_FILE = "content/look.json";
-export const PROJECT_DIR = "content/projects";
+export const WORK_DIR = "content/work";
 export const MEDIA_DIR = "static/media";
 
 export interface SiteProblem {
@@ -72,15 +74,15 @@ export function readLook(root: string) {
   return read(root, LOOK_FILE, lookSchema);
 }
 
-function readProjects(root: string) {
-  const dir = listDirectory(join(root, PROJECT_DIR));
+function readWork(root: string) {
+  const dir = listDirectory(join(root, WORK_DIR));
   if (dir.isErr()) {
     return dir.error === undefined
       ? []
       : [
           {
-            file: PROJECT_DIR,
-            doc: invalid(PROJECT_DIR, dir.error),
+            file: WORK_DIR,
+            doc: invalid(WORK_DIR, dir.error),
           },
         ];
   }
@@ -91,8 +93,8 @@ function readProjects(root: string) {
     .map((el) => el.name)
     .sort()
     .map((name) => {
-      const file = `${PROJECT_DIR}/${name}`;
-      return { file, doc: read(root, file, projectSchema) };
+      const file = `${WORK_DIR}/${name}`;
+      return { file, doc: read(root, file, workSchema) };
     });
 }
 
@@ -100,45 +102,43 @@ function readProjects(root: string) {
  * Read each site document independently.
  *
  * @param root - Directory that contains content files.
- * @returns Look, profile, and project results with file errors
+ * @returns Look, profile, and work results with file errors
  * alongside valid documents.
  */
 export function loadContent(root: string) {
   return {
     look: readLook(root),
     profile: read(root, PROFILE_FILE, profileSchema),
-    projects: readProjects(root),
+    work: readWork(root),
   };
 }
 
 export function loadSite(
   root: string,
-): { site: Site } | InvalidContent {
-  const { look, profile, projects } = loadContent(root);
+): { docs: SiteDocuments; site: Site } | InvalidContent {
+  const { look, profile, work } = loadContent(root);
   if ("error" in look) {
     return look;
   }
   if ("error" in profile) {
     return profile;
   }
-  const sorted: Site["projects"] = [];
-  for (const { doc } of projects) {
+  const sorted: SiteDocuments["work"] = [];
+  for (const { file, doc } of work) {
     if ("error" in doc) {
       return doc;
     }
-    sorted.push(doc.value);
+    sorted.push({ ...doc.value, id: basename(file, ".json") });
   }
   sorted.sort(
     (a, b) =>
-      b.date.localeCompare(a.date) || a.name.localeCompare(b.name),
+      (b.date ?? "").localeCompare(a.date ?? "") ||
+      a.title.localeCompare(b.title),
   );
-  return {
-    site: {
-      background: look.value.background ?? "clouds",
-      topBar: look.value.topBar ?? "name",
-      startsPaused: look.value.motion === "off",
-      profile: profile.value,
-      projects: sorted,
-    },
+  const docs = {
+    look: look.value,
+    profile: profile.value,
+    work: sorted,
   };
+  return { docs, site: toSite(docs) };
 }

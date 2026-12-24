@@ -1,161 +1,129 @@
 <script lang="ts">
-  import { onDestroy } from "svelte";
   import { shortDay } from "../../lib/content/day";
-  import type { Profile, Project } from "../../lib/content/schema";
+  import { isGithub, linkLabel } from "../../lib/content/links";
+  import type { Profile, Site } from "../../lib/content/schema";
+  import CopyButton from "./CopyButton.svelte";
   import Icon from "./Icon.svelte";
-  import InkPicture from "../../lib/components/InkPicture.svelte";
   import MiniAvatar from "./MiniAvatar.svelte";
   import { playOnEnter } from "./play";
   import RollText from "./RollText.svelte";
+  import Tile from "./Tile.svelte";
 
   interface Props {
-    project: Project;
+    entry: Site["work"][number];
     author: Profile;
-    onopen: () => void;
+    onopen: (picture: number) => void;
     first?: boolean;
-    media?: boolean;
     viewed?: boolean;
   }
 
-  const COPY_STATUS_MS = 1600;
+  const SHOWN = 4;
   let {
-    project,
+    entry,
     author,
     onopen,
     first = false,
-    media = false,
     viewed = false,
   }: Props = $props();
-  let status = $state("");
-  let copied = $state(false);
-  let reset: ReturnType<typeof setTimeout> | undefined;
-  let trigger: HTMLButtonElement;
-  let heading = $state<HTMLElement | null>();
-  onDestroy(() => clearTimeout(reset));
+  const shown = $derived(entry.pictures.slice(0, SHOWN));
+  const tiles: Array<ReturnType<typeof Tile>> = [];
+  let heading = $state<HTMLElement>();
 
   /**
-   * Find this post's picture button.
+   * Find a button for one of this post's pictures.
    *
-   * @returns Button that opens this picture.
+   * @param picture - Position of a picture in this post.
+   * @returns Its button, or our last one for a picture that did not
+   * fit.
    */
-  export function pictureButton() {
-    return trigger;
+  export function pictureButton(picture: number) {
+    return tiles[Math.min(picture, shown.length - 1)]?.button();
   }
 
   /**
-   * Find this post's title on its picture.
+   * Find this post's title on its pictures.
    *
-   * @returns Title element, or undefined in our media grid.
+   * @returns Title element, or undefined without pictures.
    */
   export function title() {
-    return heading ?? undefined;
-  }
-
-  async function copy() {
-    clearTimeout(reset);
-    copied = true;
-    status = await Promise.resolve()
-      .then(() => navigator.clipboard.writeText(project.url))
-      .then(
-        () => "Copied",
-        () => "Copy blocked",
-      );
-    reset = setTimeout(() => {
-      status = "";
-    }, COPY_STATUS_MS);
+    return shown.length > 0 ? heading : undefined;
   }
 </script>
 
-{#snippet art()}
-  <div class={["art notched", { first, media, viewed }]}>
-    <button
-      bind:this={trigger}
-      type="button"
-      aria-label={`Open ${project.name}`}
-      onclick={onopen}
-    >
-      <InkPicture picture={project.picture} />
-    </button>
-    {#if !media}
-      <span class="open"><Icon name="plus" /></span>
-      <h2 bind:this={heading}>{project.name}</h2>
+<article>
+  <MiniAvatar src={author.avatar.src} />
+  <div>
+    <p class="by">
+      <b>{author.name}</b>
+      <span>
+        @{author.handle}
+        {#if entry.date !== undefined}
+          <time datetime={entry.date}>· {shortDay(entry.date)}</time>
+        {/if}
+      </span>
+    </p>
+    {#if shown.length === 0}
+      <h2 class="plain" bind:this={heading}>{entry.title}</h2>
     {/if}
-  </div>
-{/snippet}
-
-{#if media}
-  {@render art()}
-{:else}
-  <article>
-    <MiniAvatar src={author.avatar.src} />
-    <div>
-      <p class="by">
-        <b>{author.name}</b>
-        <span>
-          @{author.handle} ·
-          <time datetime={project.date}>
-            {shortDay(project.date)}
-          </time>
-        </span>
-      </p>
-      <p class="text">{project.text}</p>
-      {@render art()}
+    {#if entry.text !== undefined}
+      <p class="text">{entry.text}</p>
+    {/if}
+    {#if shown.length > 0}
+      <div class={["art notched", { first, viewed }]}>
+        <div class={["tiles", { several: shown.length > 1 }]}>
+          {#each shown as picture, idx (idx)}
+            <Tile
+              bind:this={tiles[idx]}
+              {picture}
+              label={shown.length === 1
+                ? `Open ${entry.title}`
+                : `Open ${entry.title}, picture ${idx + 1}`}
+              more={idx === SHOWN - 1
+                ? entry.pictures.length - SHOWN
+                : 0}
+              onopen={() => onopen(idx)}
+            />
+          {/each}
+        </div>
+        <span class="open"><Icon name="plus" /></span>
+        <h2 bind:this={heading}>{entry.title}</h2>
+      </div>
+    {/if}
+    {#if entry.links.length > 0}
       <div class="actions">
-        <a
-          href={project.url}
-          rel="external"
-          aria-label={`Code for ${project.name} on GitHub`}
-          {@attach playOnEnter}
-        >
-          <span class="trail">
-            <Icon name="github" />
-            <span class="word"><RollText text="Code" /></span>
-          </span>
-        </a>
-        {#if project.link}
+        {#each entry.links as link, idx (idx)}
           <a
-            href={project.link.url}
+            href={link.url}
             rel="external"
-            aria-label={`${project.link.label} for ${project.name}`}
+            aria-label={`${linkLabel(link)}: ${entry.title}`}
             {@attach playOnEnter}
           >
             <span class="trail">
-              <Icon name="external" />
-              <RollText text={project.link.label} />
+              <Icon name={isGithub(link) ? "github" : "external"} />
+              <span class="word"
+                ><RollText text={linkLabel(link)} /></span
+              >
             </span>
           </a>
-        {/if}
-        <a
-          href={`${project.url}/stargazers`}
-          rel="external"
-          aria-label={`${project.stars} GitHub ${project.stars === 1 ? "star" : "stars"}`}
-          {@attach playOnEnter}
-        >
-          <span class="trail">
+        {/each}
+        {#if entry.stars !== undefined && entry.stars > 0}
+          <span class="stars">
             <Icon name="star" />
-            <b><RollText text={String(project.stars)} /></b>
+            <b>{entry.stars}</b>
+            <span class="visually-hidden">
+              GitHub {entry.stars === 1 ? "star" : "stars"}
+            </span>
           </span>
-        </a>
-        <button
-          type="button"
-          aria-label={`Copy link to ${project.name}`}
-          onclick={copy}
-          {@attach playOnEnter}
-        >
-          <span class={["trail", { done: status === "Copied" }]}>
-            <Icon name="link" />
-            {#key status}
-              <span class={["word", { arrive: copied }]}>
-                <RollText text={status || "Copy link"} />
-              </span>
-            {/key}
-          </span>
-        </button>
-        <span class="visually-hidden" role="status">{status}</span>
+        {/if}
+        <CopyButton
+          text={entry.links[0]?.url ?? ""}
+          label="Copy link"
+          name={`Copy link to ${entry.title}`}
+        />
       </div>
-    </div>
-  </article>
-{/if}
+    {/if}
+  </div>
+</article>
 
 <style>
   article {
@@ -190,23 +158,27 @@
     margin-block-start: var(--space-3);
   }
 
-  .first,
-  .media {
+  .first {
     aspect-ratio: 1;
   }
 
-  .media {
-    margin-block-start: 0;
-  }
-
-  .art button {
-    display: block;
+  .tiles {
+    display: grid;
+    gap: var(--space-1);
     inline-size: 100%;
     block-size: 100%;
   }
 
+  .several {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .tiles > :global(:first-child:nth-last-child(3)) {
+    grid-row: span 2;
+  }
+
   .open,
-  h2 {
+  .art h2 {
     position: absolute;
     background: var(--color-page);
     pointer-events: none;
@@ -227,24 +199,31 @@
     opacity: 0;
   }
 
-  h2 {
+  .art h2 {
     inset-inline-start: 0;
     inset-block-end: 0;
     max-inline-size: 100%;
     padding-inline: var(--space-3);
     box-shadow: var(--shadow-paper);
-    font: 600 var(--font-post-title)/1.4 var(--font-pixel);
+    font: 600 var(--font-post-title)/1.4 var(--font-heading);
     font-variant-ligatures: none;
+    overflow-wrap: anywhere;
+  }
+
+  .plain {
+    font: 600 var(--font-name-bar)/1.4 var(--font-heading);
     overflow-wrap: anywhere;
   }
 
   .actions {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
+    column-gap: var(--space-4);
     margin-block-start: var(--space-1);
   }
 
-  .actions :is(a, button) {
+  .actions :is(a, .stars, :global(button)) {
     display: flex;
     align-items: center;
     gap: var(--space-1);
@@ -258,21 +237,15 @@
     overflow-wrap: anywhere;
   }
 
-  @media (width <= 26.25em) {
-    .actions .word {
-      display: none;
-    }
-  }
-
   @media (hover: hover) and (pointer: fine) {
-    .actions :is(a, button):hover,
+    .actions :is(a, :global(button)):hover,
     .art:hover h2 {
-      color: var(--color-lapis);
+      color: var(--color-accent);
     }
 
     .art:hover .open {
-      background: var(--color-lapis);
-      color: var(--color-on-lapis);
+      background: var(--color-accent);
+      color: var(--color-on-accent);
     }
   }
 </style>

@@ -11,6 +11,15 @@ const tokenFiles = {
   ),
 };
 
+const studioFiles = {
+  theme: fileURLToPath(
+    new URL("../../src/studio/theme.css", import.meta.url),
+  ),
+  density: fileURLToPath(
+    new URL("../../src/studio/density.css", import.meta.url),
+  ),
+};
+
 const motionTokens = fileURLToPath(
   new URL("../../src/styles/motion.css", import.meta.url),
 );
@@ -25,9 +34,11 @@ export default {
     "stylelint-plugin-defensive-css",
     "stylelint-plugin-logical-css",
   ],
-  referenceFiles: [...Object.values(tokenFiles), motionTokens].filter(
-    existsSync,
-  ),
+  referenceFiles: [
+    ...Object.values(tokenFiles),
+    ...Object.values(studioFiles),
+    motionTokens,
+  ].filter(existsSync),
   reportDescriptionlessDisables: true,
   reportInvalidScopeDisables: true,
   reportNeedlessDisables: true,
@@ -53,6 +64,13 @@ export default {
           true,
           { ignorePseudoClasses: ["global"] },
         ],
+      },
+    },
+    {
+      files: ["../../src/studio/**"],
+      rules: {
+        "design/spacing-scale": [true, studioFiles],
+        "design/token-boundary": [true, studioFiles],
       },
     },
   ],

@@ -86,7 +86,7 @@
   .key:focus-visible > .notched
 )::after {
   --ring-width: var(--focus-width);
-  --ring-color: var(--color-lapis);
+  --ring-color: var(--color-accent);
 }
 
 @media (forced-colors: active) {

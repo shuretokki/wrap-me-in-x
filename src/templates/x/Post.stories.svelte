@@ -5,18 +5,33 @@
   import Post from "./Post.svelte";
 
   if ("error" in content) throw new Error(content.error);
-  const [project] = content.site.projects;
-  if (project === undefined) throw new Error("Add a project.");
+  const [entry] = content.site.work;
+  if (entry === undefined) throw new Error("Add a post.");
 
   const { Story } = preview.meta({
     title: "Components/Post",
     component: Post,
-    args: { project, author: content.site.profile, onopen: fn() },
+    args: { entry, author: content.site.profile, onopen: fn() },
   });
 </script>
 
 <Story name="Default" args={{ first: true }} />
-<Story name="Media" args={{ media: true }} />
+<Story
+  name="Several pictures"
+  args={{
+    entry: {
+      ...entry,
+      pictures: content.site.work.flatMap(({ pictures }) => [
+        ...pictures,
+        ...pictures,
+      ]),
+    },
+  }}
+/>
+<Story
+  name="Words and a link"
+  args={{ entry: { ...entry, pictures: [] } }}
+/>
 <Story name="Picture open" args={{ viewed: true }} />
 <Story
   name="Hover"

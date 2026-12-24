@@ -20,6 +20,8 @@ collections:
           - {name: location, label: Location, widget: string}
           - {name: url, label: GitHub URL, widget: string, pattern: ['^https://', 'Start with https://']}
           - {name: github, label: GitHub user name for live counts, widget: string, required: false}
+          - {name: contact, label: Contact, widget: string, required: false, hint: "An email address, a phone number that starts with +, or a link."}
+          - {name: workLabel, label: Name of your work tab, widget: string, required: false}
           - {name: since, label: GitHub join date text, widget: string}
           - {name: following, label: Following, widget: number, value_type: int, min: 0, required: false}
           - {name: followers, label: Followers, widget: number, value_type: int, min: 0, required: false}
@@ -28,13 +30,13 @@ collections:
             widget: select
             multiple: true
             required: false
-            options: [following, followers, stars, projects]
+            options: [following, followers, stars, posts]
           - name: banner
             label: Banner
             widget: object
             fields: &picture
               - {name: src, label: Image, widget: image, choose_url: false}
-              - {name: alt, label: Alternative text, widget: string}
+              - {name: alt, label: Alternative text, widget: string, required: false}
               - {name: width, label: Width, widget: number, value_type: int, min: 1}
               - {name: height, label: Height, widget: number, value_type: int, min: 1}
           - {name: avatar, label: Avatar, widget: object, fields: *picture}
@@ -46,17 +48,30 @@ collections:
             label: Body font
             widget: select
             required: false
-            options: [atkinson, hanken, jersey-10, bitcount, geist-pixel]
+            options: &fonts [pixelify, jersey-10, geist-pixel, bitcount, atkinson, hanken]
           - name: headingFont
             label: Heading font
             widget: select
             required: false
-            options: [pixelify, jersey-10, geist-pixel, atkinson]
+            options: *fonts
+          - {name: buttonFont, label: Button font, widget: select, required: false, options: *fonts}
           - name: background
             label: Background
-            widget: select
+            widget: object
             required: false
-            options: [clouds, plain]
+            collapsed: true
+            fields:
+              - {name: effect, label: Effect, widget: select, options: [shader, none], required: false}
+              - {name: speed, label: Shader speed, widget: number, value_type: float, min: 0, max: 4, required: false}
+              - &pixel {name: pixelSize, label: Pixel size, widget: number, value_type: int, min: 1, max: 12, required: false}
+              - {name: image, label: Image, widget: object, required: false, fields: *picture}
+          - name: pictures
+            label: Picture effect
+            widget: object
+            required: false
+            fields:
+              - {name: effect, label: Effect, widget: select, options: [shader, none]}
+              - *pixel
           - name: topBar
             label: Top bar
             widget: select
@@ -80,27 +95,33 @@ collections:
               - {name: text, label: Text, widget: string, required: false, pattern: *hex}
               - {name: accent, label: Accent, widget: string, required: false, pattern: *hex}
               - {name: picture, label: Picture, widget: string, required: false, pattern: *hex}
-              - {name: clouds, label: Clouds, widget: string, required: false, pattern: *hex}
+              - {name: background, label: Background, widget: string, required: false, pattern: *hex}
           - {name: dark, label: Dark colours, widget: object, required: false, fields: *palette}
-  - name: projects
-    label: Projects
-    folder: content/projects
+  - name: work
+    label: Work
+    folder: content/work
     create: true
     format: json
     extension: json
-    identifier_field: name
+    identifier_field: title
     fields:
-      - {name: name, label: Name, widget: string}
-      - {name: date, label: Date, widget: datetime, format: YYYY-MM-DD, time_format: false}
-      - {name: text, label: Description, widget: text}
-      - {name: madeWith, label: Made with, widget: string}
-      - {name: stars, label: Stars, widget: number, value_type: int, min: 0}
-      - {name: url, label: GitHub URL, widget: string, pattern: ['^https://', 'Start with https://']}
-      - name: link
-        label: Project link
-        widget: object
+      - {name: title, label: Title, widget: string}
+      - {name: text, label: About it, widget: text, required: false}
+      - {name: date, label: When, widget: string, required: false, hint: 'A year, a month such as 2026-05, or a day.'}
+      - {name: pictures, label: Pictures, widget: list, required: false, max: 12, fields: *picture}
+      - name: links
+        label: Links
+        widget: list
         required: false
+        max: 6
         fields:
-          - {name: label, label: Label, widget: string}
-          - {name: url, label: URL, widget: string, pattern: ['^https://', 'Start with https://']}
-      - {name: picture, label: Picture, widget: object, fields: *picture}
+          - {name: url, label: Address, widget: string, pattern: ['^https://', 'Start with https://']}
+          - {name: label, label: Button text, widget: string, required: false}
+      - name: credits
+        label: Credits
+        widget: list
+        required: false
+        max: 8
+        fields:
+          - {name: label, label: What, widget: string}
+          - {name: value, label: Who or which, widget: string}

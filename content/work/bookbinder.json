@@ -1,0 +1,29 @@
+{
+  "title": "bookbinder",
+  "text": "Turns loose notes into a neatly bound little book.",
+  "date": "2026-12-02",
+  "pictures": [
+    {
+      "src": "/media/bookbinder.webp",
+      "alt": "Stack of bound books on a desk by an open window",
+      "width": 1536,
+      "height": 1024
+    }
+  ],
+  "links": [
+    {
+      "label": "Code",
+      "url": "https://example.com/robin/bookbinder"
+    },
+    {
+      "label": "Example",
+      "url": "https://example.com/robin/bookbinder/example"
+    }
+  ],
+  "credits": [
+    {
+      "label": "Made with",
+      "value": "Rust"
+    }
+  ]
+}

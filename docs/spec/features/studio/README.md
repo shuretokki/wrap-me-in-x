@@ -1,0 +1,56 @@
+---
+format: https://specscore.md/feature-specification
+status: Implementing
+---
+
+# Feature: Studio
+
+> [SpecScore.**Studio**](https://specscore.studio): | [Explore](https://specscore.studio/app/github.com/shuretokki/wrap-me-in-x/spec/features/studio?op=explore) | [Edit](https://specscore.studio/app/github.com/shuretokki/wrap-me-in-x/spec/features/studio?op=edit) | [Ask question](https://specscore.studio/app/github.com/shuretokki/wrap-me-in-x/spec/features/studio?op=ask) | [Request change](https://specscore.studio/app/github.com/shuretokki/wrap-me-in-x/spec/features/studio?op=request-change) |
+**Status:** Implementing
+**Source Ideas:** —
+
+## Summary
+
+People change their page beside a live preview, on a phone or a computer.
+
+## Problem
+
+Changing a page means editing JSON files. Most people cannot do that, and phones make it harder.
+
+## Behavior
+
+`wrap-me-in-x studio <dir>` opens our studio with a site's content. Built sites never include it.
+
+- **Preview:** a frame shows a real page. Clicking a name, picture, bio or post opens its settings. `Use as a visitor` lets that page act as usual.
+- **Panel:** Profile, Work and Look hold small groups of settings. Wide screens show each group in one column. Narrow screens show one group at a time above a fixed bar, and a back button closes them. Settings scroll inside their panel, and no control changes size or place while it is active.
+- **Drafts:** each change saves in this browser at once. Undo and redo cover 100 steps, and quick changes to one field count as one step.
+- **Checks:** a field explains what is wrong. A preview keeps its last working state until each problem is gone.
+- **Pictures:** a chosen or dropped picture can move and zoom inside its frame. New posts start with an empty picture.
+- **Look:** six colour sets and six fonts have plain names. Colours of your own warn when text gets hard to read.
+
+Publishing does nothing yet.
+
+## Acceptance Criteria
+
+### Person edits what they see
+
+- **WHEN** somebody clicks a bio in our preview and types.
+- **THEN** that page changes with each letter, and a reload brings this draft back.
+
+### Person makes a mistake
+
+- **WHEN** a required field is empty or a link is broken.
+- **THEN** its field says what to do, and our preview keeps its last working page.
+
+### Person uses a phone
+
+- **WHEN** somebody scrolls anywhere in our panel.
+- **THEN** our panel and bar keep their height and place.
+
+## Open Questions
+
+- Where does a published site live before accounts exist?
+
+---
+
+This document follows the <https://specscore.md/feature-specification>

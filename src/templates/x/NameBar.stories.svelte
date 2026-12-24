@@ -5,7 +5,7 @@
   import NameBar from "./NameBar.svelte";
 
   if ("error" in content) throw new Error(content.error);
-  const { profile, projects } = content.site;
+  const { profile, work } = content.site;
 
   const { Story } = preview.meta({
     title: "Components/NameBar",
@@ -13,7 +13,7 @@
     args: {
       name: profile.name,
       avatar: profile.avatar.src,
-      count: `${projects.length} projects`,
+      count: `${work.length} posts`,
       still: true,
       arrived: true,
     },

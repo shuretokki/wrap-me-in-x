@@ -5,7 +5,7 @@
   import Viewer from "../src/templates/x/Viewer.svelte";
 
   if ("error" in content) throw new Error(content.error);
-  const { profile, projects } = content.site;
+  const { profile, work } = content.site;
 
   let viewer: ReturnType<typeof Viewer>;
   let idx = $state<number>();
@@ -13,10 +13,10 @@
 </script>
 
 <div class="component-frame">
-  {#each projects as project, i (project.url)}
+  {#each work as entry, i (entry.id)}
     <Post
       bind:this={posts[i]}
-      {project}
+      {entry}
       author={profile}
       viewed={idx === i}
       onopen={() => viewer.open(i)}
@@ -27,26 +27,28 @@
 <Viewer
   bind:this={viewer}
   bind:idx
-  length={projects.length}
-  name={(i) => projects[i]?.name ?? ""}
-  thumbnail={(i) => posts[i]?.pictureButton()}
+  length={work.length}
+  name={(i) => work[i]?.title ?? ""}
+  thumbnail={(i) => posts[i]?.pictureButton(0)}
+  ratio={() => 1.5}
   title={(i) => posts[i]?.title()}
   ceiling={() => 0}
 >
   {#snippet picture(i, onready)}
-    {const project = $derived(projects[i])}
-    {#if project}
-      {#key project.url}
+    {const entry = $derived(work[i])}
+    {const first = $derived(entry?.pictures[0])}
+    {#if entry && first}
+      {#key entry.id}
         <InkPicture
-          picture={project.picture}
+          picture={first}
           eager
           {onready}
-          toggle={`Show ${project.name} in full colour`}
+          toggle={`Show ${entry.title} in full colour`}
         />
       {/key}
     {/if}
   {/snippet}
   {#snippet details(i)}
-    <p>{projects[i]?.text}</p>
+    <p>{work[i]?.text}</p>
   {/snippet}
 </Viewer>

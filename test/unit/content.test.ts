@@ -1,10 +1,10 @@
 import { expect, test } from "bun:test";
 import { fileURLToPath } from "node:url";
-import project from "../../content/projects/bookbinder.json";
+import project from "../../content/work/bookbinder.json";
 import { parseJson } from "../../src/boundary/json";
 import {
   profileSchema,
-  projectSchema,
+  workSchema,
 } from "../../src/lib/content/schema";
 
 const root = new URL("../../content/", import.meta.url);
@@ -15,39 +15,29 @@ test("validates profile content", async () => {
 });
 
 const paths = [
-  ...new Bun.Glob("projects/*.json").scanSync(fileURLToPath(root)),
+  ...new Bun.Glob("work/*.json").scanSync(fileURLToPath(root)),
 ];
-test("has project content to validate", () => {
+test("has work to validate", () => {
   expect(paths.length).toBeGreaterThan(0);
 });
 
 for (const path of paths) {
   test(`validates ${path}`, async () => {
     const text = await Bun.file(new URL(path, root)).text();
-    expect(parseJson(text, projectSchema).isOk()).toBe(true);
+    expect(parseJson(text, workSchema).isOk()).toBe(true);
   });
 }
 
-test("rejects broken JSON and projects with missing or additional fields", () => {
-  const draft = Object.fromEntries(
-    Object.entries(project).filter(([key]) => key !== "text"),
-  );
-  expect(parseJson(JSON.stringify(draft), projectSchema).isErr()).toBe(
-    true,
-  );
-  expect(
-    projectSchema.safeParse({ ...project, extra: true }).success,
-  ).toBe(false);
-  expect(parseJson("{", projectSchema).isErr()).toBe(true);
-});
+function check(doc: unknown) {
+  return parseJson(JSON.stringify(doc), workSchema).isOk();
+}
 
-test("accepts an absent project link and rejects a non-HTTPS link", () => {
-  const { link, ...draft } = project;
-  expect(projectSchema.safeParse(draft).success).toBe(true);
-  expect(
-    projectSchema.safeParse({
-      ...draft,
-      link: { ...link, url: "http://example.com" },
-    }).success,
-  ).toBe(false);
+test("needs only a title and rejects broken or unknown fields", () => {
+  expect(check({ title: "Poster" })).toBe(true);
+  expect(check({ ...project, title: " " })).toBe(false);
+  expect(check({ ...project, extra: true })).toBe(false);
+  expect(check({ title: "Poster", date: "2026-13" })).toBe(false);
+  const links = [{ url: "http://example.com" }];
+  expect(check({ title: "Poster", links })).toBe(false);
+  expect(parseJson("{", workSchema).isErr()).toBe(true);
 });

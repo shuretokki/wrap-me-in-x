@@ -1,0 +1,14 @@
+:root {
+  --color-problem: light-dark(#b3261e, #ffb4ab);
+  --color-veil: rgb(0 0 0 / 40%);
+  --shadow-active: inset 0 calc(-1 * var(--space-1)) 0
+    var(--color-accent);
+  --shadow-chosen: 0 var(--space-1) 0 var(--color-accent);
+  --shadow-field: inset 0 calc(-1 * var(--line-width)) 0
+    var(--color-accent);
+  --shadow-swatch: inset 0 0 0 var(--line-width) var(--color-line);
+  --font-interface: 1rem;
+  --font-note: 0.875rem;
+  --swatch-page: transparent;
+  --swatch-ink: transparent;
+}

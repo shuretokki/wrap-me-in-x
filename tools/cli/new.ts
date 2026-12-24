@@ -9,7 +9,7 @@ import {
   loadContent,
   LOOK_FILE,
   PROFILE_FILE,
-  PROJECT_DIR,
+  WORK_DIR,
 } from "../site/load.ts";
 import type { ProfileOptions } from "./args.ts";
 
@@ -20,7 +20,7 @@ const profileFields: Array<keyof ProfileOptions> = [
   "location",
   "url",
 ];
-const SAMPLE_PROJECT_FILE = `${PROJECT_DIR}/bookbinder.json`;
+const SAMPLE_WORK_FILE = `${WORK_DIR}/bookbinder.json`;
 
 function defaults(handle: string) {
   return {
@@ -110,15 +110,13 @@ async function scaffold(req: StarterSiteOptions) {
 function writeSample(app: string, dir: string, opts: ProfileOptions) {
   const { name, handle, bio, location, url } = opts;
   const base = defaults(handle ?? "");
-  const { profile, projects } = loadContent(app);
-  const book = projects.find(
-    ({ file }) => file === SAMPLE_PROJECT_FILE,
-  );
+  const { profile, work } = loadContent(app);
+  const book = work.find(({ file }) => file === SAMPLE_WORK_FILE);
   if ("error" in profile) {
     return { code: 1, message: profile.error };
   }
   if (book === undefined || "error" in book.doc) {
-    const msg = `Cannot read sample ${SAMPLE_PROJECT_FILE}`;
+    const msg = `Cannot read sample ${SAMPLE_WORK_FILE}`;
     return { code: 1, message: msg };
   }
   const doc = profileSchema.safeParse({
@@ -138,16 +136,16 @@ function writeSample(app: string, dir: string, opts: ProfileOptions) {
       message: "Cannot create a profile from app starter content",
     };
   }
-  const { link: _, ...post } = book.doc.value;
+  const post = book.doc.value;
   const files = {
     [PROFILE_FILE]: doc.data,
     [LOOK_FILE]: {},
-    [SAMPLE_PROJECT_FILE]: {
+    [SAMPLE_WORK_FILE]: {
       ...post,
-      url: "https://example.com/projects/bookbinder",
+      links: [{ url: "https://example.com/bookbinder" }],
     },
   };
-  const media = [doc.data.avatar, doc.data.banner, post.picture];
+  const media = [doc.data.avatar, doc.data.banner, ...post.pictures];
   const pictures = new Map(
     media.map(({ src }) => {
       const path = `static${src}`;

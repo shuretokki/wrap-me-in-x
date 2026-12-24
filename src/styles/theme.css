@@ -4,14 +4,15 @@
   --color-ink: light-dark(#17181f, #e8ebf8);
   --color-soft: light-dark(#5f626e, #a3abca);
   --color-line: light-dark(#e3e4e9, #353c60);
-  --color-lapis: light-dark(#3448d6, #97a5ff);
-  --color-on-lapis: light-dark(#fff, #171b31);
-  --color-print-ink: light-dark(#2938b8, #b3c2ff);
+  --color-accent: light-dark(#3448d6, #97a5ff);
+  --color-on-accent: light-dark(#fff, #171b31);
+  --color-picture: light-dark(#2938b8, #b3c2ff);
   --color-picture-base: light-dark(#2938b8, #171b31);
-  --color-cloud-ink: light-dark(#dfe0e6, #2a304f);
+  --color-background: light-dark(#dfe0e6, #2a304f);
   --shadow-paper: calc(-1 * var(--line-width)) var(--line-width) 0
     var(--color-page);
-  --font-pixel: "Pixelify Sans Variable", system-ui, sans-serif;
+  --font-heading: "Pixelify Sans Variable", system-ui, sans-serif;
+  --font-button: var(--font-heading);
   --font-text:
     "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
   --font-body: 1.0625rem;

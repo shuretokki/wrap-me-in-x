@@ -14,7 +14,7 @@ test("opens a picture from Media and returns to it", async ({
   await expect(
     page.locator("main canvas[data-printed]").first(),
   ).toBeAttached({ timeout: 20_000 });
-  await page.getByRole("tab", { name: "Media" }).click();
+  await page.getByRole("tab", { name: "Pictures" }).click();
   const trigger = page.getByRole("button", {
     name: "Open air-watch",
   });
@@ -91,7 +91,7 @@ test("keeps a half covered picture below our tabs", async ({
     }
     dialog.close = () => {
       const tops = Array.from(
-        dialog.querySelectorAll(".window"),
+        dialog.querySelectorAll(".frame, .window"),
         (box) => box.getBoundingClientRect().top,
       );
       dialog.dataset["last"] = String(Math.max(...tops));

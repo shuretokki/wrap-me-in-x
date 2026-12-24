@@ -157,7 +157,7 @@
 
   @media (hover: hover) and (pointer: fine) {
     button:hover {
-      color: var(--color-lapis);
+      color: var(--color-accent);
     }
   }
 </style>

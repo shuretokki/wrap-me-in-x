@@ -11,6 +11,11 @@
   ],
   "exclude": ["src/service-worker", "src/**/*.stories.svelte"],
   "compilerOptions": {
+    "paths": {
+      "svelte-easy-crop": [
+        "./node_modules/svelte-easy-crop/dist/Cropper.svelte.d.ts"
+      ]
+    },
     "allowJs": true,
     "checkJs": true,
     "esModuleInterop": true,

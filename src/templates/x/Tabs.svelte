@@ -8,6 +8,8 @@
   import Settings from "./Settings.svelte";
 
   interface Props {
+    /** Name of a tab that lists work. */
+    label: string;
     media: boolean;
     topBar: Site["topBar"];
     avatar: string;
@@ -15,8 +17,9 @@
     children: Snippet;
   }
 
-  let { media, topBar, avatar, onselect, children }: Props = $props();
-  let projectsTab: HTMLButtonElement;
+  let { label, media, topBar, avatar, onselect, children }: Props =
+    $props();
+  let workTab: HTMLButtonElement;
   let mediaTab: HTMLButtonElement;
   let bar: HTMLElement;
   let stuck = $state(false);
@@ -82,7 +85,7 @@
     }
     e.preventDefault();
     select(next);
-    (next ? mediaTab : projectsTab).focus();
+    (next ? mediaTab : workTab).focus();
   }
 </script>
 
@@ -113,16 +116,16 @@
     onkeydown={navigate}
   >
     <button
-      bind:this={projectsTab}
+      bind:this={workTab}
       type="button"
-      id="tab-projects"
+      id="tab-work"
       role="tab"
       aria-controls="work"
       aria-selected={!media}
       tabindex={media ? -1 : 0}
       onclick={(e) => select(false, e.detail > 0)}
     >
-      Projects
+      {label}
     </button>
     <button
       bind:this={mediaTab}
@@ -134,7 +137,7 @@
       tabindex={media ? 0 : -1}
       onclick={(e) => select(true, e.detail > 0)}
     >
-      Media
+      Pictures
     </button>
     <span
       class={["indicator", { media }]}
@@ -151,7 +154,7 @@
   id="work"
   class="work"
   role="tabpanel"
-  aria-labelledby={media ? "tab-media" : "tab-projects"}
+  aria-labelledby={media ? "tab-media" : "tab-work"}
 >
   {@render children()}
 </div>
@@ -231,12 +234,11 @@
     block-size: var(--tab-height);
     padding-inline: var(--space-4);
     color: var(--color-soft);
-    font: 500 var(--font-action)/1 var(--font-pixel);
+    font: 500 var(--font-action)/1 var(--font-button);
   }
 
   [aria-selected="true"] {
     color: var(--color-ink);
-    font-weight: 700;
   }
 
   .indicator {
@@ -257,7 +259,7 @@
   .indicator::after {
     inline-size: var(--indicator-width);
     block-size: var(--space-1);
-    background: var(--color-lapis);
+    background: var(--color-accent);
     content: "";
   }
 

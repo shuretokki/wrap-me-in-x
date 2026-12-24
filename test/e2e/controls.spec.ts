@@ -62,9 +62,9 @@ test("draws a stepped focus ring on notched controls", async ({
 test("ends both tabs with a way to get in touch", async ({ page }) => {
   await page.goto("/");
   const hello = page.getByRole("link", {
-    name: "Say hi on GitHub",
+    name: "Say hi on example.com",
   });
-  for (const name of ["Projects", "Media"]) {
+  for (const name of ["Work", "Pictures"]) {
     await openTab(page, name);
     await hello.scrollIntoViewIfNeeded();
     await expect(hello).toBeInViewport();
@@ -76,27 +76,27 @@ test("marks each selected tab after a visitor disables motion", async ({
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
-  const projects = page.getByRole("tab", { name: "Projects" });
-  const media = page.getByRole("tab", { name: "Media" });
+  const projects = page.getByRole("tab", { name: "Work" });
+  const media = page.getByRole("tab", { name: "Pictures" });
   const underlined = async () => {
     const mark = await page.locator(".indicator").evaluate((el) => {
       const { left, width } = el.getBoundingClientRect();
       return left + width / 2;
     });
     const box = await media.boundingBox();
-    return mark > (box?.x ?? 0) ? "Media" : "Projects";
+    return mark > (box?.x ?? 0) ? "Pictures" : "Work";
   };
-  await openTab(page, "Media");
-  await expect.poll(underlined).toBe("Media");
+  await openTab(page, "Pictures");
+  await expect.poll(underlined).toBe("Pictures");
   await page.getByRole("button", { name: "Settings" }).click();
   await page.getByRole("button", { name: "Disable Motion" }).click();
   await page.keyboard.press("Escape");
   await projects.click();
-  expect(await underlined()).toBe("Projects");
+  expect(await underlined()).toBe("Work");
   await media.click();
-  expect(await underlined()).toBe("Media");
+  expect(await underlined()).toBe("Pictures");
   await projects.click();
-  expect(await underlined()).toBe("Projects");
+  expect(await underlined()).toBe("Work");
 });
 
 test("moves one name and one picture into our bar", async ({
@@ -192,7 +192,7 @@ test("rolls letters again for each visit of a pointer", async ({
   await page.goto("/");
   await expect(page.locator(".travels")).toHaveCount(1);
   const hello = page.getByRole("link", {
-    name: "Say hi on GitHub",
+    name: "Say hi on example.com",
     exact: true,
   });
   await hello.evaluate((el) => {
