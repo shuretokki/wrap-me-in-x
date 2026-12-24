@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import { spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { once } from "node:events";
+import { renameSync, writeFileSync } from "node:fs";
 import { connect } from "node:net";
 import { join, resolve } from "node:path";
 import { createInterface } from "node:readline";
@@ -175,6 +176,17 @@ test(
         "alex",
         "--yes",
       ]);
+      const media = join(site, "static/media");
+      const file = join(site, "content/projects/bookbinder.json");
+      renameSync(
+        join(media, "bookbinder.webp"),
+        join(media, "own-picture.webp"),
+      );
+      const post = readText(file).unwrapOr("");
+      writeFileSync(
+        file,
+        post.replace("bookbinder.webp", "own-picture.webp"),
+      );
       run("validate", site);
       const args = ["build", site, "--out", site, "--json"];
       const bad = invoke(args);
@@ -187,7 +199,10 @@ test(
       const html = readText(join(out, "index.html")).unwrapOr("");
       expect(html).toContain("<title>Alex Vale · Portfolio");
       expect(html).not.toContain("Robin Example");
-      const pic = hasPictureFile(join(out, "media"), "bookbinder.webp");
+      const pic = hasPictureFile(
+        join(out, "media"),
+        "own-picture.webp",
+      );
       expect(pic.unwrapOr(false)).toBe(true);
       expect(readText(join(out, "_headers")).isOk()).toBe(true);
       const admin = listDirectory(join(out, "admin"));

@@ -3,7 +3,7 @@ import { sveltekit } from "@sveltejs/kit/vite";
 import { defineConfig } from "vite";
 import type { UserConfig } from "vite";
 import { lookPlugin } from "./tools/look/plugin.ts";
-import { siteAdapter } from "./tools/site/media.ts";
+import { allowSitePictures, siteAdapter } from "./tools/site/media.ts";
 import { sitePlugin } from "./tools/site/plugin.ts";
 
 const appRoot = import.meta.dirname;
@@ -16,6 +16,7 @@ const viteConfig: UserConfig = {
     lookPlugin(appRoot, siteRoot),
     sveltekit({
       adapter: siteAdapter(appRoot, siteRoot),
+      prerender: { handleHttpError: allowSitePictures(siteRoot) },
       outDir:
         workDir === undefined ? ".svelte-kit" : join(workDir, "kit"),
     }),

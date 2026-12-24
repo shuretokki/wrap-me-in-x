@@ -7,6 +7,7 @@ import type { Adapter } from "@sveltejs/kit";
 import type { Connect } from "vite";
 import {
   copyPictures,
+  hasPictureFile,
   readPicture,
 } from "../../src/boundary/site-files.ts";
 import { removeBuildAdmin } from "../../src/boundary/site-output.ts";
@@ -44,6 +45,24 @@ export function siteAdapter(
         }
       }
     },
+  };
+}
+
+/**
+ * Accept links to pictures that a build copies after prerendering.
+ *
+ * @param siteRoot - Site directory with picture files.
+ * @returns Handler that throws for every other broken link.
+ */
+export function allowSitePictures(siteRoot: string) {
+  const dir = join(siteRoot, MEDIA_DIR);
+  return ({ path, message }: { path: string; message: string }) => {
+    const found =
+      picturePathPattern.test(path) &&
+      hasPictureFile(dir, basename(path)).unwrapOr(false);
+    if (!found) {
+      throw new Error(message);
+    }
   };
 }
 
