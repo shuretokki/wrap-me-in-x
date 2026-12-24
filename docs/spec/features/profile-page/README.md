@@ -49,14 +49,19 @@ With motion enabled, each row's icon and label rise together and fade in from 40
 
 ### Pixel ink
 
-Banner, profile picture and post pictures are plain images. Site owners can turn this effect off or change its pixel size. A WebGL2 layer draws each one as square pixels in one ink on paper. Pixels shimmer slowly, and a mouse acts as a lamp. Before a layer draws, CSS tints its image in that same ink. Clicking a banner or profile picture switches between ink and full colour. Each image stays in its markup with a text alternative, and shows as it is when WebGL2 is missing.
+Banner, profile picture and post pictures are plain images. Site owners can turn this effect off or change its pixel size. A WebGL2 layer draws each one as square pixels in one ink on paper. Pixels shimmer slowly, and a mouse acts as a lamp. Before a layer draws, CSS tints its image in that same ink. Clicking a banner, a profile picture or an opened picture switches between ink and full colour. Owners choose which one shows first, for all pictures or one post, and can turn clicks off. See-through parts of a picture stay empty. Each image stays in its markup with a text alternative, and shows as it is when WebGL2 is missing.
 
 ### Timeline and media
 
-Our first tab lists work as posts. Its name is `Work` unless `workLabel` says otherwise. A post shows a title, and optionally a date, text, pictures and links. Up to four pictures share one frame, and a number covers any that did not fit. A title without pictures stands above its text. Links name themselves from their address unless they carry a label. Stars appear only for a linked repository that GitHub listed. Pictures tab shows every picture in a grid.
+Our first tab lists work as posts. Its name is `Work` unless `workLabel` says otherwise. A post shows a title, and optionally a date, text, pictures and links. Up to four pictures share one frame, and a number covers any that did not fit. A title without pictures stands above its text. Links name themselves from their address unless they carry a label. Stars appear only for a linked repository that GitHub listed. Pictures tab shows every picture in a grid. A single upright picture keeps an upright frame, and a square one a square frame. Without any work, both tabs say that nothing is here yet.
 
 A picture opens from its thumbnail into a full screen viewer with
-previous and next actions. A viewer always shows a whole picture at
+previous and next buttons at both sides, and a close button at its top
+right. These buttons, sideways swipes, and left and right arrow keys
+stay inside one project. A bar below names a previous and a next
+project, and leads there. Upward and downward swipes or arrow keys do
+too. Text has one fixed height and scrolls inside it, which keeps every
+button in place from project to project. A viewer always shows a whole picture at
 its own shape, on a page coloured layer. Its picture is drawn once.
 Three nested boxes then slide against each other, which shows a
 window that grows from its thumbnail. Only `transform` and `opacity`
@@ -122,14 +127,15 @@ A post needs a title and one of text, pictures or links. It may carry a date, up
 
 `contact` in a profile takes an email address, a phone number with a country code, or a link. Our last button opens it, and an email address also gets a copy button. Without `contact`, this button opens a main link.
 
-A footer closes our page with a title, a line, a contact button and a picture. `footer` in a profile changes its words and picture, or hides all of it.
+A footer closes our page with a title, a line, a contact button and a picture. `footer` in a profile changes its words, layout and picture, or hides all of it. A picture of an owner's own keeps its whole height. `buttons` in a look change shape and colour of our main buttons.
 
 Owners can edit `content/look.json` or open **Look** in Sveltia
 CMS to choose fonts for headings, text and buttons, a background, starting motion and light or
 dark colours. An empty field keeps its default. `background` takes an
 image, an effect, a pixel size and a speed. Seven moving shaders fill a
-background without an image. Pictures, and a background image, use one
-of four patterns: squares, dots, lines or grain. Without any
+background without an image. Smoke draws in about 2 ms on a GTX 1650 at its default pixel size. An
+image shows as it is, and a moving shader can cover it. Pictures, and a
+background image, use one of four patterns: squares, dots, lines or grain. Without any
 setting, smoke moves there. An effect of `none` keeps a plain colour and
 loads no shader. A visitor's
 stored motion choice takes priority over reduced motion, which

@@ -40,6 +40,15 @@ collections:
               - {name: width, label: Width, widget: number, value_type: int, min: 1}
               - {name: height, label: Height, widget: number, value_type: int, min: 1}
           - {name: avatar, label: Avatar, widget: object, fields: *picture}
+          - name: action
+            label: Main button
+            widget: object
+            required: false
+            collapsed: true
+            fields:
+              - {name: hidden, label: Hide button, widget: boolean, required: false}
+              - {name: text, label: Text, widget: string, required: false}
+              - {name: url, label: Link, widget: string, required: false}
           - name: footer
             label: Footer
             widget: object
@@ -49,6 +58,7 @@ collections:
               - {name: hidden, label: Hide footer, widget: boolean, required: false}
               - {name: title, label: Title, widget: string, required: false}
               - {name: text, label: Line below, widget: string, required: false}
+              - {name: layout, label: Layout, widget: select, options: [standard, big, centered], required: false}
               - {name: art, label: Picture, widget: select, options: [default, image, none], required: false}
               - {name: image, label: Your own picture, widget: object, required: false, fields: *picture}
       - name: look
@@ -75,6 +85,8 @@ collections:
               - {name: effect, label: Effect, widget: select, options: [shader, none], required: false}
               - {name: shader, label: Moving shader, widget: select, options: [smoke, noise, warp, dots, waves, ripple, swirl], required: false}
               - &pattern {name: pattern, label: Picture shader, widget: select, options: [squares, dots, lines, grain], required: false}
+              - {name: overlay, label: Move a shader over this image, widget: boolean, required: false}
+              - {name: strength, label: Strength, widget: number, value_type: float, min: 0.1, max: 1, required: false}
               - {name: speed, label: Shader speed, widget: number, value_type: float, min: 0, max: 4, required: false}
               - &pixel {name: pixelSize, label: Pixel size, widget: number, value_type: int, min: 1, max: 12, required: false}
               - {name: image, label: Image, widget: object, required: false, fields: *picture}
@@ -86,6 +98,15 @@ collections:
               - {name: effect, label: Effect, widget: select, options: [shader, none]}
               - *pattern
               - *pixel
+              - &shows {name: shows, label: Show first, widget: select, options: [shader, original], required: false}
+              - {name: tap, label: Tap switches shader and original, widget: boolean, default: true, required: false}
+          - name: buttons
+            label: Buttons
+            widget: object
+            required: false
+            fields:
+              - {name: shape, label: Shape, widget: select, options: [notched, square, round], required: false}
+              - {name: color, label: Colour, widget: select, options: [text, accent, light], required: false}
           - name: topBar
             label: Top bar
             widget: select
@@ -123,6 +144,7 @@ collections:
       - {name: text, label: About it, widget: text, required: false}
       - {name: date, label: When, widget: string, required: false, hint: 'A year, a month such as 2026-05, or a day.'}
       - {name: pictures, label: Pictures, widget: list, required: false, max: 12, fields: *picture}
+      - *shows
       - name: links
         label: Links
         widget: list

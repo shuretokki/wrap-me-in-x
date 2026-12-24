@@ -8,6 +8,9 @@
   --range-label: 6rem;
   --range-value: 2.5rem;
   --picture-aspect: 1;
+  --picker-width: 256px;
+  --slider-width: 28px;
+  --picker-indicator-size: 20px;
 }
 
 @media (width < 56.25em) {

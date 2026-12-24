@@ -41,6 +41,7 @@ function backgroundOf({ background }: Look): Site["background"] {
     shader: background?.shader ?? "smoke",
     speed: background?.speed ?? 1,
     image: background?.image,
+    overlay: background?.overlay === true,
   };
 }
 
@@ -58,6 +59,7 @@ function footerOf({ footer = {} }: Profile): Site["footer"] {
   return {
     title: title ?? FOOTER_WORDS.title,
     text: text ?? FOOTER_WORDS.text,
+    layout: footer.layout ?? "standard",
     image: art === "image" ? (image ?? "none") : art,
   };
 }
@@ -81,7 +83,11 @@ export function toSite(docs: SiteDocuments): Site {
   const { look, profile, work } = docs;
   return {
     background: backgroundOf(look),
-    pictures: pictureEffect(look.pictures),
+    pictures: {
+      ...pictureEffect(look.pictures),
+      shows: look.pictures?.shows ?? "shader",
+      tap: look.pictures?.tap !== false,
+    },
     footer: footerOf(profile),
     topBar: look.topBar ?? "name",
     startsPaused: look.motion === "off",

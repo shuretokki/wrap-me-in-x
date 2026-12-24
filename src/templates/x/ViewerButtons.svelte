@@ -28,41 +28,33 @@
 >
   <span class="latch"><Icon name="close" /></span>
 </button>
-<div class={["steps", { shown, calm: $calm }]}>
-  {#if several}
-    <button
-      class="notched"
-      type="button"
-      aria-label="Previous"
-      onclick={() => onstep(-1)}
-    >
-      <span class="latch"><Icon name="left" /></span>
-    </button>
-    <button
-      class="notched"
-      type="button"
-      aria-label="Next"
-      onclick={() => onstep(1)}
-    >
-      <span class="latch"><Icon name="right" /></span>
-    </button>
-  {/if}
-</div>
+{#if several}
+  <button
+    class={["back notched", { shown, calm: $calm }]}
+    type="button"
+    aria-label="Previous"
+    onclick={() => onstep(-1)}
+  >
+    <span class="latch"><Icon name="left" /></span>
+  </button>
+  <button
+    class={["next notched", { shown, calm: $calm }]}
+    type="button"
+    aria-label="Next"
+    onclick={() => onstep(1)}
+  >
+    <span class="latch"><Icon name="right" /></span>
+  </button>
+{/if}
 
 <style>
   button {
-    position: relative;
+    position: absolute;
     display: grid;
     place-items: center;
     inline-size: var(--touch-size);
     block-size: var(--touch-size);
     background: var(--color-page);
-  }
-
-  .steps,
-  .close {
-    position: absolute;
-    inset-block-start: var(--space-4);
     opacity: 0;
     pointer-events: auto;
     transition: opacity var(--motion-quick) var(--ease-settle);
@@ -79,12 +71,20 @@
   }
 
   .close {
+    inset: var(--space-4) var(--space-4) auto auto;
+  }
+
+  .back,
+  .next {
+    inset-block: 0;
+    margin-block: auto;
+  }
+
+  .back {
     inset-inline-start: var(--space-4);
   }
 
-  .steps {
-    display: flex;
-    gap: var(--space-2);
+  .next {
     inset-inline-end: var(--space-4);
   }
 </style>

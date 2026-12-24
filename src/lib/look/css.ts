@@ -19,6 +19,8 @@ type Report = (field: string, message: string) => void;
 interface Source {
   theme: string;
   report: Report;
+  /** Whether buttons use our light colour. */
+  light: boolean;
 }
 
 function mix(base: string, added: string, percent: number) {
@@ -38,6 +40,21 @@ function readColor(source: Source, token: string, theme: Theme) {
   return val ?? "#000";
 }
 
+function checkLightButton(
+  theme: Theme,
+  { paper, ink }: { paper: number; ink: number },
+  report: Report,
+) {
+  // pointing at a light button fills it with our line colour.
+  const share = LINE_INK_PERCENT / 100;
+  const face = paper * (1 - share) + ink * share;
+  const label = `${theme} text on light buttons`;
+  const msg = contrastProblem(label, face, ink);
+  if (msg !== undefined) {
+    report(`${theme}.text`, msg);
+  }
+}
+
 function themeStyles(look: Palette, theme: Theme, source: Source) {
   const page = look.page ?? readColor(source, "--color-page", theme);
   const text = look.text ?? readColor(source, "--color-ink", theme);
@@ -54,6 +71,9 @@ function themeStyles(look: Palette, theme: Theme, source: Source) {
     if (msg !== undefined) {
       source.report(`${theme}.${field}`, msg);
     }
+  }
+  if (source.light) {
+    checkLightButton(theme, { paper, ink }, source.report);
   }
   const neutral =
     look.page === undefined && look.text === undefined
@@ -76,6 +96,36 @@ function themeStyles(look: Palette, theme: Theme, source: Source) {
   };
 }
 
+const shapes = {
+  notched: "var(--notch)",
+  square: "inset(0)",
+  round: "inset(0 round var(--touch-size))",
+};
+const faces = {
+  text: ["ink", "page", "accent"],
+  accent: ["accent", "on-accent", "ink"],
+  light: ["raised", "ink", "line"],
+} as const;
+
+function partStyles({ buttons, background }: Look) {
+  const tokens: Array<string> = [];
+  if (buttons?.shape !== undefined) {
+    tokens.push(`--button-shape: ${shapes[buttons.shape]};`);
+  }
+  if (buttons?.color !== undefined) {
+    const [face, text, edge] = faces[buttons.color];
+    tokens.push(
+      `--button-face: var(--color-${face});`,
+      `--button-text: var(--color-${text});`,
+      `--button-edge: var(--color-${edge});`,
+    );
+  }
+  if (background?.strength !== undefined) {
+    tokens.push(`--background-strength: ${background.strength};`);
+  }
+  return tokens;
+}
+
 /**
  * Write CSS that applies one site's look over our default theme.
  *
@@ -86,7 +136,11 @@ function themeStyles(look: Palette, theme: Theme, source: Source) {
  * @returns Font imports, changed tokens and word spacing as CSS.
  */
 export function lookStyles(look: Look, theme: string, report: Report) {
-  const source = { theme, report };
+  const source = {
+    theme,
+    report,
+    light: look.buttons?.color === "light",
+  };
   const light = new Map<string, string | undefined>(
     Object.entries(themeStyles(look.light ?? {}, "light", source)),
   );
@@ -94,6 +148,7 @@ export function lookStyles(look: Look, theme: string, report: Report) {
     Object.entries(themeStyles(look.dark ?? {}, "dark", source)),
   );
   const { imports, tokens, spacing } = fontStyles(look);
+  tokens.push(...partStyles(look));
   for (const name of new Set([...light.keys(), ...dark.keys()])) {
     const day = light.get(name);
     const night = dark.get(name);

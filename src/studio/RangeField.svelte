@@ -33,6 +33,12 @@
     min-block-size: var(--touch-size);
   }
 
+  span {
+    color: var(--color-soft);
+    font-size: var(--font-note);
+    font-weight: 600;
+  }
+
   input {
     inline-size: 100%;
     accent-color: var(--color-accent);

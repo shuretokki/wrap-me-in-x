@@ -72,8 +72,12 @@ Set `numbers` to choose what shows under your bio, in your order:
 `posts`. Use `[]` to show none.
 
 Set `footer` to change how your page ends. `title` and `text` hold your
-words, and an empty one hides its line. `art` is `default`, `none`, or
+words, and an empty one hides its line. `layout` is `standard`, `big`
+or `centered`. `art` is `default`, `none`, or
 `image` with your own `image`. Set `hidden` to `true` for no footer.
+
+Set `action` to change your main button: its `text`, its `url`, or
+`hidden` to leave it out.
 
 Set `contact` to an email address, a phone number that starts with
 `+`, or a link. Our last button opens it, and shows your main `url`
@@ -89,10 +93,16 @@ Edit `content/look.json` or open **Look** in Sveltia CMS.
 - `background` takes an `image`, an `effect` of `shader` or `none`,
   a `pixelSize` from 1 to 12 and a `speed` from 0 to 4. Without an
   image, `shader` picks a moving one: `smoke`, `noise`, `warp`,
-  `dots`, `waves`, `ripple` or `swirl`. With an image, `pattern`
-  picks how to draw it.
+  `dots`, `waves`, `ripple` or `swirl`. An image shows as it is.
+  Set its `effect` to `shader` to draw it with a `pattern`, and
+  `overlay` to `true` to move a shader over it. `strength` from 0.1
+  to 1 fades all of this.
 - `pictures` has an `effect`: `shader` or `none`, a `pixelSize`, and
-  a `pattern`: `squares`, `dots`, `lines` or `grain`.
+  a `pattern`: `squares`, `dots`, `lines` or `grain`. `shows` picks
+  what comes first: `shader` or `original`. A tap switches between
+  both unless `tap` is `false`. A post can set its own `shows`.
+- `buttons` has a `shape`: `notched`, `square` or `round`, and a
+  `color`: `text`, `accent` or `light`.
 - `bodyFont` and `headingFont` choose fonts.
 - `motion` set to `off` starts with motion paused. A visitor's saved choice and reduced motion setting take
 priority over your starting motion setting.
@@ -145,6 +155,8 @@ this editor out.
 
 - GLSL Studies’ Volumetric Clouds by [Gökay Aydoğan](https://github.com/gokayfem/shader-skills), MIT.
 - [Paper Shaders](https://github.com/paper-design/shaders) for six moving backgrounds, Apache-2.0.
+- [svelte-dnd-action](https://github.com/isaacHagoel/svelte-dnd-action) for dragging in our studio, MIT.
+- [Svelte Awesome Color Picker](https://github.com/Ennoriel/svelte-awesome-color-picker) in our studio, MIT.
 - [Lenis](https://lenis.dev/) for smooth wheel scrolling.
 - [Pixelify Sans](https://fonts.google.com/specimen/Pixelify+Sans) and
   [Atkinson Hyperlegible Next](https://fonts.google.com/specimen/Atkinson+Hyperlegible+Next) for typography.

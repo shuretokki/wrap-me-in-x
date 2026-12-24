@@ -24,7 +24,7 @@
   });
 </script>
 
-<footer class={["footer", { calm: $calm }]}>
+<footer class={["footer", footer.layout, { calm: $calm }]}>
   {#if footer.title !== ""}<p class="title">{footer.title}</p>{/if}
   {#if footer.text !== ""}<p class="text">{footer.text}</p>{/if}
   <div class="hello">
@@ -35,7 +35,13 @@
   </div>
   {#if picture !== undefined}
     {#key picture.src}
-      <div class="scene"><InkPicture {picture} decorative /></div>
+      <div class={["scene", { own: footer.image !== "default" }]}>
+        <InkPicture
+          {picture}
+          shows={footer.image === "default" ? "shader" : undefined}
+          decorative
+        />
+      </div>
     {/key}
   {/if}
 </footer>
@@ -77,6 +83,37 @@
     aspect-ratio: 8 / 3;
     margin-block-start: var(--space-6);
     margin-inline: calc(-1 * var(--space-4));
+  }
+
+  /* a picture of your own keeps its whole height. */
+  .own {
+    aspect-ratio: auto;
+  }
+
+  .own :global(:is(.picture, img)) {
+    block-size: auto;
+  }
+
+  .big {
+    container-type: inline-size;
+  }
+
+  .big .title {
+    font-size: var(--font-footer-big);
+    line-height: 0.9;
+    text-wrap: balance;
+  }
+
+  .big .text {
+    margin-block-start: var(--space-4);
+  }
+
+  .centered {
+    text-align: center;
+  }
+
+  .centered .hello {
+    justify-content: center;
   }
 
   @supports (animation-timeline: view()) {

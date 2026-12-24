@@ -44,8 +44,11 @@
 
   const send = (msg: ToPreview) =>
     frame.contentWindow?.postMessage(msg, location.origin);
-  const mark = (part: Part, idx = 0) =>
+  async function mark(part: Part, idx = 0) {
+    // our preview needs a new order before it can find a piece.
+    await tick();
     send({ type: "mark", part, idx });
+  }
 
   $effect(() => {
     if (check.problems.size === 0) {
@@ -88,6 +91,9 @@
     const msg = readFromPreview(e, frame.contentWindow);
     if (msg?.type === "ready") {
       loads += 1;
+    }
+    if (msg?.type === "theme") {
+      dark = msg.dark;
     }
     if (msg?.type !== "pick") {
       return;
@@ -160,8 +166,8 @@
             aria-pressed={group === id}
             onclick={() => {
               void show(id);
-              if (id === "footer") {
-                mark(id);
+              if (id === "footer" || id === "action") {
+                void mark(id);
               }
             }}>{label}</button
           >
@@ -180,7 +186,7 @@
           {draft}
           problems={check.problems}
           {group}
-          onmark={mark}
+          onmark={(part) => void mark(part)}
         />
       {:else if tab === "Work"}
         <WorkPanel
@@ -188,7 +194,7 @@
           problems={check.problems}
           {group}
           bind:idx={post}
-          onmark={(idx) => mark("work", idx)}
+          onmark={(idx) => void mark("work", idx)}
         />
       {:else}
         <LookPanel {draft} problems={check.problems} {group} />
@@ -255,11 +261,18 @@
     justify-content: center;
     gap: var(--space-2);
     min-block-size: var(--tab-height);
+    color: var(--color-soft);
     font-weight: 600;
   }
 
   .tabs [aria-pressed="true"] {
     box-shadow: var(--shadow-active);
+    color: var(--color-ink);
+  }
+
+  .panel :global(:is(button, summary, li):focus-visible) {
+    outline: var(--focus-width) solid var(--color-accent);
+    outline-offset: calc(-1 * var(--focus-width));
   }
 
   .groups {
@@ -271,7 +284,7 @@
     display: grid;
     grid-auto-rows: max-content;
     align-content: start;
-    gap: var(--space-10);
+    gap: var(--space-6);
     overflow: hidden auto;
     padding: var(--space-5) var(--space-4) var(--space-10);
     overscroll-behavior: contain;

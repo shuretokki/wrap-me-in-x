@@ -102,14 +102,24 @@ export const palettes: Array<{ name: string; colours: Colours }> = [
   },
 ];
 
-/** Every font with a plain name. */
+/** Every font by its own name, shown in itself. */
 export const fontNames = [
-  ["pixelify", "Pixel"],
-  ["jersey-10", "Narrow pixel"],
-  ["geist-pixel", "Square pixel"],
-  ["bitcount", "Dots"],
-  ["atkinson", "Sans"],
-  ["hanken", "Round sans"],
+  ["pixelify", "Pixelify Sans", "pixelify"],
+  ["jersey-10", "Jersey 10", "jersey-10"],
+  ["geist-pixel", "Geist Pixel", "geist-pixel"],
+  ["bitcount", "Bitcount Prop Single", "bitcount"],
+  ["atkinson", "Atkinson Hyperlegible Next", "atkinson"],
+  ["hanken", "Hanken Grotesk", "hanken"],
+] as const;
+
+/** Heading and text fonts that suit each other. */
+export const fontPairs = [
+  { headingFont: "pixelify", bodyFont: "atkinson" },
+  { headingFont: "geist-pixel", bodyFont: "hanken" },
+  { headingFont: "jersey-10", bodyFont: "atkinson" },
+  { headingFont: "bitcount", bodyFont: "hanken" },
+  { headingFont: "hanken", bodyFont: "hanken" },
+  { headingFont: "atkinson", bodyFont: "atkinson" },
 ] as const;
 
 const none = ["none", "None"] as const;
@@ -133,4 +143,31 @@ export const backgroundNames = [
   ["waves", "Waves"],
   ["ripple", "Ripple"],
   ["swirl", "Swirl"],
+] as const;
+
+/** Button outlines, with plain names. */
+export const shapeNames = [
+  ["notched", "Notched"],
+  ["square", "Square"],
+  ["round", "Round"],
+] as const;
+
+/** Button colours, named after a colour they follow. */
+export const buttonColours = [
+  ["text", "Text"],
+  ["accent", "Accent"],
+  ["light", "Light"],
+] as const;
+
+/** What a visitor sees before a tap. */
+export const showNames = [
+  ["shader", "Shader"],
+  ["original", "Original"],
+] as const;
+
+/** Footer arrangements. */
+export const layoutNames = [
+  ["standard", "Standard"],
+  ["big", "Big text"],
+  ["centered", "Centered"],
 ] as const;

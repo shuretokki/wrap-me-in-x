@@ -4,7 +4,10 @@
   import { limitCanvases } from "../../lib/ink/frames";
   import { calm, playTogether } from "../../lib/motion";
   import { holdScroll } from "../../lib/scroll";
+  import { swipe } from "./swipe";
   import ViewerButtons from "./ViewerButtons.svelte";
+  import ViewerProjects from "./ViewerProjects.svelte";
+  import ViewerText from "./ViewerText.svelte";
   import {
     measureAtRest,
     planClosing,
@@ -15,6 +18,8 @@
   interface Props {
     idx: number | undefined;
     length: number;
+    /** Which project holds a picture. */
+    project: (idx: number) => number;
     name: (idx: number) => string;
     /** Width divided by height of a picture. */
     ratio: (idx: number) => number;
@@ -31,6 +36,7 @@
   let {
     idx = $bindable(),
     length,
+    project: projectOf,
     name,
     ratio,
     thumbnail,
@@ -44,20 +50,35 @@
   let outer: HTMLDivElement;
   let middle: HTMLDivElement;
   let inner: HTMLDivElement;
-  let heading: HTMLDivElement;
-  let about: HTMLDivElement;
+  let text: ReturnType<typeof ViewerText>;
   let buttons: ReturnType<typeof ViewerButtons>;
   let phase = $state<"waiting" | "open" | "closing">("waiting");
   let opened: number | undefined;
   let ready = () => {};
   let travel: ReturnType<typeof playTogether> | undefined;
 
+  const all = $derived(Array.from({ length }, (_, i) => i));
+  /** Pictures of an open project. */
+  const own = $derived(
+    all.filter(
+      (i) => idx !== undefined && projectOf(i) === projectOf(idx),
+    ),
+  );
+  const covers = $derived(
+    all.filter((i) => i === 0 || projectOf(i) !== projectOf(i - 1)),
+  );
+
+  function neighbour(by: number) {
+    const at = covers.indexOf(own[0] ?? 0);
+    return covers.at((at + by) % covers.length) ?? 0;
+  }
+
   const shownPart = (el: HTMLElement) =>
     visibleBox(el, ceiling(), dialog.clientHeight);
 
   function plan(project: number, source: HTMLElement) {
     return planOpening(
-      { paper, outer, middle, inner, heading, about },
+      { paper, outer, middle, inner, ...text.parts() },
       {
         frame: outer.getBoundingClientRect(),
         box: shownPart(source),
@@ -112,6 +133,7 @@
   async function shrink(project: number, target: HTMLElement) {
     const early = travel !== undefined;
     travel?.hold();
+    const { heading, about } = text.parts();
     const moves = measureAtRest([outer, middle, inner, heading], () =>
       planClosing(plan(project, target), [about, paper], early),
     );
@@ -175,12 +197,8 @@
     void close();
   }
 
-  function step(by: number) {
-    if (idx === undefined || phase !== "open" || length < 2) {
-      return;
-    }
+  function show(next: number) {
     settle();
-    const next = (idx + by + length) % length;
     flushSync(() => {
       idx = next;
     });
@@ -189,7 +207,22 @@
     }
   }
 
+  function step(by: number) {
+    if (idx !== undefined && phase === "open" && own.length > 1) {
+      const at = own.indexOf(idx);
+      show(own.at((at + by) % own.length) ?? idx);
+    }
+  }
+
+  function stepProject(by: number) {
+    if (phase === "open" && covers.length > 1) {
+      show(neighbour(by));
+      text.parts().about.scrollTop = 0;
+    }
+  }
+
   function holdPage(e: Event) {
+    const { about } = text.parts();
     const scrolls = about.scrollHeight > about.clientHeight;
     if (!scrolls || !e.composedPath().includes(about)) {
       e.preventDefault();
@@ -206,6 +239,13 @@
     if (e.key === "ArrowRight") {
       step(1);
     }
+    const reading = e.composedPath().includes(text.parts().about);
+    if (e.key === "ArrowUp" && !reading) {
+      stepProject(-1);
+    }
+    if (e.key === "ArrowDown" && !reading) {
+      stepProject(1);
+    }
   }
 </script>
 
@@ -218,6 +258,7 @@
   oncancel={cancel}
   onkeydown={keys}
   onwheel={holdPage}
+  {@attach swipe(step, stepProject)}
 >
   <div bind:this={paper} class="paper"></div>
   <div class="controls">
@@ -234,26 +275,33 @@
           </div>
         </div>
       </div>
+      <ViewerButtons
+        bind:this={buttons}
+        shown={phase === "open"}
+        several={own.length > 1}
+        onclose={close}
+        onstep={step}
+      />
     </div>
-    <div class="text">
-      <div bind:this={heading} class="title">
-        {#if idx !== undefined}
-          <h2 id="viewer-title">{name(idx)}</h2>
-        {/if}
-      </div>
-      <div bind:this={about} class="about">
-        {#if idx !== undefined}
-          {@render details(idx)}
-        {/if}
-      </div>
-    </div>
-    <ViewerButtons
-      bind:this={buttons}
-      shown={phase === "open"}
-      several={length > 1}
-      onclose={close}
-      onstep={step}
-    />
+    <ViewerText
+      bind:this={text}
+      name={idx === undefined ? undefined : name(idx)}
+    >
+      {#if idx !== undefined}
+        {@render details(idx)}
+      {/if}
+    </ViewerText>
+    {#if covers.length > 1 && idx !== undefined}
+      <ViewerProjects
+        shown={phase === "open"}
+        previous={name(neighbour(-1))}
+        next={name(neighbour(1))}
+        place={own.length > 1
+          ? `${own.indexOf(idx) + 1} / ${own.length}`
+          : undefined}
+        onstep={stepProject}
+      />
+    {/if}
   </div>
 </dialog>
 
@@ -286,6 +334,7 @@
     display: grid;
     place-items: center;
     min-block-size: 0;
+    position: relative;
     container-type: size;
   }
 
@@ -324,56 +373,28 @@
     position: absolute;
     inset: 0 0 auto;
     display: grid;
-    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr) auto auto;
     block-size: 100svh;
     pointer-events: none;
   }
 
-  .text > * {
+  .controls > :global(nav) {
     pointer-events: auto;
-  }
-
-  .text {
-    min-inline-size: 0;
-    max-inline-size: 100%;
-  }
-
-  .title {
-    inline-size: fit-content;
-    max-inline-size: 100%;
-    padding-inline: var(--space-4);
-    background: var(--color-page);
-    font: 600 var(--font-view-title)/1.4 var(--font-heading);
-    font-variant-ligatures: none;
-    overflow-wrap: anywhere;
-    transform-origin: 0 0;
-  }
-
-  h2 {
-    font: inherit;
-  }
-
-  .about {
-    overflow: auto;
-    overscroll-behavior: contain;
-    max-block-size: 40svh;
-    padding: 0 var(--space-6) var(--space-6) var(--space-4);
-    background: var(--color-page);
-    touch-action: pan-y pinch-zoom;
   }
 
   @media (orientation: landscape) and (height < 30em) {
     .controls {
-      grid-template: none / minmax(0, 1fr) minmax(0, 2fr);
+      grid-template:
+        "text stage" minmax(0, 1fr) "nav nav" auto / minmax(0, 1fr)
+        minmax(0, 2fr);
     }
 
-    .text {
-      align-self: end;
-      order: -1;
+    .stage {
+      grid-area: stage;
     }
 
-    .title {
-      font-size: var(--font-profile);
+    .controls > :global(nav) {
+      grid-area: nav;
     }
   }
 </style>

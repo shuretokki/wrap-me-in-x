@@ -7,7 +7,7 @@
   {
     "name": "Client CSS",
     "path": "build/_app/immutable/**/*.css",
-    "limit": "6 kB"
+    "limit": "6.5 kB"
   },
   {
     "name": "Home page HTML",

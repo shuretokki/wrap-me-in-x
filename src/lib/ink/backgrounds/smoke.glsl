@@ -93,20 +93,6 @@ float fbmVolumeLod(vec3 p, int count, float width) {
     }
     return sum / (2.0 * (1.0 - exp2(-float(count))));
 }
-float ridgedFbm(vec2 p, int octaves) {
-    const mat2 rotation = mat2(0.8, 0.6, -0.6, 0.8);
-    float sum = 0.0, amp = 0.5, weight = 1.0, norm = 0.0;
-    for (int i = 0; i < octaves; i++) {
-        float n = 1.0 - abs(gradientNoise(p) * 1.4);
-        n *= n;
-        sum += weight * amp * n;
-        norm += amp;
-        weight = clamp(n * 2.0, 0.0, 1.0);
-        amp *= 0.5;
-        p = 2.01 * (rotation * p) + vec2(17.13, -3.71);
-    }
-    return sum / max(norm, 1e-8);
-}
 mat3 cameraMatrix(vec3 ro, vec3 ta, float roll) {
     vec3 w = normalize(ta - ro);
     vec3 up = vec3(sin(roll), cos(roll), 0.0);
@@ -159,8 +145,8 @@ const float CLOUD_BOTTOM = 1.09;
 const float CLOUD_TOP = 4.4;
 const float DENSITY = 22.0;
 const float WIND = 0.044;
-const int STEPS = 72;
-const int LIGHT_STEPS = 3;
+const int STEPS = 24;
+const int LIGHT_STEPS = 2;
 const int OCTAVES = 4;
 
 // A convergence line feeds a deep cell in the west and shallow scud to the east.
@@ -189,12 +175,6 @@ float cloudDensity(vec3 p, int octaves, float footprint) {
     return DENSITY*smoothstep(-0.062,0.13,field)*smoothstep(0.0,0.05,h)*(1.0-smoothstep(0.88,1.0,h));
 }
 
-// Alpine ridges. The valley opens toward the setting sun.
-float mountain(vec2 p) {
-    float west = abs(p.x+0.21*p.y);
-    return -3.42 - 2.7*smoothstep(-16.0,-8.0,p.y) + 0.052*(-p.y) + 1.25*smoothstep(0.0,8.0,west)
-         + 3.4*(ridgedFbm(p*0.15+2.1,7)-0.42) + 3.3*fbmLod(p*0.09,5,0.002);
-}
 vec3 horizon(vec3 rd, float pixelAngle) {
     float y = max(rd.y, 0.0);
     float mu = max(dot(rd, SUN_DIR), 0.0);
@@ -210,34 +190,6 @@ vec3 horizon(vec3 rd, float pixelAngle) {
         sky += vec3(0.12,0.069,0.047)*smoothstep(0.1,0.36,y)*smoothstep(0.04,0.45,veil)*0.48;
     }
     sky += SUN_COLOR*55.0*sunDisk(rd,SUN_DIR,0.013,pixelAngle);
-    if(rd.y < 0.15) {
-        for(float t = 7.0; t < 58.0; t += 0.16) {
-            vec3 p = rd*t;
-            if(p.y >= mountain(p.xz)) continue;
-            float lo=t-0.16, hi=t;
-            for(int k=0;k<6;k++) {
-                float m=0.5*(lo+hi);
-                if(m*rd.y>mountain(rd.xz*m)) lo=m;
-                else hi=m;
-            }
-            p=rd*hi;
-            vec2 e=vec2(pixelAngle*t,0.0);
-            vec3 normal = normalize(vec3(mountain(p.xz-e)-mountain(p.xz+e),
-                2.0*e.x,mountain(p.xz-e.yx)-mountain(p.xz+e.yx)));
-            float shade=1.0;
-            for(int j=1;j<=18;j++) {
-                float d=0.031*float(j*j);
-                vec3 v=p+SUN_DIR*d;
-                shade=min(shade,smoothstep(-0.07,0.09,(v.y-mountain(v.xz)+0.015)/d));
-            }
-            float snow=smoothstep(-0.3,0.6,p.y+normal.y-0.5);
-            vec3 rock = vec3(0.006,0.012,0.025)*(0.65+normal.y)*(1.0+3.0*snow);
-            rock += SUN_COLOR*shade*max(dot(normal,SUN_DIR),0.0)*(0.18+0.7*snow);
-            float mist = 0.54+0.85*exp(-abs(p.y+1.8));
-            float fog=1.0-exp(-0.0011*mist*(t-10.0)*(t-10.0));
-            return mix(rock,mix(vec3(0.23,0.114,0.105),vec3(0.3,0.5,0.85),uDay)+SUN_COLOR*pow(mu,23.0)*0.68,fog);
-        }
-    }
     return sky;
 }
 vec3 render(vec2 fragCoord) {

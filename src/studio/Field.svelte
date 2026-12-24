@@ -76,7 +76,13 @@
   }
 
   label {
+    color: var(--color-soft);
+    font-size: var(--font-note);
     font-weight: 600;
+  }
+
+  .field:focus-within label {
+    color: var(--color-ink);
   }
 
   input,
@@ -94,9 +100,8 @@
   }
 
   :is(input, textarea):focus-visible {
-    outline: 0;
+    outline: var(--line-width) solid var(--color-accent);
     border-block-end-color: var(--color-accent);
-    box-shadow: var(--shadow-field);
   }
 
   p {

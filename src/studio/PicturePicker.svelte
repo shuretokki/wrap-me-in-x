@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Choice from "./Choice.svelte";
   import Cropper from "svelte-easy-crop";
   import {
     closePicture,
@@ -16,8 +17,8 @@
     /** Piece of a page that this picture belongs to. */
     name?: string;
     picture: Picture | undefined;
-    /** Width divided by height. */
-    aspect: number;
+    /** Shapes to cut to, first one first. "whole" keeps all of it. */
+    shapes: ReadonlyArray<readonly [string, number | "whole"]>;
     maxWidth: number;
     onchange: (picture: Picture) => void;
     /** Shows a button that takes this picture away. */
@@ -27,13 +28,14 @@
 
   type Opened = Pick<Picture, "src" | "width" | "height">;
 
+  const FALLBACK_RATIO = 1.5;
   const MAX_ZOOM = 4;
   const STEP_PX = 12;
   let {
     label,
     name,
     picture,
-    aspect,
+    shapes,
     maxWidth,
     onchange,
     onremove,
@@ -49,6 +51,19 @@
   let adjusting = $state(false);
   let dropping = $state(false);
   let problem = $state<string>();
+  let shape = $state(0);
+  /** Width divided by height of our frame. */
+  const aspect = $derived.by(() => {
+    const val = shapes[shape]?.[1] ?? 1;
+    const all = original ?? picture;
+    if (val !== "whole") {
+      return val;
+    }
+    return all === undefined ? FALLBACK_RATIO : all.width / all.height;
+  });
+  const shown = $derived(
+    picture === undefined ? aspect : picture.width / picture.height,
+  );
   let crop = $state({ x: 0, y: 0 });
   let zoom = $state(1);
   const frame = $state({ width: 0, height: 0 });
@@ -81,6 +96,13 @@
     await tick();
     zoom = cover;
     crops?.querySelector<HTMLElement>("[tabindex]")?.focus();
+  }
+
+  async function reshape(next: number) {
+    shape = next;
+    crop = { x: 0, y: 0 };
+    await tick();
+    zoom = cover;
   }
 
   async function take(file: File | undefined) {
@@ -162,7 +184,7 @@
   class="picker"
   role="group"
   aria-labelledby={`${uid}-label`}
-  style:--picture-aspect={aspect}
+  style:--picture-aspect={shown}
 >
   <h3 id={`${uid}-label`}>{label}</h3>
   <input
@@ -200,6 +222,15 @@
         }}
       />
     </div>
+    {#if shapes.length > 1}
+      <Choice
+        label="Shape"
+        name={`${uid}-shape`}
+        options={shapes.map(([text], i) => [String(i), text])}
+        value={String(shape)}
+        onchange={(val) => void reshape(Number(val))}
+      />
+    {/if}
     <p>Drag to move. Pinch or slide to zoom.</p>
     <RangeField
       label="Zoom"
@@ -279,7 +310,8 @@
 
   h3 {
     margin: 0;
-    font-size: inherit;
+    color: var(--color-soft);
+    font-size: var(--font-note);
   }
 
   .tile {

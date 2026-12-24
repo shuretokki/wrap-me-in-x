@@ -40,7 +40,7 @@ test("draws a stepped focus ring on notched controls", async ({
 }) => {
   await page.goto("/");
   const follow = page.getByRole("link", {
-    name: "Follow on GitHub",
+    name: "Follow",
   });
   await page.keyboard.press("Tab");
   await follow.focus();
@@ -217,7 +217,7 @@ test("stops moving letters when a visitor disables motion", async ({
   await page.goto("/");
   await expect(page.locator(".travels")).toHaveCount(1);
   const follow = page.getByRole("link", {
-    name: "Follow on GitHub",
+    name: "Follow",
   });
   const moving = () =>
     follow.evaluate((el) => el.getAnimations({ subtree: true }).length);
@@ -244,7 +244,7 @@ test("ripples idle letters once a visitor enables motion", async ({
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   const follow = page.getByRole("link", {
-    name: "Follow on GitHub",
+    name: "Follow",
   });
   await expect(follow).toBeInViewport();
   await holdRipples(follow);
@@ -265,7 +265,7 @@ test("ends a ripple once its button leaves our screen", async ({
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
   const follow = page.getByRole("link", {
-    name: "Follow on GitHub",
+    name: "Follow",
   });
   await expect(follow).toBeInViewport();
   await expect(page.locator(".travels")).toHaveCount(1);

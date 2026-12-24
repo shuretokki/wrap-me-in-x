@@ -3,27 +3,20 @@
     label: string;
     /** Groups these options, unique on this page. */
     name: string;
-    options: ReadonlyArray<readonly [T, string]>;
-    value: T;
-    /** Shows each option in its own font. */
-    fonts?: boolean;
+    /** Value, text and a font to show that text in. */
+    options: ReadonlyArray<readonly [T, string, string?]>;
+    /** Chosen option, or nothing when none fits. */
+    value: T | undefined;
     onchange: (val: T) => void;
   }
 
-  let {
-    label,
-    name,
-    options,
-    value,
-    fonts = false,
-    onchange,
-  }: Props = $props();
+  let { label, name, options, value, onchange }: Props = $props();
 </script>
 
 <div role="group" aria-label={label}>
   <h3>{label}</h3>
   <div class="options">
-    {#each options as [id, text] (id)}
+    {#each options as [id, text, font] (id)}
       <label>
         <input
           class="visually-hidden"
@@ -32,7 +25,7 @@
           checked={value === id}
           onchange={() => onchange(id)}
         />
-        <span data-font={fonts ? id : undefined}>{text}</span>
+        <span data-font={font}>{text}</span>
       </label>
     {/each}
   </div>
@@ -41,7 +34,8 @@
 <style>
   h3 {
     margin: 0;
-    font-size: inherit;
+    color: var(--color-soft);
+    font-size: var(--font-note);
   }
 
   .options {
@@ -55,11 +49,13 @@
     place-items: center;
     min-block-size: var(--touch-size);
     padding-inline: var(--space-3);
+    color: var(--color-soft);
     cursor: pointer;
   }
 
   :checked + span {
     box-shadow: var(--shadow-active);
+    color: var(--color-ink);
   }
 
   :focus-visible + span {
@@ -72,6 +68,7 @@
   }
 
   [data-font="jersey-10"] {
+    font-size: var(--font-narrow);
     font-family: "Jersey 10", sans-serif;
   }
 

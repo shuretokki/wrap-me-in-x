@@ -22,6 +22,8 @@ function sample(img: HTMLImageElement) {
   if (ctx === null) {
     return measureLuminanceRange(new Uint8Array());
   }
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0, 0, buf.width, buf.height);
   ctx.drawImage(img, 0, 0, buf.width, buf.height);
   return measureLuminanceRange(
     ctx.getImageData(0, 0, buf.width, buf.height).data,

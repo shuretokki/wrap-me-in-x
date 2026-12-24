@@ -8,6 +8,7 @@
   import Group from "./Group.svelte";
   import type { Part } from "./messages";
   import PicturePicker from "./PicturePicker.svelte";
+  import { layoutNames } from "./presets";
 
   interface Props {
     draft: Draft;
@@ -46,6 +47,7 @@
   const profile = $derived(draft.docs.profile);
   const numbers = $derived(profile.numbers ?? DEFAULT_NUMBERS);
 
+  const action = $derived(profile.action ?? {});
   const footer = $derived(profile.footer ?? {});
   const contactHint = $derived(
     profile.contact?.includes("@") === true
@@ -57,6 +59,10 @@
     draft.change(`profile.${name}`, {
       profile: { ...profile, ...next },
     });
+  }
+
+  function setAction(name: string, next: Profile["action"]) {
+    set(`action.${name}`, { action: { ...action, ...next } });
   }
 
   function setFooter(name: string, next: Profile["footer"]) {
@@ -92,7 +98,7 @@
       label="Profile picture"
       name="avatar"
       picture={profile.avatar}
-      aspect={1}
+      shapes={[["Cut", 1]]}
       maxWidth={400}
       onfocus={() => onmark("avatar")}
       onchange={(avatar) => set("avatar!", { avatar })}
@@ -101,7 +107,7 @@
       label="Banner"
       name="banner"
       picture={profile.banner}
-      aspect={3}
+      shapes={[["Cut", 3]]}
       maxWidth={1500}
       onfocus={() => onmark("banner")}
       onchange={(banner) => set("banner!", { banner })}
@@ -143,6 +149,48 @@
       set("github", { github: val === "" ? undefined : val })}
   />
 </Group>
+<Group label="Button" active={group === "action"}>
+  <label>
+    <input
+      type="checkbox"
+      data-field="action"
+      onfocus={() => onmark("action")}
+      checked={action.hidden !== true}
+      onchange={(e) =>
+        // a hidden field must not hold a mistake nobody can see.
+        setAction("hidden!", {
+          hidden: !e.currentTarget.checked,
+          url: problems.has("profile.action.url")
+            ? undefined
+            : action.url,
+        })}
+    />
+    Show a main button
+  </label>
+  {#if action.hidden !== true}
+    <Field
+      label="Text"
+      name="action-text"
+      maxlength={16}
+      placeholder="Follow"
+      value={action.text ?? ""}
+      onfocus={() => onmark("action")}
+      onchange={(val) => setAction("text", { text: val || undefined })}
+    />
+    <Field
+      label="Link"
+      name="action-url"
+      type="url"
+      placeholder={profile.url}
+      hint="Empty uses your main link."
+      value={action.url ?? ""}
+      problem={problems.get("profile.action.url")}
+      onfocus={() => onmark("action")}
+      onchange={(val) => setAction("url", { url: val || undefined })}
+    />
+  {/if}
+</Group>
+
 <Group label="Footer" active={group === "footer"}>
   <label>
     <input
@@ -174,6 +222,13 @@
       onchange={(text) => setFooter("text", { text })}
     />
     <Choice
+      label="Layout"
+      name="footer-layout"
+      options={layoutNames}
+      value={footer.layout ?? "standard"}
+      onchange={(layout) => setFooter("layout!", { layout })}
+    />
+    <Choice
       label="Picture"
       name="footer-art"
       options={artNames}
@@ -184,7 +239,7 @@
       <PicturePicker
         label="Footer picture"
         picture={footer.image}
-        aspect={8 / 3}
+        shapes={[["Whole", "whole"]]}
         maxWidth={1200}
         onchange={(image) => setFooter("image!", { image })}
       />
@@ -194,6 +249,7 @@
 
 <style>
   h3 {
+    color: var(--color-soft);
     margin: 0;
     font-size: inherit;
   }

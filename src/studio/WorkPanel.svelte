@@ -4,15 +4,18 @@
     openPicture,
     wholePicture,
   } from "../boundary/picture-file";
-  import { linkLabel } from "../lib/content/links";
   import type { Picture, Work } from "../lib/content/schema";
   import { blank, isBlank } from "./blank";
   import Chips from "./Chips.svelte";
+  import Choice from "./Choice.svelte";
   import type { Draft } from "./draft.svelte";
   import Field from "./Field.svelte";
   import Group from "./Group.svelte";
-  import Moves from "./Moves.svelte";
+  import { pictureKeys } from "./picture-keys";
   import PicturePicker from "./PicturePicker.svelte";
+  import { showNames } from "./presets";
+  import { put } from "./put";
+  import WorkLinks from "./WorkLinks.svelte";
 
   interface Props {
     draft: Draft;
@@ -25,6 +28,13 @@
 
   const PICTURE_PX = 1536;
   const MAX = { pictures: 12, links: 6, credits: 8 };
+  const shapes = [
+    ["Whole", "whole"],
+    ["Wide", 1.5],
+    ["Square", 1],
+    ["Tall", 0.75],
+  ] as const;
+  const siteWide = [["site", "Same as others"], ...showNames] as const;
   const roles = [
     "Client",
     "Role",
@@ -49,6 +59,7 @@
   const at = $derived(
     Math.min(picked, Math.max(0, (post?.pictures.length ?? 0) - 1)),
   );
+  const keys = $derived(pictureKeys(post?.pictures ?? []));
   const problem = (name: string) => problems.get(`work.${idx}.${name}`);
   const broken = (i: number) =>
     [...problems.keys()].some((key) => key.startsWith(`work.${i}.`));
@@ -63,16 +74,6 @@
     draft.change(`work.${post?.id}.${name}`, {
       work: work.map((el, i) => (i === idx ? { ...el, ...next } : el)),
     });
-  }
-
-  function put<T>(list: Array<T>, i: number, next: Partial<T>) {
-    return list.map((el, k) => (k === i ? { ...el, ...next } : el));
-  }
-
-  function shift<T>(list: Array<T>, i: number, by: number) {
-    const next = [...list];
-    next.splice(i + by, 0, ...next.splice(i, 1));
-    return next;
   }
 
   function add() {
@@ -133,8 +134,15 @@
   {idx}
   onpick={pick}
   onadd={add}
+  onorder={(order) => {
+    draft.change("work.order!", {
+      work: order.flatMap((from) => work[from] ?? []),
+    });
+    pick(order.indexOf(idx));
+  }}
+  onremove={remove}
   chips={work.map(({ id, title, pictures }, i) => ({
-    key: id,
+    id,
     src: pictures.find((el) => !isBlank(el))?.src,
     label: title,
     broken: broken(i),
@@ -186,8 +194,18 @@
         picked = i;
       }}
       onadd={() => files?.click()}
+      onorder={(order) => {
+        set("pictures!", {
+          pictures: order.flatMap((from) => post.pictures[from] ?? []),
+        });
+        picked = order.indexOf(at);
+      }}
+      onremove={() =>
+        set("pictures!", {
+          pictures: post.pictures.filter((_, i) => i !== at),
+        })}
       chips={post.pictures.map(({ src }, i) => ({
-        key: `${i}${src.slice(-24)}`,
+        id: keys[i] ?? String(i),
         src: src === blank.src ? undefined : src,
         label: i === 0 ? "Cover" : String(i + 1),
       }))}
@@ -199,7 +217,7 @@
         <PicturePicker
           label={at === 0 ? "Cover" : `Picture ${at + 1}`}
           picture={isBlank(picture) ? undefined : picture}
-          aspect={1.5}
+          {shapes}
           maxWidth={PICTURE_PX}
           onchange={(next) =>
             set("pictures!", {
@@ -209,68 +227,23 @@
             })}
         />
       {/key}
-      <Moves
-        idx={at}
-        total={post.pictures.length}
-        onmove={(by) => {
-          set("pictures!", { pictures: shift(post.pictures, at, by) });
-          picked = at + by;
-        }}
-        onremove={() =>
-          set("pictures!", {
-            pictures: post.pictures.filter((_, i) => i !== at),
-          })}
-      />
     {/if}
+    <Choice
+      label="Show first"
+      name="post-shows"
+      options={siteWide}
+      value={post.shows ?? "site"}
+      onchange={(id) =>
+        set("shows", { shows: id === "site" ? undefined : id })}
+    />
   </Group>
-  <Group label="Links" active={group === "links"}>
-    {#each post.links as link, i (i)}
-      <div class="row">
-        <Field
-          label={`Link ${i + 1}`}
-          name={`link-${i}`}
-          type="url"
-          placeholder="https://"
-          value={link.url}
-          problem={problem(`links.${i}.url`)}
-          onchange={(url) =>
-            set(`links.${i}.url`, {
-              links: put(post.links, i, { url }),
-            })}
-        />
-        <Field
-          label="Button text"
-          name={`link-label-${i}`}
-          placeholder={URL.canParse(link.url)
-            ? linkLabel({ url: link.url, label: undefined })
-            : "View"}
-          value={link.label ?? ""}
-          onchange={(val) =>
-            set(`links.${i}.label`, {
-              links: put(post.links, i, { label: val || undefined }),
-            })}
-        />
-        <button
-          class="remove"
-          type="button"
-          onclick={() =>
-            set("links!", {
-              links: post.links.filter((_, k) => k !== i),
-            })}>Remove link</button
-        >
-      </div>
-    {/each}
-    {#if post.links.length < MAX.links}
-      <button
-        class="more"
-        type="button"
-        onclick={() =>
-          set("links!", {
-            links: [...post.links, { url: "", label: undefined }],
-          })}>Add a link</button
-      >
-    {/if}
-  </Group>
+  <WorkLinks
+    {post}
+    {problem}
+    {set}
+    max={MAX.links}
+    active={group === "links"}
+  />
   <Group label="Credits" active={group === "credits"}>
     <datalist id="credit-names">
       {#each roles as role (role)}<option value={role}></option>{/each}
@@ -327,16 +300,7 @@
       >
     {/if}
   </Group>
-  <Group label="Arrange" active={group === "arrange"}>
-    <Moves
-      {idx}
-      total={work.length}
-      onmove={(by) => {
-        draft.change("work.order!", { work: shift(work, idx, by) });
-        pick(idx + by);
-      }}
-      onremove={remove}
-    />
+  <Group label="Section" active={group === "section"}>
     <Field
       label="Name of this section"
       name="work-label"

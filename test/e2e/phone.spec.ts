@@ -104,3 +104,62 @@ test("shows a footer in our preview while its settings are open", async ({
   }
   await expect(preview.locator("footer .title")).toBeInViewport();
 });
+
+test("keeps a long button clear of a profile picture", async ({
+  page,
+}) => {
+  await page.goto("http://127.0.0.1:4175/");
+  const preview = page.frameLocator("iframe");
+  await expect(preview.locator("#profile-name")).toBeVisible();
+  for (const name of ["Profile", "Button"]) {
+    await page.getByRole("button", { name, exact: true }).click();
+  }
+  await page
+    .locator('[data-field="action-text"]')
+    .fill("Commission me ok");
+  const link = preview.locator(".action a");
+  await expect(link).toHaveAccessibleName(/Commission/);
+  const face = await preview.locator(".face").first().boundingBox();
+  const box = await link.boundingBox();
+  expect(box?.x).toBeGreaterThan((face?.x ?? 0) + (face?.width ?? 0));
+});
+
+test("swipes between pictures and projects", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("article button").first().click();
+  const dialog = page.locator("dialog");
+  const title = dialog.locator("h2");
+  const bar = dialog.getByRole("navigation", { name: "Projects" });
+  await expect(bar).toHaveCSS("opacity", "1");
+  const first = await title.textContent();
+  const touch = await page.context().newCDPSession(page);
+  const swipe = async (x: number, y: number) => {
+    const start = { x: 160, y: 300 };
+    await touch.send("Input.dispatchTouchEvent", {
+      type: "touchStart",
+      touchPoints: [start],
+    });
+    for (const share of [0.2, 0.5, 0.8, 1]) {
+      await touch.send("Input.dispatchTouchEvent", {
+        type: "touchMove",
+        touchPoints: [
+          { x: start.x + x * share, y: start.y + y * share },
+        ],
+      });
+    }
+    await touch.send("Input.dispatchTouchEvent", {
+      type: "touchEnd",
+      touchPoints: [],
+    });
+  };
+  await swipe(0, -140);
+  await expect(title).not.toHaveText(first ?? "");
+  await expect(dialog.locator("button.picture")).toHaveAttribute(
+    "aria-pressed",
+    "false",
+  );
+  await swipe(0, 140);
+  await expect(title).toHaveText(first ?? "");
+  await swipe(-140, 0);
+  await expect(title).toHaveText(first ?? "");
+});

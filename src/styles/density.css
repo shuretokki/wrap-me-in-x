@@ -14,6 +14,9 @@
     -1 * (var(--space-10) + var(--space-2))
   );
   --space-name-bar: calc(var(--space-10) + var(--space-4));
+  --space-below-tabs: calc(
+    var(--space-name-bar) + var(--space-name-bar)
+  );
   --space-rise: calc(-1 * var(--space-avatar-rise));
   --space-rise-small: calc(-1 * var(--space-avatar-rise-small));
   --space-face: calc(3 * var(--space-10) + var(--space-4));
@@ -29,6 +32,7 @@
   --mini-avatar-size: 40px;
   --focus-width: 3px;
   --view-text-width: 46ch;
+  --view-text-height: clamp(160px, 28svh, 224px);
   --notch: polygon(
     0 var(--space-2),
     var(--space-1) var(--space-2),

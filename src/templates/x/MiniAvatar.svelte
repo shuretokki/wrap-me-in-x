@@ -61,7 +61,7 @@
   }
 </script>
 
-{#if effect().effect === "shader"}
+{#if effect().effect === "shader" && effect().shows === "shader"}
   <canvas
     width={SIZE_PX}
     height={SIZE_PX}

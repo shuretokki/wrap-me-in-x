@@ -15,11 +15,16 @@ const footer = (own: unknown) => toSite(docs(own)).footer;
 
 test("fills in a footer, or leaves it out", () => {
   const image = "default";
-  expect(footer(undefined)).toEqual({ ...FOOTER_WORDS, image });
+  expect(footer(undefined)).toEqual({
+    ...FOOTER_WORDS,
+    image,
+    layout: "standard",
+  });
   expect(footer({ title: "", text: "Bye." })).toEqual({
     title: "",
     text: "Bye.",
     image,
+    layout: "standard",
   });
   expect(footer({ hidden: true })).toBeUndefined();
 });
