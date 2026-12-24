@@ -1,7 +1,7 @@
 <script lang="ts">
   import { flushSync } from "svelte";
   import type { Snippet } from "svelte";
-  import { animate, calm } from "../../lib/motion";
+  import { calm, playTogether } from "../../lib/motion";
   import type { Site } from "../../lib/content/schema";
   import { jumpBy, scrollToTop } from "../../lib/scroll";
   import MiniAvatar from "./MiniAvatar.svelte";
@@ -22,7 +22,7 @@
   let stuck = $state(false);
   let indicator: HTMLElement;
   let panel: HTMLElement;
-  let slide: ReturnType<typeof animate> | undefined;
+  let slide: ReturnType<typeof playTogether> | undefined;
 
   function watchTop(el: HTMLElement) {
     const watch = new IntersectionObserver(
@@ -49,23 +49,25 @@
       return;
     }
     const start = getComputedStyle(indicator).transform;
-    slide?.cancel();
+    slide?.clear();
     const top = panel.getBoundingClientRect().top;
     const offset = bottom();
     if (top < offset) {
       jumpBy(top - offset);
     }
     flushSync(() => onselect(next));
-    if (!move) {
+    if (!move || $calm) {
       return;
     }
-    const run = animate(indicator, {
-      transform: [start, next ? "translateX(100%)" : "translateX(0)"],
-    });
+    const end = next ? "translateX(100%)" : "translateX(0)";
+    const frames = [{ transform: start }, { transform: end }];
+    const run = playTogether(
+      [{ element: indicator, frames }],
+      "base",
+      "settle",
+    );
     slide = run;
-    if (run !== undefined) {
-      void run.finished.then(run.cancel);
-    }
+    void run.finished.then(run.clear);
   }
 
   function navigate(e: KeyboardEvent) {
