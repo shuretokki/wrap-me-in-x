@@ -31,3 +31,25 @@ test("shows help without treating it as a mistake", () => {
   expect(parseArgs(["--help"]).help).toContain("validate");
   expect(parseArgs([]).code).toBe(2);
 });
+
+function publish(...args: Array<string>) {
+  return parseArgs(["publish", "me", ...args]);
+}
+
+test("publishes to a live address or to a separate link", () => {
+  expect(publish().message).toContain("--origin or --preview");
+  expect(publish("--preview", "draft").request?.options).toEqual({
+    preview: "draft",
+  });
+  const live = ["--origin", "https://me.example"];
+  expect(publish(...live, "--dry-run").request).toBeDefined();
+  const typo = publish("--origin", "--dry-run", ...live);
+  expect(typo.request).toBeUndefined();
+  expect(publish("--origin", "http://me.example").request).toBe(
+    undefined,
+  );
+  expect(publish("--preview", "--dry-run").request).toBeUndefined();
+  expect(publish(...live, "--preview", "x").message).toContain(
+    "cannot be used",
+  );
+});

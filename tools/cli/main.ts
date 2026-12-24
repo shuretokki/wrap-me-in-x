@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 // SPDX-FileCopyrightText: Tri Rianto Utomo
 // SPDX-License-Identifier: Apache-2.0
 
@@ -61,22 +60,16 @@ async function runDev(dir: string): Promise<Report> {
   }
 }
 
-function buildVite(
-  dir: string,
-  work: { cache: string; output: string },
+function runScript(
+  name: string,
+  args: Array<string>,
+  env: Record<string, string> = {},
 ) {
-  const pkg = import.meta.resolve("vite/package.json");
-  const file = fileURLToPath(new URL("bin/vite.js", pkg));
   return new Promise<void>((done, fail) => {
-    const child = spawn(process.execPath, [file, "build"], {
+    const child = spawn(process.execPath, args, {
       cwd: appRoot,
       stdio: ["inherit", process.stderr, process.stderr],
-      env: {
-        ...process.env,
-        WRAP_SITE_DIR: dir,
-        WRAP_WORK_DIR: work.cache,
-        WRAP_BUILD_DIR: work.output,
-      },
+      env: { ...process.env, ...env },
     });
     const stop = () => {
       child.kill();
@@ -90,11 +83,42 @@ function buildVite(
       if (code === 0) {
         done();
       } else {
-        const msg = `Vite build exited with ${sig ?? code}`;
+        const msg = `${name} exited with ${sig ?? code}`;
         fail(new Error(msg));
       }
     });
   });
+}
+
+function buildVite(
+  dir: string,
+  work: { cache: string; output: string },
+) {
+  const pkg = import.meta.resolve("vite/package.json");
+  const file = fileURLToPath(new URL("bin/vite.js", pkg));
+  return runScript("Vite build", [file, "build"], {
+    WRAP_SITE_DIR: dir,
+    WRAP_WORK_DIR: work.cache,
+    WRAP_BUILD_DIR: work.output,
+  });
+}
+
+async function publishSite(
+  dir: string,
+  options: CliRequest["options"],
+): Promise<Report> {
+  const doc = await buildSite(dir);
+  if (doc.code !== 0) {
+    return doc;
+  }
+  const { origin = "", preview, dryRun } = options;
+  const target =
+    preview === undefined
+      ? ["--origin", origin, ...(dryRun === true ? ["--dry-run"] : [])]
+      : ["--preview", preview];
+  const file = join(appRoot, "tools/publish.mjs");
+  await runScript("Publishing", [file, dir, ...target]);
+  return doc;
 }
 
 async function execute(
@@ -120,10 +144,12 @@ async function execute(
   if (command === "validate") {
     return { code: 0, path: dir };
   }
-  return buildSite(dir, options.out);
+  return command === "publish"
+    ? publishSite(dir, options)
+    : buildSite(dir, options.out);
 }
 
-async function buildSite(dir: string, out?: string) {
+async function buildSite(dir: string, out?: string): Promise<Report> {
   const dst = out === undefined ? join(dir, "build") : resolve(out);
   const check = checkBuildDestination(dst);
   if (check.isErr()) {

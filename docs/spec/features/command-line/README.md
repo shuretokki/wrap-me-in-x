@@ -31,13 +31,21 @@ Authors need an app checkout to preview changes to their content.
   look edits, including project additions and removals.
 - `build <dir>` validates before building. Output goes to
   `<dir>/build` or to a path given with `--out`.
+- `publish <dir>` builds, then uploads to Cloudflare. `--origin`
+  updates a live address, `--preview` uploads to a separate link,
+  and `--dry-run` lists files for `--origin`. One of `--origin` and
+  `--preview` is required.
 - Vite reads content and look settings from `WRAP_SITE_DIR`.
   With no override, Vite uses this checkout's `content/` and
   `static/media/`. Invalid content still fails its build with
   an error that starts with `Invalid /content/`.
 - Site pictures come from `static/media/`. Default tokens,
-  fonts, icons and headers come from this checkout. Only builds
-  for this checkout include `admin/`.
+  fonts, icons and headers come from this checkout. Builds
+  for this checkout include `admin/`. Another site gets it when
+  `repository` in its `package.json` reads `github:owner/name`, and
+  its editor then saves to that repository.
+- Node 24 runs this tool, from a checkout or as an installed
+  dependency of a site.
 - With `--json`, stdout contains one result object with `ok` and
   `command`. When `dev` starts listening, its object includes
   `url`. Human messages go to stderr. Exit codes are 0 for

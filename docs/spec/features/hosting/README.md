@@ -19,9 +19,9 @@ Our site runs only on a developer's computer. Visitors cannot open it, and nobod
 
 ## Behavior
 
-Wrangler uploads our prerendered files as static assets. No Worker code runs. `wrangler.jsonc` holds this setup.
+Wrangler uploads our prerendered files as static assets. No Worker code runs. `wrangler.jsonc` in a site folder holds this setup.
 
-`bun run deploy` builds and writes a sorted `build/release.json` without `_headers` or `release.json` in its file list. Our live address is its default. Set `PUBLISH_ORIGIN` to publish against another HTTPS address.
+`wrap-me-in-x publish <dir> --origin <url>` builds and writes a sorted `build/release.json` without `_headers` or `release.json` in its file list. `--origin` names our live HTTPS address.
 
 If our live site has a manifest, publish its listed files with any new hashed files from `_app/immutable/`. Keep our live HTML and manifest in this version. Both releases use `_headers` from this build.
 
@@ -31,7 +31,7 @@ Next, upload our new build with previous hashed files. Its manifest lists only o
 
 After switching, request our home page and its referenced hashed files repeatedly for 20 seconds. Report every path that missed a check.
 
-`bun run deploy --dry-run` prints both file lists without uploading. `bun run deploy:preview` uploads a build with its own URL and leaves live traffic on its current version.
+`--dry-run` prints both file lists without uploading. `--preview <name>` uploads a build with its own URL and leaves live traffic on its current version.
 
 `static/_headers` sets response headers. Files with a hash in their name stay cached for a year. Other sites cannot frame our pages, and search engines skip `/admin/`.
 

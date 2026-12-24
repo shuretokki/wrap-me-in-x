@@ -5,14 +5,32 @@ import { basename, extname, join } from "node:path";
 import adapter from "@sveltejs/adapter-static";
 import type { Adapter } from "@sveltejs/kit";
 import type { Connect } from "vite";
+import { z } from "zod";
+import { parseJson } from "../../src/boundary/json.ts";
 import {
   copyPictures,
   hasPictureFile,
   readPicture,
+  readText,
 } from "../../src/boundary/site-files.ts";
-import { removeBuildAdmin } from "../../src/boundary/site-output.ts";
+import {
+  pointAdmin,
+  removeBuildAdmin,
+} from "../../src/boundary/site-output.ts";
 import { picturePathPattern } from "../../src/lib/content/schema.ts";
 import { MEDIA_DIR } from "./load.ts";
+
+const packageSchema = z.object({
+  repository: z.string().regex(/^github:[\w.-]+\/[\w.-]+$/),
+});
+
+function prepareAdmin(siteRoot: string, pages: string) {
+  const src = readText(join(siteRoot, "package.json")).unwrapOr("");
+  const doc = parseJson(src, packageSchema);
+  return doc.isOk()
+    ? pointAdmin(pages, doc.value.repository.replace("github:", ""))
+    : removeBuildAdmin(pages);
+}
 
 /**
  * Use external pictures in a static build for another site.
@@ -38,7 +56,7 @@ export function siteAdapter(
       if (siteRoot !== appRoot) {
         const src = join(siteRoot, MEDIA_DIR);
         const copy = copyPictures(src, join(pages, "media")).andThen(
-          () => removeBuildAdmin(pages),
+          () => prepareAdmin(siteRoot, pages),
         );
         if (copy.isErr()) {
           throw new Error(copy.error);
