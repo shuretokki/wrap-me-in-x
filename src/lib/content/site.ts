@@ -1,3 +1,4 @@
+import { DEFAULT_ICONS } from "../icons/names.ts";
 import type {
   Look,
   PictureChoice,
@@ -118,6 +119,7 @@ export function toSite(docs: SiteDocuments): Site {
     avatar: ownChoice(look, look.avatar),
     footer: footerOf(profile, look),
     topBar: look.topBar ?? "name",
+    icons: look.icons ?? DEFAULT_ICONS,
     startsPaused: look.motion === "off",
     profile: describe(profile),
     work: work.map((entry) => ({

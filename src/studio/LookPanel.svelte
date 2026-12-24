@@ -1,5 +1,8 @@
 <script lang="ts">
   import type { Look } from "../lib/content/schema";
+  import { DEFAULT_ICONS } from "../lib/icons/names";
+  import type { IconSet } from "../lib/icons/names";
+  import Icon from "../templates/x/Icon.svelte";
   import { DEFAULT_SHADER } from "../lib/content/site";
   import type { Draft } from "./draft.svelte";
   import Choice from "./Choice.svelte";
@@ -11,6 +14,7 @@
     buttonColours,
     fontNames,
     fontPairs,
+    iconNames,
     patternNames,
     shapeNames,
     showNames,
@@ -99,6 +103,13 @@
 {#snippet pattern(id: string)}<Sample kind="pattern" {id} />{/snippet}
 {#snippet shape(id: string)}<Sample kind="shape" {id} />{/snippet}
 {#snippet colour(id: string)}<Sample kind="color" {id} />{/snippet}
+{#snippet icons(id: IconSet)}
+  <span class="icons">
+    {#each ["pin", "github", "calendar"] as const as name (name)}
+      <Icon {name} set={id} />
+    {/each}
+  </span>
+{/snippet}
 {#snippet scene(id: string)}<Sample kind="scene" {id} />{/snippet}
 
 <ColoursGroup {look} {problems} {set} active={group === "colours"} />
@@ -236,6 +247,16 @@
     />
   {/if}
 </Group>
+<Group label="Icons" active={group === "icons"}>
+  <Choice
+    label="Style"
+    name="icons"
+    preview={icons}
+    options={iconNames}
+    value={look.icons ?? DEFAULT_ICONS}
+    onchange={(id) => set("icons!", { icons: id })}
+  />
+</Group>
 <Group label="Buttons" active={group === "buttons"}>
   <Choice
     label="Shape"
@@ -265,6 +286,14 @@
 </Group>
 
 <style>
+  .icons {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1);
+    block-size: 100%;
+  }
+
   summary {
     min-block-size: var(--touch-size);
     align-content: center;

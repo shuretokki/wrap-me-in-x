@@ -103,6 +103,12 @@ reuse:
     command = [reuse] if reuse else ["uvx", "--from", "reuse[charset-normalizer]==6.2.0", "reuse"]
     raise SystemExit(subprocess.call([*command, "lint"]))
 
+# Collect page icons again after an icon pack changes.
+[group("fixes")]
+icons:
+    node tools/icons/collect.mjs
+    just format --write
+
 # Pin every action to a commit SHA. This rewrites workflow files.
 [confirm("Rewrite the workflows to pin every action?")]
 [group("fixes")]

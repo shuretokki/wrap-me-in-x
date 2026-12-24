@@ -58,6 +58,7 @@ const site: Site = {
   avatar: choice,
   footer: undefined,
   topBar: "name",
+  icons: "pixelarticons",
   startsPaused: false,
   profile,
   work: [

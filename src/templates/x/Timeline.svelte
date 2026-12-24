@@ -19,6 +19,7 @@
   import { profileNumbers } from "../../lib/content/counts";
   import { shortDay } from "../../lib/content/day";
   import type { Site } from "../../lib/content/schema";
+  import { setIconSet } from "../../lib/icons/style";
 
   let { site }: { site: Site } = $props();
   let media = $state(false);
@@ -74,6 +75,7 @@
   });
 
   setPictureEffect(() => site.pictures);
+  setIconSet(() => site.icons);
   setAvatarEffect(() => site.avatar);
 </script>
 

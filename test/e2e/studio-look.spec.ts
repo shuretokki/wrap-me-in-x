@@ -97,3 +97,16 @@ test("shows plain pictures, footer included, without a shader", async ({
     "1",
   );
 });
+
+test("changes every icon of a page at once", async ({ page }) => {
+  await open(page, "Look");
+  const pin = preview(page).locator(".place svg");
+  await expect(pin.locator("circle")).toHaveCount(0);
+  const box = group(page, "Icons");
+  await box.getByText("Lucide", { exact: true }).click();
+  await expect(pin.locator("circle")).toHaveCount(1);
+  await box.getByText("Phosphor", { exact: true }).click();
+  await expect(pin).toHaveAttribute("viewBox", "0 0 256 256");
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(pin.locator("circle")).toHaveCount(1);
+});

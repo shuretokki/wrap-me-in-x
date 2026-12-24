@@ -142,6 +142,14 @@ export const backgroundNames = [
   ["swirl", "Swirl"],
 ] as const;
 
+/** Icon sets by their own names. */
+export const iconNames = [
+  ["pixelarticons", "Pixelarticons"],
+  ["lucide", "Lucide"],
+  ["phosphor", "Phosphor"],
+  ["hugeicons", "Hugeicons"],
+] as const;
+
 /** Button outlines, with plain names. */
 export const shapeNames = [
   ["notched", "Notched"],

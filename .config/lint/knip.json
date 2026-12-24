@@ -5,6 +5,7 @@
     "tools/publish.mjs",
     "tools/audit-site.mjs",
     "src/{studio,product}/routes/**/+*.{ts,svelte}",
+    "tools/icons/collect.mjs",
     ".config/lint/oxlint.config.ts",
     ".config/lint/oxlint-plugin.mjs",
     ".config/styles/htmlvalidate.config.mjs",
@@ -23,6 +24,7 @@
   "playwright": { "config": [".config/test/playwright.config.ts"] },
   "ignoreDependencies": [
     "@fontsource.+",
+    "@iconify-json/.+",
     "@ast-grep/cli",
     "@babel/core",
     "@commitlint/cli",
