@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Look } from "../lib/content/schema";
   import Choice from "./Choice.svelte";
+  import Glyph from "./Glyph.svelte";
   import { ownEffectNames } from "./presets";
   import Sample from "./Sample.svelte";
 
@@ -14,7 +15,15 @@
   let { name, value, onchange }: Props = $props();
 </script>
 
-{#snippet sample(id: string)}<Sample kind="pattern" {id} />{/snippet}
+{#snippet sample(id: string)}
+  {#if id === "all"}
+    <Glyph name="link" />
+  {:else if id === "original"}
+    <Glyph name="image" />
+  {:else}
+    <Sample kind="pattern" {id} />
+  {/if}
+{/snippet}
 
 <Choice
   label="Shader"

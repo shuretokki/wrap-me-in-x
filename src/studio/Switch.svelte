@@ -40,7 +40,7 @@
     margin: 0;
     background:
       linear-gradient(var(--color-soft), var(--color-soft))
-        var(--space-1) 50% / var(--space-5) var(--space-5) no-repeat,
+        var(--space-2) 50% / var(--space-3) var(--space-3) no-repeat,
       var(--color-line);
     clip-path: var(--notch);
     cursor: inherit;
@@ -49,7 +49,7 @@
   input:checked {
     background:
       linear-gradient(var(--color-page), var(--color-page))
-        calc(100% - var(--space-1)) 50% / var(--space-5) var(--space-5)
+        calc(100% - var(--space-2)) 50% / var(--space-3) var(--space-3)
         no-repeat,
       var(--color-ink);
   }

@@ -1,12 +1,13 @@
 import { expect, test } from "bun:test";
-import { contactLink } from "../../src/lib/content/contact";
+import { contactLinks } from "../../src/lib/content/contact";
 import { shortDay } from "../../src/lib/content/day";
 import { isGithub, linkLabel } from "../../src/lib/content/links";
 import { profileSchema } from "../../src/lib/content/schema";
 import sample from "../../content/profile.json";
 
-const reach = (contact?: string) =>
-  contactLink(profileSchema.parse({ ...sample, contact }));
+const all = (contact?: string | Array<string>) =>
+  contactLinks(profileSchema.parse({ ...sample, contact }));
+const reach = (contact?: string) => all(contact)[0];
 
 test("opens an app that fits each kind of contact", () => {
   expect(reach("me@example.com")).toEqual({
@@ -18,11 +19,11 @@ test("opens an app that fits each kind of contact", () => {
     href: "https://wa.me/628123456789",
     text: "Chat on WhatsApp",
   });
-  expect(reach("https://t.me/robin").text).toBe("Say hi on Telegram");
-  expect(reach("https://medium.com/@robin").text).toBe(
+  expect(reach("https://t.me/robin")?.text).toBe("Say hi on Telegram");
+  expect(reach("https://medium.com/@robin")?.text).toBe(
     "Say hi on Medium",
   );
-  expect(reach().href).toBe(sample.url);
+  expect(reach()?.href).toBe(sample.url);
 });
 
 function ok(contact: string) {
@@ -56,4 +57,18 @@ test("writes a year, a month or a day in few words", () => {
   expect(shortDay("2019-05")).toBe("May 2019");
   expect(shortDay("2019-05-21")).toBe("May 21, 2019");
   expect(shortDay(`${year}-05-21`)).toBe("May 21");
+});
+
+test("keeps every contact in its order", () => {
+  const both = all(["+6281234567", "me@example.com"]);
+  expect(both.map(({ text }) => text)).toEqual([
+    "Chat on WhatsApp",
+    "Send an email",
+  ]);
+  expect(all([])).toHaveLength(1);
+});
+
+test("tells emails and links from phone numbers", () => {
+  expect(reach("+sales@example.com")?.email).toBe("+sales@example.com");
+  expect(reach("HTTPS://t.me/robin")?.text).toBe("Say hi on Telegram");
 });

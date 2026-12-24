@@ -78,7 +78,7 @@ function footerPicture({ art = "default", image }: FooterFile) {
 }
 
 function footerOf(
-  { footer = {}, name, links = [] }: Profile,
+  { footer = {}, links = [] }: Profile,
   look: Look,
 ): Site["footer"] {
   if (footer.hidden === true) {
@@ -88,8 +88,6 @@ function footerOf(
     title: footer.title ?? FOOTER_WORDS.title,
     text: footer.text ?? FOOTER_WORDS.text,
     layout: footer.layout ?? "standard",
-    word: footer.word ?? name,
-    style: footer.style ?? "plain",
     links: links.map(({ url, label }) => ({
       url,
       text: label ?? siteName(url),

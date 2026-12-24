@@ -16,7 +16,6 @@
   } from "./presets";
   import RangeField from "./RangeField.svelte";
   import Sample from "./Sample.svelte";
-  import ShaderSample from "./ShaderSample.svelte";
   import Switch from "./Switch.svelte";
 
   interface Props {
@@ -99,9 +98,7 @@
 {#snippet pattern(id: string)}<Sample kind="pattern" {id} />{/snippet}
 {#snippet shape(id: string)}<Sample kind="shape" {id} />{/snippet}
 {#snippet colour(id: string)}<Sample kind="color" {id} />{/snippet}
-{#snippet scene(id: (typeof backgroundNames)[number][0])}
-  <ShaderSample {id} />
-{/snippet}
+{#snippet scene(id: string)}<Sample kind="scene" {id} />{/snippet}
 
 <ColoursGroup {look} {problems} {set} active={group === "colours"} />
 <Group label="Fonts" active={group === "fonts"}>

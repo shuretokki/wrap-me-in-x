@@ -5,7 +5,6 @@
   import { siteName } from "../lib/content/site-name";
   import Choice from "./Choice.svelte";
   import Field from "./Field.svelte";
-  import { filled } from "./filled";
   import Group from "./Group.svelte";
   import LinkList from "./LinkList.svelte";
   import OwnEffect from "./OwnEffect.svelte";
@@ -29,10 +28,6 @@
     ["default", "Default"],
     ["image", "Custom"],
     ["none", "None"],
-  ] as const;
-  const styleNames = [
-    ["plain", "Plain"],
-    ["band", "Colour band"],
   ] as const;
 
   let {
@@ -84,24 +79,6 @@
       }}
       preview={layout}
     />
-    {#if footer.layout === "big"}
-      <Field
-        label="Big text"
-        name="footer-word"
-        maxlength={24}
-        placeholder={profile.name}
-        value={footer.word ?? ""}
-        onfocus={onmark}
-        onchange={(val) => change("word", { word: filled(val) })}
-      />
-      <Choice
-        label="Style"
-        name="footer-style"
-        options={styleNames}
-        value={footer.style ?? "plain"}
-        onchange={(style) => change("style!", { style })}
-      />
-    {/if}
     <Field
       label="Title"
       name="footer-title"

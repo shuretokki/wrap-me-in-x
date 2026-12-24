@@ -6,15 +6,17 @@
     /** What a remove button does, for screen readers. */
     remove: string;
     onremove: () => void;
+    /** Whether one field takes this whole line. */
+    single?: boolean;
     /** Two fields that share one line. */
     children: Snippet;
   }
 
-  let { remove, onremove, children }: Props = $props();
+  let { remove, onremove, single = false, children }: Props = $props();
 </script>
 
 <div class="row">
-  <div class="fields">{@render children()}</div>
+  <div class={["fields", { single }]}>{@render children()}</div>
   <button
     type="button"
     aria-label={remove}
@@ -35,6 +37,10 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
     gap: var(--space-2);
+  }
+
+  .single {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   button {

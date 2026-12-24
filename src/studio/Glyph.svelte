@@ -5,8 +5,6 @@
   import eye from "pixelarticons/svg/eye.svg?raw";
   import image from "pixelarticons/svg/image.svg?raw";
   import link from "pixelarticons/svg/link.svg?raw";
-  import mail from "pixelarticons/svg/mail.svg?raw";
-  import message from "pixelarticons/svg/message.svg?raw";
   import moon from "pixelarticons/svg/moon.svg?raw";
   import pencil from "pixelarticons/svg/pencil.svg?raw";
   import plus from "pixelarticons/svg/plus.svg?raw";
@@ -24,8 +22,6 @@
     eye,
     image,
     link,
-    mail,
-    message,
     moon,
     pencil,
     plus,

@@ -81,10 +81,9 @@
     margin: 0;
     border: 0;
     border-radius: var(--corner);
-    clip-path: var(--notch);
   }
 
-  details :global(.wrapper :is(.track, .thumb, input)) {
+  details :global(.wrapper *) {
     border-radius: var(--corner);
   }
 

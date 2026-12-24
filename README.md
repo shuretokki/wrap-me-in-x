@@ -72,10 +72,8 @@ Set `numbers` to choose what shows under your bio, in your order:
 `posts`. Use `[]` to show none.
 
 Set `footer` to change how your page ends. `title` and `text` hold your
-words, and an empty one hides its line. `layout` is `standard`, `big`
-or `centered`. A `big` one ends with a giant `word`, your name unless
-you set one, and `style` puts it on `plain` paper or a colour `band`.
-`art` is `default`, `none`, or
+words, and an empty one hides its line. `layout` is `standard`
+or `centered`. `art` is `default`, `none`, or
 `image` with your own `image`. Set `hidden` to `true` for no footer.
 
 Set `links` to list up to 8 other places to find you. Your footer shows
@@ -85,8 +83,8 @@ Set `action` to change your main button: its `text`, its `url`, or
 `hidden` to leave it out.
 
 Set `contact` to an email address, a phone number that starts with
-`+`, or a link. Our last button opens it, and shows your main `url`
-without one.
+`+`, or a link, or to a list of up to 4 of these. Each gets a button in
+your footer. Without one, a button leads to your main `url`.
 
 A post needs a `title` and one of `text`, `pictures` or `links`.
 `date` takes a year, a month or a day. `links` name themselves unless

@@ -21,7 +21,11 @@ function optionalField<T extends z.ZodType>(schema: T) {
   );
 }
 
-const contact = z.union([
+/** Most ways to reach somebody. */
+export const MAX_CONTACTS = 4;
+
+/** One way to reach somebody. */
+export const contactSchema = z.union([
   z.email(),
   z.string().regex(/^\+[\d\s-]{7,20}$/),
   url,
@@ -42,19 +46,17 @@ export const profileSchema = z.strictObject({
   since: text,
   following: optionalField(count),
   followers: optionalField(count),
-  /** Email address, phone number with country code, or link. */
-  contact: optionalField(contact),
+  /** Email addresses, phone numbers with country code, or links. */
+  contact: optionalField(
+    z.union([contactSchema, z.array(contactSchema).max(MAX_CONTACTS)]),
+  ),
   footer: optionalField(
     z.strictObject({
       hidden: z.boolean().optional(),
-      layout: optionalField(z.enum(["standard", "big", "centered"])),
+      layout: optionalField(z.enum(["standard", "centered"])),
       /** Empty text hides a line. No text keeps our default. */
       title: z.string().trim().max(FOOTER_LIMITS.title).optional(),
       text: z.string().trim().max(FOOTER_LIMITS.text).optional(),
-      /** Giant text of a big layout. */
-      word: optionalField(text.max(24)),
-      /** Whether giant text stands on plain paper or a colour band. */
-      style: optionalField(z.enum(["plain", "band"])),
       art: optionalField(z.enum(["default", "image", "none"])),
       image: pictureSchema.optional(),
     }),
@@ -231,9 +233,7 @@ export interface Site {
     | {
         title: string;
         text: string;
-        layout: "standard" | "big" | "centered";
-        word: string;
-        style: "plain" | "band";
+        layout: "standard" | "centered";
         links: Array<{ url: string; text: string }>;
         effect: PictureChoice;
         image: Picture | "default" | "none";

@@ -18,7 +18,6 @@ test("fills in a footer, or leaves it out", () => {
     ...FOOTER_WORDS,
     image: "default",
     layout: "standard",
-    word: profile.name,
     links: [],
   });
   expect(footer({ title: "", text: "Bye." })).toMatchObject({

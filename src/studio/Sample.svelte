@@ -18,26 +18,13 @@
     font-style: normal;
   }
 
-  .none,
-  .original {
+  .none {
     background: linear-gradient(
       to top right,
       transparent 48%,
       currentcolor 48% 52%,
       transparent 52%
     );
-  }
-
-  .original {
-    background: linear-gradient(currentcolor, transparent);
-  }
-
-  .all {
-    background:
-      linear-gradient(currentcolor, currentcolor) 20% 50% / 30% 50%
-        no-repeat,
-      linear-gradient(currentcolor, currentcolor) 80% 50% / 30% 50%
-        no-repeat;
   }
 
   .pattern.squares {
@@ -71,6 +58,43 @@
         0 / var(--space-3) var(--space-1);
   }
 
+  /* these samples come from our real shaders. Drawing them live froze
+     firefox for two seconds. */
+  .scene:not(.none) {
+    background: currentcolor;
+    mask-position: center;
+    mask-size: cover;
+    image-rendering: pixelated;
+  }
+
+  .scene.smoke {
+    mask-image: url("./samples/smoke.webp");
+  }
+
+  .scene.noise {
+    mask-image: url("./samples/noise.webp");
+  }
+
+  .scene.warp {
+    mask-image: url("./samples/warp.webp");
+  }
+
+  .scene.dots {
+    mask-image: url("./samples/dots.webp");
+  }
+
+  .scene.waves {
+    mask-image: url("./samples/waves.webp");
+  }
+
+  .scene.ripple {
+    mask-image: url("./samples/ripple.webp");
+  }
+
+  .scene.swirl {
+    mask-image: url("./samples/swirl.webp");
+  }
+
   .shape,
   .color {
     place-self: center;
@@ -100,6 +124,7 @@
     display: grid;
     align-content: center;
     gap: var(--space-1);
+    padding-inline: var(--space-3);
   }
 
   .layout b {
@@ -110,11 +135,6 @@
 
   .layout.centered b {
     margin-inline: auto;
-  }
-
-  .layout.big b:last-child {
-    inline-size: 100%;
-    block-size: var(--space-4);
   }
 
   .font {
