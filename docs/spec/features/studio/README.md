@@ -25,7 +25,7 @@ Changing a page means editing JSON files. Most people cannot do that, and phones
 - **Panel:** Profile, Work, Integrations and Look hold small groups of settings. Wide screens show each group in one column. Narrow screens show one group at a time above a fixed bar, and a back button closes them. A group title stands out from its field names. A field in use turns brighter with a white line below, and buttons show a ring for keyboards only. Choices show a small sample where looks matter, and one filled segment elsewhere. Settings scroll inside their panel, and no control changes size or place while it is active.
 - **Drafts:** each change saves in this browser at once. Undo and redo cover 100 steps, and quick changes to one field count as one step.
 - **Checks:** a bio takes 160 characters, with a count. A field explains what is wrong and how to fix it. A button counts all problems, lists them in plain words, and leads to each field. A preview keeps its last working state until each problem is gone.
-- **Pictures:** a chosen or dropped picture can move and zoom inside its frame. New posts start with an empty picture. Dragging a thumbnail with a mouse, a held finger or a keyboard changes an order of posts or pictures, and a chosen thumbnail shows a remove button. Removing a post asks first. A post needs no date. A date can be a year, a month or a day, and stays on one line. Its calendar shows a chosen date with buttons to remove it or finish, and rises from below on phones. A post picture stays whole or gets a wide, square or tall shape.
+- **Pictures:** a chosen or dropped picture can move and zoom inside its frame. Dragging a thumbnail with a mouse, a held finger or a keyboard changes an order of posts or pictures, and a chosen thumbnail shows a remove button. Removing a post asks first. A post needs no date. A date can be a year, a month or a day, and stays on one line. Its calendar shows a chosen date with buttons to remove it or finish, and rises from below on phones. A post picture stays whole or gets a wide, square or tall shape.
 - **Player:** paste one share address in **Work** under **Player**.
   Studio names its service or points to a problem with its address.
   Turn on **Use as a visitor** to play it in preview.
@@ -35,6 +35,18 @@ Changing a page means editing JSON files. Most people cannot do that, and phones
 - **Contact:** an owner adds up to four email addresses, WhatsApp numbers or links, each in a fitting field. A phone number has a list of country codes. Lists filter while somebody types, and menus and lists work with a keyboard alone. A place is a city and a country. Addresses gain `https://` by themselves.
 - **Theme:** our studio is black in every colour scheme, with our hollow W in its top bar. A preview keeps its own colours.
 - **Phones:** every control is at least 44 px high, counting a field together with its label, and typing never zooms a page.
+
+### Add posts
+
+In **Work**, open **Add** and choose **Project**, **Note** or **Before
+and after**. A project starts with example words and one empty picture.
+A note starts with an empty text field, which receives focus on a fine
+pointer. A comparison starts with two empty pictures and **Before and
+after** on. This switch appears in **Pictures** when a post has exactly
+two pictures. Picture order sets which one is Before.
+
+An empty post shows a problem on **Title** until it has a title, text,
+a picture or a player. Its last working preview stays visible.
 
 ### Pinned posts
 

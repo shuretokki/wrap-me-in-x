@@ -62,14 +62,15 @@ test("draws noise and square pixels unless a site chooses", () => {
 });
 
 test("says what a post still needs", () => {
-  const post = { id: "a", title: "A", links: [], credits: [] };
+  const post = { id: "a", links: [], credits: [] };
   const work = [
     { ...post, pictures: [blank] },
     { ...post, pictures: [image] },
     { ...post, text: "Hi.", date: "soon", pictures: [] },
+    { ...post, title: "A", pictures: [] },
   ];
   const { problems } = checkDraft({ ...docs(undefined), work });
-  expect([...problems.keys()]).toEqual(["work.0.text", "work.2.date"]);
+  expect([...problems.keys()]).toEqual(["work.0.title", "work.2.date"]);
 });
 
 test("warns about colours that are hard to read", () => {

@@ -1,0 +1,53 @@
+import { expect, test } from "bun:test";
+import { postName } from "../../src/lib/content/post-name";
+import { workSchema } from "../../src/lib/content/schema";
+import { EMPTY_POST } from "../../src/lib/content/work-fields";
+
+const picture = { src: "/media/before.webp", width: 480, height: 320 };
+
+test("names a post from its title, opening words, or default", () => {
+  expect(postName({ title: " A note ", text: "Words" })).toBe("A note");
+  expect(postName({ text: "One\n\tline" })).toBe("One line");
+  expect(
+    postName({
+      text: "What I learned from a month of painting with watercolours",
+    }),
+  ).toBe("What I learned from a month of painting…");
+  expect(postName({ text: " \n " })).toBe("Post");
+  expect(postName()).toBe("Post");
+});
+
+test("accepts any one of four content fields", () => {
+  for (const post of [
+    { title: "Poster" },
+    { text: "A note" },
+    { pictures: [picture] },
+    { player: "https://vimeo.com/123456" },
+  ]) {
+    expect(workSchema.safeParse(post).success).toBe(true);
+  }
+  const empty = workSchema.safeParse({
+    title: " ",
+    text: " ",
+    links: [{ url: "https://example.com" }],
+  });
+  expect(empty.error?.issues).toMatchObject([
+    { path: ["title"], message: EMPTY_POST },
+  ]);
+});
+
+test("accepts a comparison flag regardless of picture count", () => {
+  const title = "Poster";
+  for (const length of [0, 1, 2, 3]) {
+    const pictures = Array.from({ length }, () => picture);
+    const post = workSchema.parse({ title, compare: true, pictures });
+    expect(post.compare).toBe(true);
+    expect(post.pictures).toHaveLength(length);
+  }
+  expect(workSchema.safeParse({ title, compare: "true" }).success).toBe(
+    false,
+  );
+  expect(workSchema.safeParse({ title, kind: "note" }).success).toBe(
+    false,
+  );
+});

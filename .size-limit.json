@@ -2,12 +2,12 @@
   {
     "name": "Client JavaScript",
     "path": "build/_app/immutable/**/*.js",
-    "limit": "82 kB"
+    "limit": "83 kB"
   },
   {
     "name": "Client CSS",
     "path": "build/_app/immutable/**/*.css",
-    "limit": "9 kB"
+    "limit": "9.5 kB"
   },
   {
     "name": "Home page HTML",

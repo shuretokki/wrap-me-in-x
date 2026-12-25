@@ -1,3 +1,4 @@
+import { postName } from "./post-name";
 import type { Site } from "./schema";
 import { siteName } from "./site-name";
 
@@ -13,8 +14,10 @@ const oneLine = (text: string) => text.replaceAll(/\s+/g, " ");
  */
 export function agentNotes(site: Site) {
   const { profile, work } = site;
-  const rows = work.map(({ title, text = "", links }) => {
+  const rows = work.map((entry) => {
+    const { text = "", links } = entry;
     const [first] = links;
+    const title = postName(entry);
     const name =
       first === undefined ? title : `[${title}](${first.url})`;
     return text === "" ? `- ${name}` : `- ${name}: ${oneLine(text)}`;

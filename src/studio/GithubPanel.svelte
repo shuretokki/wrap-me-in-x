@@ -7,7 +7,7 @@
   import { repositories } from "../lib/content/counts";
   import { ownGithub } from "../lib/content/github";
   import { MAX_GITHUB_PROJECTS } from "../lib/content/projects";
-  import { MAX_POSTS } from "../lib/content/schema";
+  import { MAX_POSTS } from "../lib/content/work-fields";
   import type { Profile, Work } from "../lib/content/schema";
   import type { Draft } from "./draft.svelte";
   import Icon from "../templates/x/Icon.svelte";

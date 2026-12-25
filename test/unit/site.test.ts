@@ -39,7 +39,7 @@ test("loads an external site and sorts projects", () => {
     expect(doc.site.background.effect).toBe("none");
     expect(doc.site.startsPaused).toBe(true);
     expect(
-      doc.site.work.map(({ id, title }) => `${id} ${title}`),
+      doc.site.work.map(({ id, title }) => `${id} ${title ?? ""}`),
     ).toEqual(["d New", "b Book", "a Zine", "c Undated"]);
   } finally {
     removeWorkspace(dir);

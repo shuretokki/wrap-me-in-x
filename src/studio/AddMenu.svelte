@@ -12,9 +12,10 @@
       glyph: ComponentProps<typeof Glyph>["name"];
     }>;
     onadd: (id: T) => Promise<void>;
+    onclose?: (e: Event) => void;
   }
 
-  let { label, options, onadd }: Props = $props();
+  let { label, options, onadd, onclose }: Props = $props();
 </script>
 
 <div class="add">
@@ -28,7 +29,7 @@
         align="start"
         sideOffset={4}
         preventScroll={false}
-        onCloseAutoFocus={(e) => e.preventDefault()}
+        onCloseAutoFocus={onclose ?? ((e) => e.preventDefault())}
         loop
       >
         {#each options as { id, text, glyph } (id)}

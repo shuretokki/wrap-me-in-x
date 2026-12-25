@@ -3,17 +3,17 @@ import type { Result } from "neverthrow";
 import { z } from "zod";
 import {
   lookSchema,
-  MAX_POSTS,
   mediaPathPattern,
   profileFileSchema,
   workSchema,
 } from "../lib/content/schema.ts";
 import type { SiteDocuments } from "../lib/content/site.ts";
+import { MAX_POSTS } from "../lib/content/work-fields.ts";
 
 const MAX_ID_CHARS = 64;
 const MAX_SITE_ERRORS = 20;
 
-const workEntrySchema = workSchema.extend({
+const workEntrySchema = workSchema.safeExtend({
   id: z
     .string()
     .min(1)

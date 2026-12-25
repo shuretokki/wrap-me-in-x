@@ -6,10 +6,12 @@ import { parseJson } from "../../src/boundary/json";
 import {
   profileFileSchema,
   profileSchema,
-  WORK_RESULT_LIMIT_CHARS,
-  WORK_ROLE_LIMIT_CHARS,
   workSchema,
 } from "../../src/lib/content/schema";
+import {
+  WORK_RESULT_LIMIT_CHARS,
+  WORK_ROLE_LIMIT_CHARS,
+} from "../../src/lib/content/work-fields";
 import { orderWork } from "../../src/lib/content/work-order";
 
 const root = new URL("../../content/", import.meta.url);
@@ -56,9 +58,9 @@ function check(doc: unknown) {
   return parseJson(JSON.stringify(doc), workSchema).isOk();
 }
 
-test("needs only a title and rejects broken or unknown fields", () => {
+test("accepts a title alone and rejects unknown fields", () => {
   expect(check({ title: "Poster" })).toBe(true);
-  expect(check({ ...project, title: " " })).toBe(false);
+  expect(check({ ...project, title: " " })).toBe(true);
   expect(check({ ...project, extra: true })).toBe(false);
   expect(check({ title: "Poster", date: "2026-13" })).toBe(false);
   const links = [{ url: "http://example.com" }];

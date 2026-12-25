@@ -21,6 +21,7 @@
     /** Which project holds a picture. */
     project: (idx: number) => number;
     name: (idx: number) => string;
+    titled?: (idx: number) => boolean;
     /** Width divided by height of a picture. */
     ratio: (idx: number) => number;
     thumbnail: (idx: number) => HTMLElement | undefined;
@@ -38,6 +39,7 @@
     length,
     project: projectOf,
     name,
+    titled = () => true,
     ratio,
     thumbnail,
     title,
@@ -285,11 +287,9 @@
     </div>
     <ViewerText
       bind:this={text}
-      name={idx === undefined ? undefined : name(idx)}
+      name={idx !== undefined && titled(idx) ? name(idx) : undefined}
     >
-      {#if idx !== undefined}
-        {@render details(idx)}
-      {/if}
+      {#if idx !== undefined}{@render details(idx)}{/if}
     </ViewerText>
     {#if covers.length > 1 && idx !== undefined}
       <ViewerProjects

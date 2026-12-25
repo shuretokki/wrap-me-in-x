@@ -66,7 +66,10 @@ says otherwise. Up to four posts marked `pinned` come first in owner
 order, with a Pinned label above each author line. All remaining posts
 follow in owner order, including any extra posts marked `pinned`.
 
-A post shows its title and can also show a date, text, pictures and
+A post needs a title, text, a picture or a player. Posts without titles
+have no heading. Their accessible names, viewer labels and default
+alternative text use up to about 40 characters of whole opening words,
+or `Post` when no words are available. Posts can also show dates and
 links. Role and Result appear below post text when present, regardless
 of pin status. A picture viewer shows these fields alongside credits.
 Up to four pictures share one frame, with a count for any extra
@@ -78,6 +81,13 @@ Media shows every picture in a grid, in Work order. Viewer navigation
 uses this same project order. A single upright picture keeps an
 upright frame, and a square one keeps a square frame. Without any
 work, both tabs show an empty message.
+
+With `compare: true` and exactly two pictures, Work shows Before and
+After in a frame matching a first picture's proportions. A native
+slider shows how much of Before is visible. Arrow keys and sideways
+drags move its divider. Vertical swipes scroll a page. Both pictures
+keep their effects and appear side by side without scripts. A corner
+button opens Before in our viewer, which can also show After.
 
 One optional player fits between text and pictures. A shaped button
 fills its frame. A link below opens its address on that service, even

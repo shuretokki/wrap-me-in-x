@@ -56,19 +56,19 @@ test("starts a post with an empty picture and checks it", async ({
   page,
 }) => {
   await press(page, "Work");
-  await press(page, "Add");
+  await press(page, "Add post");
+  await page.getByRole("menuitem", { name: "Project" }).click();
   const post = preview(page).locator("article").first();
   await expect(post.locator("h2")).toHaveText("New post");
   await expect(post.getByRole("button", { name: /^Open/ })).toHaveCount(
     1,
   );
   await field(page, "text").fill("");
+  await field(page, "title").fill("");
   await expect(
     page
       .locator(".content")
-      .getByText(
-        "Add text, a picture, a link, or a video or sound address.",
-      ),
+      .getByText("Add a title, text, a picture, or a player."),
   ).toBeVisible();
   await field(page, "text").fill("A poster.");
 });

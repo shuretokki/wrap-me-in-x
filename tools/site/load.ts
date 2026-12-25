@@ -8,6 +8,7 @@ import {
   listDirectory,
   readText,
 } from "../../src/boundary/site-files.ts";
+import { postName } from "../../src/lib/content/post-name.ts";
 import {
   lookSchema,
   profileFileSchema,
@@ -133,7 +134,7 @@ export function loadSite(
   sorted.sort(
     (a, b) =>
       (b.date ?? "").localeCompare(a.date ?? "") ||
-      a.title.localeCompare(b.title),
+      postName(a).localeCompare(postName(b)),
   );
   const docs = {
     look: look.value,

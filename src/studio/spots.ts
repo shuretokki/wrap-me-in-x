@@ -1,4 +1,5 @@
 import { contactSchema } from "../lib/content/schema";
+import { postName } from "../lib/content/post-name";
 import type { SiteDocuments } from "../lib/content/site";
 import type { Tab } from "./groups";
 
@@ -87,8 +88,7 @@ const inText = (field: string, label: string) => ({
 function inWork(path: string, docs: SiteDocuments): Spot {
   const [idx = "0", part = "title", row = "0", name] = path.split(".");
   const post = Number(idx);
-  const { title = "" } = docs.work[post] ?? {};
-  const place = title.trim() === "" ? "Post" : title;
+  const place = postName(docs.work[post]);
   const nth = Number(row) + 1;
   const spots = new Map([
     [
@@ -110,6 +110,14 @@ function inWork(path: string, docs: SiteDocuments): Spot {
     ],
     ["date", inText("date", "When")],
     ["text", inText("text", "About it")],
+    [
+      "compare",
+      {
+        group: "pictures",
+        field: "compare",
+        label: "Before and after",
+      },
+    ],
     ["pinned", inText("pinned", "Pin to top")],
     ["role", inText("role", "My role")],
     ["result", inText("result", "Result")],

@@ -68,7 +68,7 @@ test("opens one published player at a time in its own box", async ({
   const count = entries.length;
   const work = entries.map(({ title, share }, i) => ({
     id: `post-${i + 1}`,
-    title,
+    ...(i === 0 ? { text: title } : { title }),
     player: share,
   }));
   expect((await save(person, { ...docs, work }, 0)).status()).toBe(200);
@@ -81,7 +81,7 @@ test("opens one published player at a time in its own box", async ({
   const html = await live?.text();
   expect(html).toContain("Press Play to connect to ");
   expect(html).not.toContain("<iframe");
-  await expect(page.locator("article h2.plain")).toHaveCount(count);
+  await expect(page.locator("article h2.plain")).toHaveCount(count - 1);
   await expect(page.locator("iframe")).toHaveCount(0);
   expect(hits).toEqual([]);
 
@@ -141,8 +141,8 @@ test("tries a new player in hosted Studio", async ({ page }) => {
   const preview = page.frameLocator('iframe[title="Your page"]');
   await expect(preview.locator("#profile-name")).toBeVisible();
   await page.getByRole("button", { name: "Work", exact: true }).click();
-  const add = page.getByRole("button", { name: "Add", exact: true });
-  await add.first().click();
+  await page.getByRole("button", { name: "Add post" }).click();
+  await page.getByRole("menuitem", { name: "Project" }).click();
   const group = page.getByRole("region", { name: "Video or sound" });
   const field = group.getByLabel("Address");
   await field.fill("https://example.com/video");

@@ -57,7 +57,7 @@ See our [command line spec][command-line-spec] for its contract.
 
 ## Edit content
 
-Edit `content/profile.json` for profile details. Add one JSON file per project
+Edit `content/profile.json` for profile details. Add one JSON file per post
 in `content/work/`. Store pictures in `static/media/` and record each
 picture’s dimensions and alternative text in its JSON file.
 Each build validates content and reports any file with invalid fields.
@@ -115,8 +115,15 @@ your footer. Without one, a button leads to your first link.
 
 `location` and `since` are optional lines below your bio.
 
-A post needs a `title` and one of `text`, `player`, `pictures` or
-`links`.
+A post needs at least one of `title`, `text`, `player` or a picture.
+Omit `title` to show a post without a heading. Labels use its first
+words or `Post` when it has no title or text.
+
+In Studio, open **Work** → **Add** and choose **Project**, **Note** or
+**Before and after**. With exactly two pictures, turn on **Before and
+after** in **Pictures**, or set `compare` to `true` in JSON. Put Before
+first and After second. Both pictures also appear in Media.
+
 `date` takes a year, a month or a day. `links` name themselves unless
 you give a `label`, and `credits` hold facts such as a client or a
 role. Set `workLabel` in your profile to rename this tab.

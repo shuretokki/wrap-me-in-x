@@ -1,4 +1,5 @@
 import { DEFAULT_ICONS } from "../icons/names.ts";
+import { postName } from "./post-name.ts";
 import type {
   Look,
   PictureChoice,
@@ -126,12 +127,15 @@ export function toSite(docs: SiteDocuments): Site {
     icons: look.icons ?? DEFAULT_ICONS,
     startsPaused: look.motion === "off",
     profile: describe(profile),
-    work: work.map((entry) => ({
-      ...entry,
-      pictures: entry.pictures.map((picture) => ({
-        alt: `Picture of ${entry.title}`,
-        ...picture,
-      })),
-    })),
+    work: work.map((entry) => {
+      const alt = `Picture of ${postName(entry)}`;
+      return {
+        ...entry,
+        pictures: entry.pictures.map((picture) => ({
+          ...picture,
+          alt: picture.alt ?? alt,
+        })),
+      };
+    }),
   };
 }
