@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { imageDimensionsFromData } from "image-dimensions";
 
 // rule numbers come from https://checklists.opquast.com/en/web-quality-assurance/
 const PAGES = ["/", "/privacy", "/404"];
@@ -97,13 +98,39 @@ test("shares a picture and one main address", async ({
     "href",
     `${LIVE}/`,
   );
+  const tag = page.locator('head script[type="application/ld+json"]');
+  const json = await tag.textContent();
+  expect(JSON.parse(json ?? "null")).toMatchObject({
+    "@type": "ProfilePage",
+    mainEntity: {
+      "@type": "Person",
+      name: "Robin Example",
+      sameAs: ["https://example.com/robin"],
+    },
+  });
   const image = await page
     .locator('meta[property="og:image"]')
     .getAttribute("content");
   expect(image).toMatch(/^https:\/\/robin\.example\/media\//);
   const file = await request.get((image ?? "").replace(LIVE, ""));
   expect(file.ok()).toBe(true);
+  expect(file.headers()["content-type"]).toBe("image/jpeg");
+  expect(imageDimensionsFromData(await file.body())).toMatchObject({
+    type: "jpeg",
+    width: 1200,
+    height: 630,
+  });
+  for (const [prop, val] of Object.entries({
+    type: "image/jpeg",
+    width: "1200",
+    height: "630",
+  })) {
+    await expect(
+      page.locator(`meta[property="og:image:${prop}"]`),
+    ).toHaveAttribute("content", val);
+  }
   await page.goto("/404");
+  await expect(tag).toHaveCount(0);
   await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
     "content",

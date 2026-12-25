@@ -18,9 +18,11 @@
     origin: string;
     path: string;
     post?: Site["work"][number];
+    picture?: Site["profile"]["banner"] | undefined;
+    json?: string;
   }
 
-  let { site, origin, path, post }: Props = $props();
+  let { site, origin, path, post, picture, json }: Props = $props();
   let snapshot = $state.raw<GithubSnapshot | null>();
   let loaded = $state(false);
   const shown = $derived.by(() => {
@@ -52,6 +54,8 @@
     {site}
     {origin}
     {path}
+    {picture}
+    {json}
     title={`${site.profile.name} · Portfolio`}
     description={site.profile.bio}
   />
@@ -67,6 +71,7 @@
     {site}
     {post}
     {origin}
+    {picture}
     path={`${path}/${threadSlug(post)}`}
     back={`${origin}${path}`}
   />

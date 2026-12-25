@@ -15,10 +15,15 @@ import {
   readAccountDraft,
   writeAccountDraft,
 } from "#boundary/drafts.ts";
-import { wholePicture } from "#boundary/picture-file.ts";
+import {
+  makeSharePicture,
+  wholePicture,
+} from "#boundary/picture-file.ts";
 import { draftGithub } from "#lib/content/github.ts";
 import type { GithubIdentity } from "#lib/content/github.ts";
 import type { Picture } from "#lib/content/schema.ts";
+import { shareSources } from "#lib/content/share-picture.ts";
+import type { SharePictures } from "#lib/content/share-picture.ts";
 import type { SiteDocuments } from "#lib/content/site.ts";
 import {
   chooseDraft,
@@ -26,6 +31,7 @@ import {
   putPicturePaths,
 } from "./account-docs";
 import type { Spare } from "./account-docs";
+import { blank } from "./blank.ts";
 import type { DraftStorage } from "./draft.svelte";
 
 const SAVE_DELAY_MS = 3000;
@@ -35,6 +41,26 @@ const PDF =
 
 const readLocal = async (who: string | undefined) =>
   (await readAccountDraft(who)).unwrapOr(undefined);
+
+async function uploadShares(
+  who: string,
+  docs: SiteDocuments,
+  empty: string | undefined,
+) {
+  const shares: SharePictures = {};
+  for (const src of shareSources(docs)) {
+    if (src === empty) {
+      continue;
+    }
+    const share = await makeSharePicture(src).andThen((data) =>
+      uploadPicture(who, data),
+    );
+    if (share.isOk()) {
+      shares[src] = share.value;
+    }
+  }
+  return shares;
+}
 
 function cleanGithub(docs: SiteDocuments, github: GithubIdentity) {
   const clean = draftGithub(docs.profile, github);
@@ -128,6 +154,7 @@ export function createAccount() {
   async function save(
     who: string,
     docs: SiteDocuments,
+    publishing: boolean,
   ): Promise<Result<undefined, Trouble>> {
     if (docs.profile.cv?.startsWith("data:") === true) {
       return err({ status: 400, message: PDF });
@@ -136,7 +163,15 @@ export function createAccount() {
     if (ready.isErr()) {
       return err(ready.error);
     }
-    const res = await saveSite(who, ready.value, revision);
+    const doc = ready.value;
+    if (publishing) {
+      doc.shares = await uploadShares(
+        who,
+        doc,
+        uploaded.get(blank.src)?.src,
+      );
+    }
+    const res = await saveSite(who, doc, revision);
     if (res.isErr()) {
       return err(res.error);
     }
@@ -146,11 +181,11 @@ export function createAccount() {
     return ok(undefined);
   }
 
-  function store(who: string, docs: SiteDocuments) {
+  function store(who: string, docs: SiteDocuments, publishing = false) {
     clearTimeout(timer);
     saving = "saving";
     const run = turn.then(async () => {
-      const res = await save(who, docs);
+      const res = await save(who, docs, publishing);
       if (res.isErr()) {
         saving = "failed";
       } else if (stored === latest || latest === undefined) {
@@ -301,7 +336,7 @@ export function createAccount() {
     },
     async publish(wanted: string, docs: SiteDocuments) {
       latest = docs;
-      if (owner === undefined || !(await store(owner, docs))) {
+      if (owner === undefined || !(await store(owner, docs, true))) {
         return;
       }
       const res = await publishSite(owner, wanted);

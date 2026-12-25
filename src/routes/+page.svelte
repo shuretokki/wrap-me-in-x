@@ -31,7 +31,9 @@
   origin={data.origin}
   title={`${data.site.profile.name} · Portfolio`}
   description={data.site.profile.bio}
+  picture={data.share}
   path="/"
+  json={data.json}
 />
 
 <Timeline {site} {calendarPath} threadHref={() => ""} />

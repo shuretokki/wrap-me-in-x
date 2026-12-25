@@ -49,6 +49,7 @@ test("sends a published page that cannot ask GitHub", async () => {
   expect(res.status).toBe(200);
   expect(await res.text()).toBe("<h1>Robin</h1>");
   expect(res.headers.get("cache-control")).toBe("no-cache");
+  expect(res.headers.get("content-usage")).toBe("train-ai=n");
   expect(res.headers.get("x-frame-options")).toBe("DENY");
   expect(res.headers.get("content-security-policy")).toBe(
     "connect-src 'self'",

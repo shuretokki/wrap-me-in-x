@@ -1,0 +1,5 @@
+{
+  "name": "wrap-image-build",
+  "compatibility_date": "2026-12-17",
+  "images": { "binding": "IMAGES" }
+}

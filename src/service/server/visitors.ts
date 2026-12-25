@@ -1,3 +1,4 @@
+import { trainingUsage } from "#lib/content/crawl.ts";
 import { keyFromSlug } from "#service/thread-address.ts";
 import { calendarAddress } from "#service/visitor-github.ts";
 import type { GithubConnection } from "./github";
@@ -21,6 +22,7 @@ interface VisitorSource {
 }
 
 const FOREVER = "public, max-age=31556952, immutable";
+const HOUR = "public, max-age=3600";
 const safe = {
   "x-content-type-options": "nosniff",
   "referrer-policy": "strict-origin-when-cross-origin",
@@ -28,6 +30,11 @@ const safe = {
   "permissions-policy":
     "camera=(), geolocation=(), microphone=(), payment=()",
 };
+
+export const changingFile = (body: string | null, type: string) =>
+  new Response(body, {
+    headers: { ...safe, "content-type": type, "cache-control": HOUR },
+  });
 
 const missing = () =>
   new Response("Nobody has a page here.", {
@@ -81,22 +88,25 @@ async function sendPage(
   }
   const path = key === undefined ? name : `${name}/${key}`;
   const file = await source.files.get(`${path}.html`);
-  return file === null
-    ? undefined
-    : new Response(file.body, {
-        headers: {
-          ...safe,
-          "content-type": "text/html; charset=utf-8",
-          // an owner can take a page down, which must show at once.
-          "cache-control": "no-cache",
-          "content-security-policy":
-            file.customMetadata?.["policy"]?.replace(
-              " https://api.github.com",
-              "",
-            ) ?? "",
-          "x-frame-options": "DENY",
-        },
-      });
+  if (file === null) {
+    return undefined;
+  }
+  const { policy = "", usage = trainingUsage(false) } =
+    file.customMetadata ?? {};
+  return new Response(file.body, {
+    headers: {
+      ...safe,
+      "content-type": "text/html; charset=utf-8",
+      "content-usage": usage,
+      // an owner can take a page down, which must show at once.
+      "cache-control": "no-cache",
+      "content-security-policy": policy.replace(
+        " https://api.github.com",
+        "",
+      ),
+      "x-frame-options": "DENY",
+    },
+  });
 }
 
 async function sendCalendar(
@@ -127,7 +137,7 @@ async function sendCalendar(
     fork: repo.fork,
     archived: repo.archived,
   }));
-  return new Response(
+  return changingFile(
     method === "HEAD"
       ? null
       : JSON.stringify({
@@ -137,13 +147,7 @@ async function sendCalendar(
           projects: { repos, limited: projects.limited },
           events,
         }),
-    {
-      headers: {
-        ...safe,
-        "content-type": "application/json",
-        "cache-control": "public, max-age=3600",
-      },
-    },
+    "application/json",
   );
 }
 

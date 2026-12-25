@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Tri Rianto Utomo
 // SPDX-License-Identifier: Apache-2.0
 
-import { writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { basename, extname, join } from "node:path";
 import adapter from "@sveltejs/adapter-static";
 import type { Adapter } from "@sveltejs/kit";
@@ -17,10 +17,12 @@ import {
 import { pointAdmin, removeBuildAdmin } from "#boundary/site-output.ts";
 import { isCoverPath } from "#boundary/video-cover.ts";
 import { CALENDAR_FILE } from "#lib/content/calendar.ts";
+import { trainingUsage } from "#lib/content/crawl.ts";
 import { mediaPathPattern } from "#lib/content/schema.ts";
 import type { buildCalendar } from "./calendar.ts";
 import { writeCovers } from "./covers.ts";
-import { loadSite, MEDIA_DIR } from "./load.ts";
+import { loadSite, MEDIA_DIR, readProfile } from "./load.ts";
+import { writeFolderShares } from "./share.ts";
 
 const packageSchema = z.object({
   repository: z.string().regex(/^github:[\w.-]+\/[\w.-]+$/),
@@ -32,6 +34,17 @@ function prepareAdmin(siteRoot: string, pages: string) {
   return doc.isOk()
     ? pointAdmin(pages, doc.value.repository.replace("github:", ""))
     : removeBuildAdmin(pages);
+}
+
+async function writeTrainingHeader(siteRoot: string, pages: string) {
+  const profile = readProfile(siteRoot);
+  const on = "value" in profile && profile.value.aiTraining;
+  const path = join(pages, "_headers");
+  const src = await readFile(path, "utf8");
+  await writeFile(
+    path,
+    src.replace(/^\/\*$/m, `/*\n  Content-Usage: ${trainingUsage(on)}`),
+  );
 }
 
 /**
@@ -48,7 +61,10 @@ export function siteAdapter(
   calendar?: ReturnType<typeof buildCalendar>,
 ): Adapter {
   const out = process.env["WRAP_BUILD_DIR"];
+  const app = process.env["WRAP_APP"];
+  const folderSite = app !== "studio" && app !== "product";
   if (
+    !folderSite &&
     siteRoot === appRoot &&
     out === undefined &&
     calendar === undefined
@@ -69,12 +85,13 @@ export function siteAdapter(
         );
       }
       // only a site has content to edit at /admin/.
-      const app = process.env["WRAP_APP"];
-      if (app === "studio" || app === "product") {
+      if (!folderSite) {
         const removed = removeBuildAdmin(pages);
         if (removed.isErr()) {
           throw new Error(removed.error);
         }
+      } else {
+        await writeTrainingHeader(siteRoot, pages);
       }
       if (app !== "product") {
         const site = loadSite(siteRoot);
@@ -90,6 +107,9 @@ export function siteAdapter(
         if (copy.isErr()) {
           throw new Error(copy.error);
         }
+      }
+      if (folderSite) {
+        await writeFolderShares(siteRoot, pages);
       }
     },
   };

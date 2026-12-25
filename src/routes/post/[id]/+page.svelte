@@ -15,6 +15,7 @@
   site={data.site}
   post={data.post}
   origin={data.origin}
+  picture={data.picture}
   {path}
   back=""
 />

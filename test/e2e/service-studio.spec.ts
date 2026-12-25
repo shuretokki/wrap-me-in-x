@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
+import { imageDimensionsFromData } from "image-dimensions";
 import type { SiteAnswer } from "#boundary/api-contract.ts";
 import { emptySite } from "#studio/start.ts";
 
@@ -104,12 +105,23 @@ test("clears a malformed saved player in Work", async ({
 
 test("publishes from our studio and takes it down", async ({
   page,
-}) => {
+}, info) => {
   const problems: Array<string> = [];
   page.on("pageerror", (err) => problems.push(err.message));
   await join(page);
   await page.goto(STUDIO);
   await write(page, "bio", "Paints boats.");
+  if (info.project.name === "narrow-touch") {
+    await press(page, "Pictures");
+  }
+  const banner = page.getByRole("group", {
+    name: "Banner",
+    exact: true,
+  });
+  await banner
+    .locator('input[type="file"]')
+    .setInputFiles("static/media/banner.webp");
+  await banner.getByRole("button", { name: "Use picture" }).click();
   await press(page, "Publish");
   const address = `robin-${unique()}`;
   await field(page, "address").fill("a");
@@ -128,6 +140,17 @@ test("publishes from our studio and takes it down", async ({
   const live = await page.context().newPage();
   await live.goto(`${PAGES}/${address}`);
   await expect(live.locator(".bio")).toHaveText("Paints boats.");
+  const meta = live.locator('meta[property="og:image"]');
+  await expect(meta).toHaveAttribute("content", /\.jpg$/);
+  const file = await live.request.get(
+    (await meta.getAttribute("content")) ?? "",
+  );
+  expect(file.headers()["content-type"]).toBe("image/jpeg");
+  expect(imageDimensionsFromData(await file.body())).toMatchObject({
+    type: "jpeg",
+    width: 1200,
+    height: 630,
+  });
 
   await press(page, "Take down");
   await press(page, "Sure?");

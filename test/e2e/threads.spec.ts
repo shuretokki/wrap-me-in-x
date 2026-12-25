@@ -1,6 +1,8 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { expect, test } from "@playwright/test";
+import { imageDimensionsFromData } from "image-dimensions";
+import profile from "#content/profile.json" with { type: "json" };
 import {
   build,
   directory,
@@ -20,6 +22,7 @@ const title = "Folding a map";
 const text = "Fold each edge towards its centre.";
 const last = "Put your folded map in a pocket.";
 const coverFile = "cover/youtube-aqz-KE-bpKQ.jpg";
+const SITE_ORIGIN = "https://robin.example";
 
 function recordedBuild() {
   const code = [
@@ -68,7 +71,14 @@ test.describe("Folder site", () => {
         links: [{ label: "Map", url: "https://example.com/map" }],
       }),
     );
-    const env = recordedBuild();
+    await writeFile(
+      resolve(directory, "content/profile.json"),
+      JSON.stringify({ ...profile, aiTraining: true }),
+    );
+    const env = {
+      ...recordedBuild(),
+      WRAP_SITE_ORIGIN: SITE_ORIGIN,
+    };
     const built = build(env);
     expect(built.status, built.log).toBe(0);
     const studio = resolve(directory, "studio-build");
@@ -86,16 +96,39 @@ test.describe("Folder site", () => {
     expect(
       await readFile(resolve(directory, "build", coverFile)),
     ).toEqual(image);
+    const rules = await readFile(
+      resolve(directory, "build/_headers"),
+      "utf8",
+    );
+    expect(rules).toContain("Content-Usage: train-ai=y");
     await withPreview(async (url) => {
       const plain = await browser.newPage({ javaScriptEnabled: false });
       await plain.goto(url);
       await expect(plain.getByText(text)).toBeVisible();
       await expect(plain.getByText(last)).toHaveCount(0);
+      const res = await plain.request.get(`${url}robots.txt`);
+      expect(await res.text()).toContain("search=yes, ai-train=yes");
+      const share = plain.locator('meta[property="og:image"]');
+      const home = await share.getAttribute("content");
       const link = plain.getByRole("link", {
         name: "Show 1 more",
       });
       await expect(link).toHaveAttribute("href", "/post/map");
       await link.click();
+      await expect(share).not.toHaveAttribute("content", home ?? "");
+      const image = await share.getAttribute("content");
+      const file = await plain.request.get(
+        `${url}${image?.slice(SITE_ORIGIN.length + 1) ?? ""}`,
+      );
+      expect(file.headers()["content-type"]).toBe("image/jpeg");
+      expect(imageDimensionsFromData(await file.body())).toMatchObject({
+        type: "jpeg",
+        width: 1200,
+        height: 630,
+      });
+      await expect(
+        plain.locator('script[type="application/ld+json"]'),
+      ).toHaveCount(0);
       await expect(
         plain.getByRole("heading", { name: "Post", exact: true }),
       ).toBeVisible();
@@ -104,7 +137,9 @@ test.describe("Folder site", () => {
       await expect(
         plain.getByRole("link", { name: `Map: ${title}` }),
       ).toBeVisible();
-      await plain.getByRole("link", { name: "Back" }).click();
+      await plain
+        .getByRole("link", { name: "Back to profile" })
+        .click();
       await expect(plain).toHaveURL(url);
       await plain.close();
       const page = await browser.newPage();
@@ -171,7 +206,7 @@ test("keeps a hosted link through renaming", async ({
     await expect(
       page.getByRole("heading", { name: next.title }),
     ).toBeVisible();
-    await page.getByRole("link", { name: "Back" }).click();
+    await page.getByRole("link", { name: "Back to profile" }).click();
     await expect(page).toHaveURL(home);
     const work = [{ ...next, steps: [] }];
     expect((await save(person, { ...docs, work }, 2)).status()).toBe(

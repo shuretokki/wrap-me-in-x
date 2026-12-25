@@ -46,6 +46,21 @@ test("publishes a saved page and takes it down", async ({ page }) => {
     "Paints </script><b>boats</b>.",
   );
   await expect(page).toHaveTitle("Robin Example · Portfolio");
+  await expect(
+    page.locator('meta[property="og:image:type"]'),
+  ).toHaveAttribute("content", "image/webp");
+  const tag = page.locator('head script[type="application/ld+json"]');
+  const json = await tag.textContent();
+  expect(json).not.toContain("<");
+  expect(JSON.parse(json ?? "null")).toMatchObject({
+    "@type": "ProfilePage",
+    mainEntity: {
+      "@type": "Person",
+      name: "Robin Example",
+      description: "Paints </script><b>boats</b>.",
+      image: expect.stringMatching(/\/media\//),
+    },
+  });
   // tabs answer only when scripts of a stored page run.
   await page.getByRole("tab", { name: "Media" }).click();
   await expect(
@@ -74,6 +89,52 @@ test("keeps a live page until its owner publishes again", async () => {
   expect(await visit()).toContain("First words.");
   await publish(person, address);
   expect(await visit()).toContain("Second words.");
+});
+
+test("crawl files describe hosted pages and threads", async () => {
+  const ctx = await join();
+  const addr = `robin-${unique()}`;
+  const docs = await draft(ctx, "First words.");
+  const work = docs.work.map((post) => ({
+    ...post,
+    steps: [{ text: "A step", pictures: [] }],
+  }));
+  const page = `${PAGES}/${addr}`;
+  const rules = async () => {
+    const res = await ctx.get(`${PAGES}/robots.txt`);
+    expect(res.headers()["cache-control"]).toBe("public, max-age=3600");
+    return res.text();
+  };
+  const map = async () =>
+    (await ctx.get(`${PAGES}/sitemap.xml`)).text();
+  const rule = `Allow: /${addr}$\nAllow: /${addr}/`;
+  expect((await save(ctx, { ...docs, work }, 0)).ok()).toBe(true);
+  expect((await publish(ctx, addr)).ok()).toBe(true);
+  expect(await map()).toContain(`<loc>${page}</loc>`);
+  const link = `${page}/first-post-first`;
+  expect(await map()).toContain(`<loc>${link}</loc>`);
+  expect((await ctx.get(link)).headers()["content-usage"]).toBe(
+    "train-ai=n",
+  );
+  const edit = {
+    ...docs,
+    work,
+    profile: { ...docs.profile, aiTraining: true },
+  };
+  expect((await save(ctx, edit, 1)).ok()).toBe(true);
+  expect(await rules()).not.toContain(rule);
+  expect((await ctx.get(page)).headers()["content-usage"]).toBe(
+    "train-ai=n",
+  );
+  expect((await publish(ctx, addr)).ok()).toBe(true);
+  expect(await rules()).toContain(rule);
+  expect((await ctx.get(page)).headers()["content-usage"]).toBe(
+    "train-ai=y",
+  );
+  expect((await ctx.delete("/api/site/publish")).ok()).toBe(true);
+  expect(await rules()).not.toContain(rule);
+  expect(await map()).not.toContain(`<loc>${page}`);
+  await ctx.dispose();
 });
 
 test("uses pin order in hosted Work, Media and viewer", async ({

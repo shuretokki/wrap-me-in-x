@@ -2,6 +2,7 @@ import type { Handle } from "@sveltejs/kit/hooks";
 import { env } from "cloudflare:workers";
 import { eq } from "drizzle-orm";
 import { Effect } from "effect";
+import { hostedCrawl } from "#service/server/hosted-crawl.ts";
 import { auth } from "./server/auth";
 import { database } from "./server/database";
 import { readGithub } from "./server/github-source";
@@ -49,6 +50,10 @@ async function answerEarly(request: Request, url: URL) {
     return serveCover(request, () => caches.open("video-covers"));
   }
   if (url.origin === env.PAGES_ORIGIN) {
+    const crawl = hostedCrawl(url, request.method);
+    if (crawl !== undefined) {
+      return crawl;
+    }
     return serveVisitor(request, {
       files: env.FILES,
       findPage: (address) =>

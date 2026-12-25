@@ -7,6 +7,7 @@ import type { Plugin } from "vite";
 import type { buildCalendar } from "./calendar.ts";
 import { loadSite, MEDIA_DIR } from "./load.ts";
 import { servePictures } from "./media.ts";
+import { folderShares } from "./share.ts";
 
 const SITE_MODULE_ID = "virtual:site";
 const RESOLVED_SITE_MODULE_ID = `\0${SITE_MODULE_ID}`;
@@ -25,6 +26,9 @@ export function sitePlugin(
   calendar?: ReturnType<typeof buildCalendar>,
 ): Plugin {
   let building = false;
+  const folderSite = !["studio", "product", "service"].includes(
+    process.env["WRAP_APP"] ?? "",
+  );
   return {
     name: "site-content",
     configResolved(cfg) {
@@ -37,10 +41,26 @@ export function sitePlugin(
         const site = loadSite(siteRoot);
         const hasCalendar =
           building && (await calendar?.()) !== undefined;
-        const doc = JSON.stringify({ ...site, hasCalendar });
+        const shares =
+          building && folderSite
+            ? (await folderShares(siteRoot)).pictures
+            : {};
+        const doc = JSON.stringify({ ...site, hasCalendar, shares });
         return `export default ${doc}`;
       }
       return undefined;
+    },
+    async generateBundle() {
+      if (folderSite && this.environment.name === "client") {
+        const { files } = await folderShares(siteRoot);
+        for (const [name, source] of files) {
+          this.emitFile({
+            type: "asset",
+            fileName: `media/${name}`,
+            source,
+          });
+        }
+      }
     },
     configureServer(server) {
       server.watcher.add(join(siteRoot, "content"));

@@ -7,10 +7,11 @@ export const prerender = true;
 
 export const GET = () => {
   const work = "site" in content ? content.site.work : [];
-  const paths = work
+  const threads = work
     .filter(hasSteps)
     .map(({ id }) => `/post/${encodeURIComponent(id)}`);
-  return new Response(sitemap(siteOrigin, paths), {
-    headers: { "Content-Type": "application/xml; charset=utf-8" },
-  });
+  return new Response(
+    sitemap(siteOrigin, ["/", "/privacy", ...threads]),
+    { headers: { "Content-Type": "application/xml; charset=utf-8" } },
+  );
 };

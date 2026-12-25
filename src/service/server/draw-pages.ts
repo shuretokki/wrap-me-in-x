@@ -44,6 +44,7 @@ export function drawPages(
       }
       return {
         suffix,
+        path,
         policy,
         html: yield* ask(() => res.text()),
         login: res.headers.get(GITHUB_LOGIN_HEADER),

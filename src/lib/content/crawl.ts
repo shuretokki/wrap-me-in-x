@@ -1,8 +1,37 @@
-import { postName } from "./post-name";
-import type { Site } from "./schema";
-import { siteName } from "./site-name";
+import { postName } from "./post-name.ts";
+import type { Profile, Site } from "./schema.ts";
+import { siteName } from "./site-name.ts";
 
 const PAGES = ["/", "/privacy"];
+const TRAINING_AGENTS = [
+  "__usage_ai-training",
+  "GPTBot",
+  "ClaudeBot",
+  "Applebot-Extended",
+];
+
+export const trainingUsage = (allowed: boolean | undefined) =>
+  `train-ai=${allowed === true ? "y" : "n"}`;
+
+export function profileJsonLd(
+  profile: Profile,
+  origin: string | undefined,
+) {
+  const { name, bio, avatar, links } = profile;
+  return JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "ProfilePage",
+    mainEntity: {
+      "@type": "Person",
+      name,
+      description: bio,
+      image: `${origin ?? ""}${avatar.src}`,
+      sameAs: links?.map(({ url }) => url) ?? [],
+    },
+  })
+    .replaceAll("<", String.raw`\u003c`)
+    .replaceAll("&", String.raw`\u0026`);
+}
 
 const oneLine = (text: string) => text.replaceAll(/\s+/g, " ");
 
@@ -44,17 +73,15 @@ export function agentNotes(site: Site) {
  *
  * @param origin - Live address without a path. Without one, this list
  * stays empty, because a sitemap needs full addresses.
- * @param threadPaths - Encoded paths that start with a slash.
+ * @param paths - Encoded paths that start with a slash.
  * @returns Sitemap XML with no entries when origin is absent.
  */
 export function sitemap(
   origin: string | undefined,
-  threadPaths: Array<string> = [],
+  paths: Array<string> = PAGES,
 ) {
   const pages =
-    origin === undefined
-      ? []
-      : [...PAGES, ...threadPaths].map((path) => origin + path);
+    origin === undefined ? [] : paths.map((path) => origin + path);
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
@@ -68,10 +95,30 @@ export function sitemap(
  * Tell crawlers where to look.
  *
  * @param origin - Live address without a path, when it is known.
+ * @param training - Folder choice or opted-in hosted addresses.
  * @returns Rules as robots.txt holds them.
  */
-export function crawlRules(origin: string | undefined) {
-  const rows = ["User-agent: *", "Allow: /", "Disallow: /admin/"];
+export function crawlRules(
+  origin: string | undefined,
+  training: boolean | Array<string> = false,
+) {
+  const rows = ["User-agent: *", "Disallow: /admin/"];
+  if (typeof training === "boolean") {
+    const signal = `search=yes, ai-train=${training ? "yes" : "no"}`;
+    rows.push(`Content-Signal: ${signal}`);
+  }
+  if (training !== true) {
+    rows.push(
+      "",
+      ...TRAINING_AGENTS.map((agent) => `User-agent: ${agent}`),
+      "Disallow: /",
+    );
+  }
+  if (Array.isArray(training)) {
+    for (const addr of training) {
+      rows.push(`Allow: /${addr}$`, `Allow: /${addr}/`);
+    }
+  }
   if (origin !== undefined) {
     rows.push("", `Sitemap: ${origin}/sitemap.xml`);
   }

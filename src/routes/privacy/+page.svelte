@@ -14,6 +14,7 @@
 <PageHead
   site={data.site}
   origin={data.origin}
+  picture={data.share}
   title={`Privacy · ${profile.name}`}
   description={`What this site of ${profile.name} stores and shares about visitors.`}
   path="/privacy"
