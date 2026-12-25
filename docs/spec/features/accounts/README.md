@@ -27,6 +27,7 @@ Our server is one Cloudflare Worker with a database (D1) and a file store (R2). 
 - **Pictures:** a browser makes them small and uploads each one. Our server reads their content, takes WebP, PNG and JPEG up to 5 MB, and keeps up to 100 MB for one account. A site can only use pictures of its owner.
 - **Addresses:** 3 to 30 letters, digits and single hyphens. Names that our own pages need are reserved. Two people can never hold one address.
 - **Publishing:** our server checks a saved draft again, draws its page once, and stores this result. Later edits stay private until somebody publishes again. Address and page change together in one last step, and a failure before it leaves an earlier page in place. Hidden words stay out of a published page.
+- **Releases:** a stored page names scripts, styles and fonts of one release. Each release has its own folder. Its first publishing copies these files into our file store, and a page asks our server for them once a newer release has replaced them.
 - **Taking down:** a page disappears at once. Its draft and address stay.
 - **Visitors:** people's pages live at another address than our studio. That address reads no sign-in cookies and offers no account requests.
 - **Tests:** a `sandbox` build adds sign-in with a password. Other builds leave it out.
@@ -43,6 +44,11 @@ Our server is one Cloudflare Worker with a database (D1) and a file store (R2). 
 - **WHEN** somebody sends a picture, an address or a request that belongs to another person or another site.
 - **THEN** our server refuses it, and that other site stays as it was.
 
+### Our server gets a new release
+
+- **WHEN** somebody opens a page from before that release.
+- **THEN** it looks and works as before.
+
 ### Person edits in two windows
 
 - **WHEN** an older window saves after a newer one.
@@ -52,7 +58,6 @@ Our server is one Cloudflare Worker with a database (D1) and a file store (R2). 
 
 - Pictures of a draft have long random addresses, and anybody who knows one can open it. Is that enough before publishing?
 - When do we delete pictures and page files that nothing uses?
-- Stored pages name script files of one release. How do we keep old files, before a second release goes live?
 - Which domain holds people's pages?
 - How do people delete an account and take their data with them?
 - Who reviews reports about a page, and how fast?

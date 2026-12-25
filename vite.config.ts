@@ -8,6 +8,7 @@ import { THEME_BOOTSTRAP } from "./src/boundary/preferences.ts";
 import { iconPlugin } from "./tools/icons/plugin.ts";
 import { lookPlugin } from "./tools/look/plugin.ts";
 import { allowSitePictures, siteAdapter } from "./tools/site/media.ts";
+import { releasePlugin } from "./tools/release/plugin.ts";
 import { sitePlugin } from "./tools/site/plugin.ts";
 
 const appRoot = import.meta.dirname;
@@ -43,6 +44,12 @@ const policy = {
   NonNullable<Parameters<typeof sveltekit>[0]>["csp"]
 >["directives"];
 
+// each release has its own folder. A page of an older release then asks
+// our server for a file, which finds what it kept.
+// no name may start with another one, so all have eight characters.
+const appDir =
+  own === "service" ? `_app/${Date.now().toString(36)}` : "_app";
+
 const viteConfig: UserConfig = {
   plugins: [
     sitePlugin(siteRoot, appRoot),
@@ -52,7 +59,9 @@ const viteConfig: UserConfig = {
       siteRoot,
       own === "studio" || own === "service",
     ),
+    own === "service" && releasePlugin(appDir),
     sveltekit({
+      appDir,
       adapter:
         own === "service"
           ? cloudflare({ persistState: true })

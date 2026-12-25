@@ -62,15 +62,19 @@ async function sendPage(address: string) {
 }
 
 /**
- * Send a picture or a stylesheet that belongs to somebody's page.
+ * Send a picture, a stylesheet or a script of somebody's page.
  *
  * @param path - Path of a request.
  * @returns File, or undefined when this path names none.
  */
 export async function sendAsset(path: string) {
-  const media = /^\/(media\/[\w.-]+)$/.exec(path)?.[1];
-  if (media !== undefined) {
-    return (await sendFile(media, undefined)) ?? missing();
+  // scripts reach this point only when they belong to an older release.
+  const file =
+    /^\/(media\/[\w.-]+|_app\/\w+\/immutable\/[\w./-]+)$/.exec(
+      path,
+    )?.[1];
+  if (file !== undefined) {
+    return (await sendFile(file, undefined)) ?? missing();
   }
   const look = /^\/look\/(pages\/[\w-]+\/[\w-]+\.css)$/.exec(path)?.[1];
   return look === undefined
