@@ -1,5 +1,6 @@
 import type { RequestHandler } from "@sveltejs/kit";
 import { Effect } from "effect";
+import type { GithubAnswer } from "../../../../boundary/api-contract";
 import { GITHUB_LOGIN_HEADER } from "../../../../lib/content/calendar";
 import { answer, Refusal } from "../../../server/failures";
 import { readGithub } from "../../../server/github-source";
@@ -16,7 +17,7 @@ export const GET: RequestHandler = (event) => {
   const login = event.request.headers
     .get(GITHUB_LOGIN_HEADER)
     ?.toLowerCase();
-  return answer(
+  return answer<GithubAnswer>(
     readGithub(personOf(event.locals)).pipe(
       Effect.flatMap((graph) => {
         if (

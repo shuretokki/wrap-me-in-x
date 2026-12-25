@@ -1,0 +1,44 @@
+# a fixed seed repeats each request on every computer.
+seed = 1
+max-time = 60 # sec
+continue-on-failure = true
+
+[cache]
+enabled = false
+
+[generation]
+max-examples = 60
+
+[auth.openapi.session]
+api_key = "${API_SESSION}"
+
+[parameters]
+# an invented account stops every request before our own code.
+"header.x-account" = "${API_ACCOUNT}"
+
+[warnings]
+# a test account has no GitHub connection, which answers 404.
+display = ["missing_auth", "unused_openapi_auth"]
+fail-on = ["missing_auth", "unused_openapi_auth"]
+
+[phases.coverage]
+# vite's local preview answers TRACE with an error of its own.
+unexpected-methods = ["GET", "PUT", "POST", "DELETE", "PATCH"]
+
+[checks.negative_data_rejection]
+expected-statuses = [400, 401, 403, 404, 405, 409, 413]
+
+# a draft can name a picture that nobody uploaded.
+[[operations]]
+include-name = "PUT /api/site"
+checks.positive_data_acceptance.expected-statuses = [200, 400, 409]
+
+# random bytes are no picture.
+[[operations]]
+include-name = "POST /api/pictures"
+checks.positive_data_acceptance.expected-statuses = [200, 400]
+
+# some names are reserved, and a test account may have no saved site.
+[[operations]]
+include-name = "POST /api/site/publish"
+checks.positive_data_acceptance.expected-statuses = [200, 400, 404, 409]

@@ -12,6 +12,7 @@ pkgs:
   (pkgs.callPackage ./pkgs/just-shellcheck.nix { })
   pkgs.lychee
   pkgs.nixfmt
+  pkgs.oasdiff
   pkgs.pinact
   pkgs.prek
   pkgs.python3

@@ -2,6 +2,7 @@ import { z } from "zod";
 import { ICON_SETS } from "../icons/names.ts";
 import type { IconSet } from "../icons/names.ts";
 import { PATTERNS } from "../ink/patterns.ts";
+import { GITHUB_LOGIN_PATTERN } from "./calendar.ts";
 import { MAX_GITHUB_PROJECTS } from "./projects.ts";
 import { PLAYER_PROBLEM, readPlayer } from "./player.ts";
 import {
@@ -68,9 +69,7 @@ export const profileSchema = z.strictObject({
   bio: text,
   /** Hidden when absent. */
   location: optionalField(text),
-  github: optionalField(
-    z.string().regex(/^[a-z\d](?:-?[a-z\d]){0,38}$/i),
-  ),
+  github: optionalField(z.string().regex(GITHUB_LOGIN_PATTERN)),
   githubTab: z
     .strictObject({
       shown: z.boolean().optional(),
@@ -202,7 +201,7 @@ export const workSchema = workFields.refine(hasPostContent, {
 });
 
 const hex = optionalField(
-  z.string().regex(/^#(?:[\da-f]{3}|[\da-f]{6})$/i),
+  z.string().regex(/^#(?:[\dA-Fa-f]{3}|[\dA-Fa-f]{6})$/),
 );
 const font = z.enum([
   "atkinson",

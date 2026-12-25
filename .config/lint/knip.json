@@ -30,6 +30,7 @@
     "@ast-grep/cli",
     "@babel/core",
     "@commitlint/cli",
+    "@redocly/cli",
     "dependency-cruiser",
     "eslint",
     "svelte-check",

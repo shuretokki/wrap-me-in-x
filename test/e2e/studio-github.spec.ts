@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
+import type { GithubAnswer } from "../../src/boundary/api-contract";
 import { githubRepo } from "./github";
 
 const APP = "http://localhost:4177";
@@ -18,7 +19,7 @@ const snapshot = {
     limited: false,
   },
   events: [],
-};
+} satisfies GithubAnswer;
 const preview = (page: Page) => page.frameLocator("iframe");
 const group = (page: Page, name: string) =>
   page.getByRole("region", { name, exact: true });

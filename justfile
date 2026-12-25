@@ -27,7 +27,7 @@ alias l := lint
 [arg("mode", pattern="standard|full")]
 [group("checks")]
 [parallel]
-check mode="standard": lint actions links typecheck lint-ts test knip ast-grep check-styles lint-svelte
+check mode="standard": lint actions links typecheck lint-ts test knip ast-grep check-styles lint-svelte lint-api
     {{ if mode == "full" { "just depcruise semgrep audit-deps" } else { "" } }}
 
 # Run text, YAML and recipe linters.
@@ -288,6 +288,26 @@ audit-bundle:
 [group("checks")]
 audit-site:
     node tools/audit-site.mjs {{ require("squirrel") }}
+
+# Write our API description again after its schemas change.
+[group("fixes")]
+describe-api:
+    bun tools/api/openapi.ts
+
+# Check our API description with Redocly.
+[group("checks")]
+lint-api $REDOCLY_TELEMETRY="off":
+    bunx --no-install redocly lint docs/api/openapi.json --config .config/api/redocly.yaml
+
+# Find changes that break our API since another revision.
+[group("checks")]
+compare-api base="origin/main":
+    {{ require("oasdiff") }} breaking "{{ base }}:docs/api/openapi.json" docs/api/openapi.json --fail-on ERR
+
+# Send generated requests to a local service with Schemathesis.
+[group("checks")]
+audit-api:
+    node tools/audit-api.mjs {{ require("uvx") }} --from schemathesis==4.36.5 schemathesis
 
 # Scan installed dependencies for known vulnerabilities.
 [group("checks")]

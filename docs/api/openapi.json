@@ -1,0 +1,2027 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Wrap Me in X",
+    "version": "1.0.0",
+    "license": {
+      "name": "Apache 2.0",
+      "identifier": "Apache-2.0"
+    },
+    "description": "Requests that our studio sends for a signed-in person. Requests that change something need an Origin header with our own address."
+  },
+  "servers": [
+    {
+      "url": "/",
+      "description": "Our studio's own address."
+    }
+  ],
+  "security": [
+    {
+      "session": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "Site",
+      "description": "A draft and its public page."
+    },
+    {
+      "name": "Pictures",
+      "description": "Files that a site uses."
+    },
+    {
+      "name": "GitHub",
+      "description": "Data of a connected account."
+    }
+  ],
+  "paths": {
+    "/api/site": {
+      "get": {
+        "operationId": "readSite",
+        "summary": "Read your saved site",
+        "tags": [
+          "Site"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-account",
+            "schema": {
+              "description": "Account that a window shows. Our server answers 409 when somebody else is signed in.",
+              "type": "string"
+            },
+            "description": "Account that a window shows. Our server answers 409 when somebody else is signed in."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Your site.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "owner": {
+                      "type": "string"
+                    },
+                    "docs": {
+                      "description": "Saved documents, or null before a first save. An older draft can lack newer fields."
+                    },
+                    "revision": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "address": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "published": {
+                      "type": "boolean"
+                    },
+                    "pages": {
+                      "type": "string",
+                      "format": "uri"
+                    },
+                    "github": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "state": {
+                              "type": "string",
+                              "const": "none"
+                            }
+                          },
+                          "required": [
+                            "state"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "state": {
+                              "type": "string",
+                              "const": "known"
+                            },
+                            "login": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "state",
+                            "login"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "state": {
+                              "type": "string",
+                              "const": "unavailable"
+                            }
+                          },
+                          "required": [
+                            "state"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "owner",
+                    "docs",
+                    "revision",
+                    "address",
+                    "published",
+                    "pages",
+                    "github"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nobody is signed in.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Another window or account changed something first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Something did not answer. Try again later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "saveSite",
+        "summary": "Save your draft",
+        "description": "A save that is behind answers 409. Pictures must be uploaded first.",
+        "tags": [
+          "Site"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-account",
+            "schema": {
+              "description": "Account that a window shows. Our server answers 409 when somebody else is signed in.",
+              "type": "string"
+            },
+            "description": "Account that a window shows. Our server answers 409 when somebody else is signed in."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "docs": {
+                    "type": "object",
+                    "properties": {
+                      "profile": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "handle": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "bio": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "location": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "github": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z\\d](?:-?[A-Za-z\\d]){0,38}$"
+                          },
+                          "githubTab": {
+                            "type": "object",
+                            "properties": {
+                              "shown": {
+                                "type": "boolean"
+                              },
+                              "projects": {
+                                "maxItems": 6,
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "minLength": 1
+                                }
+                              }
+                            },
+                            "additionalProperties": false
+                          },
+                          "since": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "following": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "followers": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "contact": {
+                            "anyOf": [
+                              {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "format": "email",
+                                    "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                                  },
+                                  {
+                                    "type": "string",
+                                    "pattern": "^\\+[\\d\\s-]{7,20}$"
+                                  },
+                                  {
+                                    "type": "string",
+                                    "format": "uri"
+                                  }
+                                ]
+                              },
+                              {
+                                "maxItems": 4,
+                                "type": "array",
+                                "items": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "format": "email",
+                                      "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                                    },
+                                    {
+                                      "type": "string",
+                                      "pattern": "^\\+[\\d\\s-]{7,20}$"
+                                    },
+                                    {
+                                      "type": "string",
+                                      "format": "uri"
+                                    }
+                                  ]
+                                }
+                              }
+                            ]
+                          },
+                          "footer": {
+                            "type": "object",
+                            "properties": {
+                              "hidden": {
+                                "type": "boolean"
+                              },
+                              "layout": {
+                                "type": "string",
+                                "enum": [
+                                  "standard",
+                                  "centered"
+                                ]
+                              },
+                              "title": {
+                                "type": "string",
+                                "maxLength": 80
+                              },
+                              "text": {
+                                "type": "string",
+                                "maxLength": 200
+                              },
+                              "art": {
+                                "type": "string",
+                                "enum": [
+                                  "default",
+                                  "image",
+                                  "none"
+                                ]
+                              },
+                              "image": {
+                                "type": "object",
+                                "properties": {
+                                  "src": {
+                                    "type": "string"
+                                  },
+                                  "alt": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  },
+                                  "width": {
+                                    "type": "integer",
+                                    "exclusiveMinimum": 0,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "height": {
+                                    "type": "integer",
+                                    "exclusiveMinimum": 0,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": [
+                                  "src",
+                                  "width",
+                                  "height"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "additionalProperties": false
+                          },
+                          "experience": {
+                            "maxItems": 12,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "role": {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                "place": {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                "from": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "format": "date",
+                                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                                    },
+                                    {
+                                      "type": "string",
+                                      "pattern": "^\\d{4}(?:-(?:0[1-9]|1[0-2]))?$"
+                                    }
+                                  ]
+                                },
+                                "to": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "format": "date",
+                                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                                    },
+                                    {
+                                      "type": "string",
+                                      "pattern": "^\\d{4}(?:-(?:0[1-9]|1[0-2]))?$"
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "role"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "cv": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "string",
+                                "format": "uri"
+                              }
+                            ]
+                          },
+                          "links": {
+                            "maxItems": 9,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "url": {
+                                  "type": "string",
+                                  "format": "uri"
+                                },
+                                "label": {
+                                  "type": "string",
+                                  "minLength": 1
+                                }
+                              },
+                              "required": [
+                                "url"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "action": {
+                            "type": "object",
+                            "properties": {
+                              "hidden": {
+                                "type": "boolean"
+                              },
+                              "text": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 16
+                              },
+                              "url": {
+                                "type": "string",
+                                "format": "uri"
+                              }
+                            },
+                            "additionalProperties": false
+                          },
+                          "workLabel": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 20
+                          },
+                          "numbers": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": [
+                                "following",
+                                "followers",
+                                "stars",
+                                "posts"
+                              ]
+                            }
+                          },
+                          "banner": {
+                            "type": "object",
+                            "properties": {
+                              "src": {
+                                "type": "string"
+                              },
+                              "alt": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "width": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "height": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0,
+                                "maximum": 9007199254740991
+                              }
+                            },
+                            "required": [
+                              "src",
+                              "width",
+                              "height"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "avatar": {
+                            "type": "object",
+                            "properties": {
+                              "src": {
+                                "type": "string"
+                              },
+                              "alt": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "width": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "height": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0,
+                                "maximum": 9007199254740991
+                              }
+                            },
+                            "required": [
+                              "src",
+                              "width",
+                              "height"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "handle",
+                          "bio",
+                          "banner",
+                          "avatar"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "look": {
+                        "type": "object",
+                        "properties": {
+                          "bodyFont": {
+                            "type": "string",
+                            "enum": [
+                              "atkinson",
+                              "hanken",
+                              "inter",
+                              "space-grotesk",
+                              "bricolage",
+                              "newsreader",
+                              "instrument-serif",
+                              "jetbrains-mono",
+                              "vt323",
+                              "silkscreen",
+                              "pixelify",
+                              "jersey-10",
+                              "geist-pixel",
+                              "bitcount"
+                            ]
+                          },
+                          "headingFont": {
+                            "type": "string",
+                            "enum": [
+                              "atkinson",
+                              "hanken",
+                              "inter",
+                              "space-grotesk",
+                              "bricolage",
+                              "newsreader",
+                              "instrument-serif",
+                              "jetbrains-mono",
+                              "vt323",
+                              "silkscreen",
+                              "pixelify",
+                              "jersey-10",
+                              "geist-pixel",
+                              "bitcount"
+                            ]
+                          },
+                          "buttonFont": {
+                            "type": "string",
+                            "enum": [
+                              "atkinson",
+                              "hanken",
+                              "inter",
+                              "space-grotesk",
+                              "bricolage",
+                              "newsreader",
+                              "instrument-serif",
+                              "jetbrains-mono",
+                              "vt323",
+                              "silkscreen",
+                              "pixelify",
+                              "jersey-10",
+                              "geist-pixel",
+                              "bitcount"
+                            ]
+                          },
+                          "background": {
+                            "type": "object",
+                            "properties": {
+                              "effect": {
+                                "type": "string",
+                                "enum": [
+                                  "none",
+                                  "shader"
+                                ]
+                              },
+                              "shader": {
+                                "type": "string",
+                                "enum": [
+                                  "noise",
+                                  "warp",
+                                  "dots",
+                                  "waves",
+                                  "ripple",
+                                  "swirl"
+                                ]
+                              },
+                              "speed": {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 4
+                              },
+                              "pattern": {
+                                "type": "string",
+                                "enum": [
+                                  "squares",
+                                  "dots",
+                                  "lines",
+                                  "grain"
+                                ]
+                              },
+                              "pixelSize": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 12
+                              },
+                              "image": {
+                                "type": "object",
+                                "properties": {
+                                  "src": {
+                                    "type": "string"
+                                  },
+                                  "alt": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  },
+                                  "width": {
+                                    "type": "integer",
+                                    "exclusiveMinimum": 0,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "height": {
+                                    "type": "integer",
+                                    "exclusiveMinimum": 0,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": [
+                                  "src",
+                                  "width",
+                                  "height"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "overlay": {
+                                "type": "boolean"
+                              },
+                              "strength": {
+                                "type": "number",
+                                "minimum": 0.1,
+                                "maximum": 1
+                              }
+                            },
+                            "additionalProperties": false
+                          },
+                          "pictures": {
+                            "type": "object",
+                            "properties": {
+                              "effect": {
+                                "type": "string",
+                                "enum": [
+                                  "none",
+                                  "shader"
+                                ]
+                              },
+                              "pattern": {
+                                "type": "string",
+                                "enum": [
+                                  "squares",
+                                  "dots",
+                                  "lines",
+                                  "grain"
+                                ]
+                              },
+                              "pixelSize": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 12
+                              },
+                              "shows": {
+                                "type": "string",
+                                "enum": [
+                                  "shader",
+                                  "original"
+                                ]
+                              },
+                              "tap": {
+                                "type": "boolean"
+                              }
+                            },
+                            "additionalProperties": false
+                          },
+                          "banner": {
+                            "type": "string",
+                            "enum": [
+                              "original",
+                              "squares",
+                              "dots",
+                              "lines",
+                              "grain"
+                            ]
+                          },
+                          "avatar": {
+                            "type": "string",
+                            "enum": [
+                              "original",
+                              "squares",
+                              "dots",
+                              "lines",
+                              "grain"
+                            ]
+                          },
+                          "footer": {
+                            "type": "string",
+                            "enum": [
+                              "original",
+                              "squares",
+                              "dots",
+                              "lines",
+                              "grain"
+                            ]
+                          },
+                          "shape": {
+                            "type": "string",
+                            "enum": [
+                              "notched",
+                              "square",
+                              "round"
+                            ]
+                          },
+                          "buttons": {
+                            "type": "object",
+                            "properties": {
+                              "shape": {
+                                "type": "string",
+                                "enum": [
+                                  "notched",
+                                  "square",
+                                  "round"
+                                ]
+                              },
+                              "color": {
+                                "type": "string",
+                                "enum": [
+                                  "text",
+                                  "accent",
+                                  "light"
+                                ]
+                              }
+                            },
+                            "additionalProperties": false
+                          },
+                          "icons": {
+                            "type": "string",
+                            "enum": [
+                              "pixelarticons",
+                              "lucide",
+                              "phosphor",
+                              "hugeicons"
+                            ]
+                          },
+                          "topBar": {
+                            "type": "string",
+                            "enum": [
+                              "name",
+                              "tabs"
+                            ]
+                          },
+                          "motion": {
+                            "type": "string",
+                            "enum": [
+                              "on",
+                              "off"
+                            ]
+                          },
+                          "light": {
+                            "type": "object",
+                            "properties": {
+                              "page": {
+                                "type": "string",
+                                "pattern": "^#(?:[\\dA-Fa-f]{3}|[\\dA-Fa-f]{6})$"
+                              },
+                              "text": {
+                                "type": "string",
+                                "pattern": "^#(?:[\\dA-Fa-f]{3}|[\\dA-Fa-f]{6})$"
+                              },
+                              "accent": {
+                                "type": "string",
+                                "pattern": "^#(?:[\\dA-Fa-f]{3}|[\\dA-Fa-f]{6})$"
+                              },
+                              "picture": {
+                                "type": "string",
+                                "pattern": "^#(?:[\\dA-Fa-f]{3}|[\\dA-Fa-f]{6})$"
+                              },
+                              "background": {
+                                "type": "string",
+                                "pattern": "^#(?:[\\dA-Fa-f]{3}|[\\dA-Fa-f]{6})$"
+                              }
+                            },
+                            "additionalProperties": false
+                          },
+                          "dark": {
+                            "type": "object",
+                            "properties": {
+                              "page": {
+                                "type": "string",
+                                "pattern": "^#(?:[\\dA-Fa-f]{3}|[\\dA-Fa-f]{6})$"
+                              },
+                              "text": {
+                                "type": "string",
+                                "pattern": "^#(?:[\\dA-Fa-f]{3}|[\\dA-Fa-f]{6})$"
+                              },
+                              "accent": {
+                                "type": "string",
+                                "pattern": "^#(?:[\\dA-Fa-f]{3}|[\\dA-Fa-f]{6})$"
+                              },
+                              "picture": {
+                                "type": "string",
+                                "pattern": "^#(?:[\\dA-Fa-f]{3}|[\\dA-Fa-f]{6})$"
+                              },
+                              "background": {
+                                "type": "string",
+                                "pattern": "^#(?:[\\dA-Fa-f]{3}|[\\dA-Fa-f]{6})$"
+                              }
+                            },
+                            "additionalProperties": false
+                          }
+                        },
+                        "additionalProperties": false
+                      },
+                      "work": {
+                        "maxItems": 100,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "title": {
+                              "type": "string"
+                            },
+                            "text": {
+                              "type": "string"
+                            },
+                            "pinned": {
+                              "type": "boolean"
+                            },
+                            "role": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 80
+                            },
+                            "result": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 80
+                            },
+                            "date": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "format": "date",
+                                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                                },
+                                {
+                                  "type": "string",
+                                  "pattern": "^\\d{4}(?:-(?:0[1-9]|1[0-2]))?$"
+                                }
+                              ]
+                            },
+                            "player": {
+                              "type": "string"
+                            },
+                            "pictures": {
+                              "default": [],
+                              "maxItems": 12,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "src": {
+                                    "type": "string"
+                                  },
+                                  "alt": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  },
+                                  "width": {
+                                    "type": "integer",
+                                    "exclusiveMinimum": 0,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "height": {
+                                    "type": "integer",
+                                    "exclusiveMinimum": 0,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": [
+                                  "src",
+                                  "width",
+                                  "height"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "compare": {
+                              "type": "boolean"
+                            },
+                            "shows": {
+                              "type": "string",
+                              "enum": [
+                                "shader",
+                                "original"
+                              ]
+                            },
+                            "links": {
+                              "maxItems": 6,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "url": {
+                                    "type": "string",
+                                    "format": "uri"
+                                  },
+                                  "label": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  }
+                                },
+                                "required": [
+                                  "url"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "credits": {
+                              "default": [],
+                              "maxItems": 8,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "label": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  },
+                                  "value": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  }
+                                },
+                                "required": [
+                                  "label",
+                                  "value"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "id": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 64,
+                              "pattern": "^[A-Za-z0-9._-]+$"
+                            }
+                          },
+                          "required": [
+                            "id"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "profile",
+                      "look",
+                      "work"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "docs",
+                  "revision"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Your draft is saved.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "revision": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "revision"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in this request is not right.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nobody is signed in.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "This request came from another site.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Another window or account changed something first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "This is too large.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Something did not answer. Try again later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/site/publish": {
+      "post": {
+        "operationId": "publishSite",
+        "summary": "Show your saved site to everybody",
+        "tags": [
+          "Site"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-account",
+            "schema": {
+              "description": "Account that a window shows. Our server answers 409 when somebody else is signed in.",
+              "type": "string"
+            },
+            "description": "Account that a window shows. Our server answers 409 when somebody else is signed in."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "address": {
+                    "type": "string",
+                    "maxLength": 100
+                  }
+                },
+                "required": [
+                  "address"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Your page is live.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "url": {
+                      "type": "string",
+                      "format": "uri"
+                    }
+                  },
+                  "required": [
+                    "url"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in this request is not right.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nobody is signed in.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "This request came from another site.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Nothing is there yet.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Another window or account changed something first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "This is too large.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Something did not answer. Try again later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "takeDownSite",
+        "summary": "Hide your page",
+        "description": "Your draft and your address stay.",
+        "tags": [
+          "Site"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-account",
+            "schema": {
+              "description": "Account that a window shows. Our server answers 409 when somebody else is signed in.",
+              "type": "string"
+            },
+            "description": "Account that a window shows. Our server answers 409 when somebody else is signed in."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Nobody can see your page.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "published": {
+                      "type": "boolean",
+                      "const": false
+                    }
+                  },
+                  "required": [
+                    "published"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nobody is signed in.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "This request came from another site.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Another window or account changed something first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Something did not answer. Try again later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/pictures": {
+      "post": {
+        "operationId": "uploadPicture",
+        "summary": "Upload a WebP, PNG or JPEG picture",
+        "tags": [
+          "Pictures"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-account",
+            "schema": {
+              "description": "Account that a window shows. Our server answers 409 when somebody else is signed in.",
+              "type": "string"
+            },
+            "description": "Account that a window shows. Our server answers 409 when somebody else is signed in."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/octet-stream": {}
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Where it is.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "src": {
+                      "type": "string"
+                    },
+                    "width": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "height": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "src",
+                    "width",
+                    "height"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in this request is not right.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nobody is signed in.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "This request came from another site.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Another window or account changed something first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "This is too large.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Something did not answer. Try again later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/github": {
+      "get": {
+        "operationId": "readGithub",
+        "summary": "Read data of your connected GitHub account",
+        "tags": [
+          "GitHub"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-account",
+            "schema": {
+              "description": "Account that a window shows. Our server answers 409 when somebody else is signed in.",
+              "type": "string"
+            },
+            "description": "Account that a window shows. Our server answers 409 when somebody else is signed in."
+          },
+          {
+            "in": "header",
+            "name": "x-github-login",
+            "schema": {
+              "description": "GitHub name that a preview shows. Our server answers 404 when another one is connected.",
+              "type": "string"
+            },
+            "description": "GitHub name that a preview shows. Our server answers 404 when another one is connected."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A saved copy.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "login": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z\\d](?:-?[A-Za-z\\d]){0,38}$"
+                    },
+                    "calendar": {
+                      "type": "object",
+                      "properties": {
+                        "total": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "days": {
+                          "minItems": 1,
+                          "maxItems": 371,
+                          "type": "array",
+                          "items": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4
+                          }
+                        },
+                        "from": {
+                          "type": "string",
+                          "format": "date",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                        }
+                      },
+                      "required": [
+                        "total",
+                        "days",
+                        "from"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "counts": {
+                      "type": "object",
+                      "properties": {
+                        "followers": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "following": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "public_repos": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "followers",
+                        "following"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "projects": {
+                      "type": "object",
+                      "properties": {
+                        "repos": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string"
+                              },
+                              "html_url": {
+                                "type": "string",
+                                "format": "uri"
+                              },
+                              "stargazers_count": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "description": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "language": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "homepage": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "created_at": {
+                                "type": "string"
+                              },
+                              "pushed_at": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "fork": {
+                                "type": "boolean"
+                              },
+                              "archived": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "name",
+                              "html_url",
+                              "stargazers_count",
+                              "description",
+                              "language",
+                              "homepage",
+                              "created_at",
+                              "pushed_at",
+                              "fork",
+                              "archived"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "limited": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "repos",
+                        "limited"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "events": {
+                      "type": "array",
+                      "items": {
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "date": {
+                                "type": "string"
+                              },
+                              "repo": {
+                                "type": "string"
+                              },
+                              "kind": {
+                                "type": "string",
+                                "const": "release"
+                              },
+                              "url": {
+                                "type": "string",
+                                "format": "uri"
+                              },
+                              "tag": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "date",
+                              "repo",
+                              "kind",
+                              "url",
+                              "tag"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "date": {
+                                "type": "string"
+                              },
+                              "repo": {
+                                "type": "string"
+                              },
+                              "kind": {
+                                "type": "string",
+                                "enum": [
+                                  "push",
+                                  "openPull",
+                                  "mergePull",
+                                  "openIssue",
+                                  "closeIssue",
+                                  "comment"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "date",
+                              "repo",
+                              "kind"
+                            ],
+                            "additionalProperties": false
+                          }
+                        ],
+                        "type": "object"
+                      }
+                    }
+                  },
+                  "required": [
+                    "login",
+                    "calendar",
+                    "counts",
+                    "projects",
+                    "events"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nobody is signed in.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Nothing is there yet.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Another window or account changed something first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Something did not answer. Try again later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "session": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "better-auth.session_token",
+        "description": "Cookie that signing in sets."
+      }
+    }
+  }
+}

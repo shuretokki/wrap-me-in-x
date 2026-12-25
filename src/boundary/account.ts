@@ -2,6 +2,15 @@ import { err, errAsync, ok, ResultAsync } from "neverthrow";
 import { z } from "zod";
 import type { ZodType } from "zod";
 import type { SiteDocuments } from "../lib/content/site";
+import {
+  pictureAnswer,
+  publishAnswer,
+  refusal,
+  saveAnswer,
+  siteAnswer,
+  takeDownAnswer,
+} from "./api-contract";
+import type { PictureAnswer } from "./api-contract";
 
 /** Why our server refused, in words for a person. */
 export interface Trouble {
@@ -13,28 +22,10 @@ export interface Trouble {
 const OFFLINE = { status: 0, message: "No connection. Try again." };
 const BROKEN = "Something broke on our side. Try again in a minute.";
 
-const refusal = z.object({ message: z.string() });
-const own = z.object({
-  owner: z.string(),
+const own = siteAnswer.extend({
   docs: z.custom<SiteDocuments>().nullable(),
-  revision: z.int(),
-  address: z.string().nullable(),
-  published: z.boolean(),
-  /** Address that holds people's pages, without a path. */
-  pages: z.url(),
-  github: z.discriminatedUnion("state", [
-    z.object({ state: z.literal("none") }),
-    z.object({ state: z.literal("known"), login: z.string() }),
-    z.object({ state: z.literal("unavailable") }),
-  ]),
 });
-const revised = z.object({ revision: z.int() });
-const link = z.object({ url: z.url() });
-const picture = z.object({
-  src: z.string(),
-  width: z.int(),
-  height: z.int(),
-});
+const signIn = z.object({ url: z.url() });
 
 interface Message {
   method: "PUT" | "POST" | "DELETE";
@@ -97,7 +88,7 @@ export const saveSite = (
   docs: SiteDocuments,
   revision: number,
 ) =>
-  call("/api/site", revised, {
+  call("/api/site", saveAnswer, {
     method: "PUT",
     owner,
     body: JSON.stringify({ docs, revision }),
@@ -113,13 +104,13 @@ export const saveSite = (
 export function uploadPicture(owner: string, src: string) {
   const [, data] = /^data:image\/\w+;base64,(.+)$/.exec(src) ?? [];
   if (data === undefined) {
-    return errAsync<z.infer<typeof picture>, Trouble>({
+    return errAsync<PictureAnswer, Trouble>({
       status: 400,
       message: "A picture cannot be read. Add it again.",
     });
   }
   const bytes = Uint8Array.from(atob(data), (el) => el.charCodeAt(0));
-  return call("/api/pictures", picture, {
+  return call("/api/pictures", pictureAnswer, {
     method: "POST",
     owner,
     body: bytes,
@@ -134,7 +125,7 @@ export function uploadPicture(owner: string, src: string) {
  * @returns Full address of a live page.
  */
 export const publishSite = (owner: string, address: string) =>
-  call("/api/site/publish", link, {
+  call("/api/site/publish", publishAnswer, {
     method: "POST",
     owner,
     body: JSON.stringify({ address }),
@@ -147,7 +138,7 @@ export const publishSite = (owner: string, address: string) =>
  * @returns Confirmation, or a trouble.
  */
 export const takeDownSite = (owner: string) =>
-  call("/api/site/publish", z.object({}), {
+  call("/api/site/publish", takeDownAnswer, {
     method: "DELETE",
     owner,
   });
@@ -158,7 +149,7 @@ export const takeDownSite = (owner: string) =>
  * @returns Address on GitHub to open next.
  */
 export const startSignIn = () =>
-  call("/api/auth/sign-in/social", link, {
+  call("/api/auth/sign-in/social", signIn, {
     method: "POST",
     body: JSON.stringify({
       provider: "github",

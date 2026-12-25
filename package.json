@@ -72,6 +72,7 @@
     "@iconify-json/simple-icons": "1.2.107",
     "@lhci/cli": "0.18.0",
     "@playwright/test": "1.65.2",
+    "@redocly/cli": "2.99.0",
     "@size-limit/file": "14.3.0",
     "@storybook/addon-a11y": "11.1.0",
     "@storybook/addon-docs": "11.1.0",
@@ -104,7 +105,8 @@
     "svelte-eslint-parser": "1.13.0",
     "tsrs": "7.1.0-beta.tsrs2",
     "typescript": "7.1.1-rc",
-    "wallace-cli": "5.0.0"
+    "wallace-cli": "5.0.0",
+    "zod-openapi": "6.0.3"
   },
   "overrides": {
     "domutils": "4.1.2",
