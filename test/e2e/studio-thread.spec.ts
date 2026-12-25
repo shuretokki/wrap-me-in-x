@@ -82,7 +82,86 @@ test("adds, moves and removes steps with touch", async ({
     /dark|light/,
   );
   await expect(heading).toBeVisible();
+  const mode = page.getByRole("button", {
+    name: "Use as a visitor",
+  });
+  await mode.tap();
+  await expect(heading).toHaveCount(0);
+  await mode.tap();
+  await more.tap();
   await preview.getByRole("link", { name: "Back" }).tap();
   await theme.tap();
   await expect(heading).toHaveCount(0);
+});
+
+test("adjusts a surviving step picture after replacing its neighbour", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "desktop", "Uses desktop panels.");
+  await page.goto("http://127.0.0.1:4175/");
+  await page.getByRole("button", { name: "Work", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Thread", exact: true })
+    .click();
+  const group = page.getByRole("region", { name: "Thread" });
+  await group.getByRole("button", { name: "Add step" }).click();
+  await page.getByRole("menuitem", { name: "Result" }).click();
+  const pick = async (label: string, file: string) => {
+    const box = group.getByRole("group", { name: label, exact: true });
+    await box.locator('input[type="file"]').setInputFiles(file);
+    await box.getByRole("button", { name: "Use picture" }).click();
+  };
+  await pick("Add picture", "static/media/banner.webp");
+  await pick("Add picture", "static/media/avatar.webp");
+  await pick("Picture 1", "static/media/banner.webp");
+  const first = group.getByRole("group", {
+    name: "Picture 1",
+    exact: true,
+  });
+  const src = await group
+    .getByRole("group", { name: "Picture 2", exact: true })
+    .locator("img")
+    .getAttribute("src");
+  await first.getByRole("button", { name: "Remove" }).click();
+  await expect(first.locator("img")).toHaveAttribute("src", src ?? "");
+  await first.getByRole("button", { name: "Adjust" }).click();
+  const crop = first.getByRole("group", { name: /Position/ });
+  await expect(crop.locator("img")).not.toHaveAttribute("src", "");
+  await expect
+    .poll(() =>
+      crop
+        .locator("img")
+        .evaluate(
+          (img: HTMLImageElement) =>
+            img.naturalWidth / img.naturalHeight,
+        ),
+    )
+    .toBeCloseTo(1);
+});
+
+test("takes me to the step named in a draft problem", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "desktop", "Checks keyboard focus.");
+  await page.goto("http://127.0.0.1:4175/");
+  await page.getByRole("button", { name: "Work", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Thread", exact: true })
+    .click();
+  const group = page.getByRole("region", { name: "Thread" });
+  const add = group.getByRole("button", { name: "Add step" });
+  await add.click();
+  await page.getByRole("menuitem", { name: "The problem" }).click();
+  await group.getByLabel("Step text").fill("First step is ready.");
+  await add.click();
+  await page.getByRole("menuitem", { name: "Result" }).click();
+  await group
+    .getByRole("button", { name: "The problem", exact: true })
+    .click();
+  await page.getByRole("button", { name: "1 to fix" }).click();
+  await page
+    .getByRole("button", { name: /: Result.*Take me there/ })
+    .click();
+  await expect(group.getByLabel("Step title")).toHaveValue("Result");
+  await expect(group.getByLabel("Step text")).toBeFocused();
 });

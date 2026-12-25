@@ -20,6 +20,7 @@
   let editing = $state(true);
   let view = $state<View>("work");
   let github = false;
+  let css: string | undefined;
   let picked = $state.raw<Element>();
   /** Theme our studio knows about. */
   let dark: boolean | undefined;
@@ -66,26 +67,34 @@
       reveal(el);
       return;
     }
-    if (github !== msg.github) {
+    const enter = !editing && msg.editing;
+    if (enter || github !== msg.github) {
       github = msg.github;
-      if (github || view === "github") {
+      if (enter || github || view === "github") {
         view = github ? "github" : "work";
       }
     }
-    sheet.replaceSync(msg.css);
+    const recolour = css !== msg.css;
+    if (recolour) {
+      css = msg.css;
+      sheet.replaceSync(msg.css);
+    }
     editing = msg.editing;
     if (!editing) {
       picked = undefined;
     }
     docs = msg.docs;
     // every edit sends this message, and a visitor may have moved on.
-    if (asked !== msg.thread) {
+    if (enter || asked !== msg.thread) {
       asked = msg.thread;
       threadId = asked === false ? undefined : asked;
     }
     // pictures read their ink again whenever this attribute is set.
     dark = msg.dark;
-    root.dataset["theme"] = dark ? "dark" : "light";
+    const theme = dark ? "dark" : "light";
+    if (recolour || root.dataset["theme"] !== theme) {
+      root.dataset["theme"] = theme;
+    }
   }
 
   /** Find which editable piece holds an element. */

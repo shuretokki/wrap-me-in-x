@@ -3,6 +3,7 @@ import type { Result } from "neverthrow";
 import { z } from "zod";
 import { parseJson } from "#boundary/json.ts";
 import { checkUpload, MAX_IMAGE_BYTES } from "#boundary/upload.ts";
+import { VIMEO_ID_PATTERN } from "#lib/content/player.ts";
 
 const COVER_FETCH_TIMEOUT_MS = 5000;
 const MAX_OEMBED_BYTES = 64_000;
@@ -24,7 +25,10 @@ interface Cover {
 }
 
 export function isCoverPath(path: string) {
-  return YOUTUBE_COVER_PATH.test(path) || VIMEO_COVER_PATH.test(path);
+  return (
+    YOUTUBE_COVER_PATH.test(path) ||
+    VIMEO_ID_PATTERN.test(VIMEO_COVER_PATH.exec(path)?.[1] ?? "")
+  );
 }
 
 async function read(
@@ -92,7 +96,7 @@ export function fetchCover(
       .andThen(image);
   }
   const [, id, hash] = VIMEO_COVER_PATH.exec(path) ?? [];
-  if (id === undefined) {
+  if (id === undefined || !VIMEO_ID_PATTERN.test(id)) {
     return errAsync("invalid");
   }
   const oembed = new URL("https://vimeo.com/api/oembed.json");

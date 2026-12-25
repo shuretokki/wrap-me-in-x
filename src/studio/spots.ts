@@ -11,6 +11,8 @@ export interface Spot {
   field: string;
   /** Position of a post, for problems inside one. */
   post?: number;
+  /** Zero-based position of a step within its thread. */
+  step?: number;
   label: string;
 }
 
@@ -85,13 +87,50 @@ const inText = (field: string, label: string) => ({
   label,
 });
 
+/**
+ * Name a step by its title or position.
+ *
+ * @param title - Optional title from a draft.
+ * @param index - Zero-based position within a thread.
+ * @returns Trimmed title, or a numbered label for a blank title.
+ */
+export function stepLabel(title: string | undefined, index: number) {
+  const name = title?.trim() ?? "";
+  return name === "" ? `Step ${index + 1}` : name;
+}
+
+function inThread(
+  post: number,
+  row: string | undefined,
+  docs: SiteDocuments,
+): Spot {
+  const entry = docs.work[post];
+  const spot: Spot = {
+    tab: "Work",
+    post,
+    group: "thread",
+    field: "step-text",
+    label: `${postName(entry)}: Thread`,
+  };
+  if (row !== undefined) {
+    const idx = Number(row);
+    const name = stepLabel(entry?.steps?.[idx]?.title, idx);
+    spot.step = idx;
+    spot.label = `${postName(entry)}: ${name}`;
+  }
+  return spot;
+}
+
 function inWork(path: string, docs: SiteDocuments): Spot {
-  const [idx = "0", part = "title", row = "0", name] = path.split(".");
+  const [idx = "0", part = "title", pos, name] = path.split(".");
   const post = Number(idx);
+  if (part === "steps") {
+    return inThread(post, pos, docs);
+  }
   const place = postName(docs.work[post]);
+  const row = pos ?? "0";
   const nth = Number(row) + 1;
   const spots = new Map([
-    ["steps", { group: "thread", field: "step-text", label: "Thread" }],
     [
       "links",
       {

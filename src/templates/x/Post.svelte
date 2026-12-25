@@ -29,7 +29,6 @@
 
   const TALL_RATIO = 0.9;
   const WIDE_RATIO = 1.2;
-  const WIDE_JOINED = 1.6;
   let {
     entry,
     author,
@@ -86,10 +85,7 @@
 </script>
 
 {#snippet joinedPictures()}
-  <div
-    class="art joined"
-    style:aspect-ratio={Math.max(shown.length, WIDE_JOINED)}
-  >
+  <div class="art joined" data-pictures={shown.length}>
     <Tiles bind:this={tiles} {entry} {name} {joined} {onopen} />
   </div>
 {/snippet}
@@ -305,6 +301,18 @@
 
   .joined {
     margin: 0;
+  }
+
+  .joined[data-pictures="2"] {
+    aspect-ratio: 2;
+  }
+
+  .joined[data-pictures="3"] {
+    aspect-ratio: 3;
+  }
+
+  .joined[data-pictures="4"] {
+    aspect-ratio: 4;
   }
 
   h2 {

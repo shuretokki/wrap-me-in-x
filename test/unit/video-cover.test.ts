@@ -4,6 +4,7 @@ import { mkdir, mkdtemp, readFile, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { MAX_IMAGE_BYTES } from "#boundary/upload.ts";
 import { fetchCover, isCoverPath } from "#boundary/video-cover.ts";
+import { readPlayer } from "#lib/content/player.ts";
 import { workSchema } from "#lib/content/schema.ts";
 import { writeCovers } from "#tools/site/covers.ts";
 
@@ -12,6 +13,24 @@ const vimeoCover = "/cover/vimeo-123456.jpg";
 const unlistedCover = "/cover/vimeo-123456-ab882a04fd.jpg";
 const picture = readFileSync("static/media/avatar.webp");
 const thumbnailUrl = "https://i.vimeocdn.com/video/123456789_1280.jpg";
+
+test("uses one twelve-digit Vimeo limit for share and cover paths", async () => {
+  const id = "123456789012";
+  const send = mock(() => Promise.resolve(new Response(picture)));
+  for (const base of ["vimeo.com", "player.vimeo.com/video"]) {
+    const url = `https://${base}/${id}`;
+    const path = `/cover/vimeo-${id}.jpg`;
+    expect(readPlayer(url)?.cover).toBe(path);
+    expect(isCoverPath(path)).toBe(true);
+    expect(readPlayer(`${url}3`)).toBeUndefined();
+  }
+  const path = `/cover/vimeo-${id}3.jpg`;
+  expect(isCoverPath(path)).toBe(false);
+  expect((await fetchCover(path, send))._unsafeUnwrapErr()).toBe(
+    "invalid",
+  );
+  expect(send).not.toHaveBeenCalled();
+});
 
 test("refuses invalid paths before fetching", async () => {
   for (const path of [

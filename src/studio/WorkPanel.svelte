@@ -37,10 +37,10 @@
     group: string;
     /** Position of a post in this panel. */
     idx: number;
+    stepToFix: number | undefined;
     onmark: (idx: number) => void;
     onnote: (focus: boolean) => Promise<void>;
   }
-
   const PICTURE_PX = 1536;
   const MAX = { pictures: 12, links: 6 };
   const shapes = [
@@ -55,12 +55,12 @@
     { id: "note", text: "Note", glyph: "file" },
     { id: "compare", text: "Before and after", glyph: "image" },
   ] as const;
-
   let {
     draft,
     problems,
     group = $bindable(),
     idx = $bindable(),
+    stepToFix,
     onmark,
     onnote,
   }: Props = $props();
@@ -270,6 +270,7 @@
       {post}
       {work}
       {group}
+      {stepToFix}
       {problem}
       {set}
       onedit={() => {

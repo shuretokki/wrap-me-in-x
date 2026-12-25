@@ -12,8 +12,10 @@
   import Field from "./Field.svelte";
   import { filled } from "./filled.ts";
   import Group from "./Group.svelte";
+  import { pictureKeys } from "./picture-keys.ts";
   import PicturePicker from "./PicturePicker.svelte";
   import { put } from "./put.ts";
+  import { stepLabel } from "./spots.ts";
 
   type Work = SiteDocuments["work"][number];
   type Step = NonNullable<Work["steps"]>[number];
@@ -22,6 +24,7 @@
     post,
     work,
     group,
+    stepToFix,
     problem,
     set,
     onedit,
@@ -29,6 +32,7 @@
     post: Work;
     work: Array<Work>;
     group: string;
+    stepToFix: number | undefined;
     problem: (name: string) => string | undefined;
     set: (name: string, patch: Partial<Work>) => void;
     onedit: () => void;
@@ -42,11 +46,15 @@
   ] satisfies Array<{ id: string; text: string; glyph: "file" }>;
 
   let selected = $state(0);
+  $effect.pre(() => {
+    if (stepToFix !== undefined) selected = stepToFix;
+  });
   const steps = $derived(post.steps ?? []);
   const idx = $derived(
     Math.min(selected, Math.max(0, steps.length - 1)),
   );
   const step = $derived(steps[idx]);
+  const keys = $derived(pictureKeys(step?.pictures ?? []));
   const threadLimitReached = $derived(
     steps.length === 0 && work.filter(hasSteps).length >= MAX_THREADS,
   );
@@ -92,7 +100,7 @@
       onremove={() => write(steps.filter((_, i) => i !== idx))}
       chips={steps.map((el, i) => ({
         id: `step-${i}`,
-        label: el.title || `Step ${i + 1}`,
+        label: stepLabel(el.title, i),
         src: el.pictures[0]?.src,
         broken: problem(`steps.${i}.text`) !== undefined,
       }))}
@@ -123,7 +131,7 @@
           problem={problem(`steps.${idx}.text`)}
           onchange={(val) => change({ text: filled(val) })}
         />
-        {#each step.pictures as pic, i (i)}
+        {#each step.pictures as pic, i (keys[i])}
           <PicturePicker
             label={`Picture ${i + 1}`}
             picture={pic}
