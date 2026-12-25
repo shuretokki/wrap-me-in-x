@@ -272,8 +272,10 @@ test("tries a new player in hosted Studio", async ({ page }) => {
   await field.fill("https://vimeo.com/123456");
   await expect(group.getByText("Found Vimeo.")).toBeVisible();
   const close = page.getByRole("button", { name: "Close settings" });
-  if (await close.isVisible()) {
+  const hasSheet = await close.isVisible();
+  if (hasSheet) {
     await close.click();
+    await expect(close).toBeHidden();
   }
 
   const play = preview.getByRole("link", {
@@ -282,6 +284,10 @@ test("tries a new player in hosted Studio", async ({ page }) => {
   await play.click();
   await expect(preview.locator("iframe")).toHaveCount(0);
   expect(hits).toEqual([]);
+  if (hasSheet) {
+    await close.click();
+    await expect(close).toBeHidden();
+  }
   const mode = page.getByRole("button", {
     name: "Use as a visitor",
   });
