@@ -30,6 +30,9 @@ const hints = new Map([
     "github",
     "Use only your user name, such as robin for github.com/robin.",
   ],
+  ["githubTab.projects", "Pick up to six project names."],
+  ["githubTab.shown", "Choose whether to show a GitHub tab."],
+  ["topBar", "Choose Name or Tabs only."],
   ["title", "Give this a title, so people know what it is."],
   [
     "date",
@@ -55,9 +58,15 @@ function collect(
   issues: Array<Issue>,
 ) {
   for (const { path } of issues) {
-    const field = path.map(String).join(".");
+    const field = path
+      .map(String)
+      .join(".")
+      .replace(/^githubTab\.projects\..+/, "githubTab.projects");
     const name = field.split(".").at(-1) ?? field;
-    problems.set(`${prefix}${field}`, hints.get(name) ?? UNKNOWN);
+    problems.set(
+      `${prefix}${field}`,
+      hints.get(field) ?? hints.get(name) ?? UNKNOWN,
+    );
   }
 }
 

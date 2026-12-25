@@ -1,5 +1,10 @@
 import { afterEach, expect, spyOn, test } from "bun:test";
-import { readGithubCounts } from "../../src/boundary/github";
+import {
+  readGithubCounts,
+  readGithubRepos,
+} from "../../src/boundary/github";
+import { githubUrl } from "../../src/boundary/github-request";
+import type { GithubRepo } from "../../src/boundary/github";
 import {
   profileNumbers,
   withCounts,
@@ -8,6 +13,18 @@ import { profileSchema } from "../../src/lib/content/schema";
 import type { Site } from "../../src/lib/content/schema";
 
 const account = { followers: 40, following: 5 };
+const kite: GithubRepo = {
+  name: "kite",
+  html_url: "https://github.com/Robin/kite",
+  stargazers_count: 12,
+  description: null,
+  language: null,
+  homepage: null,
+  created_at: "2024-04-01T00:00:00Z",
+  pushed_at: "2026-01-01T00:00:00Z",
+  fork: false,
+  archived: false,
+};
 const picture = {
   src: "/media/a.webp",
   alt: "Art",
@@ -75,13 +92,7 @@ function answer(user: Response, repos: Response) {
 }
 
 test("gives stars only to work with a listed repository", async () => {
-  const repos = [
-    {
-      html_url: "https://github.com/Robin/kite",
-      stargazers_count: 12,
-    },
-  ];
-  answer(Response.json(account), Response.json(repos));
+  answer(Response.json(account), Response.json([kite]));
   const res = await readGithubCounts("robin");
   const live = withCounts(site, res._unsafeUnwrap());
   expect(live.profile).toEqual({ ...profile, ...account });
@@ -92,22 +103,47 @@ test.each([
   ["a used up limit", Response.json({}, { status: 403 }), "unexpected"],
   ["a changed answer", Response.json({ followers: -1 }), "unexpected"],
   ["broken JSON", new Response("<html>"), "SyntaxError"],
-])("reports %s", async (_name, res, msg) => {
+])("reports %s", async (name, res, msg) => {
   answer(res, Response.json([]));
-  const counts = await readGithubCounts("robin");
+  const counts = await readGithubCounts(name.replaceAll(" ", "-"));
   expect(counts._unsafeUnwrapErr()).toContain(msg);
 });
 
 test("reports a refused repository list beside a good account", async () => {
   answer(Response.json(account), Response.json({}, { status: 403 }));
-  const counts = await readGithubCounts("robin");
+  const counts = await readGithubCounts("refused-repos");
   expect(counts._unsafeUnwrapErr()).toContain("unexpected");
 });
 
 test("reports a lost connection", async () => {
   net.mockRejectedValue(new TypeError("offline"));
-  const counts = await readGithubCounts("robin");
+  const counts = await readGithubCounts("lost-connection");
   expect(counts._unsafeUnwrapErr()).toContain("offline");
+});
+
+test("shares one repository page and ignores a next link", async () => {
+  const repos = Array.from({ length: 100 }, (_, i) => ({
+    ...kite,
+    name: `kite-${i}`,
+    html_url: `${kite.html_url}-${i}`,
+  }));
+  answer(
+    Response.json(account),
+    Response.json(repos, {
+      headers: { link: '<https://api.github.com/next>; rel="next"' },
+    }),
+  );
+  const [counts, page] = await Promise.all([
+    readGithubCounts("one-page"),
+    readGithubRepos("One-Page"),
+  ]);
+  expect(counts._unsafeUnwrap().stars.size).toBe(100);
+  expect(page._unsafeUnwrap()).toEqual({ repos, limited: true });
+  expect(net).toHaveBeenCalledTimes(2);
+  expect(net).toHaveBeenCalledWith(
+    "https://api.github.com/users/one-page/repos?per_page=100&sort=pushed",
+    { priority: "low" },
+  );
 });
 
 function check(github: string) {
@@ -139,4 +175,11 @@ test("leaves out a number that nobody gave", () => {
   const { followers: _, ...rest } = profile;
   const row = profileNumbers({ ...site, profile: rest });
   expect(row.map(({ label }) => label)).toEqual(["Following"]);
+});
+
+test("links an account without letting its name change this path", () => {
+  expect(githubUrl("robin")).toBe("https://github.com/robin");
+  expect(githubUrl("robin/a?b#c")).toBe(
+    "https://github.com/robin/a%3Fb%23c",
+  );
 });

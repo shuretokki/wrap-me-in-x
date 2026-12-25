@@ -15,21 +15,30 @@
 </script>
 
 <script lang="ts">
-  let media = $state(false);
+  import type { Tab, View } from "./Tabs.svelte";
+
+  const tabs: Array<Tab> = [
+    { id: "work", label: "Work" },
+    { id: "pictures", label: "Pictures" },
+    { id: "github", label: "GitHub" },
+  ];
+  let view = $state<View>("work");
 </script>
 
 {#snippet panel(topBar: Site["topBar"])}
   <div class="component-frame">
     <Tabs
-      label="Work"
-      {media}
+      {tabs}
+      {view}
       {topBar}
       avatar={profile.avatar.src}
       onselect={(next) => {
-        media = next;
+        view = next;
       }}
     >
-      <p>{media ? "Pictures" : "Work"} by {profile.name}</p>
+      <p>
+        {tabs.find(({ id }) => id === view)?.label} by {profile.name}
+      </p>
     </Tabs>
   </div>
 {/snippet}

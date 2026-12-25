@@ -27,6 +27,7 @@
           class="visually-hidden"
           type="radio"
           {name}
+          data-field={name}
           checked={value === id}
           onchange={() => onchange(id)}
         />

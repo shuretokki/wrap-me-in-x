@@ -11,6 +11,7 @@ export const parts = [
   ["cv", ".cv"],
   ["numbers", ".numbers"],
   ["experience", ".experience"],
+  ["github", ".github-panel"],
   ["work", "article, .empty"],
   ["action", ".action"],
   ["footer", "footer"],

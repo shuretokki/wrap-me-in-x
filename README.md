@@ -67,6 +67,19 @@ live numbers. Each visitor's browser then asks GitHub for your
 followers and stars. Numbers in your files show first, and stay when
 GitHub does not answer. Leave `github` out to contact nobody.
 
+Set `githubTab.shown` to `true` to add a GitHub tab beside Work and
+Pictures. It shows public project and follower counts, plus
+projects and 30 days of public activity. List up to six repository
+names in `githubTab.projects` to set their order. Leave this list
+empty to show projects with most stars. Forks and archived projects
+stay out of this list. This tab shows total stars when GitHub
+returns fewer than 100 repositories.
+
+In studio, open **Integrations** to set your account and pick projects.
+Use **Add projects as posts** there to turn selected repositories
+into Work posts. In **Look**, use **Layout** to set **Top bar** to
+**Name** or **Tabs only**.
+
 Set `numbers` to choose what shows under your bio, in your order:
 `following`, `followers`, `stars` (GitHub stars on linked work) and
 `posts`. Use `[]` to show none.

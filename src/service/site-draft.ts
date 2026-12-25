@@ -3,13 +3,13 @@ import type { Result } from "neverthrow";
 import { z } from "zod";
 import {
   lookSchema,
+  MAX_POSTS,
   mediaPathPattern,
   profileFileSchema,
   workSchema,
 } from "../lib/content/schema.ts";
 import type { SiteDocuments } from "../lib/content/site.ts";
 
-const MAX_WORK_ENTRIES = 100;
 const MAX_ID_CHARS = 64;
 const MAX_SITE_ERRORS = 20;
 
@@ -38,10 +38,7 @@ const workEntriesSchema = z
 const siteSchema = z.strictObject({
   profile: profileFileSchema,
   look: lookSchema,
-  work: z
-    .array(z.unknown())
-    .max(MAX_WORK_ENTRIES)
-    .pipe(workEntriesSchema),
+  work: z.array(z.unknown()).max(MAX_POSTS).pipe(workEntriesSchema),
 });
 
 /**

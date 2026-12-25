@@ -11,6 +11,7 @@
   import mail from "pixelarticons/svg/mail.svg?raw";
   import moon from "pixelarticons/svg/moon.svg?raw";
   import pencil from "pixelarticons/svg/pencil.svg?raw";
+  import plug from "pixelarticons/svg/plug.svg?raw";
   import plus from "pixelarticons/svg/plus.svg?raw";
   import redo from "pixelarticons/svg/redo.svg?raw";
   import phone from "pixelarticons/svg/smartphone.svg?raw";
@@ -34,6 +35,7 @@
     link,
     moon,
     pencil,
+    plug,
     plus,
     redo,
     phone,

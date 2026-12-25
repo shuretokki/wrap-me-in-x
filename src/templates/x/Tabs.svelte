@@ -1,3 +1,11 @@
+<script module lang="ts">
+  export type View = "work" | "pictures" | "github";
+  export interface Tab {
+    id: View;
+    label: string;
+  }
+</script>
+
 <script lang="ts">
   import { flushSync } from "svelte";
   import type { Snippet } from "svelte";
@@ -8,19 +16,18 @@
   import Settings from "./Settings.svelte";
 
   interface Props {
-    /** Name of a tab that lists work. */
-    label: string;
-    media: boolean;
+    tabs: Array<Tab>;
+    view: View;
     topBar: Site["topBar"];
     avatar: string;
-    onselect: (media: boolean) => void;
+    onselect: (view: View) => void;
     children: Snippet;
   }
 
-  let { label, media, topBar, avatar, onselect, children }: Props =
+  let { tabs, view, topBar, avatar, onselect, children }: Props =
     $props();
-  let workTab: HTMLButtonElement;
-  let mediaTab: HTMLButtonElement;
+  const buttons: Partial<Record<View, HTMLButtonElement>> = {};
+  const active = $derived(tabs.findIndex(({ id }) => id === view));
   let bar: HTMLElement;
   let stuck = $state(false);
   let indicator: HTMLElement;
@@ -47,8 +54,8 @@
     return bar.getBoundingClientRect().bottom;
   }
 
-  function select(next: boolean, move = false) {
-    if (next === media) {
+  function select(next: View, move = false) {
+    if (next === view) {
       return;
     }
     const start = getComputedStyle(indicator).transform;
@@ -62,7 +69,7 @@
     if (!move || $calm) {
       return;
     }
-    const end = next ? "translateX(100%)" : "translateX(0)";
+    const end = `translateX(${active * 100}%)`;
     const frames = [{ transform: start }, { transform: end }];
     const run = playTogether(
       [{ element: indicator, frames }],
@@ -75,17 +82,18 @@
 
   function navigate(e: KeyboardEvent) {
     const next = {
-      ArrowLeft: !media,
-      ArrowRight: !media,
-      Home: false,
-      End: true,
+      ArrowLeft: (active + tabs.length - 1) % tabs.length,
+      ArrowRight: (active + 1) % tabs.length,
+      Home: 0,
+      End: tabs.length - 1,
     }[e.key];
-    if (next === undefined) {
+    const tab = next === undefined ? undefined : tabs[next];
+    if (tab === undefined) {
       return;
     }
     e.preventDefault();
-    select(next);
-    (next ? mediaTab : workTab).focus();
+    select(tab.id);
+    buttons[tab.id]?.focus();
   }
 </script>
 
@@ -95,7 +103,7 @@
   class={[
     "bar",
     topBar === "tabs" ? "tabs-only" : "name",
-    { stuck, calm: $calm },
+    { stuck, calm: $calm, three: tabs.length === 3 },
   ]}
 >
   {#if topBar === "tabs"}
@@ -109,40 +117,27 @@
     </button>
   {/if}
   <div
-    class="tabs"
+    class={["tabs", { second: active === 1, third: active === 2 }]}
     role="tablist"
     aria-label="Work"
     tabindex="-1"
     onkeydown={navigate}
   >
-    <button
-      bind:this={workTab}
-      type="button"
-      id="tab-work"
-      role="tab"
-      aria-controls="content"
-      aria-selected={!media}
-      tabindex={media ? -1 : 0}
-      onclick={(e) => select(false, e.detail > 0)}
-    >
-      {label}
-    </button>
-    <button
-      bind:this={mediaTab}
-      type="button"
-      id="tab-media"
-      role="tab"
-      aria-controls="content"
-      aria-selected={media}
-      tabindex={media ? 0 : -1}
-      onclick={(e) => select(true, e.detail > 0)}
-    >
-      Pictures
-    </button>
-    <span
-      class={["indicator", { media }]}
-      bind:this={indicator}
-      aria-hidden="true"
+    {#each tabs as { id, label } (id)}
+      <button
+        bind:this={buttons[id]}
+        type="button"
+        id={`tab-${id}`}
+        role="tab"
+        aria-controls="content"
+        aria-selected={view === id}
+        tabindex={view === id ? 0 : -1}
+        onclick={(e) => select(id, e.detail > 0)}
+      >
+        {label}
+      </button>
+    {/each}
+    <span class="indicator" bind:this={indicator} aria-hidden="true"
     ></span>
   </div>
   {#if topBar === "tabs"}
@@ -155,7 +150,7 @@
   tabindex="-1"
   class="work"
   role="tabpanel"
-  aria-labelledby={media ? "tab-media" : "tab-work"}
+  aria-labelledby={`tab-${view}`}
 >
   {@render children()}
 </div>
@@ -183,12 +178,28 @@
   }
 
   .tabs {
+    /* our content policy blocks style attributes on a drawn page. */
+    --tab-count: 2;
+    --tab-active: 0%;
+
     position: relative;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(var(--tab-count), minmax(0, 1fr));
   }
 
-  .name .tabs {
+  .three .tabs {
+    --tab-count: 3;
+  }
+
+  .tabs.second {
+    --tab-active: 100%;
+  }
+
+  .tabs.third {
+    --tab-active: 200%;
+  }
+
+  :is(.name, .three) .tabs {
     flex: 1;
   }
 
@@ -210,7 +221,13 @@
     transform: none;
   }
 
-  .tabs-only.stuck .tabs {
+  .tabs-only.three .top {
+    position: static;
+    flex: none;
+    margin-inline-start: var(--space-2);
+  }
+
+  .tabs-only.stuck:not(:where(.three)) .tabs {
     transform: translateX(
       calc(var(--space-10) + var(--space-4) + var(--space-1))
     );
@@ -242,26 +259,40 @@
     color: var(--color-ink);
   }
 
+  .three [role="tab"] {
+    overflow: hidden;
+    padding-inline: var(--space-1);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   .indicator {
     position: absolute;
     inset-inline-start: 0;
     inset-block-end: var(--space-line-offset);
     display: grid;
     justify-items: center;
-    inline-size: 50%;
-    transform: translateX(0);
+    inline-size: calc(100% / var(--tab-count));
+    transform: translateX(var(--tab-active));
     pointer-events: none;
   }
 
-  .indicator.media {
-    transform: translateX(100%);
-  }
-
   .indicator::after {
-    inline-size: var(--indicator-width);
+    inline-size: min(100%, var(--indicator-width));
     block-size: var(--space-1);
     background: var(--color-accent);
     content: "";
+  }
+
+  @media (width < 26em) {
+    .tabs-only.three .top {
+      margin-inline-start: 0;
+    }
+
+    .tabs-only.three [role="tab"] {
+      padding-inline: 0;
+      font-size: var(--font-note);
+    }
   }
 
   @media (hover: hover) and (pointer: fine) {
