@@ -68,6 +68,17 @@ test("closes a colour picker from outside or with Escape", async ({
   await box.getByText("Custom colours").click();
   const row = box.locator("summary", { hasText: "Accent" }).first();
   const picker = box.getByLabel("color picker").first();
+  // Escape can come before a browser reports that a press opened it.
+  await row.evaluate(async (el) => {
+    el.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    el.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+    );
+    await new Promise((done) => {
+      setTimeout(done, 100);
+    });
+  });
+  await expect(picker).toHaveCount(0);
   await row.click();
   await expect(picker).toBeVisible();
   await group(page, "Fonts").getByRole("heading").first().click();

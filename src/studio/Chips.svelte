@@ -103,6 +103,12 @@
         dropTargetStyle: {},
         delayTouchStart: HOLD_MS,
       }))}
+      onclickcapture={(e) => {
+        // svelte-dnd-action adds its own click to each tap.
+        if (!e.isTrusted) {
+          e.stopPropagation();
+        }
+      }}
       onconsider={drag}
       onfinalize={drop}
     >

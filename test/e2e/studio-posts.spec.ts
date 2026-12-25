@@ -61,3 +61,38 @@ test("adds a project, note and comparison from one menu", async ({
   await page.reload();
   await expect(note).toBeVisible();
 });
+
+test("counts one tap on a post or its bin once", async ({
+  page,
+}, info) => {
+  test.skip(
+    info.project.name !== "narrow-touch",
+    "Needs a touch screen.",
+  );
+  await page.goto("http://127.0.0.1:4175/");
+  await expect(
+    page.frameLocator("iframe").locator("#profile-name"),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Work", exact: true }).tap();
+  const posts = page.getByRole("list", { name: "Posts" });
+  const items = posts.getByRole("listitem");
+  const count = await items.count();
+  const ask = page.getByRole("dialog");
+
+  await posts.getByTitle("Remove").tap();
+  await expect(ask).toBeVisible();
+  // a second press would come at once and close it again.
+  await page.waitForTimeout(400);
+  await expect(ask).toBeVisible();
+  await ask.getByRole("button", { name: "Keep" }).tap();
+  await expect(ask).toBeHidden();
+
+  // a bin appears in this corner once its post is chosen.
+  const chip = items.nth(1).getByRole("button").first();
+  const { width } = (await chip.boundingBox()) ?? { width: 0 };
+  await chip.tap({ position: { x: width - 12, y: 12 } });
+  await expect(chip).toHaveAttribute("aria-pressed", "true");
+  await page.waitForTimeout(400);
+  await expect(ask).toBeHidden();
+  await expect(items).toHaveCount(count);
+});
