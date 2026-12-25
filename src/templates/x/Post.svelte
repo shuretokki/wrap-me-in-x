@@ -231,7 +231,7 @@
     grid-column: 2;
     align-items: center;
     gap: var(--space-1);
-    margin-block-end: calc(-1 * var(--space-2));
+    margin-block-end: var(--space-1);
     color: var(--color-soft);
     font-size: var(--font-note);
   }

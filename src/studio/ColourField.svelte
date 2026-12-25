@@ -28,19 +28,20 @@
 
 <svelte:window
   onkeydown={(e) => {
-    if (e.key === "Escape" && open) {
-      open = false;
+    // `open` learns of a press only after a toggle event.
+    if (e.key === "Escape" && row.open) {
+      row.open = false;
       row.querySelector("summary")?.focus();
     }
   }}
   onpointerdown={(e) => {
-    if (open && !e.composedPath().includes(row)) {
-      open = false;
+    if (row.open && !e.composedPath().includes(row)) {
+      row.open = false;
     }
   }}
   onblur={() => {
     // a press inside our preview reaches only its own window.
-    open = false;
+    row.open = false;
   }}
 />
 
