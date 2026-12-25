@@ -125,9 +125,9 @@
   .box :global(input) {
     flex: 1;
     min-inline-size: 0;
-    min-block-size: var(--touch-size);
+    min-block-size: var(--field-height);
     border: 0;
-    padding-inline: var(--space-3) 0;
+    padding-inline: var(--space-2) 0;
     background: none;
     color: inherit;
     font: inherit;

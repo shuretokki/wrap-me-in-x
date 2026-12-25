@@ -116,7 +116,7 @@
 
   span {
     flex: none;
-    padding-inline-start: var(--space-3);
+    padding-inline-start: var(--space-2);
     color: var(--color-soft);
   }
 
@@ -124,9 +124,9 @@
   textarea {
     inline-size: 100%;
     min-inline-size: 0;
-    min-block-size: var(--touch-size);
+    min-block-size: var(--field-height);
     border: 0;
-    padding: var(--space-2) var(--space-3);
+    padding: var(--space-1) var(--space-2);
     background: none;
     color: inherit;
     font: inherit;

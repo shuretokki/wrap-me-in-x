@@ -24,6 +24,7 @@
   let { label, name, empty, value, problem, onchange }: Props =
     $props();
   const uid = $props.id();
+  let card: HTMLElement;
   const now = new Date().getFullYear();
   const known = $derived(/^\d{4}(?:-\d{2}){0,2}$/.test(value));
   const parts = $derived(known ? value.split("-") : []);
@@ -73,37 +74,50 @@
 {/snippet}
 
 <div class="field">
-  <span id={`${uid}-name`} class="name">{label}</span>
-  <div class="line">
-    <button
-      class="open"
-      type="button"
-      data-field={name}
-      popovertarget={uid}
-      aria-describedby={`${uid}-name`}
-    >
-      <Glyph name="calendar" />
-      {known ? shortDay(value) : empty}
-    </button>
-    {#if value !== ""}
-      <button
-        class="clear"
-        type="button"
-        aria-label={`Remove date: ${label}`}
-        title="Remove"
-        onclick={() => onchange(undefined)}
-        ><Glyph name="trash" /></button
-      >
-    {/if}
-  </div>
+  <label id={`${uid}-name`} class="name" for={`${uid}-open`}
+    >{label}</label
+  >
+  <button
+    id={`${uid}-open`}
+    class="open"
+    type="button"
+    data-field={name}
+    popovertarget={uid}
+    aria-labelledby={`${uid}-name ${uid}-open`}
+  >
+    <Glyph name="calendar" />
+    {known ? shortDay(value) : empty}
+  </button>
   {#if problem !== undefined}<p role="alert">{problem}</p>{/if}
   <div
+    bind:this={card}
     id={uid}
     class="card"
     popover="auto"
     role="group"
     aria-label={`Date: ${label}`}
   >
+    <div class="head">
+      <output>{known ? shortDay(value) : "Pick a date"}</output>
+      {#if value !== ""}
+        <button
+          class="clear"
+          type="button"
+          aria-label="Remove date"
+          title="Remove"
+          onclick={() => {
+            // closing first hands focus back to our date button.
+            card.hidePopover();
+            onchange(undefined);
+          }}><Glyph name="trash" /></button
+        >
+      {/if}
+      <button
+        class="done"
+        type="button"
+        onclick={() => card.hidePopover()}>Done</button
+      >
+    </div>
     <div class="year">
       <button
         type="button"
@@ -164,28 +178,58 @@
     font-weight: 600;
   }
 
-  .line {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-
-  .open {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    min-block-size: var(--touch-size);
-    border-block-end: var(--line-width) solid var(--color-line);
-    padding-inline: var(--space-3);
-    background: var(--color-raised);
-  }
-
+  .open,
   .clear {
     --glyph-size: var(--small-glyph-size);
 
-    display: grid;
-    place-items: center;
-    inline-size: var(--touch-size);
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    white-space: nowrap;
+  }
+
+  .open {
+    min-block-size: var(--field-height);
+    outline-offset: var(--space-1);
+  }
+
+  .head {
+    display: flex;
+    position: sticky;
+    inset-block-start: calc(-1 * var(--space-3));
+    z-index: 1;
+    background: var(--color-raised);
+  }
+
+  output {
+    flex: 1;
+    align-self: center;
+    padding-inline-start: var(--space-2);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .head button {
+    min-inline-size: var(--touch-size);
+    min-block-size: var(--touch-size);
+  }
+
+  .clear {
+    justify-content: center;
     color: var(--color-remove);
+  }
+
+  .done {
+    padding-inline: var(--space-3);
+    background: var(--color-ink);
+    clip-path: var(--notch);
+    color: var(--color-page);
+    font-weight: 600;
+  }
+
+  .done:focus-visible {
+    text-decoration: underline var(--line-width);
+    text-underline-offset: var(--space-1);
   }
 
   p {
@@ -248,7 +292,7 @@
     padding-block-start: var(--space-3);
   }
 
-  label {
+  .card label {
     position: relative;
     display: grid;
     place-items: center;
@@ -271,6 +315,24 @@
   label:has(:focus-visible) {
     text-decoration: underline var(--line-width);
     text-underline-offset: var(--space-1);
+  }
+
+  /* a sheet leaves its chosen date and a way out in reach. */
+  @media (width < 56.25em) {
+    .card {
+      position-area: none;
+      inset: auto 0 0;
+      inline-size: 100%;
+      max-inline-size: none;
+      max-block-size: 100dvh;
+      margin: 0;
+      border-inline: 0;
+      border-block-end: 0;
+    }
+
+    .card::backdrop {
+      background: var(--color-veil);
+    }
   }
 
   @media (hover: hover) and (pointer: fine) {

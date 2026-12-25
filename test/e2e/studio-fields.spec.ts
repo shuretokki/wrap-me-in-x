@@ -204,8 +204,10 @@ test("picks a year, a month or a day, or no date", async ({ page }) => {
   await expect(post.locator("time")).toHaveText("· Feb 29, 2024");
   await card.getByText("Whole year").click();
   await expect(field).toHaveText("2024");
-  await page.keyboard.press("Escape");
-  await page.getByRole("button", { name: /^Remove date/ }).click();
+  await card.getByRole("button", { name: "Remove date" }).click();
+  await expect(field).toHaveText("Add a date");
+  await expect(field).toBeFocused();
+  await expect(card).toBeHidden();
   await expect(post.locator("time")).toHaveCount(0);
 });
 
@@ -234,6 +236,15 @@ test("lists roles with their years, and offers a CV", async ({
   await card.getByLabel("Year", { exact: true }).fill("2021");
   await page.keyboard.press("Tab");
   await expect(roles.first()).toContainText("2021 – now");
+  const from = page.locator('[data-field="role-from-0"]');
+  const { height } = (await from.boundingBox()) ?? { height: 0 };
+  await card.getByText("Sep", { exact: true }).click();
+  await card.getByText("28", { exact: true }).click();
+  await expect(card.getByRole("status")).toHaveText("Sep 28, 2021");
+  await card.getByRole("button", { name: "Done" }).click();
+  await expect(card).toBeHidden();
+  await expect(from).toHaveText("Sep 28, 2021");
+  expect((await from.boundingBox())?.height).toBe(height);
   await page.keyboard.press("Escape");
   await preview(page)
     .getByRole("button", { name: "Show all 4" })

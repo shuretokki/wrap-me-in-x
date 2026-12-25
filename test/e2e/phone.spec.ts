@@ -23,7 +23,14 @@ const smallTargets = (page: Page, min: number) =>
       (els, size) =>
         els
           .filter((el) => {
-            const { width, height } = el.getBoundingClientRect();
+            const box = el.getBoundingClientRect();
+            const { width } = box;
+            // a tap on a field's label counts as a tap on this field.
+            const [label] = document.querySelectorAll(
+              `label[for="${el.id}"]`,
+            );
+            const height =
+              box.height + (label?.getBoundingClientRect().height ?? 0);
             const labelled = el.matches("label input");
             // links inside a sentence follow their line height.
             const inline = getComputedStyle(el).display === "inline";
