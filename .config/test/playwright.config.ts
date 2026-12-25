@@ -1,8 +1,10 @@
+import { randomBytes } from "node:crypto";
 import { defineConfig, devices } from "@playwright/test";
 
 const host = "127.0.0.1";
 const baseURL = `http://${host}:4173`;
 
+const LOCAL_DATABASE = "00000000-0000-4000-8000-000000000001";
 const launchOptions = { args: ["--enable-gpu"] };
 const MAX_DIFF_PIXEL_RATIO = 0.01;
 
@@ -44,6 +46,23 @@ export default defineConfig({
         WRAP_APP: "product",
         WRAP_WORK_DIR: "node_modules/.cache/product",
         WRAP_BUILD_DIR: "node_modules/.cache/product/build",
+      },
+    },
+    {
+      command:
+        "bunx --no-install vite build --mode sandbox && " +
+        `bunx --no-install cf d1 migrations apply ${LOCAL_DATABASE} --local --dir src/service/migrations && ` +
+        `bunx --no-install vite preview --mode sandbox --host ${host} --port 4177 --strictPort`,
+      cwd: "../..",
+      url: `http://localhost:4177/studio`,
+      env: {
+        WRAP_APP: "service",
+        WRAP_WORK_DIR: "node_modules/.cache/service",
+        WRAP_APP_ORIGIN: "http://localhost:4177",
+        WRAP_PAGES_ORIGIN: `http://${host}:4177`,
+        BETTER_AUTH_SECRET: randomBytes(32).toString("base64"),
+        GITHUB_CLIENT_ID: "none",
+        GITHUB_CLIENT_SECRET: "none",
       },
     },
   ],

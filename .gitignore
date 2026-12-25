@@ -254,3 +254,6 @@ reports/
 
 *storybook.log
 storybook-static
+
+# local database, storage and build of our server
+.cloudflare/

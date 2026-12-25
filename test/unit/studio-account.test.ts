@@ -1,0 +1,104 @@
+import { expect, test } from "bun:test";
+import type { Picture } from "../../src/lib/content/schema";
+import type { SiteDocuments } from "../../src/lib/content/site";
+import {
+  chooseDraft,
+  localPictures,
+  putPicturePaths,
+} from "../../src/studio/account-docs";
+import { blank } from "../../src/studio/blank";
+import { emptySite } from "../../src/studio/start";
+
+const local = { src: "data:image/webp;base64,AA", width: 8, height: 6 };
+const saved = { src: "/media/art.webp", width: 4, height: 3 };
+
+function draft(): SiteDocuments {
+  const docs = emptySite("Your name");
+  return {
+    look: { background: { image: local } },
+    profile: { ...docs.profile, footer: { image: local } },
+    work: [
+      {
+        id: "art",
+        title: "Art",
+        pictures: [blank, { ...local, alt: "Study" }, saved],
+        links: [],
+        credits: [],
+      },
+    ],
+  };
+}
+
+test("collects each local source once across picture slots", () => {
+  expect([...localPictures(draft())].map(({ src }) => src)).toEqual([
+    blank.src,
+    local.src,
+  ]);
+});
+
+test("skips an empty picture used only in a post", () => {
+  const docs = draft();
+  docs.profile.banner = saved;
+  docs.profile.avatar = saved;
+  expect([...localPictures(docs)].map(({ src }) => src)).toEqual([
+    local.src,
+  ]);
+});
+
+test("replaces sources and sizes and keeps picture descriptions", () => {
+  const docs = draft();
+  const empty = { ...saved, src: "/media/placeholder.webp" };
+  const pics = new Map<string, Picture>([
+    [blank.src, empty],
+    [local.src, saved],
+  ]);
+  const next = putPicturePaths(docs, pics);
+  expect(next.profile.banner).toEqual(empty);
+  expect(next.profile.avatar).toEqual(empty);
+  expect(next.profile.footer?.image).toEqual(saved);
+  expect(next.look.background?.image).toEqual(saved);
+  expect(next.work[0]?.pictures).toEqual([
+    { ...saved, alt: "Study" },
+    saved,
+  ]);
+  expect(docs.work[0]?.pictures[0]).toEqual(blank);
+});
+
+const docs = draft();
+const stored = emptySite("Saved");
+const edits = { docs, revision: 1, unsaved: true };
+const none = { mine: undefined, guest: undefined };
+
+test("continues unsaved edits on a known revision", () => {
+  expect(
+    chooseDraft({ ...none, mine: edits, saved: stored, revision: 1 }),
+  ).toEqual({ docs, fresh: true, spare: undefined });
+  expect(
+    chooseDraft({
+      ...none,
+      mine: { ...edits, unsaved: false },
+      saved: stored,
+      revision: 1,
+    }),
+  ).toEqual({ docs: stored, fresh: false, spare: undefined });
+});
+
+test("keeps edits that another device overtook", () => {
+  expect(
+    chooseDraft({ ...none, mine: edits, saved: stored, revision: 2 }),
+  ).toEqual({ docs: stored, fresh: false, spare: docs });
+});
+
+test("moves a guest's work into a new account, or asks", () => {
+  const guest = { ...edits, revision: 0 };
+  expect(
+    chooseDraft({ ...none, guest, saved: null, revision: 0 }),
+  ).toEqual({ docs, fresh: true, spare: undefined });
+  expect(
+    chooseDraft({ ...none, guest, saved: stored, revision: 1 }),
+  ).toEqual({
+    docs: stored,
+    fresh: false,
+    spare: docs,
+  });
+});

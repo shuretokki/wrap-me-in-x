@@ -11,10 +11,19 @@
     /** Text of a button that only closes this dialog. */
     stay: string;
     onaction: () => void;
+    /** Runs when somebody presses that second button. */
+    onstay?: () => void;
   }
 
-  let { title, children, picture, action, stay, onaction }: Props =
-    $props();
+  let {
+    title,
+    children,
+    picture,
+    action,
+    stay,
+    onaction,
+    onstay,
+  }: Props = $props();
   const uid = $props.id();
   let dialog: HTMLDialogElement;
   let quiet: HTMLButtonElement;
@@ -47,7 +56,10 @@
         bind:this={quiet}
         class="notched"
         type="button"
-        onclick={() => dialog.close()}>{stay}</button
+        onclick={() => {
+          dialog.close();
+          onstay?.();
+        }}>{stay}</button
       >
       <button
         class="action notched"

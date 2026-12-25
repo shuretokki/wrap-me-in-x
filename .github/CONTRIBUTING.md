@@ -150,6 +150,22 @@ The commit-msg hook checks Conventional Commits, and the pre-push hook runs `jus
 
 You supply any component library or deployment adapter your app needs. Storybook is a separate option. Its SvelteKit framework mocks routing.
 
+### Accounts on one computer
+
+Our server for accounts runs on your computer with its own database and files, without a Cloudflare account. These commands use Bash.
+
+```bash
+export WRAP_APP=service WRAP_WORK_DIR=node_modules/.cache/service
+export BETTER_AUTH_SECRET="$(openssl rand -base64 32)"
+export GITHUB_CLIENT_ID=none GITHUB_CLIENT_SECRET=none
+bunx cf d1 migrations apply 00000000-0000-4000-8000-000000000001 --local --dir src/service/migrations
+bunx vite dev --mode sandbox --host 127.0.0.1
+```
+
+Open <http://localhost:5173/studio>. Published pages show up at `http://127.0.0.1:5173`. A sandbox accepts sign-in with a password through its API only. Signing in with GitHub needs an OAuth app with `http://localhost:5173/api/auth/callback/github` as its callback.
+
+After a change to `src/service/server/schema.ts`, run `bunx drizzle-kit generate` and commit its migration.
+
 ### After rendering a new project
 
 Run `git init` in the new project before initializing the integrations.

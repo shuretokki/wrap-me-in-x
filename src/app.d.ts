@@ -6,7 +6,10 @@ declare global {
     | { docs: SiteDocuments; site: Site }
     | { error: string };
   namespace App {
-    interface Locals {}
+    interface Locals {
+      /** Who signed in, on our server with accounts. */
+      user?: { id: string; name: string } | undefined;
+    }
     interface PageData {}
     interface PageState {
       /** Whether settings cover part of a narrow studio. */

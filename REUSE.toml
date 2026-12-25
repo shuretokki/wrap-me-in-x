@@ -47,6 +47,8 @@ path = [
   "package.json",
   "tsconfig.json",
   "vite.config.ts",
+  "cloudflare.config.ts",
+  "drizzle.config.ts",
   "wrangler.jsonc",
   ".semgrepignore",
   ".config/lint/.dependency-cruiser.cjs",

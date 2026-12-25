@@ -1,0 +1,110 @@
+import { Data, Effect } from "effect";
+import type { ZodType } from "zod";
+import { parseJson } from "../../boundary/json";
+
+/** Something a person can put right. */
+export class Refusal extends Data.TaggedError("Refusal")<{
+  readonly status: 400 | 401 | 403 | 404 | 409 | 413;
+  readonly message: string;
+}> {}
+
+/** Our database or file store did not answer. */
+export class StoreError extends Data.TaggedError("StoreError")<{
+  readonly cause: unknown;
+}> {}
+
+/**
+ * Ask our database or file store for something.
+ *
+ * @param run - Starts one request.
+ * @returns Its answer, or a `StoreError`.
+ */
+export function ask<T>(run: () => Promise<T>) {
+  return Effect.tryPromise({
+    try: run,
+    catch: (cause) => new StoreError({ cause }),
+  });
+}
+
+const BYTES_PER_KB = 1000;
+
+/**
+ * Read bytes of a request, up to a limit.
+ *
+ * @param request - Request with a body.
+ * @param maxKb - Largest body in kilobytes.
+ * @returns Its bytes, or a refusal for a large or unsized body.
+ */
+export function readBytes(request: Request, maxKb: number) {
+  const size = Number(request.headers.get("content-length") ?? "NaN");
+  return Effect.gen(function* () {
+    // a request without a length could fill our memory.
+    if (!(size <= maxKb * BYTES_PER_KB)) {
+      // an answer before a body ends would cut this connection.
+      yield* ask(async () =>
+        request.body?.pipeTo(new WritableStream()),
+      );
+      return yield* new Refusal({
+        status: 413,
+        message: "This is too large.",
+      });
+    }
+    return yield* ask(() => request.arrayBuffer());
+  });
+}
+
+/**
+ * Read and check JSON of a request.
+ *
+ * @param request - Request with a JSON body.
+ * @param schema - Validator for its content.
+ * @param maxKb - Largest body in kilobytes.
+ * @returns Checked content, or a refusal.
+ */
+export function readJson<T>(
+  request: Request,
+  schema: ZodType<T>,
+  maxKb: number,
+) {
+  return Effect.gen(function* () {
+    const buf = yield* readBytes(request, maxKb);
+    const doc = parseJson(new TextDecoder().decode(buf), schema);
+    return doc.isOk()
+      ? doc.value
+      : yield* new Refusal({
+          status: 400,
+          message: "This request is not complete.",
+        });
+  });
+}
+
+const BROKEN = "Something broke on our side. Try again in a minute.";
+
+function explain(err: Refusal | StoreError) {
+  if (err._tag === "Refusal") {
+    const { status, message } = err;
+    return Response.json({ message }, { status });
+  }
+  process.stderr.write(`${String(err.cause)}\n`);
+  return Response.json({ message: BROKEN }, { status: 503 });
+}
+
+/**
+ * Run an effect for one request and answer in JSON.
+ *
+ * @param effect - Work that ends in plain data.
+ * @returns Data with status 200, or a message with a status that
+ * fits its failure.
+ */
+export function answer<T>(
+  effect: Effect.Effect<T, Refusal | StoreError>,
+) {
+  return Effect.runPromise(
+    effect.pipe(
+      Effect.match({
+        onSuccess: (doc) => Response.json(doc),
+        onFailure: explain,
+      }),
+    ),
+  );
+}

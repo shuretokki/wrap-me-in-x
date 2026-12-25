@@ -1,0 +1,39 @@
+import { env } from "cloudflare:workers";
+import type { RequestHandler } from "@sveltejs/kit";
+import { Effect } from "effect";
+import { z } from "zod";
+import { parseJson } from "../../../../boundary/json";
+import { answer, readJson } from "../../../server/failures";
+import { findOwn, saveDraft } from "../../../server/sites";
+import { personOf } from "../../../server/person";
+
+const MAX_SITE_KB = 500;
+const body = z.object({
+  docs: z.unknown(),
+  revision: z.int().nonnegative(),
+});
+
+export const GET: RequestHandler = ({ locals }) => {
+  const owner = personOf(locals);
+  return answer(
+    findOwn(owner).pipe(
+      Effect.map((own) => ({
+        owner,
+        docs: parseJson(own?.draft ?? "", z.unknown()).unwrapOr(null),
+        revision: own?.revision ?? 0,
+        address: own?.address ?? null,
+        published: (own?.published ?? null) !== null,
+        pages: env.PAGES_ORIGIN,
+      })),
+    ),
+  );
+};
+
+export const PUT: RequestHandler = ({ locals, request }) =>
+  answer(
+    readJson(request, body, MAX_SITE_KB).pipe(
+      Effect.flatMap(({ docs, revision }) =>
+        saveDraft(personOf(locals), docs, revision),
+      ),
+    ),
+  );

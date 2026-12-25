@@ -3,6 +3,7 @@
   import { pushState } from "$app/navigation";
   import { page } from "$app/state";
   import type { SiteDocuments } from "../lib/content/site";
+  import type { Account } from "./account.svelte";
   import { checkDraft } from "./check";
   import { createDraft } from "./draft.svelte";
   import Glyph from "./Glyph.svelte";
@@ -14,20 +15,25 @@
   import ProfilePanel from "./ProfilePanel.svelte";
   import PublishDialog from "./PublishDialog.svelte";
   import { revealField } from "./reveal";
+  import SpareDraft from "./SpareDraft.svelte";
   import type { Spot } from "./spots";
   import Toolbar from "./Toolbar.svelte";
   import WorkPanel from "./WorkPanel.svelte";
 
-  const tabs = [
+  const tabs: Array<[Tab, "user" | "briefcase" | "swatch"]> = [
     ["Profile", "user"],
     ["Work", "briefcase"],
     ["Look", "swatch"],
-  ] as const;
-
-  let { start }: { start: SiteDocuments } = $props();
+  ];
   // a studio starts from one site and never switches to another.
-  // svelte-ignore state_referenced_locally
-  const draft = createDraft(start);
+  let {
+    start,
+    account,
+  }: {
+    start: SiteDocuments;
+    account?: Account;
+  } = $props();
+  const draft = untrack(() => createDraft(start, account?.storage));
   const check = $derived(checkDraft(draft.docs));
   let tab = $state<Tab>("Profile");
   let group = $state<string>("text");
@@ -43,7 +49,9 @@
   let content: HTMLElement;
   let dialog: ReturnType<typeof PublishDialog>;
   const open = $derived(page.state.sheet === true);
-
+  const preview = $derived(
+    account === undefined ? "page" : "/studio/page",
+  );
   const send = (msg: ToPreview) =>
     frame.contentWindow?.postMessage(msg, location.origin);
   async function mark(part: Part, idx = 0) {
@@ -119,28 +127,17 @@
     revealField(content, spot.field);
   }
 
-  function keys(e: KeyboardEvent) {
-    if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== "z") {
-      return;
-    }
-    e.preventDefault();
-    if (e.shiftKey) {
-      draft.redo();
-    } else {
-      draft.undo();
-    }
-  }
-
   onMount(() => {
     void draft.restore();
   });
 </script>
 
-<svelte:window onmessage={receive} onkeydown={keys} />
+<svelte:window onmessage={receive} />
 
-<div class={["studio", { open }]}>
+<div class={["studio", { open }]} inert={account?.status === "loading"}>
   <Toolbar
     {draft}
+    accountSaving={account?.saving}
     problems={check.problems}
     onfix={(spot) => void fix(spot)}
     bind:dark
@@ -149,7 +146,7 @@
     onpublish={() => dialog.show()}
   />
   <div class={["stage", { narrow }]}>
-    <iframe bind:this={frame} src="page" title="Your page"></iframe>
+    <iframe bind:this={frame} src={preview} title="Your page"></iframe>
   </div>
   <div class="panel">
     <nav class="tabs" aria-label="Settings">
@@ -209,7 +206,15 @@
   </div>
 </div>
 
-<PublishDialog bind:this={dialog} onreset={draft.reset} />
+<PublishDialog
+  bind:this={dialog}
+  onreset={draft.reset}
+  {account}
+  docs={draft.docs}
+  problems={check.problems.size}
+/>
+
+{#if account !== undefined}<SpareDraft {account} {draft} />{/if}
 
 <style>
   .studio {

@@ -1,0 +1,231 @@
+import { expect, request, test } from "@playwright/test";
+import type { APIRequestContext } from "@playwright/test";
+import { readFileSync } from "node:fs";
+
+const APP = "http://localhost:4177";
+const PAGES = "http://127.0.0.1:4177";
+const PICTURE = readFileSync(
+  new URL("../../static/media/avatar.webp", import.meta.url),
+);
+
+test.beforeEach(({ browserName: _ }, info) => {
+  test.skip(
+    info.project.name !== "desktop",
+    "Our server answers every browser alike.",
+  );
+});
+
+const unique = () => crypto.randomUUID().slice(0, 8);
+
+async function join(name = `Robin ${unique()}`) {
+  const person = await request.newContext({
+    baseURL: APP,
+    extraHTTPHeaders: { origin: APP },
+  });
+  const res = await person.post("/api/auth/sign-up/email", {
+    data: {
+      name,
+      email: `${unique()}@robin.example`,
+      password: crypto.randomUUID(),
+    },
+  });
+  expect(res.status()).toBe(200);
+  return person;
+}
+
+const upload = (person: APIRequestContext, data: Buffer) =>
+  person.post("/api/pictures", {
+    data,
+    headers: { "content-type": "application/octet-stream" },
+  });
+
+async function draft(person: APIRequestContext, bio: string) {
+  const res = await upload(person, PICTURE);
+  expect(res.status()).toBe(200);
+  const picture: unknown = await res.json();
+  return {
+    look: { light: { accent: "#7a1fa2" }, icons: "lucide" },
+    profile: {
+      name: "Robin Example",
+      handle: "robin",
+      bio,
+      banner: picture,
+      avatar: picture,
+    },
+    work: [
+      {
+        id: "first",
+        title: "First post",
+        pictures: [picture],
+        links: [],
+        credits: [],
+      },
+    ],
+  };
+}
+
+const save = (
+  person: APIRequestContext,
+  docs: unknown,
+  revision: number,
+) => person.put("/api/site", { data: { docs, revision } });
+const publish = (person: APIRequestContext, address: string) =>
+  person.post("/api/site/publish", { data: { address } });
+
+test("publishes a saved page and takes it down", async ({ page }) => {
+  const person = await join();
+  const address = `robin-${unique()}`;
+  const docs = await draft(person, "Paints </script><b>boats</b>.");
+  expect((await save(person, docs, 0)).status()).toBe(200);
+  expect((await page.goto(`${PAGES}/${address}`))?.status()).toBe(404);
+
+  const res = await publish(person, address);
+  expect(await res.json()).toEqual({ url: `${PAGES}/${address}` });
+  const problems: Array<string> = [];
+  page.on("pageerror", (err) => problems.push(err.message));
+  page.on("console", (msg) => {
+    if (msg.type() === "error") {
+      problems.push(msg.text());
+    }
+  });
+  const live = await page.goto(`${PAGES}/${address}`);
+  expect(live?.status()).toBe(200);
+  expect(live?.headers()["content-security-policy"]).toContain(
+    "script-src",
+  );
+  await expect(page.locator(".bio")).toHaveText(
+    "Paints </script><b>boats</b>.",
+  );
+  await expect(page).toHaveTitle("Robin Example · Portfolio");
+  // tabs answer only when scripts of a stored page run.
+  await page.getByRole("tab", { name: "Pictures" }).click();
+  await expect(
+    page.getByRole("tab", { name: "Pictures" }),
+  ).toHaveAttribute("aria-selected", "true");
+  const accent = await page.evaluate(() =>
+    getComputedStyle(document.documentElement).getPropertyValue(
+      "--color-accent",
+    ),
+  );
+  expect(accent).toContain("#7a1fa2");
+  expect(problems).toEqual([]);
+
+  expect((await person.delete("/api/site/publish")).status()).toBe(200);
+  expect((await page.goto(`${PAGES}/${address}`))?.status()).toBe(404);
+});
+
+test("keeps a live page until its owner publishes again", async () => {
+  const person = await join();
+  const address = `robin-${unique()}`;
+  await save(person, await draft(person, "First words."), 0);
+  await publish(person, address);
+  await save(person, await draft(person, "Second words."), 1);
+  const visit = async () =>
+    (await person.get(`${PAGES}/${address}`)).text();
+  expect(await visit()).toContain("First words.");
+  await publish(person, address);
+  expect(await visit()).toContain("Second words.");
+});
+
+test("refuses a save from a window that is behind", async () => {
+  const person = await join();
+  const docs = await draft(person, "One.");
+  expect((await save(person, docs, 0)).status()).toBe(200);
+  expect((await save(person, docs, 0)).status()).toBe(409);
+  expect((await save(person, docs, 1)).status()).toBe(200);
+});
+
+test("keeps people out of each other's sites", async () => {
+  const [owner, other] = await Promise.all([join(), join()]);
+  const address = `robin-${unique()}`;
+  const docs = await draft(owner, "Mine.");
+  await save(owner, docs, 0);
+  await publish(owner, address);
+  // pictures of somebody else cannot enter a site.
+  expect((await save(other, docs, 0)).status()).toBe(400);
+  await save(other, await draft(other, "Theirs."), 0);
+  expect((await publish(other, address)).status()).toBe(409);
+  await other.delete("/api/site/publish");
+  const res = await other.get(`${PAGES}/${address}`);
+  expect(await res.text()).toContain("Mine.");
+});
+
+test("asks who somebody is before it answers", async () => {
+  const guest = await request.newContext({
+    baseURL: APP,
+    extraHTTPHeaders: { origin: APP },
+  });
+  expect((await guest.get("/api/site")).status()).toBe(401);
+  expect((await save(guest, {}, 0)).status()).toBe(401);
+  expect((await publish(guest, "robin")).status()).toBe(401);
+  expect((await upload(guest, PICTURE)).status()).toBe(401);
+});
+
+test("refuses requests from other sites", async () => {
+  const person = await join();
+  const res = await person.delete("/api/site/publish", {
+    headers: { origin: PAGES },
+  });
+  expect(res.status()).toBe(403);
+  expect((await person.get(`${PAGES}/api/site`)).status()).toBe(404);
+  const cookies = (await person.storageState()).cookies;
+  expect(cookies.length).toBeGreaterThan(0);
+  expect(cookies.every(({ httpOnly }) => httpOnly)).toBe(true);
+});
+
+test("refuses files that are no pictures", async () => {
+  const person = await join();
+  const svg = Buffer.from("<svg xmlns='http://www.w3.org/2000/svg'/>");
+  expect((await upload(person, svg)).status()).toBe(400);
+  const large = Buffer.alloc(5_000_001);
+  expect((await upload(person, large)).status()).toBe(413);
+});
+
+test("keeps a live address when a new one is taken", async () => {
+  const [owner, other] = await Promise.all([join(), join()]);
+  const [first, taken] = [`robin-${unique()}`, `robin-${unique()}`];
+  await save(owner, await draft(owner, "Mine."), 0);
+  await save(other, await draft(other, "Theirs."), 0);
+  await publish(owner, first);
+  await publish(other, taken);
+  expect((await publish(owner, taken)).status()).toBe(409);
+  const read = async (address: string) =>
+    (await owner.get(`${PAGES}/${address}`)).text();
+  expect(await read(first)).toContain("Mine.");
+  expect(await read(taken)).toContain("Theirs.");
+  // a free address moves this page, and lets go of its old one.
+  const next = `robin-${unique()}`;
+  expect((await publish(owner, next)).status()).toBe(200);
+  expect(await read(next)).toContain("Mine.");
+  expect((await owner.get(`${PAGES}/${first}`)).status()).toBe(404);
+});
+
+test("leaves hidden words out of a page", async () => {
+  const person = await join();
+  const address = `robin-${unique()}`;
+  const docs = await draft(person, "Paints boats.");
+  const profile = {
+    ...docs.profile,
+    footer: { hidden: true, title: "Secret footer" },
+    action: { hidden: true, url: "https://secret.example/" },
+  };
+  await save(person, { ...docs, profile }, 0);
+  await publish(person, address);
+  const html = await (await person.get(`${PAGES}/${address}`)).text();
+  expect(html).toContain("Paints boats.");
+  expect(html).not.toMatch(/secret/i);
+});
+
+test("refuses an old window that shows another account", async () => {
+  const person = await join();
+  const res = await person.delete("/api/site/publish", {
+    headers: { "x-account": "somebody-else" },
+  });
+  expect(res.status()).toBe(409);
+});
+
+test("refuses documents that are too large", async () => {
+  const person = await join();
+  const docs = await draft(person, "a".repeat(600_000));
+  expect((await save(person, docs, 0)).status()).toBe(413);
+});
