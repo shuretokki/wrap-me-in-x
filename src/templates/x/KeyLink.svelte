@@ -19,7 +19,7 @@
   {@attach playOnEnter}
   {@attach rippleWhileIdle}
 >
-  <span class="face notched">
+  <span class="face shaped">
     <span class="ink"></span>
     <span class="words"><RollText {text} /></span>
   </span>

@@ -76,7 +76,7 @@
       <p class="text">{entry.text}</p>
     {/if}
     {#if shown.length > 0}
-      <div class={["art notched", shape, { first }]}>
+      <div class={["art shaped large", shape, { first }]}>
         <div class={["tiles", { several: shown.length > 1 }]}>
           {#each shown as picture, idx (idx)}
             <Tile

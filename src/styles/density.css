@@ -55,4 +55,11 @@
     var(--space-1) calc(100% - var(--space-2)),
     0 calc(100% - var(--space-2))
   );
+  --shape: var(--notch);
+  --shape-large: var(--notch);
+  --corner: 0;
+  --corner-large: 0;
+
+  /* an empty value draws focus rings in steps. initial turns that off. */
+  --stepped: ;
 }

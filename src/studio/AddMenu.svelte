@@ -19,7 +19,7 @@
 
 <div class="add">
   <DropdownMenu.Root>
-    <DropdownMenu.Trigger class="notched" aria-label={label}>
+    <DropdownMenu.Trigger class="shaped" aria-label={label}>
       <Glyph name="plus" /> Add
     </DropdownMenu.Trigger>
     <DropdownMenu.Portal>

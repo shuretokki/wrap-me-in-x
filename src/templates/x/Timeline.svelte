@@ -126,7 +126,7 @@
     {:else if media}
       <div class="grid">
         {#each pictures as { entry, picture, idx }, i (`${entry.id}${idx}`)}
-          <div class="art notched">
+          <div class="art shaped large">
             <Tile
               bind:this={tiles[i]}
               {picture}
@@ -223,6 +223,7 @@
   }
 
   .art {
+    position: relative;
     aspect-ratio: 1;
   }
 

@@ -18,7 +18,7 @@
   {#if still}
     <div class="still" inert={!arrived}>
       <button
-        class="notched"
+        class="shaped"
         type="button"
         aria-label="Back to top"
         onclick={scrollToTop}

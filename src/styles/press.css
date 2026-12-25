@@ -14,7 +14,7 @@
   position: absolute;
   inset: var(--space-1) 0 0;
   background: var(--button-edge);
-  clip-path: var(--button-shape);
+  clip-path: var(--shape);
   content: "";
 }
 
@@ -25,7 +25,7 @@
   overflow: hidden;
   padding-inline: var(--space-5);
   background: var(--button-face);
-  clip-path: var(--button-shape);
+  clip-path: var(--shape);
 }
 
 .key .ink {

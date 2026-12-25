@@ -23,7 +23,7 @@
   );
 </script>
 
-<button class="open notched" type="button" popovertarget={uid}>
+<button class="open shaped" type="button" popovertarget={uid}>
   {problems.size} to fix <Glyph name="chevron" />
 </button>
 <div bind:this={list} id={uid} popover="auto">

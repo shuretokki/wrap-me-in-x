@@ -18,5 +18,5 @@
   min-block-size: var(--touch-size);
   padding-inline: var(--space-4);
   background: var(--color-accent);
-  color: var(--color-on-accent);
+  color: var(--color-page);
 }

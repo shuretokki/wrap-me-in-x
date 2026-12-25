@@ -112,10 +112,14 @@ Edit `content/look.json` or open **Look** in Sveltia CMS.
   both unless `tap` is `false`. A post can set its own `shows`.
 - `banner`, `avatar` and `footer` give one picture its own shader:
   `original`, `squares`, `dots`, `lines` or `grain`.
-- `buttons` has a `shape`: `notched`, `square` or `round`, and a
-  `color`: `text`, `accent` or `light`.
+- `shape` gives buttons, menus, your profile picture and post pictures
+  one outline: `notched`, `square` or `round`.
+- `buttons` has a `color`: `text`, `accent` or `light`.
 - `icons` chooses `pixelarticons`, `lucide`, `phosphor` or `hugeicons`.
-- `bodyFont` and `headingFont` choose fonts.
+- `bodyFont`, `headingFont` and `buttonFont` choose fonts:
+  `pixelify`, `jersey-10`, `geist-pixel`, `bitcount`, `vt323`,
+  `silkscreen`, `atkinson`, `hanken`, `inter`, `space-grotesk`,
+  `bricolage`, `newsreader`, `instrument-serif` or `jetbrains-mono`.
 - `motion` set to `off` starts with motion paused. A visitor's saved choice and reduced motion setting take
 priority over your starting motion setting.
 

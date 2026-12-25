@@ -21,7 +21,7 @@
 
 <button
   bind:this={closeButton}
-  class={["close notched", { shown, calm: $calm }]}
+  class={["close shaped", { shown, calm: $calm }]}
   type="button"
   aria-label="Close"
   onclick={onclose}
@@ -30,7 +30,7 @@
 </button>
 {#if several}
   <button
-    class={["back notched", { shown, calm: $calm }]}
+    class={["back shaped", { shown, calm: $calm }]}
     type="button"
     aria-label="Previous"
     onclick={() => onstep(-1)}
@@ -38,7 +38,7 @@
     <span class="latch"><Icon name="left" /></span>
   </button>
   <button
-    class={["next notched", { shown, calm: $calm }]}
+    class={["next shaped", { shown, calm: $calm }]}
     type="button"
     aria-label="Next"
     onclick={() => onstep(1)}

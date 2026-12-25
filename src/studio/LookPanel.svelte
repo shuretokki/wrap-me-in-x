@@ -4,6 +4,7 @@
   import type { IconSet } from "../lib/icons/names";
   import Icon from "../templates/x/Icon.svelte";
   import { DEFAULT_SHADER } from "../lib/content/site";
+  import { shapeOf } from "../lib/look/shape";
   import type { Draft } from "./draft.svelte";
   import Choice from "./Choice.svelte";
   import ColoursGroup from "./ColoursGroup.svelte";
@@ -142,6 +143,20 @@
     </div>
   </details>
 </Group>
+<Group label="Shape" active={group === "shape"}>
+  <Choice
+    label="Buttons, menus and pictures"
+    name="shape"
+    preview={shape}
+    options={shapeNames}
+    value={shapeOf(look)}
+    onchange={(shape) =>
+      set("shape", {
+        shape,
+        buttons: { ...look.buttons, shape: undefined },
+      })}
+  />
+</Group>
 <Group label="Background" active={group === "background"}>
   <PicturePicker
     label="Image"
@@ -258,15 +273,6 @@
   />
 </Group>
 <Group label="Buttons" active={group === "buttons"}>
-  <Choice
-    label="Shape"
-    name="button-shape"
-    preview={shape}
-    options={shapeNames}
-    value={look.buttons?.shape ?? "notched"}
-    onchange={(shape) =>
-      set("shape", { buttons: { ...look.buttons, shape } })}
-  />
   <Choice
     label="Colour"
     name="button-colour"

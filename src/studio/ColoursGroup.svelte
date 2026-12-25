@@ -54,7 +54,7 @@
           onchange={() => set("palette!", set_)}
         />
         <span
-          class="swatch notched"
+          class="swatch shaped"
           style:--swatch-page={set_.light?.page ?? defaults.light.page}
           style:--swatch-ink={set_.light?.picture ??
             defaults.light.picture}
@@ -119,7 +119,7 @@
 
   .swatches :focus-visible + span {
     outline: var(--focus-width) solid var(--color-accent);
-    outline-offset: var(--space-1);
+    outline-offset: calc(-1 * var(--focus-width));
   }
 
   summary {

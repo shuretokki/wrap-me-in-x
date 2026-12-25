@@ -34,7 +34,7 @@
           style:inline-size={`max(0px, var(${name}))`}
         ></span>
       {:else if group === "notch"}
-        <span class="sample notched" aria-hidden="true"></span>
+        <span class="sample shaped" aria-hidden="true"></span>
       {:else if name === "--font-text" || name === "--font-heading"}
         <p style:font-family={`var(${name})`}>Aa Bb 012</p>
       {:else}
