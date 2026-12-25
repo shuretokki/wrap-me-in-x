@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import config from "../../cloudflare.config";
+import config from "#cloudflare.config.ts";
 
 const envOf = (mode: string) =>
   config({ mode, isPreview: false }).worker.env;

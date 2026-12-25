@@ -6,7 +6,7 @@ import {
   poseAt,
   shapeOf,
   viewOf,
-} from "../../src/product/scene/pose";
+} from "#product/scene/pose.ts";
 
 const course = { end: 5.6, steps: 3, calm: false };
 const all = Array.from({ length: 561 }, (_, i) => i / 100);

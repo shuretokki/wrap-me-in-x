@@ -1,6 +1,6 @@
-import { matchTitle } from "../../lib/ink/caption";
-import { windowShift } from "../../lib/ink/zoom";
-import type { Move } from "../../lib/motion";
+import { matchTitle } from "#lib/ink/caption.ts";
+import { windowShift } from "#lib/ink/zoom.ts";
+import type { Move } from "#lib/motion.ts";
 
 const SHOW_SHARE = 0.12;
 const WORDS_SHARE = 0.7;

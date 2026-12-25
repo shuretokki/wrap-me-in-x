@@ -1,6 +1,6 @@
 import type { Attachment } from "svelte/attachments";
 import { get } from "svelte/store";
-import { calm } from "../motion";
+import { calm } from "#lib/motion.ts";
 import { planSweep, startSweep } from "./entrance";
 import { MAX_FRAME_STEP_MS, scheduleCanvasFrames } from "./frames";
 import type { CanvasFrame } from "./frames";

@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { FOOTER_LIMITS } from "../lib/content/schema";
-  import type { Look, Profile } from "../lib/content/schema";
-  import { FOOTER_WORDS } from "../lib/content/site";
+  import { FOOTER_LIMITS } from "#lib/content/schema.ts";
+  import type { Look, Profile } from "#lib/content/schema.ts";
+  import { FOOTER_WORDS } from "#lib/content/site.ts";
   import Choice from "./Choice.svelte";
   import Field from "./Field.svelte";
   import Group from "./Group.svelte";

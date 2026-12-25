@@ -3,7 +3,7 @@ import {
   GITHUB_LOGIN_PATTERN,
   MAX_CALENDAR_DAYS,
   MAX_LEVEL,
-} from "../lib/content/calendar.ts";
+} from "#lib/content/calendar.ts";
 
 const count = z.int().nonnegative();
 

@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { shortDay } from "../../lib/content/day";
-  import type { Profile } from "../../lib/content/schema";
+  import { shortDay } from "#lib/content/day.ts";
+  import type { Profile } from "#lib/content/schema.ts";
 
   interface Props {
     /** Roles in display order. */

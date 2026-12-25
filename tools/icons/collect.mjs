@@ -3,7 +3,7 @@
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { ICON_NAMES } from "../../src/lib/icons/names.ts";
+import { ICON_NAMES } from "#lib/icons/names.ts";
 
 const ROOT = new URL("../../", import.meta.url);
 const require = createRequire(import.meta.url);

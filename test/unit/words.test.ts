@@ -1,9 +1,9 @@
 import { expect, test } from "bun:test";
-import { contactLinks } from "../../src/lib/content/contact";
-import { shortDay } from "../../src/lib/content/day";
-import { isGithub, linkLabel } from "../../src/lib/content/links";
-import { profileSchema } from "../../src/lib/content/schema";
-import sample from "../../content/profile.json";
+import sample from "#content/profile.json";
+import { contactLinks } from "#lib/content/contact.ts";
+import { shortDay } from "#lib/content/day.ts";
+import { isGithub, linkLabel } from "#lib/content/links.ts";
+import { profileSchema } from "#lib/content/schema.ts";
 
 const all = (contact?: string | Array<string>) =>
   contactLinks(profileSchema.parse({ ...sample, contact }));

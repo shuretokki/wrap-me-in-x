@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import preview from "../../../.storybook/preview";
+  import preview from "#storybook/preview.ts";
   import Bio from "./Bio.svelte";
 
   const { Story } = preview.meta({

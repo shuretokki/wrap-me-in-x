@@ -1,5 +1,5 @@
-import { env } from "cloudflare:workers";
 import type { Handle } from "@sveltejs/kit/hooks";
+import { env } from "cloudflare:workers";
 import { eq } from "drizzle-orm";
 import { Effect } from "effect";
 import { auth } from "./server/auth";

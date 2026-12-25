@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import type { GithubAnswer } from "../../src/boundary/api-contract";
+import type { GithubAnswer } from "#boundary/api-contract.ts";
 import { githubRepo } from "./github";
 
 const APP = "http://localhost:4177";

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { Calendar } from "../../lib/content/calendar";
+  import type { Calendar } from "#lib/content/calendar.ts";
 
   const DAYS_PER_WEEK = 7;
   let { calendar }: { calendar: Calendar } = $props();

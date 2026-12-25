@@ -1,4 +1,4 @@
-import { calendarAddress } from "../visitor-github";
+import { calendarAddress } from "#service/visitor-github.ts";
 import type { GithubConnection } from "./github";
 
 type StoredFile = Pick<

@@ -8,7 +8,7 @@ import {
 } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { err, ok, Result } from "neverthrow";
-import { mediaPathPattern } from "../lib/content/schema.ts";
+import { mediaPathPattern } from "#lib/content/schema.ts";
 
 function missing(err: unknown) {
   return (

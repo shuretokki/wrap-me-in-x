@@ -1,4 +1,4 @@
-import type { GithubCounts } from "../../boundary/github";
+import type { GithubCounts } from "#boundary/github.ts";
 import type { Site, Work } from "./schema";
 
 const REPOSITORY =

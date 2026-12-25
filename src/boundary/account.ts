@@ -1,7 +1,7 @@
 import { err, errAsync, ok, ResultAsync } from "neverthrow";
 import { z } from "zod";
 import type { ZodType } from "zod";
-import type { SiteDocuments } from "../lib/content/site";
+import type { SiteDocuments } from "#lib/content/site.ts";
 import {
   pictureAnswer,
   publishAnswer,

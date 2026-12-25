@@ -1,14 +1,11 @@
 import { err, ok } from "neverthrow";
 import type { Result } from "neverthrow";
-import {
-  readGithubRepos,
-  readGithubTotals,
-} from "../../boundary/github";
-import type { GithubRepo, GithubTotals } from "../../boundary/github";
-import { requestCalendar } from "../../boundary/github-calendar";
-import type { CalendarFailure } from "../../boundary/github-calendar";
-import { readGithubEvents } from "../../boundary/github-events";
-import type { GithubSnapshot } from "../../boundary/github-snapshot";
+import { requestCalendar } from "#boundary/github-calendar.ts";
+import type { CalendarFailure } from "#boundary/github-calendar.ts";
+import { readGithubEvents } from "#boundary/github-events.ts";
+import type { GithubSnapshot } from "#boundary/github-snapshot.ts";
+import { readGithubRepos, readGithubTotals } from "#boundary/github.ts";
+import type { GithubRepo, GithubTotals } from "#boundary/github.ts";
 import { auth } from "./auth";
 import { database } from "./database";
 import { githubReader } from "./github";

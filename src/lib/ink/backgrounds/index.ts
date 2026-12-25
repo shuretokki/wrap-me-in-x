@@ -1,5 +1,5 @@
-import type { Site } from "../../content/schema";
-import type { BackgroundShader } from "../background";
+import type { Site } from "#lib/content/schema.ts";
+import type { BackgroundShader } from "#lib/ink/background.ts";
 import { dithering } from "./dithering";
 
 /** Every moving background a site can choose. */

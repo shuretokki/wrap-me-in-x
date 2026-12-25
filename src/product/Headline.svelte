@@ -1,6 +1,6 @@
 <script lang="ts">
   import { get } from "svelte/store";
-  import { calm, playTogether } from "../lib/motion";
+  import { calm, playTogether } from "#lib/motion.ts";
 
   const LETTER_DELAY_MS = 22;
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { scrollToTop } from "../../lib/scroll";
+  import { scrollToTop } from "#lib/scroll.ts";
   import MiniAvatar from "./MiniAvatar.svelte";
   import Settings from "./Settings.svelte";
 

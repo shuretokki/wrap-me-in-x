@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { createAccount } from "../../../studio/account.svelte";
-  import { emptySite } from "../../../studio/start";
-  import Studio from "../../../studio/Studio.svelte";
-  import "../../../studio/density.css";
-  import "../../../studio/theme.css";
+  import { createAccount } from "#studio/account.svelte.ts";
+  import { emptySite } from "#studio/start.ts";
+  import Studio from "#studio/Studio.svelte";
+  import "#studio/density.css";
+  import "#studio/theme.css";
 
   const account = createAccount();
   const start = emptySite("Your name");

@@ -1,7 +1,7 @@
 <script module lang="ts">
   import { userEvent, within } from "storybook/test";
   import content from "virtual:site";
-  import preview from "../../../.storybook/preview";
+  import preview from "#storybook/preview.ts";
   import NameBar from "./NameBar.svelte";
 
   if ("error" in content) throw new Error(content.error);

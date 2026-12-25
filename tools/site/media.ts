@@ -1,25 +1,22 @@
 // SPDX-FileCopyrightText: Tri Rianto Utomo
 // SPDX-License-Identifier: Apache-2.0
 
-import { basename, extname, join } from "node:path";
 import { writeFile } from "node:fs/promises";
+import { basename, extname, join } from "node:path";
 import adapter from "@sveltejs/adapter-static";
 import type { Adapter } from "@sveltejs/kit";
 import type { Connect } from "vite";
 import { z } from "zod";
-import { parseJson } from "../../src/boundary/json.ts";
+import { parseJson } from "#boundary/json.ts";
 import {
   copyPictures,
   hasPictureFile,
   readPicture,
   readText,
-} from "../../src/boundary/site-files.ts";
-import {
-  pointAdmin,
-  removeBuildAdmin,
-} from "../../src/boundary/site-output.ts";
-import { mediaPathPattern } from "../../src/lib/content/schema.ts";
-import { CALENDAR_FILE } from "../../src/lib/content/calendar.ts";
+} from "#boundary/site-files.ts";
+import { pointAdmin, removeBuildAdmin } from "#boundary/site-output.ts";
+import { CALENDAR_FILE } from "#lib/content/calendar.ts";
+import { mediaPathPattern } from "#lib/content/schema.ts";
 import type { buildCalendar } from "./calendar.ts";
 import { MEDIA_DIR } from "./load.ts";
 

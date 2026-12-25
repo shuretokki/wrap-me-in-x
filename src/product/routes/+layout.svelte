@@ -2,11 +2,11 @@
   import "@fontsource-variable/atkinson-hyperlegible-next";
   import "@fontsource-variable/pixelify-sans";
   import { onMount } from "svelte";
-  import { watchMovementPreference } from "../../lib/motion";
-  import "../../routes/app.css";
-  import "../product.css";
-  import icon from "../../lib/components/mark.svg";
-  import Bar from "../Bar.svelte";
+  import icon from "#lib/components/mark.svg";
+  import "#routes/app.css";
+  import "#product/product.css";
+  import { watchMovementPreference } from "#lib/motion.ts";
+  import Bar from "#product/Bar.svelte";
 
   let { children } = $props();
 

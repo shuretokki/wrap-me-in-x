@@ -3,7 +3,7 @@ import {
   DitheringShapes,
   DitheringTypes,
 } from "@paper-design/shaders";
-import type { BackgroundShader } from "../background";
+import type { BackgroundShader } from "#lib/ink/background.ts";
 
 const DITHERING_INTERVAL_MS = 33;
 

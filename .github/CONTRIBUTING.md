@@ -125,6 +125,7 @@ Opt in to PurgeCSS if a production stylesheet still ships enough unused CSS to j
 Run `bun install` before the checks. If you use mise to provide Bun, run `mise exec -- bun install`.
 Commit the generated `bun.lock` with dependency changes.
 Edit application code under `src/` and tests under `test/`.
+Import from another top folder by its short name, such as `#lib/look/css.ts` or `#boundary/json.ts`. `package.json` lists these names under `imports`. Always write a file's extension after `#`. Keep `./` for files beside or below yours. Our linters reject `../`, and our formatter sorts imports.
 
 
 - `just typecheck` checks types, and `just test` runs the unit tests.

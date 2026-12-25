@@ -1,8 +1,8 @@
 import { writeFileSync } from "node:fs";
 import type { ZodType } from "zod";
-import type { $ZodType } from "zod/v4/core";
 import { z } from "zod";
 import { createDocument } from "zod-openapi";
+import type { $ZodType } from "zod/v4/core";
 import {
   githubAnswer,
   pictureAnswer,
@@ -13,9 +13,9 @@ import {
   saveRequest,
   siteAnswer,
   takeDownAnswer,
-} from "../../src/boundary/api-contract.ts";
-import { MAX_POSTS } from "../../src/lib/content/work-fields.ts";
-import { siteSchema } from "../../src/service/site-draft.ts";
+} from "#boundary/api-contract.ts";
+import { MAX_POSTS } from "#lib/content/work-fields.ts";
+import { siteSchema } from "#service/site-draft.ts";
 
 /** Where our repository keeps this description. */
 export const API_FILE = new URL(

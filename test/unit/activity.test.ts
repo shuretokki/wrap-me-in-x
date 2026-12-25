@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import type { GithubEvent } from "../../src/boundary/github-events";
-import { activityRows } from "../../src/lib/content/activity";
+import type { GithubEvent } from "#boundary/github-events.ts";
+import { activityRows } from "#lib/content/activity.ts";
 
 const VISIT_MS = Date.parse("2026-05-31T12:00:00Z");
 

@@ -1,6 +1,6 @@
 <script module lang="ts">
-  import preview from "../../.storybook/preview";
-  import TokenGroup from "../../.storybook/TokenGroup.svelte";
+  import preview from "#storybook/preview.ts";
+  import TokenGroup from "#storybook/TokenGroup.svelte";
 
   const { Story } = preview.meta({
     title: "Tokens/Design",

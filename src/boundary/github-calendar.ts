@@ -4,8 +4,8 @@ import { z } from "zod";
 import {
   GITHUB_LOGIN_PATTERN,
   isGithubCalendar,
-} from "../lib/content/calendar.ts";
-import type { GithubCalendar } from "../lib/content/calendar.ts";
+} from "#lib/content/calendar.ts";
+import type { GithubCalendar } from "#lib/content/calendar.ts";
 
 const GITHUB_GRAPHQL_URL = "https://api.github.com/graphql";
 const REQUEST_TIMEOUT_MS = 5000;

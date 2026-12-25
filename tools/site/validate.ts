@@ -6,9 +6,9 @@ import {
   hasPictureFile,
   listJson,
   readText,
-} from "../../src/boundary/site-files.ts";
-import type { Picture } from "../../src/lib/content/schema.ts";
-import { lookStyles } from "../../src/lib/look/css.ts";
+} from "#boundary/site-files.ts";
+import type { Picture } from "#lib/content/schema.ts";
+import { lookStyles } from "#lib/look/css.ts";
 import {
   loadContent,
   LOOK_FILE,

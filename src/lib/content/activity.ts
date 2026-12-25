@@ -1,6 +1,6 @@
-import type { GithubEvent } from "../../boundary/github-events";
-import { githubUrl } from "../../boundary/github-request";
-import type { IconName } from "../icons/names";
+import type { GithubEvent } from "#boundary/github-events.ts";
+import { githubUrl } from "#boundary/github-request.ts";
+import type { IconName } from "#lib/icons/names.ts";
 
 const DAY_MS = 86_400_000;
 const ACTIVITY_WINDOW_DAYS = 30;

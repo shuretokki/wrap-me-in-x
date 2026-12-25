@@ -1,6 +1,6 @@
 import { expect, mock, test } from "bun:test";
-import { serveVisitor } from "../../src/service/server/visitors";
-import type { GithubConnection } from "../../src/service/server/github";
+import type { GithubConnection } from "#service/server/github.ts";
+import { serveVisitor } from "#service/server/visitors.ts";
 
 const CALENDAR_URL = "https://pages.example/robin/github.json";
 const calendar = { total: 1, days: [1], from: "2026-12-01" };

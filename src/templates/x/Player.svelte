@@ -4,7 +4,7 @@
 
 <script lang="ts">
   import { flushSync, onDestroy } from "svelte";
-  import type { readPlayer } from "../../lib/content/player";
+  import type { readPlayer } from "#lib/content/player.ts";
   import Icon from "./Icon.svelte";
 
   interface Props {

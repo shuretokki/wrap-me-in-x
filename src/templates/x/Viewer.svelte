@@ -1,19 +1,19 @@
 <script lang="ts">
   import { flushSync } from "svelte";
   import type { Snippet } from "svelte";
-  import { limitCanvases } from "../../lib/ink/frames";
-  import { calm, playTogether } from "../../lib/motion";
-  import { holdScroll } from "../../lib/scroll";
+  import { limitCanvases } from "#lib/ink/frames.ts";
+  import { calm, playTogether } from "#lib/motion.ts";
+  import { holdScroll } from "#lib/scroll.ts";
   import { swipe } from "./swipe";
-  import ViewerButtons from "./ViewerButtons.svelte";
-  import ViewerProjects from "./ViewerProjects.svelte";
-  import ViewerText from "./ViewerText.svelte";
   import {
     measureAtRest,
     planClosing,
     planOpening,
     visibleBox,
   } from "./travel";
+  import ViewerButtons from "./ViewerButtons.svelte";
+  import ViewerProjects from "./ViewerProjects.svelte";
+  import ViewerText from "./ViewerText.svelte";
 
   interface Props {
     idx: number | undefined;

@@ -1,11 +1,11 @@
 <script lang="ts">
-  import InkPicture from "../../lib/components/InkPicture.svelte";
-  import type { Profile, Site } from "../../lib/content/schema";
+  import InkPicture from "#lib/components/InkPicture.svelte";
+  import { contactLinks } from "#lib/content/contact.ts";
+  import type { Profile, Site } from "#lib/content/schema.ts";
+  import { calm } from "#lib/motion.ts";
   import CopyButton from "./CopyButton.svelte";
-  import { calm } from "../../lib/motion";
-  import { contactLinks } from "../../lib/content/contact";
-  import KeyLink from "./KeyLink.svelte";
   import art from "./footer.webp?no-inline";
+  import KeyLink from "./KeyLink.svelte";
 
   interface Props {
     profile: Profile;

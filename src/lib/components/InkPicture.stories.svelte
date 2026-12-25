@@ -1,8 +1,8 @@
 <script module lang="ts">
   import { mocked, userEvent, within } from "storybook/test";
   import content from "virtual:site";
-  import preview from "../../../.storybook/preview";
-  import { inkPress } from "../ink/plates";
+  import { inkPress } from "#lib/ink/plates.ts";
+  import preview from "#storybook/preview.ts";
   import InkPicture from "./InkPicture.svelte";
 
   if ("error" in content) throw new Error(content.error);

@@ -1,6 +1,6 @@
-import type { AccountDraft } from "../boundary/drafts";
-import type { Picture } from "../lib/content/schema";
-import type { SiteDocuments } from "../lib/content/site";
+import type { AccountDraft } from "#boundary/drafts.ts";
+import type { Picture } from "#lib/content/schema.ts";
+import type { SiteDocuments } from "#lib/content/site.ts";
 import { isBlank } from "./blank";
 
 function mapPictures(

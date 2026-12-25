@@ -1,6 +1,6 @@
+import { readFileSync } from "node:fs";
 import { expect, request } from "@playwright/test";
 import type { APIRequestContext } from "@playwright/test";
-import { readFileSync } from "node:fs";
 
 export const APP = "http://localhost:4177";
 export const PAGES = "http://127.0.0.1:4177";

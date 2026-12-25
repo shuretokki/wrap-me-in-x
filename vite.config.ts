@@ -7,9 +7,9 @@ import type { UserConfig } from "vite";
 import { THEME_BOOTSTRAP } from "./src/boundary/preferences.ts";
 import { iconPlugin } from "./tools/icons/plugin.ts";
 import { lookPlugin } from "./tools/look/plugin.ts";
-import { allowSitePictures, siteAdapter } from "./tools/site/media.ts";
 import { releasePlugin } from "./tools/release/plugin.ts";
 import { buildCalendar } from "./tools/site/calendar.ts";
+import { allowSitePictures, siteAdapter } from "./tools/site/media.ts";
 import { sitePlugin } from "./tools/site/plugin.ts";
 
 const appRoot = import.meta.dirname;

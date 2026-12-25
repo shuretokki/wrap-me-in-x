@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { parseArgs } from "../../tools/cli/args.ts";
+import { parseArgs } from "#tools/cli/args.ts";
 
 test("rejects a missing folder in JSON mode", () => {
   const res = parseArgs(["validate", "--json"]);

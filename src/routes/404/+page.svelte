@@ -1,7 +1,7 @@
 <script lang="ts">
-  import PageHead from "../../lib/components/PageHead.svelte";
-  import KeyLink from "../../templates/x/KeyLink.svelte";
-  import PlainPage from "../../templates/x/PlainPage.svelte";
+  import PageHead from "#lib/components/PageHead.svelte";
+  import KeyLink from "#templates/x/KeyLink.svelte";
+  import PlainPage from "#templates/x/PlainPage.svelte";
   import type { PageProps } from "./$types";
 
   let { data }: PageProps = $props();

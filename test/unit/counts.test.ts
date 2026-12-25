@@ -1,16 +1,10 @@
 import { afterEach, expect, spyOn, test } from "bun:test";
-import {
-  readGithubCounts,
-  readGithubRepos,
-} from "../../src/boundary/github";
-import { githubUrl } from "../../src/boundary/github-request";
-import type { GithubRepo } from "../../src/boundary/github";
-import {
-  profileNumbers,
-  withCounts,
-} from "../../src/lib/content/counts";
-import { profileSchema } from "../../src/lib/content/schema";
-import type { Site } from "../../src/lib/content/schema";
+import { githubUrl } from "#boundary/github-request.ts";
+import { readGithubCounts, readGithubRepos } from "#boundary/github.ts";
+import type { GithubRepo } from "#boundary/github.ts";
+import { profileNumbers, withCounts } from "#lib/content/counts.ts";
+import { profileSchema } from "#lib/content/schema.ts";
+import type { Site } from "#lib/content/schema.ts";
 
 const account = { followers: 40, following: 5 };
 const kite: GithubRepo = {

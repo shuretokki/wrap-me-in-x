@@ -4,8 +4,8 @@
 import { join } from "node:path";
 import { normalizePath } from "vite";
 import type { Plugin } from "vite";
-import { DEFAULT_ICONS, ICON_SETS } from "../../src/lib/icons/names.ts";
-import { LOOK_FILE, readLook } from "../site/load.ts";
+import { DEFAULT_ICONS, ICON_SETS } from "#lib/icons/names.ts";
+import { LOOK_FILE, readLook } from "#tools/site/load.ts";
 
 const MODULE_ID = "virtual:icons";
 const RESOLVED_ID = `\0${MODULE_ID}`;

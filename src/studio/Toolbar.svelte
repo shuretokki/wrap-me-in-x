@@ -1,5 +1,5 @@
 <script lang="ts">
-  import Wordmark from "../lib/components/Wordmark.svelte";
+  import Wordmark from "#lib/components/Wordmark.svelte";
   import type { Draft } from "./draft.svelte";
   import FixList from "./FixList.svelte";
   import Glyph from "./Glyph.svelte";

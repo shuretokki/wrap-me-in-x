@@ -14,7 +14,7 @@ import {
   listJson,
   readPicture,
   readText,
-} from "../../src/boundary/site-files";
+} from "#boundary/site-files.ts";
 import {
   installBuild,
   makeWorkspace,
@@ -22,7 +22,7 @@ import {
   removeBuildAdmin,
   removeWorkspace,
   writeStarter,
-} from "../../src/boundary/site-output";
+} from "#boundary/site-output.ts";
 
 let dir = "";
 

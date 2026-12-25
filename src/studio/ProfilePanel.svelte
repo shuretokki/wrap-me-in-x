@@ -1,18 +1,18 @@
 <script lang="ts">
-  import { BIO_LIMIT } from "../lib/content/schema";
-  import type { Look, Profile } from "../lib/content/schema";
-  import type { Draft } from "./draft.svelte";
-  import { isKnownSite, siteName } from "../lib/content/site-name";
+  import { BIO_LIMIT } from "#lib/content/schema.ts";
+  import type { Look, Profile } from "#lib/content/schema.ts";
+  import { isKnownSite, siteName } from "#lib/content/site-name.ts";
   import ContactList from "./ContactList.svelte";
   import CvField from "./CvField.svelte";
+  import type { Draft } from "./draft.svelte";
   import ExperienceGroup from "./ExperienceGroup.svelte";
   import Field from "./Field.svelte";
   import { filled } from "./filled";
   import FooterGroup from "./FooterGroup.svelte";
   import Group from "./Group.svelte";
-  import type { Part } from "./messages";
   import LinkList from "./LinkList.svelte";
   import LocationField from "./LocationField.svelte";
+  import type { Part } from "./messages";
   import OwnEffect from "./OwnEffect.svelte";
   import PicturePicker from "./PicturePicker.svelte";
   import Switch from "./Switch.svelte";

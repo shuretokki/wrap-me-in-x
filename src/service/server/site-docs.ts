@@ -1,9 +1,9 @@
 import { Effect } from "effect";
 import { z } from "zod";
-import { parseJson } from "../../boundary/json";
-import { ownGithub } from "../../lib/content/github";
-import type { GithubIdentity } from "../../lib/content/github";
-import { checkSite } from "../site-draft";
+import { parseJson } from "#boundary/json.ts";
+import { ownGithub } from "#lib/content/github.ts";
+import type { GithubIdentity } from "#lib/content/github.ts";
+import { checkSite } from "#service/site-draft.ts";
 import { Refusal } from "./failures";
 import type { StoreError } from "./failures";
 

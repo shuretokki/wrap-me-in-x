@@ -1,13 +1,13 @@
 import { expect, test } from "bun:test";
-import type { Picture } from "../../src/lib/content/schema";
-import type { SiteDocuments } from "../../src/lib/content/site";
+import type { Picture } from "#lib/content/schema.ts";
+import type { SiteDocuments } from "#lib/content/site.ts";
 import {
   chooseDraft,
   localPictures,
   putPicturePaths,
-} from "../../src/studio/account-docs";
-import { blank } from "../../src/studio/blank";
-import { emptySite } from "../../src/studio/start";
+} from "#studio/account-docs.ts";
+import { blank } from "#studio/blank.ts";
+import { emptySite } from "#studio/start.ts";
 
 const local = { src: "data:image/webp;base64,AA", width: 8, height: 6 };
 const saved = { src: "/media/art.webp", width: 4, height: 3 };

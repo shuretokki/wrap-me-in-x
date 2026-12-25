@@ -1,6 +1,6 @@
 <script lang="ts">
-  import InkPicture from "../../lib/components/InkPicture.svelte";
-  import type { Picture, Work } from "../../lib/content/schema";
+  import InkPicture from "#lib/components/InkPicture.svelte";
+  import type { Picture, Work } from "#lib/content/schema.ts";
 
   interface Props {
     picture: Picture;

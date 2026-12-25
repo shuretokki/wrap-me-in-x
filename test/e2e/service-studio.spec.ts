@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import type { SiteAnswer } from "../../src/boundary/api-contract";
-import { emptySite } from "../../src/studio/start";
+import type { SiteAnswer } from "#boundary/api-contract.ts";
+import { emptySite } from "#studio/start.ts";
 
 const APP = "http://localhost:4177";
 const PAGES = "http://127.0.0.1:4177";

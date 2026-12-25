@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { siteOrigin } from "../boundary/origin";
+  import { siteOrigin } from "#boundary/origin.ts";
 
   interface Props {
     title: string;

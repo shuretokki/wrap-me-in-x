@@ -6,9 +6,9 @@ import {
   mediaPathPattern,
   profileFileSchema,
   workSchema,
-} from "../lib/content/schema.ts";
-import type { SiteDocuments } from "../lib/content/site.ts";
-import { MAX_POSTS } from "../lib/content/work-fields.ts";
+} from "#lib/content/schema.ts";
+import type { SiteDocuments } from "#lib/content/site.ts";
+import { MAX_POSTS } from "#lib/content/work-fields.ts";
 
 const MAX_ID_CHARS = 64;
 const MAX_SITE_ERRORS = 20;

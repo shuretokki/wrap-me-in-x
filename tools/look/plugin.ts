@@ -3,9 +3,9 @@
 
 import { join } from "node:path";
 import type { Plugin } from "vite";
-import { readText } from "../../src/boundary/site-files.ts";
-import { LOOK_FILE, readLook } from "../site/load.ts";
-import { lookStyles } from "../../src/lib/look/css.ts";
+import { readText } from "#boundary/site-files.ts";
+import { lookStyles } from "#lib/look/css.ts";
+import { LOOK_FILE, readLook } from "#tools/site/load.ts";
 
 const MODULE_ID = "virtual:look.css";
 

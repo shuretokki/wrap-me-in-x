@@ -1,16 +1,16 @@
 <script lang="ts">
-  import { shortDay } from "../../lib/content/day";
-  import { isGithub, linkLabel } from "../../lib/content/links";
-  import { readPlayer } from "../../lib/content/player";
-  import { postName } from "../../lib/content/post-name";
-  import type { Profile, Site } from "../../lib/content/schema";
+  import { shortDay } from "#lib/content/day.ts";
+  import { isGithub, linkLabel } from "#lib/content/links.ts";
+  import { readPlayer } from "#lib/content/player.ts";
+  import { postName } from "#lib/content/post-name.ts";
+  import type { Profile, Site } from "#lib/content/schema.ts";
   import Compare from "./Compare.svelte";
   import CopyButton from "./CopyButton.svelte";
   import Icon from "./Icon.svelte";
   import MiniAvatar from "./MiniAvatar.svelte";
   import { playOnEnter } from "./play";
-  import PostFacts from "./PostFacts.svelte";
   import Player from "./Player.svelte";
+  import PostFacts from "./PostFacts.svelte";
   import RollText from "./RollText.svelte";
   import Tile from "./Tile.svelte";
 

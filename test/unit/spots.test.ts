@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
-import profile from "../../content/profile.json";
-import { profileSchema } from "../../src/lib/content/schema";
-import { spotOf } from "../../src/studio/spots";
+import profile from "#content/profile.json";
+import { profileSchema } from "#lib/content/schema.ts";
+import { spotOf } from "#studio/spots.ts";
 
 const docs = {
   look: {},

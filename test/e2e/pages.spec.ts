@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
 
 // rule numbers come from https://checklists.opquast.com/en/web-quality-assurance/
 const PAGES = ["/", "/privacy", "/404"];

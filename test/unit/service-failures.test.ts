@@ -2,14 +2,14 @@ import { expect, spyOn, test } from "bun:test";
 import { getTableConfig } from "drizzle-orm/sqlite-core";
 import { Effect } from "effect";
 import { z } from "zod";
-import content from "../../content/profile.json";
-import type { Profile } from "../../src/lib/content/schema";
+import content from "#content/profile.json";
+import type { Profile } from "#lib/content/schema.ts";
 import {
   answer,
   ask,
   readJson,
   Refusal,
-} from "../../src/service/server/failures";
+} from "#service/server/failures.ts";
 import {
   account,
   github,
@@ -18,12 +18,12 @@ import {
   site,
   user,
   verification,
-} from "../../src/service/server/schema";
+} from "#service/server/schema.ts";
 import {
   GITHUB_OUTAGE_MESSAGE,
   readDocs,
   readPublishDocs,
-} from "../../src/service/server/site-docs";
+} from "#service/server/site-docs.ts";
 
 const URL = "https://studio.example/api/site";
 const body = z.object({ revision: z.int() });

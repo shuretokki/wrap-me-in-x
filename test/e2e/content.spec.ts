@@ -1,4 +1,3 @@
-import { expect, test } from "@playwright/test";
 import {
   mkdir,
   readFile,
@@ -7,6 +6,11 @@ import {
   writeFile,
 } from "node:fs/promises";
 import { join } from "node:path";
+import { expect, test } from "@playwright/test";
+import hugeicons from "#lib/icons/hugeicons.json" with { type: "json" };
+import lucide from "#lib/icons/lucide.json" with { type: "json" };
+import phosphor from "#lib/icons/phosphor.json" with { type: "json" };
+import pixelarticons from "#lib/icons/pixelarticons.json" with { type: "json" };
 import {
   build,
   directory as dir,
@@ -15,10 +19,6 @@ import {
 } from "./content-fixture";
 import { githubRepo, publicActivity, RELEASE_URL } from "./github";
 import { openTab } from "./tabs";
-import hugeicons from "../../src/lib/icons/hugeicons.json" with { type: "json" };
-import lucide from "../../src/lib/icons/lucide.json" with { type: "json" };
-import phosphor from "../../src/lib/icons/phosphor.json" with { type: "json" };
-import pixelarticons from "../../src/lib/icons/pixelarticons.json" with { type: "json" };
 
 prepareContent();
 

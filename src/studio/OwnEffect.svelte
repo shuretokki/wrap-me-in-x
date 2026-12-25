@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { Look } from "../lib/content/schema";
+  import type { Look } from "#lib/content/schema.ts";
   import Choice from "./Choice.svelte";
   import Glyph from "./Glyph.svelte";
   import { ownEffectNames } from "./presets";

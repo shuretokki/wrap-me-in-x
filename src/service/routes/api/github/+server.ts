@@ -1,10 +1,10 @@
 import type { RequestHandler } from "@sveltejs/kit";
 import { Effect } from "effect";
-import type { GithubAnswer } from "../../../../boundary/api-contract";
-import { GITHUB_LOGIN_HEADER } from "../../../../lib/content/calendar";
-import { answer, Refusal } from "../../../server/failures";
-import { readGithub } from "../../../server/github-source";
-import { personOf } from "../../../server/person";
+import type { GithubAnswer } from "#boundary/api-contract.ts";
+import { GITHUB_LOGIN_HEADER } from "#lib/content/calendar.ts";
+import { answer, Refusal } from "#service/server/failures.ts";
+import { readGithub } from "#service/server/github-source.ts";
+import { personOf } from "#service/server/person.ts";
 
 /**
  * Serve cached GitHub data to its signed-in owner.

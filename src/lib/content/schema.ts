@@ -1,10 +1,10 @@
 import { z } from "zod";
-import { ICON_SETS } from "../icons/names.ts";
-import type { IconSet } from "../icons/names.ts";
-import { PATTERNS } from "../ink/patterns.ts";
+import { ICON_SETS } from "#lib/icons/names.ts";
+import type { IconSet } from "#lib/icons/names.ts";
+import { PATTERNS } from "#lib/ink/patterns.ts";
 import { GITHUB_LOGIN_PATTERN } from "./calendar.ts";
-import { MAX_GITHUB_PROJECTS } from "./projects.ts";
 import { PLAYER_PROBLEM, readPlayer } from "./player.ts";
+import { MAX_GITHUB_PROJECTS } from "./projects.ts";
 import {
   EMPTY_POST,
   hasPostContent,

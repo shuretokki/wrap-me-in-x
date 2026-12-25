@@ -1,20 +1,20 @@
 <script lang="ts">
   import { ok } from "neverthrow";
-  import { readGithubProjects } from "../../boundary/github";
-  import { readGithubEvents } from "../../boundary/github-events";
-  import { githubUrl } from "../../boundary/github-request";
+  import { readGithubEvents } from "#boundary/github-events.ts";
+  import { githubUrl } from "#boundary/github-request.ts";
   import {
     OWNER_GITHUB_PATH,
     readFolderCalendar,
     readOwnerGithub,
-  } from "../../boundary/github-snapshot";
-  import type { GithubSnapshot } from "../../boundary/github-snapshot";
-  import type { GithubCalendar } from "../../lib/content/calendar";
-  import { activityRows } from "../../lib/content/activity";
-  import { shortDay } from "../../lib/content/day";
-  import { chooseProjects } from "../../lib/content/projects";
-  import Icon from "./Icon.svelte";
+  } from "#boundary/github-snapshot.ts";
+  import type { GithubSnapshot } from "#boundary/github-snapshot.ts";
+  import { readGithubProjects } from "#boundary/github.ts";
+  import { activityRows } from "#lib/content/activity.ts";
+  import type { GithubCalendar } from "#lib/content/calendar.ts";
+  import { shortDay } from "#lib/content/day.ts";
+  import { chooseProjects } from "#lib/content/projects.ts";
   import Contributions from "./Contributions.svelte";
+  import Icon from "./Icon.svelte";
 
   const EDIT_PAUSE_MS = 500;
   const format = (n: number) => n.toLocaleString("en");

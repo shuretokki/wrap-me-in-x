@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { SiteDocuments } from "../lib/content/site";
+  import type { SiteDocuments } from "#lib/content/site.ts";
   import type { Account } from "./account.svelte";
   import Field from "./Field.svelte";
 

@@ -1,14 +1,14 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { githubCounts } from "../boundary/github";
-  import { readGithubSnapshot } from "../boundary/github-snapshot";
-  import type { GithubSnapshot } from "../boundary/github-snapshot";
-  import { THEME_BOOTSTRAP } from "../boundary/preferences";
-  import PageHead from "../lib/components/PageHead.svelte";
-  import { CALENDAR_FILE } from "../lib/content/calendar";
-  import { withCounts } from "../lib/content/counts";
-  import type { Site } from "../lib/content/schema";
-  import Timeline from "../templates/x/Timeline.svelte";
+  import { readGithubSnapshot } from "#boundary/github-snapshot.ts";
+  import type { GithubSnapshot } from "#boundary/github-snapshot.ts";
+  import { githubCounts } from "#boundary/github.ts";
+  import { THEME_BOOTSTRAP } from "#boundary/preferences.ts";
+  import PageHead from "#lib/components/PageHead.svelte";
+  import { CALENDAR_FILE } from "#lib/content/calendar.ts";
+  import { withCounts } from "#lib/content/counts.ts";
+  import type { Site } from "#lib/content/schema.ts";
+  import Timeline from "#templates/x/Timeline.svelte";
 
   interface Props {
     site: Site;

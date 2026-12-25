@@ -1,14 +1,14 @@
 <script lang="ts">
   import { err, ok } from "neverthrow";
-  import { readGithubRepos } from "../boundary/github";
-  import type { GithubRepo } from "../boundary/github";
-  import { githubUrl } from "../boundary/github-request";
-  import { readOwnerGithub } from "../boundary/github-snapshot";
-  import { repositories } from "../lib/content/counts";
-  import { ownGithub } from "../lib/content/github";
-  import { MAX_GITHUB_PROJECTS } from "../lib/content/projects";
-  import { MAX_POSTS } from "../lib/content/work-fields";
-  import type { Profile, Work } from "../lib/content/schema";
+  import { githubUrl } from "#boundary/github-request.ts";
+  import { readOwnerGithub } from "#boundary/github-snapshot.ts";
+  import { readGithubRepos } from "#boundary/github.ts";
+  import type { GithubRepo } from "#boundary/github.ts";
+  import { repositories } from "#lib/content/counts.ts";
+  import { ownGithub } from "#lib/content/github.ts";
+  import { MAX_GITHUB_PROJECTS } from "#lib/content/projects.ts";
+  import type { Profile, Work } from "#lib/content/schema.ts";
+  import { MAX_POSTS } from "#lib/content/work-fields.ts";
   import type { Draft } from "./draft.svelte";
   import Glyph from "./Glyph.svelte";
   import Group from "./Group.svelte";

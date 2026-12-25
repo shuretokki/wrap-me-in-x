@@ -5,10 +5,10 @@
   import {
     setAvatarEffect,
     setPictureEffect,
-  } from "../../lib/components/effect";
-  import type { Site } from "../../lib/content/schema";
-  import { setIconSet } from "../../lib/icons/style";
-  import { watchMovementPreference } from "../../lib/motion";
+  } from "#lib/components/effect.ts";
+  import type { Site } from "#lib/content/schema.ts";
+  import { setIconSet } from "#lib/icons/style.ts";
+  import { watchMovementPreference } from "#lib/motion.ts";
   import Background from "./Background.svelte";
   import MiniAvatar from "./MiniAvatar.svelte";
   import Settings from "./Settings.svelte";

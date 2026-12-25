@@ -1,8 +1,8 @@
 import { createStore, del, get, promisifyRequest } from "idb-keyval";
 import { ResultAsync } from "neverthrow";
 import { z } from "zod";
-import { joinLinks } from "../lib/content/schema";
-import type { SiteDocuments } from "../lib/content/site";
+import { joinLinks } from "#lib/content/schema.ts";
+import type { SiteDocuments } from "#lib/content/site.ts";
 
 const VERSION = "studio-draft-4";
 // people who share a browser never see each other's drafts.

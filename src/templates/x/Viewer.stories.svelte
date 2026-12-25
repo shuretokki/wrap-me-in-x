@@ -1,7 +1,7 @@
 <script module lang="ts">
   import { userEvent, within } from "storybook/test";
-  import preview from "../../../.storybook/preview";
-  import ViewerDemo from "../../../.storybook/ViewerDemo.svelte";
+  import preview from "#storybook/preview.ts";
+  import ViewerDemo from "#storybook/ViewerDemo.svelte";
 
   const { Story } = preview.meta({
     title: "Components/Viewer",

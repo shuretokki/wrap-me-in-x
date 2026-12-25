@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { serveVisitor } from "../../src/service/server/visitors";
+import { serveVisitor } from "#service/server/visitors.ts";
 
 const ORIGIN = "https://pages.example";
 const POLICY = "connect-src 'self' https://api.github.com";

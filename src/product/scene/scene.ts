@@ -1,5 +1,5 @@
 import { get } from "svelte/store";
-import { calm } from "../../lib/motion";
+import { calm } from "#lib/motion.ts";
 import { buildBlocks } from "./blocks";
 import { createPainter } from "./painter";
 import {

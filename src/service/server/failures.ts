@@ -1,6 +1,6 @@
 import { Data, Effect } from "effect";
 import type { ZodType } from "zod";
-import { parseJson } from "../../boundary/json";
+import { parseJson } from "#boundary/json.ts";
 
 /** Something a person can put right. */
 export class Refusal extends Data.TaggedError("Refusal")<{

@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { MAX_EXPERIENCE } from "../lib/content/schema";
-  import type { Profile } from "../lib/content/schema";
+  import { MAX_EXPERIENCE } from "#lib/content/schema.ts";
+  import type { Profile } from "#lib/content/schema.ts";
   import AddRow from "./AddRow.svelte";
   import DateField from "./DateField.svelte";
   import EditRow from "./EditRow.svelte";

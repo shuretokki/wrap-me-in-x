@@ -1,4 +1,4 @@
-import { DEFAULT_ICONS } from "../icons/names.ts";
+import { DEFAULT_ICONS } from "#lib/icons/names.ts";
 import { postName } from "./post-name.ts";
 import type {
   Look,

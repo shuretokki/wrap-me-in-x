@@ -1,8 +1,8 @@
 <script lang="ts">
   import { tick } from "svelte";
-  import { contactKind, contactLinks } from "../lib/content/contact";
-  import { contactSchema, MAX_CONTACTS } from "../lib/content/schema";
-  import type { Profile } from "../lib/content/schema";
+  import { contactKind, contactLinks } from "#lib/content/contact.ts";
+  import { contactSchema, MAX_CONTACTS } from "#lib/content/schema.ts";
+  import type { Profile } from "#lib/content/schema.ts";
   import AddMenu from "./AddMenu.svelte";
   import EditRow from "./EditRow.svelte";
   import Field from "./Field.svelte";

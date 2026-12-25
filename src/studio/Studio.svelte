@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { onMount, tick, untrack } from "svelte";
   import { pushState } from "$app/navigation";
   import { page } from "$app/state";
-  import { ownGithub } from "../lib/content/github";
-  import type { SiteDocuments } from "../lib/content/site";
+  import { onMount, tick, untrack } from "svelte";
+  import { ownGithub } from "#lib/content/github.ts";
+  import type { SiteDocuments } from "#lib/content/site.ts";
   import type { Account } from "./account.svelte";
   import { checkDraft } from "./check";
   import { createDraft } from "./draft.svelte";

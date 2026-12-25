@@ -4,7 +4,7 @@
 </script>
 
 <script lang="ts">
-  import KeyLink from "../templates/x/KeyLink.svelte";
+  import KeyLink from "#templates/x/KeyLink.svelte";
 
   let { large = false }: { large?: boolean } = $props();
 </script>

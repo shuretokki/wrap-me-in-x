@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { Glob } from "bun";
 import { z } from "zod";
-import { API_FILE, describeApi } from "../../tools/api/openapi";
+import { API_FILE, describeApi } from "#tools/api/openapi.ts";
 
 const ROUTES = new URL("../../src/service/routes/", import.meta.url);
 const described = z.object({

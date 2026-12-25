@@ -3,17 +3,14 @@
 
 import { join } from "node:path";
 import { ResultAsync } from "neverthrow";
-import { writeStarter } from "../../src/boundary/site-output.ts";
-import {
-  optionalAddress,
-  profileSchema,
-} from "../../src/lib/content/schema.ts";
+import { writeStarter } from "#boundary/site-output.ts";
+import { optionalAddress, profileSchema } from "#lib/content/schema.ts";
 import {
   loadContent,
   LOOK_FILE,
   PROFILE_FILE,
   WORK_DIR,
-} from "../site/load.ts";
+} from "#tools/site/load.ts";
 import type { ProfileOptions } from "./args.ts";
 
 const profileFields: Array<keyof ProfileOptions> = [

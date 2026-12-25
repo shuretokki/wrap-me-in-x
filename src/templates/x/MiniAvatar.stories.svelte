@@ -1,6 +1,6 @@
 <script module lang="ts">
   import content from "virtual:site";
-  import preview from "../../../.storybook/preview";
+  import preview from "#storybook/preview.ts";
   import MiniAvatar from "./MiniAvatar.svelte";
 
   if ("error" in content) throw new Error(content.error);
