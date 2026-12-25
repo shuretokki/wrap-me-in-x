@@ -377,4 +377,20 @@
   .controls > :global(nav) {
     pointer-events: auto;
   }
+
+  @media (orientation: landscape) and (height < 30em) {
+    .controls {
+      grid-template:
+        "text stage" minmax(0, 1fr) "nav nav" auto / minmax(0, 1fr)
+        minmax(0, 2fr);
+    }
+
+    .stage {
+      grid-area: stage;
+    }
+
+    .controls > :global(nav) {
+      grid-area: nav;
+    }
+  }
 </style>

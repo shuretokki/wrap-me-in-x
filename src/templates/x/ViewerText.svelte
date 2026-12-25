@@ -38,4 +38,11 @@
     font: 600 var(--font-post-title)/1.25 var(--font-heading);
     overflow-wrap: anywhere;
   }
+
+  @media (orientation: landscape) and (height < 30em) {
+    .text {
+      grid-area: text;
+      block-size: 100%;
+    }
+  }
 </style>

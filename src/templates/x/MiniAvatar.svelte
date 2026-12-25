@@ -1,18 +1,19 @@
 <script lang="ts">
   import { getAvatarEffect } from "#lib/components/effect.ts";
+  import { inkThreshold } from "#lib/ink/patterns.ts";
   import { measureLuminanceRange } from "#lib/ink/range.ts";
 
   let { src }: { src: string } = $props();
 
   const effect = getAvatarEffect();
   const SIZE_PX = 40;
-  const bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 
   function stamp(el: HTMLCanvasElement) {
     const ctx = el.getContext("2d", { willReadFrequently: true });
     if (ctx === null) {
       return undefined;
     }
+    const { pattern } = effect();
     const img = new Image();
     const scheme = matchMedia("(prefers-color-scheme: dark)");
     const root = document.documentElement;
@@ -39,8 +40,7 @@
             const tone =
               Math.max(0, Math.min(1, (luma - low) / (high - low))) **
               power;
-            const lit =
-              tone > ((bayer[(y % 4) * 4 + (x % 4)] ?? 0) + 0.5) / 16;
+            const lit = tone > inkThreshold(pattern, x, y);
             ctx.fillStyle =
               lit === dark ? css.color : css.backgroundColor;
             ctx.fillRect(x, y, 1, 1);
