@@ -1,8 +1,8 @@
 export const CALENDAR_FILE = "github.json";
 export const GITHUB_LOGIN_HEADER = "x-github-login";
 // 53 whole weeks, because GitHub starts on a Sunday.
-const MAX_CALENDAR_DAYS = 371;
-const MAX_LEVEL = 4;
+export const MAX_CALENDAR_DAYS = 371;
+export const MAX_LEVEL = 4;
 
 /** A year of public activity, as our pages read it. */
 export interface Calendar {
@@ -19,7 +19,8 @@ export interface GithubCalendar {
   calendar: Calendar;
 }
 
-export const GITHUB_LOGIN_PATTERN = /^[a-z\d](?:-?[a-z\d]){0,38}$/i;
+export const GITHUB_LOGIN_PATTERN =
+  /^[A-Za-z\d](?:-?[A-Za-z\d]){0,38}$/;
 
 interface CalendarReply {
   total?: unknown;

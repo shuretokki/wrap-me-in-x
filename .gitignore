@@ -239,6 +239,7 @@ test-results/
 
 dist/
 reports/
+.schemathesis/
 .lighthouseci/
 
 

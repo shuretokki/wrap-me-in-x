@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
+import type { SiteAnswer } from "../../src/boundary/api-contract";
 import { emptySite } from "../../src/studio/start";
 
 const APP = "http://localhost:4177";
@@ -80,7 +81,7 @@ test("clears a malformed saved player in Work", async ({
         pages: PAGES,
         docs,
         github: { state: "none" },
-      },
+      } satisfies SiteAnswer,
     }),
   );
   await page.goto(STUDIO);

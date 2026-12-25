@@ -178,6 +178,9 @@ Run `just pm init` to set up Beads and initialize SpecScore under `docs/`.
 - `just check` runs the project checks in parallel.
 - `just lint` checks text, YAML and recipes. On Linux and macOS, it also checks Nix files.
 - `just actions` runs actionlint, zizmor and pinact.
+- `just describe-api` writes `docs/api/openapi.json` again. Run it after you change `src/boundary/api-contract.ts` or an API route.
+- `just compare-api` lists changes that break our API since `origin/main`.
+- `just audit-api` sends generated requests to a local service for one minute. It needs port 4177.
 - `just audit-deps` uses Bun to find known vulnerabilities in installed dependencies. `just check full` also runs this audit.
 - `just lint-ts` uses Oxlint to flag blank JSDoc blocks, `@param` defaults, missing `@throws` descriptions and missing generator `@yields` tags.
 - `just links` checks links offline by default.

@@ -35,7 +35,8 @@ const workEntriesSchema = z
       ids.add(id);
     }
   });
-const siteSchema = z.strictObject({
+/** Documents of one site, as our server accepts them. */
+export const siteSchema = z.strictObject({
   profile: profileFileSchema,
   look: lookSchema,
   work: z.array(z.unknown()).max(MAX_POSTS).pipe(workEntriesSchema),

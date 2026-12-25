@@ -78,6 +78,8 @@ path = [
   "tools/stylelint/**",
   "tools/html-validate/**",
   "tools/publish.mjs", "tools/audit-site.mjs",
+  "tools/audit-api.mjs", "tools/local-service.mjs",
+  "tools/api/**", ".config/api/**", "docs/api/**",
   ".config/lint/svelte-eslint.config.mjs",
   "tsconfig.svelte.json",
   ".config/.copier.yml",

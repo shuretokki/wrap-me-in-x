@@ -179,6 +179,6 @@ export function unpublish(userId: string) {
         .where(eq(site.userId, userId)),
     );
     yield* drop(own?.published ?? null).pipe(Effect.ignore);
-    return { published: false };
+    return { published: false as const };
   });
 }
