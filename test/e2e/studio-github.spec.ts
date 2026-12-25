@@ -2,11 +2,7 @@ import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import type { GithubAnswer } from "#boundary/api-contract.ts";
 import { githubRepo } from "./github";
-import {
-  openSection,
-  sectionRows,
-  settingsTab,
-} from "./studio-settings";
+import { openSection, settingsTab, workRows } from "./studio-settings";
 
 const APP = "http://localhost:4177";
 const STUDIO_URL = `${APP}/studio`;
@@ -129,7 +125,9 @@ test("chooses projects and imports three posts in one undo", async ({
   ).toBeDisabled();
 
   await settingsTab(page, "Work").click();
-  await expect(sectionRows(page, "Work")).toBeVisible();
+  await expect(
+    workRows(page).getByRole("button", { name: "finch", exact: true }),
+  ).toBeVisible();
   const posts = frame.locator("article");
   const titles = posts.locator("h2");
   await expect(titles.first()).toHaveText("finch");

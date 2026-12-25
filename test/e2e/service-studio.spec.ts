@@ -3,7 +3,7 @@ import type { Page } from "@playwright/test";
 import { imageDimensionsFromData } from "image-dimensions";
 import type { SiteAnswer } from "#boundary/api-contract.ts";
 import { emptySite } from "#studio/start.ts";
-import { openSection } from "./studio-settings";
+import { openSection, openWork } from "./studio-settings";
 
 const APP = "http://localhost:4177";
 const PAGES = "http://127.0.0.1:4177";
@@ -85,7 +85,7 @@ test("clears a malformed saved player in Work", async ({ page }) => {
     }),
   );
   await page.goto(STUDIO);
-  await openSection(page, "Work", "Video or sound");
+  await openWork(page, { section: "Media" });
   const el = field(page, "player");
   await expect(el).toHaveValue("");
   await expect(el).toHaveAttribute("aria-invalid", "true");

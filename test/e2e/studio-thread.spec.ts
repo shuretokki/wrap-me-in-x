@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
-import { openSection, tapSection } from "./studio-settings";
+import { openWork } from "./studio-settings";
 
 async function centre(el: Locator) {
   const box = await el.boundingBox();
@@ -13,7 +13,7 @@ async function centre(el: Locator) {
 
 async function openThread(page: Page) {
   await page.goto("http://127.0.0.1:4175/");
-  await openSection(page, "Work", "Thread");
+  await openWork(page, { section: "Thread" });
   const group = page.getByRole("region", {
     name: "Thread",
     exact: true,
@@ -27,7 +27,7 @@ test("adds, moves and removes steps with touch", async ({
 }, info) => {
   test.skip(info.project.name !== "narrow-touch", "Uses touch events.");
   await page.goto("http://127.0.0.1:4175/");
-  await tapSection(page, "Work", "Thread");
+  await openWork(page, { section: "Thread" }, (el) => el.tap());
   const group = page.getByRole("region", { name: "Thread" });
   const add = group.getByRole("button", { name: "Add step" });
   for (const label of ["The problem", "Result"]) {
@@ -66,7 +66,7 @@ test("adds, moves and removes steps with touch", async ({
   await group.getByRole("button", { name: "Remove Result" }).tap();
   await expect(steps).toHaveCount(1);
   await expect(preview.getByText("Notes for Result")).toHaveCount(0);
-  await tapSection(page, "Work", "Text");
+  await openWork(page, {}, (el) => el.tap());
   const more = preview.getByRole("link", { name: "Show 1 more" });
   await expect(more).toHaveCount(0);
   await page.getByRole("button", { name: "Close settings" }).tap();
@@ -74,11 +74,11 @@ test("adds, moves and removes steps with touch", async ({
   await expect(
     page.getByRole("region", { name: "Text" }),
   ).toBeVisible();
-  await tapSection(page, "Work", "Thread");
+  await openWork(page, { section: "Thread" }, (el) => el.tap());
   await add.tap();
   await page.getByRole("menuitem", { name: "Result" }).tap();
   await group.getByLabel("Step text").fill("A new result");
-  await tapSection(page, "Work", "Text");
+  await openWork(page, {}, (el) => el.tap());
   await expect(more).toBeAttached();
   const theme = page.getByRole("button", { name: "Dark theme" });
   const heading = preview.getByRole("heading", {

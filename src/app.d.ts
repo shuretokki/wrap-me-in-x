@@ -13,7 +13,7 @@ declare global {
     }
     interface PageData {}
     interface PageState {
-      sheet?: SettingsLevel & { depth: number; listed?: boolean };
+      sheet?: SettingsLevel & { depth: number };
     }
     interface Platform {}
   }

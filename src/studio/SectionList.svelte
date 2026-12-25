@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { Work } from "#lib/content/schema.ts";
   import type { SiteDocuments } from "#lib/content/site.ts";
   import { isBlank } from "./blank";
   import Glyph from "./Glyph.svelte";
@@ -16,7 +17,7 @@
     tab: Tab;
     sections: Array<Section>;
     docs: SiteDocuments;
-    post: number;
+    post?: Work | undefined;
     onchoose: (id: Section["id"]) => void;
   } = $props();
 

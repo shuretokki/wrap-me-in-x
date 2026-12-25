@@ -3,6 +3,8 @@ import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
 import {
   openSection,
+  openWork,
+  openWorkList,
   sectionRows,
   settingsTab,
 } from "./studio-settings";
@@ -88,7 +90,7 @@ test("edits what a visitor taps and keeps a draft", async ({
 test("starts a post with an empty picture and checks it", async ({
   page,
 }) => {
-  await openSection(page, "Work", "Text");
+  await openWorkList(page);
   await press(page, "Add post");
   await page.getByRole("menuitem", { name: "Project" }).click();
   const post = preview(page).locator("article").first();
@@ -196,10 +198,10 @@ test("cuts a background picture and keeps chosen colours", async ({
 test("adds pictures to a post chosen before they load", async ({
   page,
 }) => {
-  await openSection(page, "Work", "Pictures");
+  await openWork(page, { section: "Media" });
   const files = page.locator("input[type=file][multiple]");
   await files.setInputFiles([PICTURE, PICTURE]);
-  await page.locator('ul[aria-label="Posts"] li').last().click();
+  await openWork(page, { post: 2 });
   const posts = preview(page).locator("article");
   const tiles = { name: /^Open/ };
   await expect(posts.first().getByRole("button", tiles)).toHaveCount(3);
@@ -257,12 +259,14 @@ test("opens directly from preview and returns to its tab list", async ({
   const close = page.getByRole("button", { name: "Close settings" });
   await bio.click();
   await expect(field(page, "bio")).toBeVisible();
+  const rows = sectionRows(page, "Profile");
+  await page.goBack();
+  await expect(rows).toBeVisible();
   await page.goBack();
   await expect(close).toBeHidden();
 
   await bio.click();
   await page.getByRole("button", { name: "Back to Profile" }).click();
-  const rows = sectionRows(page, "Profile");
   await expect(
     rows.getByRole("button", { name: "Name and bio" }),
   ).toBeFocused();
@@ -270,7 +274,5 @@ test("opens directly from preview and returns to its tab list", async ({
   await settingsTab(page, "Look").click();
   await expect(sectionRows(page, "Look")).toBeVisible();
   await page.goBack();
-  await expect(rows).toBeVisible();
-  await close.click();
   await expect(close).toBeHidden();
 });

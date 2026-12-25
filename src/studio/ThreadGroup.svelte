@@ -23,19 +23,15 @@
   let {
     post,
     work,
-    group,
     stepToFix,
     problem,
     set,
-    onedit,
   }: {
     post: Work;
     work: Array<Work>;
-    group: string;
     stepToFix: number | undefined;
     problem: (name: string) => string | undefined;
     set: (name: string, patch: Partial<Work>) => void;
-    onedit: () => void;
   } = $props();
   const PICTURE_WIDTH_PX = 1536;
   const options = [
@@ -83,98 +79,90 @@
   }
 </script>
 
-{#if group === "thread"}
-  <Group label="Thread" active>
-    {#if threadLimitReached}
-      <p>{THREAD_LIMIT}</p>
-    {:else if steps.length >= MAX_STEPS}
-      <p>Up to {MAX_STEPS} steps in a thread.</p>
-    {/if}
-    {#if problem("steps") !== undefined}<p>{problem("steps")}</p>{/if}
-    <Chips
-      name="Steps"
-      {idx}
-      onpick={(i) => {
-        selected = i;
-      }}
-      onorder={(order) => {
-        selected = order.indexOf(idx);
-        write(order.flatMap((i) => steps[i] ?? []));
-      }}
-      onremove={() => write(steps.filter((_, i) => i !== idx))}
-      chips={steps.map((el, i) => ({
-        id: `step-${i}`,
-        label: stepLabel(el.title, i),
-        src: el.pictures[0]?.src,
-        broken: problem(`steps.${i}.text`) !== undefined,
-      }))}
-    >
-      {#snippet add()}
-        <AddMenu
-          label="Add step"
-          {options}
-          onadd={addStep}
-          disabled={threadLimitReached || steps.length >= MAX_STEPS}
+<Group label="Thread" active>
+  {#if threadLimitReached}
+    <p>{THREAD_LIMIT}</p>
+  {:else if steps.length >= MAX_STEPS}
+    <p>Up to {MAX_STEPS} steps in a thread.</p>
+  {/if}
+  {#if problem("steps") !== undefined}
+    <p data-field="steps" tabindex="-1">{problem("steps")}</p>
+  {/if}
+  <Chips
+    name="Steps"
+    {idx}
+    onpick={(i) => {
+      selected = i;
+    }}
+    onorder={(order) => {
+      selected = order.indexOf(idx);
+      write(order.flatMap((i) => steps[i] ?? []));
+    }}
+    onremove={() => write(steps.filter((_, i) => i !== idx))}
+    chips={steps.map((el, i) => ({
+      id: `step-${i}`,
+      label: stepLabel(el.title, i),
+      src: el.pictures[0]?.src,
+      broken: problem(`steps.${i}.text`) !== undefined,
+    }))}
+  >
+    {#snippet add()}
+      <AddMenu
+        label="Add step"
+        {options}
+        onadd={addStep}
+        disabled={threadLimitReached || steps.length >= MAX_STEPS}
+      />
+    {/snippet}
+  </Chips>
+  {#if step !== undefined}
+    {#key idx}
+      <Field
+        label="Step title"
+        name="step-title"
+        value={step.title ?? ""}
+        onchange={(val) => change({ title: filled(val) })}
+      />
+      <Field
+        label="Step text"
+        name="step-text"
+        long
+        value={step.text ?? ""}
+        hint="Add text or a picture to this step."
+        problem={problem(`steps.${idx}.text`)}
+        onchange={(val) => change({ text: filled(val) })}
+      />
+      {#each step.pictures as pic, i (keys[i])}
+        <PicturePicker
+          label={`Picture ${i + 1}`}
+          picture={pic}
+          shapes={[["Whole", "whole"]]}
+          maxWidth={PICTURE_WIDTH_PX}
+          onchange={(next) =>
+            change({ pictures: put(step.pictures, i, next) })}
+          onremove={() =>
+            change({
+              pictures: step.pictures.filter((_, j) => j !== i),
+            })}
         />
-      {/snippet}
-    </Chips>
-    {#if step !== undefined}
-      {#key idx}
-        <Field
-          label="Step title"
-          name="step-title"
-          value={step.title ?? ""}
-          onchange={(val) => change({ title: filled(val) })}
-        />
-        <Field
-          label="Step text"
-          name="step-text"
-          long
-          value={step.text ?? ""}
-          hint="Add text or a picture to this step."
-          problem={problem(`steps.${idx}.text`)}
-          onchange={(val) => change({ text: filled(val) })}
-        />
-        {#each step.pictures as pic, i (keys[i])}
+      {/each}
+      {#if step.pictures.length < MAX_STEP_PICTURES}
+        {#key step.pictures.length}
           <PicturePicker
-            label={`Picture ${i + 1}`}
-            picture={pic}
+            label="Add picture"
+            picture={undefined}
             shapes={[["Whole", "whole"]]}
             maxWidth={PICTURE_WIDTH_PX}
-            onchange={(next) =>
-              change({ pictures: put(step.pictures, i, next) })}
-            onremove={() =>
-              change({
-                pictures: step.pictures.filter((_, j) => j !== i),
-              })}
+            onchange={(pic) =>
+              change({ pictures: [...step.pictures, pic] })}
           />
-        {/each}
-        {#if step.pictures.length < MAX_STEP_PICTURES}
-          {#key step.pictures.length}
-            <PicturePicker
-              label="Add picture"
-              picture={undefined}
-              shapes={[["Whole", "whole"]]}
-              maxWidth={PICTURE_WIDTH_PX}
-              onchange={(pic) =>
-                change({ pictures: [...step.pictures, pic] })}
-            />
-          {/key}
-        {/if}
-        {#if problem(`steps.${idx}.pictures`) !== undefined}<p>
-            {problem(`steps.${idx}.pictures`)}
-          </p>{/if}
-      {/key}
-    {/if}
-  </Group>
-{:else if group === "text"}
-  <button class="edit slim" type="button" onclick={onedit}>
-    {steps.length === 0 ? "Start a thread" : "Edit thread"}
-  </button>
-{/if}
-
-<style>
-  .edit {
-    justify-self: start;
-  }
-</style>
+        {/key}
+      {/if}
+      {#if problem(`steps.${idx}.pictures`) !== undefined}
+        <p data-field="step-pictures" tabindex="-1">
+          {problem(`steps.${idx}.pictures`)}
+        </p>
+      {/if}
+    {/key}
+  {/if}
+</Group>

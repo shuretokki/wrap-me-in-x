@@ -1,5 +1,4 @@
 import { readPlayer } from "#lib/content/player.ts";
-import { postName } from "#lib/content/post-name.ts";
 import type { Look, Profile, Work } from "#lib/content/schema.ts";
 import { DEFAULT_SHADER } from "#lib/content/site.ts";
 import type { SiteDocuments } from "#lib/content/site.ts";
@@ -120,15 +119,40 @@ function lookSummaries(look: Look): Summaries {
   };
 }
 
+function mediaSummary(work: Work) {
+  const n = work.pictures.filter((el) => !isBlank(el)).length;
+  const parts: Array<string | undefined> = [
+    readPlayer(work.player)?.service,
+  ];
+  if (n > 0) {
+    parts.push(count(n, "picture"));
+  }
+  if (work.compare === true && n === 2) {
+    parts.push("Before and after");
+  }
+  return joined(parts);
+}
+
+function detailsSummary({ role, result, credits }: Work) {
+  const parts = [role, result];
+  if (credits.length > 0) {
+    parts.push(count(credits.length, "credit"));
+  }
+  return joined(parts);
+}
+
+const joined = (parts: Array<string | undefined>) =>
+  labelOr(parts.filter(Boolean).join(" · "), "Nothing yet");
+
 function workSummaries(work: Work | undefined): Summaries {
-  const { pictures, steps, links, credits, player } = work ?? {};
+  if (work === undefined) {
+    return {};
+  }
   return {
-    text: work === undefined ? "Nothing yet" : postName(work),
-    pictures: count(pictures?.length, "picture"),
-    player: readPlayer(player)?.service ?? "Nothing yet",
-    thread: count(steps?.length, "step"),
-    links: count(links?.length, "link"),
-    credits: count(credits?.length, "credit"),
+    media: mediaSummary(work),
+    thread: count(work.steps?.length, "step"),
+    links: count(work.links.length, "link"),
+    details: detailsSummary(work),
   };
 }
 
@@ -137,19 +161,19 @@ function workSummaries(work: Work | undefined): Summaries {
  *
  * @param tab - Tab whose rows need summaries.
  * @param docs - Draft documents, including values being edited.
- * @param postIndex - Zero-based index of a post in Work.
+ * @param post - Active post for Work summaries.
  * @returns Text keyed by section ID. Work shows defaults without a post.
  */
 export function sectionSummaries(
   tab: Tab,
   docs: SiteDocuments,
-  postIndex: number,
+  post?: Work,
 ): Summaries {
   switch (tab) {
     case "Profile":
       return profileSummaries(docs.profile);
     case "Work":
-      return workSummaries(docs.work[postIndex]);
+      return workSummaries(post);
     case "Look":
       return lookSummaries(docs.look);
     case "Site": {

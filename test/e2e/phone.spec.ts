@@ -2,6 +2,8 @@ import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
 import {
   openSection,
+  openWork,
+  openWorkList,
   sectionRows,
   settingsTab,
 } from "./studio-settings";
@@ -83,7 +85,18 @@ const smallText = (page: Page) =>
     MIN_INPUT_FONT_PX,
   );
 
-for (const tab of ["Profile", "Work", "Look", "Site"]) {
+async function expectSettingsFit(page: Page, name: string) {
+  const more = ".content details:not([open]) > summary:visible";
+  await openAll(page.locator(more));
+  expect(await overflow(page), `${name} width`).toBe(0);
+  expect(
+    await smallTargets(page, MIN_STUDIO_TARGET_PX),
+    `${name} targets`,
+  ).toEqual([]);
+  expect(await smallText(page), `${name} text`).toEqual([]);
+}
+
+for (const tab of ["Profile", "Look", "Site"]) {
   test(`fits our ${tab} settings to fingers`, async ({ page }) => {
     await page.goto("http://127.0.0.1:4175/");
     await expect(
@@ -97,17 +110,27 @@ for (const tab of ["Profile", "Work", "Look", "Site"]) {
     );
     for (const name of names) {
       await openSection(page, tab, name);
-      const more = ".content details:not([open]) > summary:visible";
-      await openAll(page.locator(more));
-      expect(await overflow(page), `${name} width`).toBe(0);
-      expect(
-        await smallTargets(page, MIN_STUDIO_TARGET_PX),
-        `${name} targets`,
-      ).toEqual([]);
-      expect(await smallText(page), `${name} text`).toEqual([]);
+      await expectSettingsFit(page, name);
     }
   });
 }
+
+test("fits our Work settings to fingers", async ({ page }) => {
+  await page.goto("http://127.0.0.1:4175/");
+  await openWorkList(page);
+  await expectSettingsFit(page, "Work");
+  await openWork(page);
+  await expectSettingsFit(page, "Post");
+  for (const name of [
+    "Media",
+    "Thread",
+    "Links",
+    "Details",
+  ] satisfies Array<"Media" | "Thread" | "Links" | "Details">) {
+    await openWork(page, { section: name });
+    await expectSettingsFit(page, name);
+  }
+});
 
 test("keeps field controls at 44 px without counting labels", async ({
   page,
@@ -121,7 +144,7 @@ test("keeps field controls at 44 px without counting labels", async ({
   await expect(
     page.getByRole("combobox", { name: "Country" }),
   ).toHaveCSS("height", "44px");
-  await openSection(page, "Work", "Text");
+  await openWork(page);
   await expect(page.locator('[data-field="date"]')).toHaveCSS(
     "height",
     "44px",

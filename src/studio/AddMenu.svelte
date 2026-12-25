@@ -12,11 +12,10 @@
       glyph: ComponentProps<typeof Glyph>["name"];
     }>;
     onadd: (id: T) => Promise<void>;
-    onclose?: (e: Event) => void;
     disabled?: boolean;
   }
 
-  let { label, options, onadd, onclose, disabled }: Props = $props();
+  let { label, options, onadd, disabled }: Props = $props();
   let menu = $state<HTMLDivElement | null>(null);
 
   function focusFirst(e: Event) {
@@ -45,7 +44,7 @@
         sideOffset={4}
         preventScroll={false}
         onOpenAutoFocus={focusFirst}
-        onCloseAutoFocus={onclose ?? ((e) => e.preventDefault())}
+        onCloseAutoFocus={(e) => e.preventDefault()}
         loop
       >
         {#each options as { id, text, glyph } (id)}

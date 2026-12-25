@@ -9,7 +9,7 @@ import {
   save,
   unique,
 } from "./service";
-import { openSection } from "./studio-settings";
+import { openWork, openWorkList } from "./studio-settings";
 
 const YOUTUBE_SHARE = "https://youtu.be/Example_-01";
 
@@ -250,14 +250,16 @@ test("tries a new player in hosted Studio", async ({ page }) => {
   await page.goto(`${APP}/studio`);
   const preview = page.frameLocator('iframe[title="Your page"]');
   await expect(preview.locator("#profile-name")).toBeVisible();
-  await openSection(page, "Work", "Text");
+  await openWorkList(page);
   await page.getByRole("button", { name: "Add post" }).click();
   await page.getByRole("menuitem", { name: "Project" }).click();
-  await openSection(page, "Work", "Video or sound");
-  const group = page.getByRole("region", { name: "Video or sound" });
-  const field = group.getByLabel("Address");
+  await openWork(page, { section: "Media" });
+  const group = page.getByRole("region", { name: "Media" });
+  const field = group.getByLabel("Video or sound");
   await field.fill("https://example.com/video");
   await expect(field).toHaveAttribute("aria-invalid", "true");
+  await page.getByRole("button", { name: "Close settings" }).click();
+  await expect(group).toBeHidden();
   await page.getByRole("button", { name: "1 to fix" }).click();
   const fix = page.getByRole("button", {
     name: /Video or sound.*Take me there/,

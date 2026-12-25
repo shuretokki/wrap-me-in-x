@@ -4,16 +4,14 @@
   interface Props {
     /** Name of a tab that lists work, or nothing for our default. */
     value: string;
-    /** Whether to show this field. */
-    active: boolean;
     problem: string | undefined;
     onchange: (val: string) => void;
   }
 
-  let { value, active, problem, onchange }: Props = $props();
+  let { value, problem, onchange }: Props = $props();
 </script>
 
-<div hidden={!active}>
+<div>
   <label>
     <span class="visually-hidden">Section name</span>
     <input

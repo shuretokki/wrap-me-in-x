@@ -3,8 +3,11 @@ import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import {
   openSection,
+  openWork,
+  openWorkList,
   sectionRows,
   settingsTab,
+  workRows,
 } from "./studio-settings";
 
 const PICTURE = fileURLToPath(
@@ -249,12 +252,11 @@ test("gives every footer picture one box", async ({ page }) => {
 });
 
 test("says when a page has no work", async ({ page }) => {
-  await openSection(page, "Work", "Text");
-  const remove = page
-    .locator('ul[aria-label="Posts"]')
-    .getByTitle("Remove");
+  await openWorkList(page);
+  const remove = page.getByRole("button", { name: "Remove post" });
   const count = await preview(page).locator("article").count();
   for (let i = 0; i < count; i++) {
+    await openWork(page, { post: 0 });
     await remove.click();
     await page
       .getByRole("dialog")
@@ -274,13 +276,13 @@ test("says when a page has no work", async ({ page }) => {
 test("steps through one project, then to another in place", async ({
   page,
 }) => {
-  await openSection(page, "Work", "Pictures");
+  await openWork(page, { section: "Media" });
   const files = page.locator("input[type=file][multiple]");
   await files.setInputFiles([PICTURE, PICTURE]);
   await expect(
     page.locator('ul[aria-label="Pictures"] > li'),
   ).toHaveCount(3);
-  await openSection(page, "Work", "Text");
+  await openWork(page);
   await page
     .locator('[data-field="text"]')
     .fill("One long line about this project. ".repeat(12));
@@ -328,22 +330,28 @@ test("draws one picture in its own way", async ({ page }) => {
 });
 
 test("draws small remove icons", async ({ page }) => {
-  await openSection(page, "Work", "Text");
-  const icon = page.locator('button[title="Remove"] svg').first();
+  await openWork(page);
+  const icon = page
+    .getByRole("button", { name: "Remove post" })
+    .locator("svg");
   expect((await icon.boundingBox())?.width).toBe(16);
 });
 
 test("asks before removing a post", async ({ page }) => {
-  await openSection(page, "Work", "Text");
-  const posts = page.locator('ul[aria-label="Posts"] > li');
+  await openWorkList(page);
+  const posts = workRows(page).getByRole("listitem");
   const count = await posts.count();
-  await posts.getByTitle("Remove").click();
+  await openWork(page);
+  const remove = page.getByRole("button", { name: "Remove post" });
+  await remove.click();
   await page
     .getByRole("dialog")
     .getByRole("button", { name: "Keep", exact: true })
     .click();
+  await openWorkList(page);
   await expect(posts).toHaveCount(count);
-  await posts.getByTitle("Remove").click();
+  await openWork(page);
+  await remove.click();
   await page
     .getByRole("dialog")
     .getByRole("button", { name: "Remove", exact: true })

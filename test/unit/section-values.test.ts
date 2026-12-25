@@ -9,7 +9,7 @@ const picture = { src: "/media/banner.webp", width: 640, height: 320 };
 
 test("summarizes a new profile and a profile with settings", () => {
   const docs = emptySite("Robin");
-  expect(sectionSummaries("Profile", docs, 0)).toEqual({
+  expect(sectionSummaries("Profile", docs)).toEqual({
     pictures: "Nothing yet",
     bio: "Robin",
     facts: "Place, since, post count, CV",
@@ -30,7 +30,7 @@ test("summarizes a new profile and a profile with settings", () => {
     experience: [{ role: "Designer" }],
     footer: { hidden: true },
   };
-  expect(sectionSummaries("Profile", docs, 0)).toEqual({
+  expect(sectionSummaries("Profile", docs)).toEqual({
     pictures: "Profile picture and banner",
     bio: "No name yet",
     facts: "Surabaya · 2020",
@@ -39,7 +39,7 @@ test("summarizes a new profile and a profile with settings", () => {
     footer: "Hidden",
   });
   docs.profile.action = { text: "Hire me" };
-  expect(sectionSummaries("Profile", docs, 0).action).toBe(
+  expect(sectionSummaries("Profile", docs).action).toBe(
     "1 link · Hire me",
   );
 });
@@ -56,29 +56,22 @@ test("summarizes a selected post and an empty selection", () => {
       steps: [{ text: "Cut a frame", pictures: [] }],
       links: [{ url: "https://example.com" }],
       credits: [{ label: "Frame", value: "Wood" }],
+      role: "Maker",
+      result: "First flight",
     },
   ];
-  expect(sectionSummaries("Work", docs, 1)).toEqual({
-    text: "A new kite",
-    pictures: "1 picture",
-    player: "Vimeo",
+  expect(sectionSummaries("Work", docs, docs.work[1])).toEqual({
+    media: "Vimeo · 1 picture",
     thread: "1 step",
     links: "1 link",
-    credits: "1 credit",
+    details: "Maker · First flight · 1 credit",
   });
-  expect(sectionSummaries("Work", docs, 2)).toEqual({
-    text: "Nothing yet",
-    pictures: "Nothing yet",
-    player: "Nothing yet",
-    thread: "Nothing yet",
-    links: "Nothing yet",
-    credits: "Nothing yet",
-  });
+  expect(sectionSummaries("Work", docs)).toEqual({});
 });
 
 test("names default and custom appearance settings", () => {
   const docs = emptySite("Robin");
-  expect(sectionSummaries("Look", docs, 0)).toEqual({
+  expect(sectionSummaries("Look", docs)).toEqual({
     colours: "Default accent · Text buttons",
     fonts: "Pixelify Sans",
     shape: "Notched",
@@ -98,7 +91,7 @@ test("names default and custom appearance settings", () => {
     topBar: "tabs",
     motion: "off",
   };
-  expect(sectionSummaries("Look", docs, 0)).toEqual({
+  expect(sectionSummaries("Look", docs)).toEqual({
     colours: "#3448d6 · Accent buttons",
     fonts: "Inter",
     shape: "Round",
@@ -134,18 +127,18 @@ test("uses draft options and defaults for Look samples", () => {
 test("distinguishes an image from an absent background", () => {
   const docs = emptySite("Robin");
   docs.look.background = { image: picture };
-  expect(sectionSummaries("Look", docs, 0).background).toBe("Image");
+  expect(sectionSummaries("Look", docs).background).toBe("Image");
   docs.look.background = { effect: "none" };
-  expect(sectionSummaries("Look", docs, 0).background).toBe("None");
+  expect(sectionSummaries("Look", docs).background).toBe("None");
 });
 
 test("names a connected GitHub account", () => {
   const docs = emptySite("Robin");
-  expect(sectionSummaries("Site", docs, 0).github).toBe(
+  expect(sectionSummaries("Site", docs).github).toBe(
     "GitHub disconnected",
   );
   docs.profile.github = "robin";
-  expect(sectionSummaries("Site", docs, 0).github).toBe(
+  expect(sectionSummaries("Site", docs).github).toBe(
     "Connected as robin",
   );
 });

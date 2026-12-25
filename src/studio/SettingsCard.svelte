@@ -1,7 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import Glyph from "./Glyph.svelte";
-  import type { Tab } from "./groups";
 
   let {
     name,
@@ -9,13 +8,15 @@
     content = $bindable(),
     onback,
     onclose,
+    actions,
     children,
   }: {
     name: string;
-    parent: Tab | undefined;
+    parent: string | undefined;
     content: HTMLElement | undefined;
     onback: () => void;
     onclose: () => void;
+    actions?: Snippet;
     children: Snippet;
   } = $props();
 
@@ -100,6 +101,7 @@
       >
     {/if}
     <h2 tabindex="-1" data-settings-title>{name}</h2>
+    {@render actions?.()}
     <button type="button" aria-label="Close settings" onclick={onclose}>
       <Glyph name="close" />
     </button>

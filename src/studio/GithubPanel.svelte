@@ -23,7 +23,6 @@
     signIn: (() => Promise<void>) | undefined;
     problems: Map<string, string>;
     group: string;
-    onimport: () => void;
   }
 
   let {
@@ -34,7 +33,6 @@
     signIn,
     problems,
     group,
-    onimport,
   }: Props = $props();
   const profile = $derived(ownGithub(draft.docs.profile, login));
   const user = $derived(profile.github?.toLowerCase());
@@ -156,7 +154,6 @@
       work: [...posts, ...draft.docs.work],
     });
     selected = [];
-    onimport();
   }
 
   function notesOf({ description, stargazers_count: n }: GithubRepo) {

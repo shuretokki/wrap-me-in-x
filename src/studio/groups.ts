@@ -35,12 +35,10 @@ export const tabs = [
     row("footer", "Footer", ["footer", "footer"]),
   ]),
   tab("Work", "briefcase", [
-    row("text", "Text", ["file", "work"]),
-    row("pictures", "Pictures", ["media", "work"]),
-    row("player", "Video or sound", ["play", "work"]),
-    row("thread", "Thread", ["thread", "work"]),
-    row("links", "Links", ["link", "work"]),
-    row("credits", "Credits", ["info", "work"]),
+    row("media", "Media", ["media"]),
+    row("thread", "Thread", ["thread"]),
+    row("links", "Links", ["link"]),
+    row("details", "Details", ["info"]),
   ]),
   tab("Look", "swatch", [
     row("colours", "Colours"),
@@ -61,16 +59,21 @@ export type Section = (typeof tabs)[number]["sections"][number];
 
 export interface SettingsLevel {
   tab: Tab;
-  group?: Section["id"];
+  postId?: string | undefined;
+  group?: Section["id"] | undefined;
 }
 
 /**
- * Find which section edits a piece of a page.
+ * Find settings for a piece of a preview.
  *
  * @param part - Piece selected in a preview.
- * @returns Tab and section ID, or undefined if no section matches.
+ * @returns Work tab for a post, tab and section for another piece,
+ * or undefined if no setting matches.
  */
 export function groupOf(part: Part) {
+  if (part === "work") {
+    return { tab: "Work" } satisfies SettingsLevel;
+  }
   for (const { id, sections } of tabs) {
     const match = sections.find(({ parts }) => parts.includes(part));
     if (match !== undefined) {

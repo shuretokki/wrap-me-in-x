@@ -10,7 +10,7 @@ import {
   unique,
   upload,
 } from "./service";
-import { openSection } from "./studio-settings";
+import { openWork, openWorkList } from "./studio-settings";
 
 const WIDTH_PX = 320;
 const HEIGHT_PX = 800;
@@ -213,22 +213,22 @@ test("keeps comparison controls in hosted Work pictures", async ({
   await page.goto(`${APP}/studio`);
   const view = page.frameLocator('iframe[title="Your page"]');
   await expect(view.locator("#profile-name")).toBeVisible();
-  await openSection(page, "Work", "Text");
+  await openWorkList(page);
   await page.getByRole("button", { name: "Add post" }).click();
   await page
     .getByRole("menuitem", { name: "Before and after" })
     .click();
-  await openSection(page, "Work", "Pictures");
+  await openWork(page, { section: "Media" });
   const box = page.getByRole("region", {
-    name: "Pictures",
+    name: "Media",
     exact: true,
   });
   await expect(box.getByRole("listitem")).toHaveCount(2);
   const field = box.getByLabel("Before and after");
   await expect(field).toBeChecked();
   await field.uncheck();
-  await openSection(page, "Work", "Text");
-  await openSection(page, "Work", "Pictures");
+  await openWork(page);
+  await openWork(page, { section: "Media" });
   await expect(field).not.toBeChecked();
 });
 

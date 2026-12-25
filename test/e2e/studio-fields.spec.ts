@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { openSection } from "./studio-settings";
+import { openSection, openWork, openWorkList } from "./studio-settings";
 
 test.beforeEach(async ({ page }, info) => {
   test.skip(
@@ -20,17 +20,16 @@ const group = (page: Page, name: string) =>
 test("allows four pins and opens a slot when one is removed", async ({
   page,
 }) => {
-  await openSection(page, "Work", "Text");
+  await openWork(page);
   const pin = page.getByLabel("Pin to top");
-  const posts = page.locator('ul[aria-label="Posts"] > li');
-  const pick = (i: number) =>
-    posts.nth(i).getByRole("button").first().click();
+  const pick = (post: number) => openWork(page, { post });
   await pin.check();
   for (const i of [1, 2]) {
     await pick(i);
     await pin.check();
   }
   const add = async () => {
+    await openWorkList(page);
     await open(page, "Add post");
     await page.getByRole("menuitem", { name: "Project" }).click();
   };
@@ -235,7 +234,7 @@ test("opens a menu and picks from it with keys alone", async ({
 });
 
 test("picks a year, a month or a day, or no date", async ({ page }) => {
-  await openSection(page, "Work", "Text");
+  await openWorkList(page);
   await open(page, "Add post");
   await page.getByRole("menuitem", { name: "Project" }).click();
   const post = preview(page).locator("article").first();

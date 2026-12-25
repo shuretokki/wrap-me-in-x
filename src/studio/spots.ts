@@ -4,11 +4,9 @@ import type { SiteDocuments } from "#lib/content/site.ts";
 import type { SettingsLevel } from "./groups";
 
 /** Where somebody fixes one problem. */
-export interface Spot extends Required<SettingsLevel> {
+export interface Spot extends SettingsLevel {
   /** Name of a field, as its data-field attribute holds it. */
   field: string;
-  /** Position of a post, for problems inside one. */
-  post?: number;
   /** Zero-based position of a step within its thread. */
   step?: number;
   label: string;
@@ -54,7 +52,6 @@ const fixed = new Map([
     "workLabel",
     {
       tab: "Work",
-      group: "text",
       field: "work-label",
       label: "Section name",
     } satisfies Spot,
@@ -84,8 +81,7 @@ function inProfile(path: string, docs: SiteDocuments): Spot {
 
 type WorkSpot = Pick<Spot, "group" | "field" | "label">;
 
-const inText = (field: string, label: string): WorkSpot => ({
-  group: "text",
+const postField = (field: string, label: string): WorkSpot => ({
   field,
   label,
 });
@@ -103,22 +99,22 @@ export function stepLabel(title: string | undefined, index: number) {
 }
 
 function inThread(
-  post: number,
+  entry: SiteDocuments["work"][number] | undefined,
   row: string | undefined,
-  docs: SiteDocuments,
+  field: string | undefined,
 ): Spot {
-  const entry = docs.work[post];
   const spot: Spot = {
     tab: "Work",
-    post,
+    postId: entry?.id,
     group: "thread",
-    field: "step-text",
+    field: "steps",
     label: `${postName(entry)}: Thread`,
   };
   if (row !== undefined) {
     const idx = Number(row);
     const name = stepLabel(entry?.steps?.[idx]?.title, idx);
     spot.step = idx;
+    spot.field = field === "pictures" ? "step-pictures" : "step-text";
     spot.label = `${postName(entry)}: ${name}`;
   }
   return spot;
@@ -126,11 +122,11 @@ function inThread(
 
 function inWork(path: string, docs: SiteDocuments): Spot {
   const [idx = "0", part = "title", pos, name] = path.split(".");
-  const post = Number(idx);
+  const post = docs.work[Number(idx)];
   if (part === "steps") {
-    return inThread(post, pos, docs);
+    return inThread(post, pos, name);
   }
-  const place = postName(docs.work[post]);
+  const place = postName(post);
   const row = pos ?? "0";
   const nth = Number(row) + 1;
   const spots = new Map<string, WorkSpot>([
@@ -145,33 +141,42 @@ function inWork(path: string, docs: SiteDocuments): Spot {
     [
       "credits",
       {
-        group: "credits",
+        group: "details",
         field:
           name === "value" ? `credit-value-${row}` : `credit-${row}`,
         label: `Credit ${nth}`,
       },
     ],
-    ["date", inText("date", "When")],
-    ["text", inText("text", "About it")],
+    ["date", postField("date", "When")],
+    ["text", postField("text", "About it")],
     [
       "compare",
       {
-        group: "pictures",
+        group: "media",
         field: "compare",
         label: "Before and after",
       },
     ],
-    ["pinned", inText("pinned", "Pin to top")],
-    ["role", inText("role", "My role")],
-    ["result", inText("result", "Result")],
+    ["pinned", postField("pinned", "Pin to top")],
+    ["role", { group: "details", field: "role", label: "My role" }],
+    ["result", { group: "details", field: "result", label: "Result" }],
     [
       "player",
-      { group: "player", field: "player", label: "Video or sound" },
+      { group: "media", field: "player", label: "Video or sound" },
+    ],
+    [
+      "shows",
+      { group: "media", field: "post-shows", label: "Start with" },
     ],
   ]);
   const { label, ...rest } =
-    spots.get(part) ?? inText("title", "Title");
-  return { tab: "Work", post, ...rest, label: `${place}: ${label}` };
+    spots.get(part) ?? postField("title", "Title");
+  return {
+    tab: "Work",
+    postId: post?.id,
+    ...rest,
+    label: `${place}: ${label}`,
+  };
 }
 
 /**
@@ -179,7 +184,8 @@ function inWork(path: string, docs: SiteDocuments): Spot {
  *
  * @param key - Key of a problem from our draft check.
  * @param docs - Draft documents.
- * @returns Tab, group and field, with a name people know.
+ * @returns Settings location and field label, with post ID and step
+ * position when applicable.
  */
 export function spotOf(key: string, docs: SiteDocuments): Spot {
   const cut = key.indexOf(".");
