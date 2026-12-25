@@ -145,14 +145,14 @@
     }
   }
 
-  function show(tab: Tab, group: Section["id"]) {
+  async function show(tab: Tab, group: Section["id"], field?: string) {
     const sheet = page.state.sheet;
     trying = false;
     if (sheet === undefined) {
-      pushState("", { sheet: { tab, group, depth: 1 } });
+      await pushState("", { sheet: { tab, group, depth: 1 } });
     } else if (sheet.tab !== tab || sheet.group !== group) {
       const listed = sheet.tab === tab && sheet.listed === true;
-      replaceState("", {
+      await replaceState("", {
         sheet: {
           tab,
           group,
@@ -160,6 +160,11 @@
           ...(listed ? { listed } : {}),
         },
       });
+    }
+    // a new level focuses its title first.
+    await tick();
+    if (field !== undefined && content !== undefined) {
+      revealField(content, field);
     }
   }
 
@@ -210,14 +215,7 @@
     }
   }
 
-  async function reveal(field: string) {
-    await tick();
-    if (content !== undefined) {
-      revealField(content, field);
-    }
-  }
-
-  async function receive(e: MessageEvent<unknown>) {
+  function receive(e: MessageEvent<unknown>) {
     const msg = readFromPreview(e, frame.contentWindow);
     if (msg?.type === "ready") {
       loads += 1;
@@ -237,18 +235,17 @@
       const at = draft.docs.work.findIndex((entry) => entry.id === id);
       post = at < 0 ? post : at;
     }
-    show(spot.tab, spot.group);
     // a phone keyboard would hide what somebody just tapped.
-    if (matchMedia("(pointer: fine)").matches) {
-      await reveal(fieldOf(msg.part, msg.idx));
-    }
+    const field = matchMedia("(pointer: fine)").matches
+      ? fieldOf(msg.part, msg.idx)
+      : undefined;
+    void show(spot.tab, spot.group, field);
   }
 
   async function fix(spot: Spot) {
     post = spot.post ?? post;
     stepToFix = spot.step;
-    show(spot.tab, spot.group);
-    await reveal(spot.field);
+    await show(spot.tab, spot.group, spot.field);
     stepToFix = undefined;
   }
   onMount(() => {
@@ -306,16 +303,14 @@
           <WorkPanel
             {draft}
             problems={check.problems}
-            bind:section={() => section.id, (id) => show("Work", id)}
+            bind:section={
+              () => section.id, (id) => void show("Work", id)
+            }
             bind:idx={post}
             {stepToFix}
             onmark={(idx) => void mark("work", idx)}
-            onnote={async (focus) => {
-              show("Work", "text");
-              if (focus) {
-                await reveal("text");
-              }
-            }}
+            onnote={(focus) =>
+              show("Work", "text", focus ? "text" : undefined)}
           />
         {:else if tab.id === "Site"}
           <GithubPanel

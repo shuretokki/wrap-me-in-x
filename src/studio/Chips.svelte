@@ -89,8 +89,14 @@
     {#if add !== undefined}
       {@render add()}
     {:else}
-      <button class="chip" type="button" onclick={onadd}>
-        <span class="add"><Glyph name="plus" /></span>Add
+      <button
+        class="chip"
+        type="button"
+        aria-label="Add"
+        onclick={onadd}
+      >
+        <span class="add"><Glyph name="plus" /></span>
+        <span class="caption">Add</span>
       </button>
     {/if}
     <ul
@@ -124,7 +130,7 @@
             onclick={() =>
               onpick(chips.findIndex((el) => el.id === id))}
           >
-            <!-- svelte-dnd-action ignores a press on a button itself. -->
+            <!-- svelte-dnd-action skips presses on buttons. -->
             <span class="face">
               {#if src === undefined}
                 <span class="blank"><Glyph name="image" /></span>
@@ -173,6 +179,7 @@
 <style>
   .chips {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     min-inline-size: 0;
   }
 
@@ -274,5 +281,18 @@
   p {
     color: var(--color-soft);
     font-size: var(--font-note);
+  }
+
+  @media (width < 22.5em) {
+    .row > .chip,
+    .row > :global(.add) > :global(button) {
+      inline-size: var(--touch-size);
+      padding-inline: 0;
+    }
+
+    .row > .chip .caption,
+    .row > :global(.add) :global(.caption) {
+      display: none;
+    }
   }
 </style>

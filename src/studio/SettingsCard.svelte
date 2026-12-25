@@ -29,13 +29,26 @@
     'input[type="number"]',
   ].join(",");
   let typing = $state(false);
+  let holding = false;
 
   function resize() {
+    if (holding) {
+      return;
+    }
     const el = document.activeElement;
     typing =
       el !== null &&
       el.matches(typingField) &&
       content?.contains(el) === true;
+  }
+
+  function release() {
+    if (holding) {
+      requestAnimationFrame(() => {
+        holding = false;
+        resize();
+      });
+    }
   }
 
   function depart(el: HTMLElement) {
@@ -55,11 +68,26 @@
   }
 </script>
 
+<svelte:window
+  onpointerup={release}
+  onpointercancel={(e) => {
+    if (e.pointerType !== "touch") {
+      release();
+    }
+  }}
+  ontouchend={release}
+  ontouchcancel={release}
+  onblur={release}
+/>
 <aside
   class={["panel", { typing, editing: parent !== undefined }]}
   aria-label="Studio settings"
   onfocusin={resize}
   onfocusout={() => setTimeout(resize, 0)}
+  onpointerdowncapture={() => {
+    // keep card geometry until a press or drag releases.
+    holding = typing;
+  }}
   out:depart
 >
   <div class="head">
@@ -137,6 +165,7 @@
   .content {
     position: relative;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     grid-auto-rows: max-content;
     align-content: start;
     gap: var(--space-4);
