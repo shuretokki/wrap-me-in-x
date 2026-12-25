@@ -3,6 +3,7 @@
   import { isBlank } from "./blank";
   import Glyph from "./Glyph.svelte";
   import type { Section, Tab } from "./groups";
+  import LookSample from "./LookSample.svelte";
   import { sectionSummaries } from "./section-values";
 
   let {
@@ -36,6 +37,8 @@
         <span class="lead">
           {#if tab === "Profile" && id === "pictures" && !isBlank(avatar)}
             <img src={avatar.src} alt="" />
+          {:else if icon === undefined}
+            <LookSample {id} look={docs.look} />
           {:else}
             <Glyph name={icon} />
           {/if}

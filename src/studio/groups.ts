@@ -6,7 +6,7 @@ type Glyph = keyof typeof glyphs;
 function row<Id extends string>(
   id: Id,
   name: string,
-  [icon, ...parts]: [Glyph, ...Array<Part>],
+  [icon, ...parts]: [Glyph?, ...Array<Part>] = [],
 ) {
   return { id, name, icon, parts };
 }
@@ -22,9 +22,9 @@ function tab<Id extends string, Row extends ReturnType<typeof row>>(
 export const tabs = [
   tab("Profile", "user", [
     row("pictures", "Pictures", ["image", "avatar", "banner"]),
-    row("bio", "Name and bio", ["user", "name", "handle", "bio"]),
+    row("bio", "Name and bio", ["bio", "name", "handle", "bio"]),
     row("facts", "Facts", [
-      "calendar",
+      "pin",
       "location",
       "since",
       "numbers",
@@ -32,28 +32,26 @@ export const tabs = [
     ]),
     row("action", "Links and button", ["link", "action", "links"]),
     row("experience", "Experience", ["briefcase", "experience"]),
-    row("footer", "Footer", ["file", "footer"]),
+    row("footer", "Footer", ["footer", "footer"]),
   ]),
   tab("Work", "briefcase", [
     row("text", "Text", ["file", "work"]),
-    row("pictures", "Pictures", ["image"]),
-    row("player", "Video or sound", ["phone"]),
-    row("thread", "Thread", ["mail"]),
-    row("links", "Links", ["link"]),
-    row("credits", "Credits", ["user"]),
+    row("pictures", "Pictures", ["media", "work"]),
+    row("player", "Video or sound", ["play", "work"]),
+    row("thread", "Thread", ["thread", "work"]),
+    row("links", "Links", ["link", "work"]),
+    row("credits", "Credits", ["info", "work"]),
   ]),
   tab("Look", "swatch", [
-    row("colours", "Colours", ["swatch"]),
-    row("buttons", "Buttons", ["adjust"]),
-    row("fonts", "Fonts", ["pencil"]),
-    row("shape", "Shape", ["image"]),
-    row("icons", "Icons", ["eye"]),
-    row("background", "Background", ["image"]),
-    row("effect", "Picture effect", ["image"]),
-    row("layout", "Page", ["file"]),
-    row("motion", "Motion", ["adjust"]),
+    row("colours", "Colours"),
+    row("fonts", "Fonts"),
+    row("shape", "Shape"),
+    row("icons", "Icons"),
+    row("background", "Background"),
+    row("effect", "Picture effect"),
+    row("layout", "Page"),
   ]),
-  tab("Site", "plug", [
+  tab("Site", "globe", [
     row("github", "Connections", ["github", "github"]),
   ]),
 ];

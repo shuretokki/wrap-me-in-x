@@ -4,15 +4,14 @@
   import { DEFAULT_ICONS } from "#lib/icons/names.ts";
   import type { IconSet } from "#lib/icons/names.ts";
   import { shapeOf } from "#lib/look/shape.ts";
-  import Icon from "#templates/x/Icon.svelte";
   import Choice from "./Choice.svelte";
   import ColoursGroup from "./ColoursGroup.svelte";
   import type { Draft } from "./draft.svelte";
   import Group from "./Group.svelte";
+  import IconSample from "./IconSample.svelte";
   import PicturePicker from "./PicturePicker.svelte";
   import {
     backgroundNames,
-    buttonColours,
     fontNames,
     fontPairs,
     iconNames,
@@ -107,14 +106,7 @@
 {#snippet font(id: string)}<Sample kind="font" {id} />{/snippet}
 {#snippet pattern(id: string)}<Sample kind="pattern" {id} />{/snippet}
 {#snippet shape(id: string)}<Sample kind="shape" {id} />{/snippet}
-{#snippet colour(id: string)}<Sample kind="color" {id} />{/snippet}
-{#snippet icons(id: IconSet)}
-  <span class="icons">
-    {#each ["pin", "github", "calendar"] as const as name (name)}
-      <Icon {name} set={id} />
-    {/each}
-  </span>
-{/snippet}
+{#snippet icons(id: IconSet)}<IconSample set={id} />{/snippet}
 {#snippet scene(id: string)}<Sample kind="scene" {id} />{/snippet}
 
 <ColoursGroup {look} {problems} {set} active={group === "colours"} />
@@ -276,17 +268,6 @@
     onchange={(id) => set("icons!", { icons: id })}
   />
 </Group>
-<Group label="Buttons" active={group === "buttons"}>
-  <Choice
-    label="Colour"
-    name="button-colour"
-    preview={colour}
-    options={buttonColours}
-    value={look.buttons?.color ?? "text"}
-    onchange={(color) =>
-      set("buttonColour", { buttons: { ...look.buttons, color } })}
-  />
-</Group>
 <Group label="Page" active={group === "layout"}>
   <Choice
     label="Top bar"
@@ -298,8 +279,6 @@
   {#if problems.has("look.topBar")}
     <p class="note" role="status">{problems.get("look.topBar")}</p>
   {/if}
-</Group>
-<Group label="Motion" active={group === "motion"}>
   <Switch
     label="Start with motion"
     checked={look.motion !== "off"}
@@ -308,14 +287,6 @@
 </Group>
 
 <style>
-  .icons {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--space-1);
-    block-size: 100%;
-  }
-
   summary {
     min-block-size: var(--touch-size);
     align-content: center;

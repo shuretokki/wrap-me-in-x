@@ -1,5 +1,8 @@
 :root {
   --panel-width: 380px;
+  --preview-clearance: calc(var(--panel-width) + var(--space-10));
+  --preview-swatch-size: 28px;
+  --space-preview-room: 0;
   --frame-card-narrow-max-width: 460px;
   --frame-card-narrow-max-height: 480px;
   --frame-card-stage-height-share: 56%;

@@ -1,8 +1,10 @@
 <script lang="ts">
   import type { Look } from "#lib/content/schema.ts";
+  import Choice from "./Choice.svelte";
   import ColourField from "./ColourField.svelte";
   import Group from "./Group.svelte";
-  import { palettes } from "./presets";
+  import { buttonColours, defaultColours, palettes } from "./presets";
+  import Sample from "./Sample.svelte";
 
   interface Props {
     look: Look;
@@ -11,22 +13,6 @@
     set: (name: string, next: Partial<Look>) => void;
   }
 
-  const defaults = {
-    light: {
-      page: "#ffffff",
-      text: "#17181f",
-      accent: "#3448d6",
-      picture: "#2938b8",
-      background: "#dfe0e6",
-    },
-    dark: {
-      page: "#171b31",
-      text: "#e8ebf8",
-      accent: "#97a5ff",
-      picture: "#b3c2ff",
-      background: "#2a304f",
-    },
-  };
   const themes = ["light", "dark"] as const;
   const colours = [
     ["page", "Page"],
@@ -40,6 +26,8 @@
   const same = (a: unknown, b: unknown) =>
     JSON.stringify(a ?? {}) === JSON.stringify(b ?? {});
 </script>
+
+{#snippet colour(id: string)}<Sample kind="color" {id} />{/snippet}
 
 <Group label="Colours" {active}>
   <div class="swatches">
@@ -55,14 +43,24 @@
         />
         <span
           class="swatch shaped"
-          style:--swatch-page={set_.light?.page ?? defaults.light.page}
+          style:--swatch-page={set_.light?.page ??
+            defaultColours.light.page}
           style:--swatch-ink={set_.light?.picture ??
-            defaults.light.picture}
+            defaultColours.light.picture}
         ></span>
         {name}
       </label>
     {/each}
   </div>
+  <Choice
+    label="Button colour"
+    name="button-colour"
+    preview={colour}
+    options={buttonColours}
+    value={look.buttons?.color ?? "text"}
+    onchange={(color) =>
+      set("buttonColour", { buttons: { ...look.buttons, color } })}
+  />
   <details>
     <summary>Custom colours</summary>
     {#each themes as theme (theme)}
@@ -74,7 +72,7 @@
         <ColourField
           {label}
           name={`${theme}-${name}`}
-          value={look[theme]?.[name] ?? defaults[theme][name]}
+          value={look[theme]?.[name] ?? defaultColours[theme][name]}
           {problem}
           onchange={(hex) =>
             set(`${theme}.${name}`, {

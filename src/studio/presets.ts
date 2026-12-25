@@ -2,6 +2,23 @@ import type { Look } from "#lib/content/schema.ts";
 
 type Colours = Pick<Look, "light" | "dark">;
 
+export const defaultColours = {
+  light: {
+    page: "#ffffff",
+    text: "#17181f",
+    accent: "#3448d6",
+    picture: "#2938b8",
+    background: "#dfe0e6",
+  },
+  dark: {
+    page: "#171b31",
+    text: "#e8ebf8",
+    accent: "#97a5ff",
+    picture: "#b3c2ff",
+    background: "#2a304f",
+  },
+};
+
 /** Colour sets that pass our contrast checks in both themes. */
 export const palettes: Array<{ name: string; colours: Colours }> = [
   { name: "Blue", colours: { light: undefined, dark: undefined } },

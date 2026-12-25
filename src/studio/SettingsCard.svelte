@@ -101,7 +101,7 @@
     {/if}
     <h2 tabindex="-1" data-settings-title>{name}</h2>
     <button type="button" aria-label="Close settings" onclick={onclose}>
-      <span aria-hidden="true">×</span>
+      <Glyph name="close" />
     </button>
   </div>
   <div class="content" bind:this={content}>
@@ -154,7 +154,6 @@
     inline-size: var(--touch-size);
     block-size: var(--touch-size);
     border-radius: var(--corner-control);
-    font-size: var(--font-group);
   }
 
   .back {

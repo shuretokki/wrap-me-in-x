@@ -1,5 +1,8 @@
 import { expect, test } from "bun:test";
-import { sectionSummaries } from "#studio/section-values.ts";
+import {
+  lookSamples,
+  sectionSummaries,
+} from "#studio/section-values.ts";
 import { emptySite } from "#studio/start.ts";
 
 const picture = { src: "/media/banner.webp", width: 640, height: 320 };
@@ -10,8 +13,8 @@ test("summarizes a new profile and a profile with settings", () => {
     pictures: "Nothing yet",
     bio: "Robin",
     facts: "Place, since, numbers, CV",
-    action: "0 links · Follow",
-    experience: "0 roles",
+    action: "Follow",
+    experience: "Nothing yet",
     footer: "Shown",
   });
 
@@ -64,27 +67,25 @@ test("summarizes a selected post and an empty selection", () => {
     credits: "1 credit",
   });
   expect(sectionSummaries("Work", docs, 2)).toEqual({
-    text: "No posts yet",
-    pictures: "0 pictures",
-    player: "No player",
-    thread: "0 steps",
-    links: "0 links",
-    credits: "0 credits",
+    text: "Nothing yet",
+    pictures: "Nothing yet",
+    player: "Nothing yet",
+    thread: "Nothing yet",
+    links: "Nothing yet",
+    credits: "Nothing yet",
   });
 });
 
 test("names default and custom appearance settings", () => {
   const docs = emptySite("Robin");
   expect(sectionSummaries("Look", docs, 0)).toEqual({
-    colours: "Default accent",
-    buttons: "Text",
+    colours: "Default accent · Text buttons",
     fonts: "Pixelify Sans",
     shape: "Notched",
     icons: "Pixelarticons",
     background: "Noise",
     effect: "Squares",
-    layout: "Name",
-    motion: "On",
+    layout: "Name · Motion on",
   });
 
   docs.look = {
@@ -98,15 +99,35 @@ test("names default and custom appearance settings", () => {
     motion: "off",
   };
   expect(sectionSummaries("Look", docs, 0)).toEqual({
-    colours: "#3448d6",
-    buttons: "Accent",
+    colours: "#3448d6 · Accent buttons",
     fonts: "Inter",
     shape: "Round",
     icons: "Lucide",
     background: "Waves",
     effect: "None",
-    layout: "Tabs only",
-    motion: "Off",
+    layout: "Tabs only · Motion off",
+  });
+});
+
+test("uses draft options and defaults for Look samples", () => {
+  expect(lookSamples({})).toEqual({
+    fonts: "pixelify",
+    shape: "notched",
+    icons: "pixelarticons",
+    background: { shader: "noise" },
+    effect: "squares",
+    layout: "name",
+  });
+  expect(
+    lookSamples({
+      buttons: { shape: "round" },
+      background: { image: picture },
+      pictures: { effect: "none", pattern: "grain" },
+    }),
+  ).toMatchObject({
+    shape: "round",
+    background: { image: picture.src },
+    effect: "none",
   });
 });
 

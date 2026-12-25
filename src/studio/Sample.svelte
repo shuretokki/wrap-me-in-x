@@ -1,11 +1,15 @@
 <script lang="ts">
   /** Small picture of one option, drawn with styles alone. */
-  let { kind, id }: { kind: string; id: string } = $props();
+  let { kind, id = "" }: { kind: string; id?: string } = $props();
 </script>
 
 <i class={`${kind} ${id}`} aria-hidden="true">
   {#if kind === "font"}Aa{/if}
-  {#if kind === "layout"}<b></b><b></b><b></b>{/if}
+  {#if kind === "layout"}
+    <b></b><b></b><b></b>
+  {:else if kind === "bar"}
+    <b></b>{#if id === "name"}<b></b>{/if}
+  {/if}
 </i>
 
 <style>
@@ -116,14 +120,28 @@
     outline: var(--line-width) solid currentcolor;
   }
 
-  .layout {
+  .palette {
+    inline-size: var(--preview-swatch-size);
+    block-size: var(--preview-swatch-size);
+    border-radius: var(--corner-control);
+    background: linear-gradient(
+      135deg,
+      var(--swatch-page) 50%,
+      var(--swatch-ink) 0
+    );
+    box-shadow: var(--shadow-swatch);
+  }
+
+  .layout,
+  .bar {
     display: grid;
     align-content: center;
     gap: var(--space-1);
     padding-inline: var(--space-3);
   }
 
-  .layout b {
+  .layout b,
+  .bar b {
     inline-size: 40%;
     block-size: var(--space-1);
     background: currentcolor;
@@ -131,6 +149,14 @@
 
   .layout.centered b {
     margin-inline: auto;
+  }
+
+  .bar.tabs b {
+    inline-size: 100%;
+  }
+
+  .bar.name b:first-child {
+    block-size: var(--space-2);
   }
 
   .font {

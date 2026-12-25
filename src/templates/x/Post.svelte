@@ -257,14 +257,8 @@
   }
 
   .by {
-    align-content: center;
-    min-block-size: var(--mini-avatar-size);
     line-height: 1.35;
     overflow-wrap: anywhere;
-  }
-
-  .by + :is(h2, .text) {
-    margin-block-start: var(--space-1);
   }
 
   .pinned {

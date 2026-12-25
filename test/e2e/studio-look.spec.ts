@@ -111,3 +111,25 @@ test("changes every icon of a page at once", async ({ page }) => {
   await page.getByRole("button", { name: "Undo" }).click();
   await expect(pin.locator("circle")).toHaveCount(1);
 });
+
+test("edits button colour in Colours and motion in Page", async ({
+  page,
+}) => {
+  await openSection(page, "Look", "Colours");
+  const box = group(page, "Colours").getByRole("group", {
+    name: "Button colour",
+  });
+  const face = preview(page).locator(".action .face");
+  const prior = await face.evaluate(
+    (el) => getComputedStyle(el).backgroundColor,
+  );
+  await box.getByText("Accent", { exact: true }).click();
+  await expect(face).not.toHaveCSS("background-color", prior);
+  await openSection(page, "Look", "Page");
+  await group(page, "Page")
+    .getByRole("checkbox", { name: "Start with motion" })
+    .uncheck();
+  await expect(preview(page).locator("html")).not.toHaveAttribute(
+    "data-motion",
+  );
+});

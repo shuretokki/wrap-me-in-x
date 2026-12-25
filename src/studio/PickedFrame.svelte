@@ -1,9 +1,10 @@
 <script lang="ts">
-  let { element }: { element: Element | undefined } = $props();
+  let { target }: { target: () => Element | undefined } = $props();
   let frame = $state({ x: 0, y: 0, width: 0, height: 0 });
 
   /** Follow what a visitor can see of an element. */
   function track() {
+    const element = target();
     if (element?.isConnected !== true) {
       frame = { x: 0, y: 0, width: 0, height: 0 };
       return;
@@ -30,6 +31,7 @@
     track();
     const watch = new ResizeObserver(track);
     watch.observe(document.body);
+    const element = target();
     if (element !== undefined) {
       watch.observe(element);
     }

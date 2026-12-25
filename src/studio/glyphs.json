@@ -314,39 +314,6 @@
       }
     }
   ],
-  "plug": [
-    {
-      "tag": "path",
-      "attrs": {
-        "fill": "none",
-        "stroke": "currentColor",
-        "stroke-width": "1.5",
-        "stroke-linecap": "round",
-        "stroke-linejoin": "round",
-        "d": "M15.5 2v4m-7 0V2"
-      }
-    },
-    {
-      "tag": "path",
-      "attrs": {
-        "fill": "none",
-        "stroke": "currentColor",
-        "stroke-width": "1.5",
-        "d": "M6.004 7.613C5.937 6.743 6.64 6 7.53 6h8.94c.89 0 1.593.743 1.526 1.613l-.184 2.379a9.9 9.9 0 0 1-1.68 4.785l-.6.885A3.08 3.08 0 0 1 12.983 17h-1.968a3.08 3.08 0 0 1-2.547-1.338l-.601-.885a9.9 9.9 0 0 1-1.68-4.785z"
-      }
-    },
-    {
-      "tag": "path",
-      "attrs": {
-        "fill": "none",
-        "stroke": "currentColor",
-        "stroke-width": "1.5",
-        "stroke-linecap": "round",
-        "stroke-linejoin": "round",
-        "d": "M12 17v5M11 9h2"
-      }
-    }
-  ],
   "plus": [
     {
       "tag": "path",
@@ -481,6 +448,196 @@
         "stroke-linejoin": "round",
         "stroke-width": "1.5",
         "d": "m17 17l4 4m-2-10a8 8 0 1 0-16 0a8 8 0 0 0 16 0M7.5 11h7M11 7.5v7"
+      }
+    }
+  ],
+  "bio": [
+    {
+      "tag": "path",
+      "attrs": {
+        "fill": "none",
+        "stroke": "currentColor",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+        "stroke-width": "1.5",
+        "d": "M16 6H8c-2.828 0-4.243 0-5.121.879C2 7.757 2 9.172 2 12s0 4.243.879 5.121C3.757 18 5.172 18 8 18h8c2.828 0 4.243 0 5.121-.879C22 16.243 22 14.828 22 12s0-4.243-.879-5.121C20.243 6 18.828 6 16 6"
+      }
+    },
+    {
+      "tag": "path",
+      "attrs": {
+        "fill": "none",
+        "stroke": "currentColor",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+        "stroke-width": "1.5",
+        "d": "m5 15l1.497-5.614a.52.52 0 0 1 1.006 0L9 15m-3-2h2m5.5-4H12v3h1.5a1.5 1.5 0 0 0 0-3m0 3H12v3h1.5a1.5 1.5 0 0 0 0-3"
+      }
+    }
+  ],
+  "pin": [
+    {
+      "tag": "path",
+      "attrs": {
+        "fill": "none",
+        "stroke": "currentColor",
+        "stroke-width": "1.5",
+        "d": "M13.618 21.367A2.37 2.37 0 0 1 12 22a2.37 2.37 0 0 1-1.617-.633C6.412 17.626 1.09 13.447 3.685 7.38C5.09 4.1 8.458 2 12.001 2s6.912 2.1 8.315 5.38c2.592 6.06-2.717 10.259-6.698 13.987Z"
+      }
+    },
+    {
+      "tag": "path",
+      "attrs": {
+        "fill": "none",
+        "stroke": "currentColor",
+        "stroke-width": "1.5",
+        "d": "M15.5 11a3.5 3.5 0 1 1-7 0a3.5 3.5 0 0 1 7 0Z"
+      }
+    }
+  ],
+  "footer": [
+    {
+      "tag": "path",
+      "attrs": {
+        "fill": "none",
+        "stroke": "currentColor",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+        "stroke-width": "1.5",
+        "d": "M11 3h2c3.771 0 5.657 0 6.828 1.172S21 7.229 21 11v2c0 3.771 0 5.657-1.172 6.828S16.771 21 13 21h-2c-3.771 0-5.657 0-6.828-1.172S3 16.771 3 13v-2c0-3.771 0-5.657 1.172-6.828S7.229 3 11 3m5 13H8"
+      }
+    }
+  ],
+  "media": [
+    {
+      "tag": "path",
+      "attrs": {
+        "fill": "none",
+        "stroke": "currentColor",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+        "stroke-width": "1.5",
+        "d": "m3 16l4.47-4.47a1.81 1.81 0 0 1 2.56 0L14 15.5m1.5 1.5L14 15.5m7 .5l-2.47-2.47a1.81 1.81 0 0 0-2.56 0L14 15.5M15.5 8a.5.5 0 0 0 0-1m0 1a.5.5 0 0 1 0-1m0 1V7"
+      }
+    },
+    {
+      "tag": "path",
+      "attrs": {
+        "fill": "none",
+        "stroke": "currentColor",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+        "stroke-width": "1.5",
+        "d": "M3.698 19.747C2.5 18.345 2.5 16.23 2.5 12s0-6.345 1.198-7.747q.256-.3.555-.555C5.655 2.5 7.77 2.5 12 2.5s6.345 0 7.747 1.198q.3.256.555.555C21.5 5.655 21.5 7.77 21.5 12s0 6.345-1.198 7.747q-.256.3-.555.555C18.345 21.5 16.23 21.5 12 21.5s-6.345 0-7.747-1.198q-.3-.256-.555-.555"
+      }
+    }
+  ],
+  "play": [
+    {
+      "tag": "path",
+      "attrs": {
+        "fill": "none",
+        "stroke": "currentColor",
+        "stroke-linejoin": "round",
+        "stroke-width": "1.5",
+        "d": "M18.89 12.846c-.353 1.343-2.023 2.292-5.364 4.19c-3.23 1.835-4.845 2.752-6.146 2.384a3.25 3.25 0 0 1-1.424-.841C5 17.614 5 15.743 5 12s0-5.614.956-6.579a3.25 3.25 0 0 1 1.424-.84c1.301-.37 2.916.548 6.146 2.383c3.34 1.898 5.011 2.847 5.365 4.19a3.3 3.3 0 0 1 0 1.692Z"
+      }
+    }
+  ],
+  "thread": [
+    {
+      "tag": "path",
+      "attrs": {
+        "fill": "none",
+        "stroke": "currentColor",
+        "stroke-linejoin": "round",
+        "stroke-width": "1.5",
+        "stroke-linecap": "round",
+        "d": "M8 13.001h8m-8-5h4"
+      }
+    },
+    {
+      "tag": "path",
+      "attrs": {
+        "fill": "none",
+        "stroke": "currentColor",
+        "stroke-linejoin": "round",
+        "stroke-width": "1.5",
+        "stroke-linecap": "square",
+        "d": "M12 18.001h3c3.3 0 4.95 0 5.975-1.025S22 14.301 22 11.001v-1.5c0-3.3 0-4.95-1.025-5.975S18.3 2.501 15 2.501H9c-3.3 0-4.95 0-5.975 1.025S2 6.201 2 9.501v4.5c0 .465 0 .697.022.892a3.5 3.5 0 0 0 3.086 3.086c.195.022.428.022.892.022v2.08c0 .823 0 1.235.264 1.376s.606-.087 1.29-.543z"
+      }
+    }
+  ],
+  "info": [
+    {
+      "tag": "circle",
+      "attrs": {
+        "fill": "none",
+        "stroke": "currentColor",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+        "stroke-width": "1.5",
+        "cx": "12",
+        "cy": "12",
+        "r": "10"
+      }
+    },
+    {
+      "tag": "path",
+      "attrs": {
+        "fill": "none",
+        "stroke": "currentColor",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+        "stroke-width": "1.5",
+        "d": "M12 16v-4m.125-3.75H12m.25 0a.25.25 0 1 0-.5 0a.25.25 0 0 0 .5 0"
+      }
+    }
+  ],
+  "globe": [
+    {
+      "tag": "circle",
+      "attrs": {
+        "fill": "none",
+        "stroke": "currentColor",
+        "stroke-width": "1.5",
+        "cx": "12",
+        "cy": "12",
+        "r": "10"
+      }
+    },
+    {
+      "tag": "path",
+      "attrs": {
+        "fill": "none",
+        "stroke": "currentColor",
+        "stroke-width": "1.5",
+        "stroke-linejoin": "round",
+        "d": "M8 12c0 6 4 10 4 10s4-4 4-10s-4-10-4-10s-4 4-4 10Z"
+      }
+    },
+    {
+      "tag": "path",
+      "attrs": {
+        "fill": "none",
+        "stroke": "currentColor",
+        "stroke-width": "1.5",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+        "d": "M21 15H3m18-6H3"
+      }
+    }
+  ],
+  "close": [
+    {
+      "tag": "path",
+      "attrs": {
+        "fill": "none",
+        "stroke": "currentColor",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+        "stroke-width": "1.5",
+        "d": "M19 19L5 5.001M19 5L5 18.999"
       }
     }
   ]

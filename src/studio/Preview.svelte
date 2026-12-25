@@ -1,13 +1,18 @@
 <script lang="ts">
   import { onMount, tick } from "svelte";
+  import "./density.css";
   import { toSite } from "#lib/content/site.ts";
   import type { SiteDocuments } from "#lib/content/site.ts";
+  import { calm } from "#lib/motion.ts";
   import { parts } from "#templates/x/parts.ts";
   import { plainClick } from "#templates/x/play.ts";
   import type { View } from "#templates/x/Tabs.svelte";
+  import Thread from "#templates/x/Thread.svelte";
   import Timeline from "#templates/x/Timeline.svelte";
+  import { readToPreview } from "./messages";
   import type { FromPreview, Part, ToPreview } from "./messages";
   import PickedFrame from "./PickedFrame.svelte";
+  import { scrollForPiece } from "./preview-room";
 
   const WORKING = '[role="tab"], [popovertarget], [popover]';
   let { calendarPath }: { calendarPath?: string | undefined } =
@@ -19,9 +24,10 @@
   const thread = $derived(docs?.work.find(({ id }) => id === threadId));
   let editing = $state(true);
   let view = $state<View>("work");
+  let room = $state(0);
   let github = false;
   let css: string | undefined;
-  let picked = $state.raw<Element>();
+  let chosen = $state.raw<Extract<ToPreview, { type: "mark" }>>();
   /** Theme our studio knows about. */
   let dark: boolean | undefined;
   const root = document.documentElement;
@@ -29,12 +35,37 @@
   const send = (msg: FromPreview) =>
     window.parent.postMessage(msg, location.origin);
 
+  const isElement = (el: EventTarget | null): el is Element =>
+    el !== null && Element.prototype.isPrototypeOf(el);
+
   function reveal(el: Element | undefined) {
-    const tall = (el?.clientHeight ?? 0) > window.innerHeight / 2;
-    el?.scrollIntoView({
-      block: tall ? "start" : "center",
-      behavior: "smooth",
+    if (room === 0 || el === undefined) {
+      return;
+    }
+    const bar =
+      el.closest('[role="tabpanel"]') === null
+        ? undefined
+        : document.querySelector('[role="tablist"]')?.parentElement;
+    const top =
+      bar == null
+        ? 0
+        : Math.max(
+            0,
+            bar.offsetHeight +
+              Number.parseFloat(getComputedStyle(bar).insetBlockStart),
+          );
+    const by = scrollForPiece(el.getBoundingClientRect(), {
+      top,
+      bottom: window.innerHeight - room,
     });
+    if (by !== 0) {
+      const still =
+        $calm || matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollBy({
+        top: by,
+        behavior: still ? "instant" : "smooth",
+      });
+    }
   }
 
   function find(part: Part, idx: number) {
@@ -46,27 +77,59 @@
       );
     }
     const query = parts.find(([name]) => name === part)?.[1];
-    return query === undefined
-      ? undefined
-      : document.querySelectorAll(query)[idx];
+    const el = query && document.querySelectorAll(query)[idx];
+    if (el === undefined && part === "github") {
+      return document.getElementById("tab-github") ?? undefined;
+    }
+    return el;
+  }
+
+  function picked() {
+    if (chosen === undefined) {
+      return undefined;
+    }
+    const { part, idx, alternatives = [] } = chosen;
+    return (
+      find(part, idx) ??
+      alternatives
+        .map((name) => find(name, 0))
+        .find((el) => el !== undefined)
+    );
   }
 
   async function receive(e: MessageEvent<ToPreview>) {
-    if (e.origin !== location.origin || e.source !== window.parent) {
+    const msg = readToPreview(e);
+    if (msg === undefined) {
       return;
     }
-    const msg = e.data;
-    if (msg.type === "clear") {
-      picked = undefined;
-      return;
+    switch (msg.type) {
+      case "room":
+        room = msg.bottom;
+        break;
+      case "clear":
+        chosen = undefined;
+        break;
+      case "mark": {
+        if (!editing) {
+          break;
+        }
+        if (msg.part === "work") {
+          view = "work";
+        }
+        await tick();
+        chosen = msg;
+        const el = picked();
+        el?.removeAttribute("data-hovered");
+        reveal(el);
+        break;
+      }
+      case "show":
+        show(msg);
+        break;
     }
-    if (msg.type === "mark") {
-      await tick();
-      const el = find(msg.part, msg.idx);
-      picked = el;
-      reveal(el);
-      return;
-    }
+  }
+
+  function show(msg: Extract<ToPreview, { type: "show" }>) {
     const enter = !editing && msg.editing;
     if (enter || github !== msg.github) {
       github = msg.github;
@@ -81,7 +144,8 @@
     }
     editing = msg.editing;
     if (!editing) {
-      picked = undefined;
+      chosen = undefined;
+      clearHover();
     }
     docs = msg.docs;
     // every edit sends this message, and a visitor may have moved on.
@@ -99,7 +163,7 @@
 
   /** Find which editable piece holds an element. */
   function pieceOf({ target }: Event) {
-    if (!editing || !(target instanceof Element)) {
+    if (!editing || !isElement(target)) {
       return undefined;
     }
     for (const [part, query] of parts) {
@@ -111,19 +175,24 @@
     return undefined;
   }
 
-  function hover(e: PointerEvent) {
+  function clearHover() {
     document
       .querySelector("[data-hovered]")
       ?.removeAttribute("data-hovered");
-    if (e.pointerType === "mouse") {
-      pieceOf(e)?.el.setAttribute("data-hovered", "");
+  }
+
+  function hover(e: PointerEvent) {
+    clearHover();
+    const el = e.pointerType === "mouse" ? pieceOf(e)?.el : undefined;
+    if (el !== undefined && el !== picked()) {
+      el.setAttribute("data-hovered", "");
     }
   }
 
   // a link would replace this preview, and many sites refuse frames.
   function follow(e: MouseEvent) {
     const link =
-      e.target instanceof Element &&
+      isElement(e.target) &&
       e.target.closest<HTMLAnchorElement>("a[href]");
     if (
       !link ||
@@ -152,7 +221,7 @@
     if (!editing || thread !== undefined) {
       return;
     }
-    const works = target instanceof Element && target.closest(WORKING);
+    const works = isElement(target) && target.closest(WORKING);
     if (works) {
       if (works.id === "tab-github") {
         send({ type: "pick", part: "github", idx: 0 });
@@ -172,7 +241,6 @@
       if (idx < 0) {
         return;
       }
-      picked = el;
       send({ type: "pick", part, idx });
     }
   }
@@ -194,28 +262,26 @@
 </script>
 
 <svelte:window
-  onmessage={receive}
+  onmessage={(e) => void receive(e)}
   onclickcapture={pick}
   onclick={follow}
   onpointerover={hover}
+  onpointerout={(e) => {
+    if (e.relatedTarget === null) {
+      clearHover();
+    }
+  }}
 />
 
 <svelte:head>
   <title>Preview</title>
 </svelte:head>
 
-<div>
+<div class={{ editing }} style:--space-preview-room={`${room}px`}>
   {#if docs !== undefined}
     {const site = $derived(toSite(docs))}
     {#if thread !== undefined}
-      {#await import("#templates/x/Thread.svelte") then mod}
-        <mod.default
-          {site}
-          post={thread}
-          back="#back"
-          playable={!editing}
-        />
-      {/await}
+      <Thread {site} post={thread} back="#back" playable={!editing} />
     {:else}
       {#key `${docs.look.motion}${docs.look.topBar}`}
         <Timeline
@@ -231,20 +297,42 @@
   {/if}
 </div>
 
-<PickedFrame element={picked} />
+<PickedFrame target={picked} />
 
 <style>
   div {
     display: contents;
   }
 
-  div :global([data-hovered]) {
-    outline: var(--line-width) solid var(--color-accent);
-    outline-offset: calc(-1 * var(--line-width));
-    cursor: pointer;
+  .editing :global(.timeline) {
+    padding-block-end: var(--space-preview-room);
   }
 
-  div :global(:is([data-work-id], footer, .empty)) {
+  @media (width >= 56.25em) {
+    .editing {
+      --spare: calc(100% - var(--space-profile-width));
+
+      display: grid;
+      grid-template-columns:
+        clamp(var(--spare) / 2, var(--preview-clearance), var(--spare))
+        minmax(0, 1fr);
+    }
+
+    .editing :global(.timeline) {
+      grid-column: 2;
+      margin-inline-start: 0;
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .editing :global([data-hovered]) {
+      outline: var(--line-width) solid var(--color-accent);
+      outline-offset: calc(-1 * var(--line-width));
+      cursor: pointer;
+    }
+  }
+
+  .editing :global(:is([data-work-id], footer, .empty)) {
     scroll-margin-block-start: var(--space-below-tabs);
   }
 </style>

@@ -13,6 +13,7 @@
   import LookPanel from "./LookPanel.svelte";
   import { readFromPreview } from "./messages";
   import type { Part, ToPreview } from "./messages";
+  import PreviewStage from "./PreviewStage.svelte";
   import ProfilePanel from "./ProfilePanel.svelte";
   import PublishDialog from "./PublishDialog.svelte";
   import { revealField } from "./reveal";
@@ -55,8 +56,9 @@
   let loads = $state(0); // how often our preview has loaded
   // a page cannot show broken addresses, and keeps its last good state.
   let good = $state.raw(untrack(() => ({ docs: start, css: "" })));
-  let frame: HTMLIFrameElement;
-  let stage: HTMLElement;
+  let frame = $state<HTMLIFrameElement>();
+  let stage = $state<HTMLElement>();
+  let surface: ReturnType<typeof PreviewStage>;
   let content = $state<HTMLElement>();
   let dialog: ReturnType<typeof PublishDialog>;
   const level = $derived(trying ? undefined : page.state.sheet);
@@ -69,16 +71,25 @@
     account === undefined ? "page" : "/studio/page",
   );
   const send = (msg: ToPreview) =>
-    frame.contentWindow?.postMessage(msg, location.origin);
-  async function mark(part: Part, idx = 0) {
+    frame?.contentWindow?.postMessage(msg, location.origin);
+  async function mark(part: Part, idx = 0, alternatives?: Array<Part>) {
+    const active = level;
     // our preview needs a new order before it can find a piece.
     await tick();
+    if (active === undefined || level !== active) {
+      return;
+    }
     const id = draft.docs.work[idx]?.id;
     const at =
-      part === "work"
+      part === "work" && good.docs.work.length > 0
         ? good.docs.work.findIndex((entry) => entry.id === id)
         : idx;
-    send(at < 0 ? { type: "clear" } : { type: "mark", part, idx: at });
+    surface.syncRoom();
+    send(
+      at < 0
+        ? { type: "clear" }
+        : { type: "mark", part, idx: at, alternatives },
+    );
   }
   $effect(() => {
     if (check.problems.size === 0) {
@@ -105,7 +116,7 @@
     }
   }
 
-  function back() {
+  async function back() {
     const sheet = level;
     if (sheet === undefined) {
       return;
@@ -113,35 +124,43 @@
     if (sheet.listed === true) {
       history.back();
     } else {
-      replaceState("", {
+      await replaceState("", {
         sheet: { tab: sheet.tab, depth: sheet.depth },
       });
     }
   }
 
-  function choose(next: Tab) {
+  async function choose(next: Tab) {
     const sheet = level;
     if (sheet === undefined) {
-      pushState("", { sheet: { tab: next, depth: 1 } });
+      await pushState("", { sheet: { tab: next, depth: 1 } });
     } else if (next !== sheet.tab) {
-      replaceState("", { sheet: { tab: next, depth: sheet.depth } });
+      await replaceState("", {
+        sheet: { tab: next, depth: sheet.depth },
+      });
     } else if (sheet.group !== undefined) {
-      back();
+      await back();
     } else {
       close();
     }
   }
 
-  function openRow(group: Section["id"]) {
+  async function openRow(group: Section["id"]) {
     const sheet = level;
     if (sheet === undefined || sheet.group !== undefined) {
       return;
     }
-    pushState("", {
+    await pushState("", {
       sheet: { ...sheet, group, depth: sheet.depth + 1, listed: true },
     });
-    if (group === "footer" || group === "action") {
-      void mark(group);
+    if (section?.id !== group) {
+      return;
+    }
+    const [part, ...rest] = section.parts;
+    if (part === undefined) {
+      send({ type: "clear" });
+    } else {
+      await mark(part, part === "work" ? post : 0, rest);
     }
   }
 
@@ -163,7 +182,7 @@
     }
     // a new level focuses its title first.
     await tick();
-    if (field !== undefined && content !== undefined) {
+    if (field !== undefined && content) {
       revealField(content, field);
     }
   }
@@ -179,7 +198,7 @@
       if (next?.group === undefined) {
         send({ type: "clear" });
       }
-      if (content !== undefined) {
+      if (content) {
         content.scrollTop = 0;
       }
       let target = "[data-settings-title]";
@@ -192,7 +211,7 @@
       ) {
         target = `[data-settings-section="${from.group}"]`;
       }
-      stage.querySelector<HTMLElement>(target)?.focus();
+      stage?.querySelector<HTMLElement>(target)?.focus();
     });
   });
 
@@ -215,10 +234,11 @@
     }
   }
 
-  function receive(e: MessageEvent<unknown>) {
-    const msg = readFromPreview(e, frame.contentWindow);
+  async function receive(e: MessageEvent<unknown>) {
+    const msg = readFromPreview(e, frame?.contentWindow ?? null);
     if (msg?.type === "ready") {
       loads += 1;
+      surface.syncRoom();
     }
     if (msg?.type === "theme") {
       dark = msg.dark;
@@ -239,7 +259,8 @@
     const field = matchMedia("(pointer: fine)").matches
       ? fieldOf(msg.part, msg.idx)
       : undefined;
-    void show(spot.tab, spot.group, field);
+    await show(spot.tab, spot.group, field);
+    await mark(msg.part, msg.part === "work" ? post : msg.idx);
   }
 
   async function fix(spot: Spot) {
@@ -253,7 +274,7 @@
   });
 </script>
 
-<svelte:window onmessage={receive} onkeydown={keys} />
+<svelte:window onmessage={(e) => void receive(e)} onkeydown={keys} />
 <div class="studio" inert={account?.status === "loading"}>
   <Toolbar
     {draft}
@@ -265,23 +286,31 @@
     bind:narrow
     onpublish={() => dialog.show()}
   />
-  <div class={["stage", { narrow }]} bind:this={stage}>
-    <iframe
-      bind:this={frame}
-      src={preview}
-      title="Your page"
-      onload={() =>
-        frame.contentWindow?.addEventListener("keydown", keys)}
-    ></iframe>
+  <PreviewStage
+    bind:this={surface}
+    bind:element={stage}
+    bind:frame
+    src={preview}
+    {narrow}
+    editing={!trying}
+    card={level === undefined
+      ? undefined
+      : (content?.parentElement ?? undefined)}
+    onload={() =>
+      frame?.contentWindow?.addEventListener("keydown", keys)}
+  >
     {#if !trying}
-      <SettingsTabs active={level?.tab} onchoose={choose} />
+      <SettingsTabs
+        active={level?.tab}
+        onchoose={(id) => void choose(id)}
+      />
     {/if}
     {#if tab !== undefined}
       <SettingsCard
         name={section?.name ?? tab.id}
         parent={section === undefined ? undefined : tab.id}
         bind:content
-        onback={back}
+        onback={() => void back()}
         onclose={close}
       >
         {#if section === undefined}
@@ -290,7 +319,7 @@
             sections={tab.sections}
             docs={draft.docs}
             {post}
-            onchoose={openRow}
+            onchoose={(id) => void openRow(id)}
           />
         {:else if tab.id === "Profile"}
           <ProfilePanel
@@ -336,7 +365,7 @@
         {/if}
       </SettingsCard>
     {/if}
-  </div>
+  </PreviewStage>
 </div>
 
 <PublishDialog
@@ -357,31 +386,5 @@
     grid-template-rows: auto minmax(0, 1fr);
     overflow: hidden;
     font-size: var(--font-interface);
-  }
-
-  .stage {
-    position: relative;
-    display: grid;
-    grid-template-rows: minmax(0, 1fr);
-    justify-items: center;
-    background: var(--color-raised);
-  }
-
-  iframe {
-    display: block;
-    inline-size: 100%;
-    block-size: 100%;
-    border: 0;
-    background: var(--color-page);
-  }
-
-  .narrow iframe {
-    max-inline-size: var(--phone-width);
-  }
-
-  @media (width < 56.25em) and (pointer: coarse) {
-    .stage:has(:global(.typing)) :global(.tabs) {
-      visibility: hidden;
-    }
   }
 </style>

@@ -28,13 +28,15 @@ const optionLabel = (
 };
 
 const count = (n: number | undefined, name: string) =>
-  `${n ?? 0} ${name}${n === 1 ? "" : "s"}`;
+  n === undefined || n === 0
+    ? "Nothing yet"
+    : `${n} ${name}${n === 1 ? "" : "s"}`;
 
 const labelOr = (label: string | undefined, fallback: string) =>
   label === undefined || label === "" ? fallback : label;
 
 function profileSummaries(profile: Profile): Summaries {
-  const { action = {}, footer = {} } = profile;
+  const { action = {}, footer = {}, links = [] } = profile;
   const button =
     action.hidden === true
       ? "Button hidden"
@@ -52,47 +54,78 @@ function profileSummaries(profile: Profile): Summaries {
     pictures: labelOr(pictures, "Nothing yet"),
     bio: labelOr(profile.name, "No name yet"),
     facts: labelOr(facts, "Place, since, numbers, CV"),
-    action: `${count(profile.links?.length, "link")} · ${button}`,
+    action:
+      links.length > 0
+        ? `${count(links.length, "link")} · ${button}`
+        : button,
     experience: count(profile.experience?.length, "role"),
     footer: footer.hidden === true ? "Hidden" : "Shown",
   };
 }
 
-function backgroundLabel(bg: NonNullable<Look["background"]>) {
-  const { image, shader, effect, overlay } = bg;
-  const moves =
-    image === undefined ? effect !== "none" : overlay === true;
-  if (moves) {
-    return optionLabel(backgroundNames, shader, DEFAULT_SHADER);
+function backgroundSample({
+  image,
+  shader,
+  effect,
+  overlay,
+}: NonNullable<Look["background"]>) {
+  if (image !== undefined && overlay !== true) {
+    return { image: image.src, shader: "none" };
   }
-  return image === undefined ? "None" : "Image";
+  return {
+    shader:
+      image === undefined && effect === "none"
+        ? "none"
+        : (shader ?? DEFAULT_SHADER),
+  };
+}
+
+/**
+ * Resolve sample options for Look rows.
+ *
+ * @param look - Draft appearance settings.
+ * @returns Sample options with defaults for settings left blank.
+ */
+export function lookSamples(look: Look) {
+  return {
+    fonts: look.headingFont ?? "pixelify",
+    shape: shapeOf(look),
+    icons: look.icons ?? DEFAULT_ICONS,
+    background: backgroundSample(look.background ?? {}),
+    effect:
+      look.pictures?.effect === "none"
+        ? "none"
+        : (look.pictures?.pattern ?? "squares"),
+    layout: look.topBar ?? "name",
+  };
 }
 
 function lookSummaries(look: Look): Summaries {
-  const { light = {}, buttons = {}, pictures = {} } = look;
+  const samples = lookSamples(look);
+  const label = look.light?.accent ?? "Default accent";
+  const tone = optionLabel(buttonColours, look.buttons?.color, "text");
+  const bar = samples.layout === "tabs" ? "Tabs only" : "Name";
+  const move = look.motion === "off" ? "Motion off" : "Motion on";
   return {
-    colours: light.accent ?? "Default accent",
-    buttons: optionLabel(buttonColours, buttons.color, "text"),
-    fonts: optionLabel(fontNames, look.headingFont, "pixelify"),
-    shape: optionLabel(shapeNames, shapeOf(look)),
-    icons: optionLabel(iconNames, look.icons, DEFAULT_ICONS),
-    background: backgroundLabel(look.background ?? {}),
-    effect: optionLabel(
-      patternNames,
-      pictures.effect === "none" ? "none" : pictures.pattern,
-      "squares",
-    ),
-    layout: look.topBar === "tabs" ? "Tabs only" : "Name",
-    motion: look.motion === "off" ? "Off" : "On",
+    colours: `${label} · ${tone} buttons`,
+    fonts: optionLabel(fontNames, samples.fonts),
+    shape: optionLabel(shapeNames, samples.shape),
+    icons: optionLabel(iconNames, samples.icons),
+    background:
+      samples.background.image === undefined
+        ? optionLabel(backgroundNames, samples.background.shader)
+        : "Image",
+    effect: optionLabel(patternNames, samples.effect),
+    layout: `${bar} · ${move}`,
   };
 }
 
 function workSummaries(work: Work | undefined): Summaries {
   const { pictures, steps, links, credits, player } = work ?? {};
   return {
-    text: work === undefined ? "No posts yet" : postName(work),
+    text: work === undefined ? "Nothing yet" : postName(work),
     pictures: count(pictures?.length, "picture"),
-    player: readPlayer(player)?.service ?? "No player",
+    player: readPlayer(player)?.service ?? "Nothing yet",
     thread: count(steps?.length, "step"),
     links: count(links?.length, "link"),
     credits: count(credits?.length, "credit"),
