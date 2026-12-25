@@ -34,6 +34,18 @@ export default defineConfig({
         WRAP_BUILD_DIR: "node_modules/.cache/studio/build",
       },
     },
+    {
+      command:
+        "bun run build && " +
+        `bun run preview --host ${host} --port 4176 --strictPort`,
+      cwd: "../..",
+      url: `http://${host}:4176`,
+      env: {
+        WRAP_APP: "product",
+        WRAP_WORK_DIR: "node_modules/.cache/product",
+        WRAP_BUILD_DIR: "node_modules/.cache/product/build",
+      },
+    },
   ],
   projects: [
     {

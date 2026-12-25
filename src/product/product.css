@@ -1,0 +1,6 @@
+@import "./density.css";
+@import "./theme.css";
+
+:root {
+  background: var(--color-ground);
+}

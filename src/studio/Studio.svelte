@@ -149,7 +149,7 @@
     onpublish={() => dialog.show()}
   />
   <div class={["stage", { narrow }]}>
-    <iframe bind:this={frame} src="/page" title="Your page"></iframe>
+    <iframe bind:this={frame} src="page" title="Your page"></iframe>
   </div>
   <div class="panel">
     <nav class="tabs" aria-label="Settings">

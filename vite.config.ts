@@ -11,8 +11,11 @@ import { sitePlugin } from "./tools/site/plugin.ts";
 const appRoot = import.meta.dirname;
 const siteRoot = resolve(process.env["WRAP_SITE_DIR"] || appRoot);
 const workDir = process.env["WRAP_WORK_DIR"];
-// sites never ship our studio, which has routes of its own.
-const studio = process.env["WRAP_APP"] === "studio";
+const app = process.env["WRAP_APP"];
+// sites never ship our studio or our product pages.
+// a preview can put one app in a folder of another one.
+const folder = process.env["WRAP_BASE_DIR"];
+const own = app === "studio" || app === "product" ? app : undefined;
 
 const themeScript = createHash("sha256")
   .update(THEME_BOOTSTRAP)
@@ -43,15 +46,19 @@ const viteConfig: UserConfig = {
       adapter: siteAdapter(appRoot, siteRoot),
       prerender: { handleHttpError: allowSitePictures(siteRoot) },
       // a missing page can sit at any depth, where "./" would fail.
-      paths: { relative: false },
-      ...(studio
-        ? {
-            files: {
-              routes: "src/studio/routes",
-              appTemplate: "src/studio/app.html",
-            },
-          }
-        : { csp: { mode: "hash", directives: policy } }),
+      paths: {
+        relative: false,
+        base: folder === undefined ? "" : `/${folder}`,
+      },
+      ...(own !== undefined && {
+        files: {
+          routes: `src/${own}/routes`,
+          appTemplate: `src/${own}/app.html`,
+        },
+      }),
+      ...(own !== "studio" && {
+        csp: { mode: "hash", directives: policy },
+      }),
       outDir:
         workDir === undefined ? ".svelte-kit" : join(workDir, "kit"),
     }),

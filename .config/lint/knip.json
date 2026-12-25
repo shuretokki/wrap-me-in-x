@@ -4,7 +4,7 @@
     "test/**/*.{test,spec}.{ts,tsx,mts,cts}",
     "tools/publish.mjs",
     "tools/audit-site.mjs",
-    "src/studio/routes/**/+*.{ts,svelte}",
+    "src/{studio,product}/routes/**/+*.{ts,svelte}",
     ".config/lint/oxlint.config.ts",
     ".config/lint/oxlint-plugin.mjs",
     ".config/styles/htmlvalidate.config.mjs",

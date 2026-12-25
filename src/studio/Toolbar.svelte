@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Wordmark from "../lib/components/Wordmark.svelte";
   import type { Draft } from "./draft.svelte";
   import FixList from "./FixList.svelte";
   import Glyph from "./Glyph.svelte";
@@ -33,6 +34,7 @@
 
 <header>
   <h1 class="visually-hidden">Studio</h1>
+  <div class="mark"><Wordmark part="mark" /></div>
   <button
     type="button"
     aria-label="Undo"
@@ -113,6 +115,11 @@
     box-shadow: var(--shadow-active);
   }
 
+  .mark {
+    margin-inline: var(--space-2);
+    font-size: var(--font-name-bar);
+  }
+
   .state {
     flex: 1;
     color: var(--color-soft);
@@ -126,6 +133,12 @@
     background: var(--color-ink);
     color: var(--color-page);
     font: 600 var(--font-action)/1.4 var(--font-heading);
+  }
+
+  @media (width < 22.5em) {
+    .mark {
+      display: none;
+    }
   }
 
   @media (width < 56.25em) {
