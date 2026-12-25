@@ -1,6 +1,13 @@
 import { expect, test } from "@playwright/test";
 import type { Locator } from "@playwright/test";
 
+const top = (el: Element) => el.getBoundingClientRect().top;
+
+function bounds(el: Element) {
+  const { top, right, bottom, left } = el.getBoundingClientRect();
+  return { top, right, bottom, left };
+}
+
 function countMoves(view: Locator) {
   return view.evaluate(
     (el) => el.getAnimations({ subtree: true }).length,
@@ -27,47 +34,46 @@ test("opens a picture from Media and returns to it", async ({
   await expect(trigger).toBeFocused();
 });
 
-test("lands a title on its thumbnail without a jump", async ({
+test("places viewer details beside or below its frame", async ({
   page,
 }) => {
   await page.goto("/");
   await expect(
     page.locator("main canvas[data-printed]").first(),
   ).toBeAttached({ timeout: 20_000 });
-  const post = page.getByRole("article").filter({
-    has: page.getByRole("button", { name: "Open air-watch" }),
-  });
+  const post = page.getByRole("article", { name: "air-watch" });
+  const title = post.getByRole("heading", { name: "air-watch" });
+  const text = post.getByText(/^A tiny rooftop sensor/);
+  expect(await title.evaluate(top)).toBeLessThan(
+    await text.evaluate(top),
+  );
+  await expect(post.locator(".art h2")).toHaveCount(0);
   await post.scrollIntoViewIfNeeded();
   await post.getByRole("button", { name: "Open air-watch" }).click();
   const view = page.getByRole("dialog", { name: "air-watch" });
+  await expect(view).toHaveCSS("opacity", "1");
   await expect.poll(() => countMoves(view)).toBe(0);
-  await page.waitForTimeout(700);
-  await page.evaluate(() => {
-    const dialog = document.querySelector("dialog");
-    if (dialog === null) {
-      return;
-    }
-    const close = dialog.close.bind(dialog);
-    dialog.close = () => {
-      const { top, height } =
-        dialog.querySelector("h2")?.getBoundingClientRect() ??
-        new DOMRect();
-      dialog.dataset["last"] = JSON.stringify([top, height]);
-      close();
-    };
-  });
-  await page.keyboard.press("Escape");
-  const dialog = page.locator("dialog");
-  await expect(dialog).toHaveAttribute("data-last", /./);
-  const [top = 0, height = 0] = await dialog.evaluate(
-    (el) =>
-      (el.dataset["last"] ?? "").match(/[\d.]+/g)?.map(Number) ?? [],
+  const frame = await view.locator(".frame").evaluate(bounds);
+  const bar = await view
+    .getByRole("region", { name: "Picture details" })
+    .evaluate(bounds);
+  const heading = await view.getByRole("heading").evaluate(top);
+  const description = await view
+    .getByText(/^A tiny rooftop sensor/)
+    .evaluate(top);
+  const side = await page.evaluate(
+    () =>
+      matchMedia("(orientation: landscape) and (height < 30em)")
+        .matches,
   );
-  const box = await post
-    .getByRole("heading", { name: "air-watch" })
-    .boundingBox();
-  expect(Math.abs(top - (box?.y ?? 0))).toBeLessThan(1);
-  expect(Math.abs(height - (box?.height ?? 0))).toBeLessThan(1);
+  if (side) {
+    expect(bar.right).toBeLessThanOrEqual(frame.left);
+    expect(bar.bottom).toBeGreaterThan(frame.top);
+    expect(bar.top).toBeLessThan(frame.bottom);
+  } else {
+    expect(frame.bottom).toBeLessThanOrEqual(bar.top);
+  }
+  expect(heading).toBeLessThan(description);
 });
 
 test("keeps a half covered picture below our tabs", async ({
@@ -137,7 +143,7 @@ test("moves only finished layers while a picture opens", async ({
   const html = page.locator("html");
   await expect(html).toHaveAttribute(
     "data-moved",
-    /(?:transform.*){4}/,
+    /(?:transform.*){3}/,
   );
   const held = await page
     .locator("dialog canvas")

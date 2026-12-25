@@ -9,6 +9,22 @@ const findLetters = (el: HTMLElement) =>
   Array.from(el.querySelectorAll<HTMLElement>(".roll > span"));
 
 /**
+ * Identify clicks that can activate a control in place.
+ *
+ * @param event - Mouse event from a control.
+ * @returns True for a primary-button click without modifier keys.
+ */
+export function plainClick(event: MouseEvent) {
+  return !(
+    event.button !== 0 ||
+    event.altKey ||
+    event.ctrlKey ||
+    event.metaKey ||
+    event.shiftKey
+  );
+}
+
+/**
  * Roll a link's or button's letters on each visit of a pointer.
  *
  * A new visit hurries a running roll, then plays its own. After a tap,

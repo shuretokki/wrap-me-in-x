@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { flushSync } from "svelte";
+  import { flushSync, onDestroy } from "svelte";
   import type { Snippet } from "svelte";
   import { limitCanvases } from "#lib/ink/frames.ts";
   import { calm, playTogether } from "#lib/motion.ts";
@@ -16,7 +16,7 @@
   import ViewerText from "./ViewerText.svelte";
 
   interface Props {
-    idx: number | undefined;
+    idx?: number | undefined;
     length: number;
     /** Which project holds a picture. */
     project: (idx: number) => number;
@@ -25,12 +25,10 @@
     /** Width divided by height of a picture. */
     ratio: (idx: number) => number;
     thumbnail: (idx: number) => HTMLElement | undefined;
-    title: (idx: number) => HTMLElement | undefined;
     ceiling: () => number;
     picture: Snippet<[number, () => void]>;
     details: Snippet<[number]>;
   }
-
   const FIRST_FRAME_LIMIT_MS = 250;
   const SCROLL_KEYS = /^(?:Arrow(?:Up|Down)|Page(?:Up|Down)|Home|End)$/;
   const FADE_LIMIT_MS = 300;
@@ -42,7 +40,6 @@
     titled = () => true,
     ratio,
     thumbnail,
-    title,
     ceiling,
     picture,
     details,
@@ -56,7 +53,7 @@
   let buttons: ReturnType<typeof ViewerButtons>;
   let phase = $state<"waiting" | "open" | "closing">("waiting");
   let opened: number | undefined;
-  let ready = () => {};
+  let ready: (() => void) | undefined;
   let travel: ReturnType<typeof playTogether> | undefined;
 
   const all = $derived(Array.from({ length }, (_, i) => i));
@@ -78,13 +75,12 @@
   const shownPart = (el: HTMLElement) =>
     visibleBox(el, ceiling(), dialog.clientHeight);
 
-  function plan(project: number, source: HTMLElement) {
+  function plan(source: HTMLElement) {
     return planOpening(
-      { paper, outer, middle, inner, ...text.parts() },
+      { paper, outer, middle, inner, textBar: text.bar() },
       {
         frame: outer.getBoundingClientRect(),
         box: shownPart(source),
-        title: title(project),
       },
     );
   }
@@ -103,8 +99,12 @@
     }
     opened = project;
     const { promise: drawn, resolve } = Promise.withResolvers<void>();
-    ready = resolve;
-    setTimeout(resolve, FIRST_FRAME_LIMIT_MS);
+    const timer = setTimeout(resolve, FIRST_FRAME_LIMIT_MS);
+    const finish = () => {
+      clearTimeout(timer);
+      resolve();
+    };
+    ready = finish;
     limitCanvases((el) => dialog.contains(el));
     flushSync(() => {
       idx = project;
@@ -113,12 +113,13 @@
     dialog.showModal();
     buttons.focus();
     await drawn;
-    if (phase !== "waiting" || ready !== resolve) {
+    if (ready !== finish) {
       return;
     }
+    ready = undefined;
     if (!$calm) {
       limitCanvases(() => false);
-      travel = playTogether(plan(project, source), "grow");
+      travel = playTogether(plan(source), "grow");
       void travel.finished.then(settle);
     }
     phase = "open";
@@ -132,12 +133,11 @@
     }
   }
 
-  async function shrink(project: number, target: HTMLElement) {
+  async function shrink(target: HTMLElement) {
     const early = travel !== undefined;
     travel?.hold();
-    const { heading, about } = text.parts();
-    const moves = measureAtRest([outer, middle, inner, heading], () =>
-      planClosing(plan(project, target), [about, paper], early),
+    const moves = measureAtRest([outer, middle, inner], () =>
+      planClosing(plan(target), [text.bar(), paper], early),
     );
     limitCanvases(() => false);
     travel = playTogether(moves, "shrink");
@@ -161,8 +161,7 @@
       return;
     }
     const visible = phase === "open";
-    phase = visible ? "closing" : "waiting";
-    ready = () => {};
+    phase = "closing";
     const target = thumbnail(idx);
     const hidden =
       target !== undefined && shownPart(target).height === 0;
@@ -175,18 +174,27 @@
     if (visible && $calm) {
       await fade();
     } else if (visible && target !== undefined) {
-      await shrink(idx, target);
+      await shrink(target);
     }
+    if (opened === undefined) return;
     dialog.close();
-    travel?.clear();
-    travel = undefined;
+    release();
     idx = undefined;
-    phase = "waiting";
-    limitCanvases();
-    holdScroll(false);
     target?.focus({ preventScroll: true });
   }
 
+  function release() {
+    if (opened === undefined) return;
+    opened = undefined;
+    ready?.();
+    ready = undefined;
+    phase = "waiting";
+    travel?.clear();
+    travel = undefined;
+    limitCanvases();
+    holdScroll(false);
+  }
+  onDestroy(release);
   // a picture can vanish while somebody edits this page.
   $effect(() => {
     if (idx !== undefined && idx >= length) {
@@ -219,14 +227,14 @@
   function stepProject(by: number) {
     if (phase === "open" && covers.length > 1) {
       show(neighbour(by));
-      text.parts().about.scrollTop = 0;
+      text.bar().scrollTop = 0;
     }
   }
 
   function holdPage(e: Event) {
-    const { about } = text.parts();
-    const scrolls = about.scrollHeight > about.clientHeight;
-    if (!scrolls || !e.composedPath().includes(about)) {
+    const bar = text.bar();
+    const scrolls = bar.scrollHeight > bar.clientHeight;
+    if (!scrolls || !e.composedPath().includes(bar)) {
       e.preventDefault();
     }
   }
@@ -235,24 +243,15 @@
     if (SCROLL_KEYS.test(e.key)) {
       holdPage(e);
     }
-    if (e.key === "ArrowLeft") {
-      step(-1);
-    }
-    if (e.key === "ArrowRight") {
-      step(1);
-    }
-    const reading = e.composedPath().includes(text.parts().about);
-    if (e.key === "ArrowUp" && !reading) {
-      stepProject(-1);
-    }
-    if (e.key === "ArrowDown" && !reading) {
-      stepProject(1);
-    }
+    if (e.key === "ArrowLeft") step(-1);
+    if (e.key === "ArrowRight") step(1);
+    if (e.composedPath().includes(text.bar())) return;
+    if (e.key === "ArrowUp") stepProject(-1);
+    if (e.key === "ArrowDown") stepProject(1);
   }
 </script>
 
 <svelte:window onresize={settle} />
-
 <dialog
   bind:this={dialog}
   class={[phase, { calm: $calm }]}
@@ -272,7 +271,7 @@
         <div bind:this={middle} class="window">
           <div bind:this={inner} class="window">
             {#if idx !== undefined}
-              {@render picture(idx, () => ready())}
+              {@render picture(idx, () => ready?.())}
             {/if}
           </div>
         </div>

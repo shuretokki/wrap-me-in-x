@@ -28,6 +28,7 @@
   import { showNames } from "./presets";
   import SectionName from "./SectionName.svelte";
   import Switch from "./Switch.svelte";
+  import ThreadGroup from "./ThreadGroup.svelte";
   import WorkCredits from "./WorkCredits.svelte";
 
   interface Props {
@@ -36,10 +37,10 @@
     group: string;
     /** Position of a post in this panel. */
     idx: number;
+    stepToFix: number | undefined;
     onmark: (idx: number) => void;
     onnote: (focus: boolean) => Promise<void>;
   }
-
   const PICTURE_PX = 1536;
   const MAX = { pictures: 12, links: 6 };
   const shapes = [
@@ -54,12 +55,12 @@
     { id: "note", text: "Note", glyph: "file" },
     { id: "compare", text: "Before and after", glyph: "image" },
   ] as const;
-
   let {
     draft,
     problems,
-    group,
+    group = $bindable(),
     idx = $bindable(),
+    stepToFix,
     onmark,
     onnote,
   }: Props = $props();
@@ -265,6 +266,17 @@
       />
     {/if}
   </Group>
+  {#key post.id}<ThreadGroup
+      {post}
+      {work}
+      {group}
+      {stepToFix}
+      {problem}
+      {set}
+      onedit={() => {
+        group = "thread";
+      }}
+    />{/key}
   <Group label="Video or sound" active={group === "player"}>
     <Field
       label="Address"

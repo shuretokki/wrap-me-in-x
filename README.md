@@ -116,8 +116,9 @@ your footer. Without one, a button leads to your first link.
 `location` and `since` are optional lines below your bio.
 
 A post needs at least one of `title`, `text`, `player` or a picture.
-Omit `title` to show a post without a heading. Labels use its first
-words or `Post` when it has no title or text.
+Titles appear above post text. In a picture viewer, both sit below
+its picture. Omit `title` to show a post without a heading. Labels use
+its first words or `Post` when it has no title or text.
 
 In Studio, open **Work** → **Add** and choose **Project**, **Note** or
 **Before and after**. With exactly two pictures, turn on **Before and
@@ -137,10 +138,23 @@ picture viewer. In Studio, open **Work** → **Text** to find
 **Pin to top**, **My role** and **Result**. Unpinning keeps both
 fields' text.
 
-Set `player` to one HTTPS share link from YouTube, Vimeo, Spotify
-or SoundCloud. In Studio, open **Work** and choose **Player**.
-Visitors can tap Play to load it or open its link on that service.
-Use a public SoundCloud track or set link.
+Set `player` to one HTTPS share link from YouTube, Vimeo, Spotify or
+SoundCloud. In Studio, open **Work** → **Video or sound**. Use a public
+SoundCloud track or set link.
+
+YouTube and Vimeo show a cover from your site. Folder and static Studio
+builds fetch covers when you build. Hosted pages and Studio fetch them
+through our server. If a cover is unavailable, or your link is from
+Spotify or SoundCloud, visitors see a plain Play control. Tap or press
+Enter to play in place. Without scripts, Play opens your share link.
+
+Add `steps` to continue a post as a thread, up to 12 steps for each
+post and 20 threads for each site. A step holds an optional `title`,
+`text` and up to 4 `pictures`, and needs text or a picture. In Studio,
+open **Work** → **Thread**. Your feed shows one step below its post.
+In Work's picture viewer, step pictures follow their post's pictures.
+When more steps remain, a link such as **Show 2 more** opens a full
+thread. A folder site uses `/post/` and your file name.
 
 Edit `content/look.json` or open **Look** in Sveltia CMS.
 

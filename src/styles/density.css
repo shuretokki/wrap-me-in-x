@@ -30,6 +30,8 @@
   --indicator-width: 72px;
   --space-profile-width: calc(15 * var(--space-10));
   --mini-avatar-size: 40px;
+  --space-thread-start: calc(var(--space-3) + var(--space-10));
+  --space-thread-end: calc(-1 * var(--space-3));
   --focus-width: 3px;
   --video-min-height: 200px;
   --shorts-max-height: 28rem;
@@ -38,7 +40,7 @@
   --soundcloud-track-height: 10.375rem;
   --soundcloud-set-height: 28.125rem;
   --view-text-width: 46ch;
-  --view-text-height: clamp(160px, 28svh, 224px);
+  --view-text-height: clamp(132px, 22svh, 176px);
   --notch: polygon(
     0 var(--space-2),
     var(--space-1) var(--space-2),

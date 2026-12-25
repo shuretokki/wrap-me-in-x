@@ -35,6 +35,68 @@ test("keeps both theme buttons in step", async ({ page }) => {
   await expect(studio).toHaveAttribute("aria-pressed", "false");
 });
 
+test("repaints a mini avatar without sampling its image again", async ({
+  page,
+}) => {
+  const avatar = preview(page).locator("article > canvas").first();
+  const pixels = () =>
+    avatar.evaluate((el: HTMLCanvasElement) => el.toDataURL());
+  const blank = await avatar.evaluate((src: HTMLCanvasElement) => {
+    const el = document.createElement("canvas");
+    el.width = src.width;
+    el.height = src.height;
+    return el.toDataURL();
+  });
+  await expect.poll(pixels).not.toBe(blank);
+  await avatar.evaluate((el: HTMLCanvasElement) => {
+    const ctx = el.getContext("2d");
+    if (ctx === null) {
+      throw new Error("Missing avatar context");
+    }
+    const read = ctx.getImageData.bind(ctx);
+    const fill = ctx.fillRect.bind(ctx);
+    ctx.getImageData = (...args) => {
+      el.dataset["sampled"] = "yes";
+      return read(...args);
+    };
+    ctx.fillRect = (...args) => {
+      el.dataset["painted"] = "yes";
+      fill(...args);
+    };
+  });
+  const prior = await pixels();
+  await page.locator('[data-field="bio"]').fill("Paints boats.");
+  await expect(preview(page).locator(".bio")).toHaveText(
+    "Paints boats.",
+  );
+  await expect(avatar).not.toHaveAttribute("data-painted");
+  await expect(avatar).not.toHaveAttribute("data-sampled");
+  expect(await pixels()).toBe(prior);
+  await open(page, "Dark theme");
+  await expect.poll(pixels).not.toBe(prior);
+  await expect(avatar).toHaveAttribute("data-painted", "yes");
+  await expect(avatar).not.toHaveAttribute("data-sampled");
+});
+
+test("releases the picture viewer when a preview layout changes", async ({
+  page,
+}) => {
+  await open(page, "Look");
+  const view = preview(page);
+  await expect(view.locator("html")).toHaveClass(/lenis/);
+  await open(page, "Use as a visitor");
+  await view.getByRole("button", { name: "Open air-watch" }).click();
+  const modal = view.getByRole("dialog", { name: "air-watch" });
+  await expect(modal).toHaveCSS("opacity", "1");
+  await expect(view.locator("html")).toHaveClass(/lenis-stopped/);
+  await pick(page, "Layout", "Tabs only");
+  await expect(modal).toHaveCount(0);
+  await expect(view.locator("html")).not.toHaveClass(/lenis-stopped/);
+  await expect(
+    view.locator("main canvas[data-printed]").first(),
+  ).toBeVisible();
+});
+
 test("opens links of a page in a new tab", async ({
   page,
   context,

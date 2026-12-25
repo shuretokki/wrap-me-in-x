@@ -18,7 +18,6 @@
       bind:this={posts[i]}
       {entry}
       author={profile}
-      viewed={idx === i}
       onopen={() => viewer.open(i)}
     />
   {/each}
@@ -28,10 +27,10 @@
   bind:this={viewer}
   bind:idx
   length={work.length}
+  project={(i) => i}
   name={(i) => work[i]?.title ?? ""}
   thumbnail={(i) => posts[i]?.pictureButton(0)}
   ratio={() => 1.5}
-  title={(i) => posts[i]?.title()}
   ceiling={() => 0}
 >
   {#snippet picture(i, onready)}

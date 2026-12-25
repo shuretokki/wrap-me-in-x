@@ -73,14 +73,14 @@ or `Post` when no words are available. Posts can also show dates and
 links. Role and Result appear below post text when present, regardless
 of pin status. A picture viewer shows these fields alongside credits.
 Up to four pictures share one frame, with a count for any extra
-pictures. A title without pictures stands above its text. Links name
-themselves from their address unless they carry a label. Stars appear
+pictures. Each title uses one size and appears above its text. Links
+use their address as a name unless they carry a label. Stars appear
 only for a linked repository that GitHub listed.
 
-Media shows every picture in a grid, in Work order. Viewer navigation
-uses this same project order. A single upright picture keeps an
-upright frame, and a square one keeps a square frame. Without any
-work, both tabs show an empty message.
+Media shows post pictures in a grid, in Work order. In Work, viewer
+navigation also includes pictures from each visible step. A single
+upright or square picture keeps its frame shape. Without any work,
+both tabs show an empty message.
 
 With `compare: true` and exactly two pictures, Work shows Before and
 After in a frame matching a first picture's proportions. A native
@@ -89,11 +89,21 @@ drags move its divider. Vertical swipes scroll a page. Both pictures
 keep their effects and appear side by side without scripts. A corner
 button opens Before in our viewer, which can also show After.
 
-One optional player fits between text and pictures. A shaped button
-fills its frame. A link below opens its address on that service, even
-without scripts. A tap loads a player in place and moves focus into
-it. Opening another player closes its frame and restores its button.
-Pictures tab shows pictures only.
+A post with `steps` becomes a thread. Work shows its first step below
+it, joined by a line between profile pictures. A **Show 2 more** link
+counts remaining steps and appears only when any remain. A full
+thread joins every step and shows that post's links last.
+Studio treats a post and its visible step as one preview selection.
+Each thread page has its own title, description, main address and share
+picture. A back link returns to Work. All of this works without scripts.
+
+One optional player fits between text and pictures. Its cover fills
+its frame in full colour with a small Play control. Missing covers,
+Spotify and SoundCloud use plain covers. Tap or press Enter to load
+a player in place and move focus into its frame. A modified click or
+Play without scripts follows its share link. Opening another player
+restores a previous cover. Before Play, browsers fetch cover images
+from this site.
 
 Video uses 16:9, or 9:16 for YouTube Shorts up to 28 rem tall.
 Spotify tracks and episodes use 152 px, and other Spotify players
@@ -104,14 +114,13 @@ previous and next buttons at both sides, and a close button at its top
 right. These buttons, sideways swipes, and left and right arrow keys
 stay inside one project. A bar below names a previous and a next
 project, and leads there. Upward and downward swipes or arrow keys do
-too. Text has one fixed height and scrolls inside it, which keeps every
-button in place from project to project. A viewer always shows a whole picture at
-its own shape, on a page coloured layer. Its picture is drawn once.
+too. A bar below each picture holds its title and text. This bar has
+a fixed height and scrolls as needed, keeping controls in place.
+Each whole picture keeps its shape on a page coloured layer.
 Three nested boxes then slide against each other, which shows a
 window that grows from its thumbnail. Only `transform` and `opacity`
-change, and all canvases hold still meanwhile. A title travels letter
-on letter from a first picture, and its description fades in near an
-end. Closing plays this backwards and returns focus to a thumbnail.
+change, and all canvases hold still meanwhile. This bar fades in as a
+picture settles. Closing reverses this motion and focuses a thumbnail.
 Our page keeps its scrollbar and position.
 
 A closing picture aims at whichever part of its thumbnail shows
@@ -174,13 +183,15 @@ visitor's IP address with that service, which may set cookies.
 
 Profile and post text live in JSON files under `content`. A schema checks each file during a build, and a bad file stops that build. Sveltia CMS edits these same files at `/admin/`.
 
-A post needs a title and one of text, a player, pictures or links.
+A post needs at least one of a title, text, a player or a picture.
 It may carry a date, up to 12 pictures, 6 links and 8 credits such
 as a client or a role. A picture gets its description from a name or
 a title when its file holds none.
 
-`player` accepts one HTTPS share link from YouTube, Vimeo, Spotify,
-or SoundCloud. A build reports an error for an unsupported address.
+`player` accepts one HTTPS share link from YouTube, Vimeo, Spotify or
+SoundCloud. A build reports an error for an unsupported address.
+Folder and static Studio builds fetch video covers at build time. A
+failed cover fetch prints one warning and leaves a plain cover.
 
 Each post can set `pinned` to `true`. Optional `role` and `result`
 take up to 80 characters each after trimming spaces at both ends.
@@ -273,7 +284,8 @@ imports a template, and templates stay independent of each other.
 
 - **WHEN** a visitor opens our home page.
 - **THEN** they see each post in date order, newest first. Posts without a date come last.
-- **AND** each title clears its picture's notch, and each link names what a visitor does there.
+- **AND** each title sits above its text, and each link names its action.
+- **AND** each thread shows one step with a link if more steps remain.
 - **AND** a post with four actions fits at 320 CSS pixels without horizontal scrolling.
 - **AND** an accessibility scan reports no violations at 320 CSS pixels and on desktop.
 
@@ -287,7 +299,8 @@ imports a template, and templates stay independent of each other.
 ### Visitor opens a picture
 
 - **WHEN** a visitor opens a post picture.
-- **THEN** a viewer shows that whole picture at its own shape, with its title, text, links and credits.
+- **THEN** a viewer shows that whole picture at its own shape, with
+  its title, text, links and credits in a bar below it.
 - **AND** Escape closes this viewer and focus goes to a thumbnail of whichever picture was showing.
 
 ### Visitor opens a picture that is half behind our tabs
@@ -365,7 +378,7 @@ imports a template, and templates stay independent of each other.
 
 ### Owner writes a broken content file
 
-- **WHEN** a post file misses its title or uses a link without HTTPS.
+- **WHEN** a post file has no post content or uses a link without HTTPS.
 - **THEN** our build fails and names that file.
 
 ### Owner chooses unreadable colours

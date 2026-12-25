@@ -2,8 +2,40 @@ import { expect, test } from "bun:test";
 import { postName } from "#lib/content/post-name.ts";
 import { workSchema } from "#lib/content/schema.ts";
 import { EMPTY_POST } from "#lib/content/work-fields.ts";
+import { stepPost } from "#lib/content/work-order.ts";
 
 const picture = { src: "/media/before.webp", width: 480, height: 320 };
+
+test("gives a step its parent post's picture effect", () => {
+  const post = workSchema.parse({ title: "Thread", shows: "original" });
+  const step = { title: "First", text: "A step", pictures: [picture] };
+  expect(stepPost({ ...post, id: "thread" }, step, 0)).toEqual({
+    ...step,
+    id: "thread-step-1",
+    shows: "original",
+    links: [],
+    credits: [],
+  });
+});
+
+test("checks thread step content and limits", () => {
+  const pictures = Array.from({ length: 4 }, () => picture);
+  const step = { text: " A step ", pictures };
+  const post = {
+    title: "Post",
+    steps: Array.from({ length: 12 }, () => step),
+  };
+  expect(workSchema.parse(post).steps?.[0]?.text).toBe("A step");
+  for (const steps of [
+    [...post.steps, step],
+    [{ ...step, pictures: [...pictures, picture] }],
+    [{ title: "Only a title", text: "   ", pictures: [] }],
+  ]) {
+    expect(workSchema.safeParse({ ...post, steps }).success).toBe(
+      false,
+    );
+  }
+});
 
 test("names a post from its title, opening words, or default", () => {
   expect(postName({ title: " A note ", text: "Words" })).toBe("A note");

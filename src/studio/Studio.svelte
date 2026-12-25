@@ -49,11 +49,11 @@
   let tab = $state<Tab>("Profile");
   let group = $state<string>("text");
   let post = $state(0);
+  let stepToFix = $state<number>();
   let trying = $state(false);
   let narrow = $state(false);
   let dark = $state(matchMedia("(prefers-color-scheme: dark)").matches);
-  /** How often our preview has loaded. */
-  let loads = $state(0);
+  let loads = $state(0); // how often our preview has loaded
   // a page cannot show broken addresses, and keeps its last good state.
   let good = $state.raw(untrack(() => ({ docs: start, css: "" })));
   let frame: HTMLIFrameElement;
@@ -75,14 +75,12 @@
         : idx;
     send(at < 0 ? { type: "clear" } : { type: "mark", part, idx: at });
   }
-
   $effect(() => {
     if (check.problems.size === 0) {
       const profile = ownGithub(draft.docs.profile, login);
       good = { docs: { ...draft.docs, profile }, css: check.css };
     }
   });
-
   $effect(() => {
     if (loads > 0) {
       send({
@@ -91,6 +89,7 @@
         dark,
         editing: !trying,
         github: tab === "Integrations",
+        thread: group === "thread" && draft.docs.work[post]?.id,
       });
     }
   });
@@ -100,7 +99,6 @@
       pushState("", { sheet: true });
     }
   }
-
   function choose(next: Tab) {
     if (open && next === tab) {
       history.back();
@@ -154,18 +152,18 @@
   async function fix(spot: Spot) {
     ({ tab } = spot);
     post = spot.post ?? post;
+    stepToFix = spot.step;
     openSheet();
     await show(spot.group);
+    stepToFix = undefined;
     revealField(content, spot.field);
   }
-
   onMount(() => {
     void draft.restore();
   });
 </script>
 
 <svelte:window onmessage={receive} />
-
 <div class={["studio", { open }]} inert={account?.status === "loading"}>
   <Toolbar
     {draft}
@@ -217,8 +215,9 @@
         <WorkPanel
           {draft}
           problems={check.problems}
-          {group}
+          bind:group
           bind:idx={post}
+          {stepToFix}
           onmark={(idx) => void mark("work", idx)}
           onnote={async (focus) => {
             await show("text");

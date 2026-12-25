@@ -113,5 +113,10 @@ function checkWork(
     for (const [idx, img] of doc.value.pictures.entries()) {
       picture(file, `pictures.${idx}`, img);
     }
+    for (const [i, step] of (doc.value.steps ?? []).entries()) {
+      for (const [j, img] of step.pictures.entries()) {
+        picture(file, `steps.${i}.pictures.${j}`, img);
+      }
+    }
   }
 }

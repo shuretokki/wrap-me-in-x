@@ -12,7 +12,7 @@ export const parts = [
   ["numbers", ".numbers"],
   ["experience", ".experience"],
   ["github", ".github-panel"],
-  ["work", "article, .empty"],
+  ["work", "[data-work-id], .empty"],
   ["action", ".action"],
   ["footer", "footer"],
 ] as const;

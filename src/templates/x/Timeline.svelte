@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
+  import type { Snippet } from "svelte";
   import type { GithubSnapshot } from "#boundary/github-snapshot.ts";
   import {
     setAvatarEffect,
@@ -11,7 +12,7 @@
   import { linkLabel } from "#lib/content/links.ts";
   import { postName } from "#lib/content/post-name.ts";
   import type { Site } from "#lib/content/schema.ts";
-  import { orderWork } from "#lib/content/work-order.ts";
+  import { orderWork, stepPost } from "#lib/content/work-order.ts";
   import { setIconSet } from "#lib/icons/style.ts";
   import { calm, watchMovementPreference } from "#lib/motion.ts";
   import { smoothWheel } from "#lib/scroll.ts";
@@ -35,6 +36,9 @@
     hosted?: boolean;
     snapshot?: GithubSnapshot | null | undefined;
     loaded?: boolean;
+    threadHref?: (entry: Site["work"][number]) => string;
+    thread?: Site["work"][number];
+    threadHeader?: Snippet;
   }
 
   let {
@@ -46,6 +50,9 @@
     hosted = false,
     snapshot,
     loaded = false,
+    threadHref,
+    thread,
+    threadHeader,
   }: Props = $props();
   const github = $derived(
     site.profile.githubTab?.shown === true
@@ -68,17 +75,31 @@
   let arrived = $state(false);
   let fits = $state(true);
   let follows = $state(false);
-  const work = $derived(orderWork(site.work));
+  const work = $derived(
+    orderWork(site.work).map((row) => {
+      const step = thread ? undefined : row.entry.steps?.[0];
+      return { ...row, step: step && stepPost(row.entry, step, 0) };
+    }),
+  );
   // one list for our viewer, whichever tab opens it.
   const pictures = $derived(
-    work.flatMap(({ entry }, post) =>
-      entry.pictures.map((picture, idx) => ({
-        entry,
-        post,
-        picture,
-        idx,
-      })),
-    ),
+    work
+      .flatMap(({ entry, step }, i) => {
+        const row = [{ entry, post: i * 2 }];
+        if (active === "work" && step !== undefined) {
+          row.push({ entry: step, post: i * 2 + 1 });
+        }
+        return row;
+      })
+      .flatMap(({ entry, post }) =>
+        entry.pictures.map((picture, idx) => ({
+          entry,
+          post,
+          picture,
+          idx,
+          key: `${entry.id}:${idx}`,
+        })),
+      ),
   );
   const count = $derived.by(() => {
     if (active === "github") return "GitHub";
@@ -89,8 +110,7 @@
   const travels = $derived(
     site.topBar === "name" && !$calm && follows && fits,
   );
-  let viewed = $state<number>();
-  let tabs: ReturnType<typeof Tabs>;
+  let tabs = $state<ReturnType<typeof Tabs>>();
   let viewer: ReturnType<typeof Viewer>;
   const posts: Array<ReturnType<typeof Post>> = [];
   const tiles: Array<ReturnType<typeof Tile>> = [];
@@ -108,13 +128,6 @@
       : el && posts[el.post]?.pictureButton(el.idx);
   }
 
-  function title(idx: number) {
-    const el = pictures[idx];
-    return active === "work" && el?.idx === 0
-      ? posts[el.post]?.title()
-      : undefined;
-  }
-
   onMount(() => watchMovementPreference(site.startsPaused));
   onMount(smoothWheel);
   onMount(() => {
@@ -127,110 +140,152 @@
 </script>
 
 <Background background={site.background} />
-<main class="timeline">
-  <p class="visually-hidden" aria-live="polite">{count}</p>
-  {#if site.topBar === "name"}
-    <NameBar
-      name={site.profile.name}
-      avatar={site.profile.avatar.src}
+<main
+  class="timeline"
+  id={thread === undefined ? undefined : "content"}
+>
+  {#if thread !== undefined}
+    {@render threadHeader?.()}
+    {@render postsAndLinks()}
+    {@render footer()}
+  {:else}
+    <p class="visually-hidden" aria-live="polite">{count}</p>
+    {#if site.topBar === "name"}
+      <NameBar
+        name={site.profile.name}
+        avatar={site.profile.avatar.src}
+        {count}
+        still={!travels}
+        {arrived}
+      />
+    {/if}
+    <ProfileHeader
+      profile={site.profile}
+      effects={site}
+      numbers={profileNumbers(site)}
       {count}
-      still={!travels}
-      {arrived}
+      {travels}
+      onfit={(single) => {
+        fits = single;
+      }}
+      onarrive={(gone) => {
+        arrived = gone;
+      }}
     />
-  {/if}
-  <ProfileHeader
-    profile={site.profile}
-    effects={site}
-    numbers={profileNumbers(site)}
-    {count}
-    {travels}
-    onfit={(single) => {
-      fits = single;
-    }}
-    onarrive={(gone) => {
-      arrived = gone;
-    }}
-  />
-  <Tabs
-    topBar={site.topBar}
-    avatar={site.profile.avatar.src}
-    bind:this={tabs}
-    tabs={views}
-    view={active}
-    onselect={(next) => {
-      view = next;
-    }}
-  >
-    {#if active === "github" && github !== undefined}
-      {#key github}
-        <!-- most visitors never open this tab, so its code waits. -->
-        {#await import("./GithubTab.svelte") then { default: GithubTab }}
-          <GithubTab
-            user={github}
-            names={site.profile.githubTab?.projects}
-            {preview}
-            {calendarPath}
-            {hosted}
-            {snapshot}
-            {loaded}
-          />
-        {:catch}
-          <div class="empty">
-            <h2>This tab did not load</h2>
-            <p>Reload this page to try again.</p>
-          </div>
-        {/await}
-      {/key}
-    {:else if (active === "media" ? pictures : work).length === 0}
-      <div class="empty">
-        <h2>
-          {active === "media" ? "No pictures yet" : "Nothing here yet"}
-        </h2>
-        <p>
-          {active === "media"
-            ? "Pictures from posts will show here."
-            : "New posts will show here."}
-        </p>
-      </div>
-    {:else if active === "media"}
-      <div class="grid">
-        {#each pictures as { entry, picture, idx }, i (`${entry.id}${idx}`)}
-          {const name = $derived(postName(entry))}
-          <div class="art shaped large">
-            <Tile
-              bind:this={tiles[i]}
-              {picture}
-              shows={entry.shows}
-              label={entry.pictures.length === 1
-                ? `Open ${name}`
-                : `Open ${name}, picture ${idx + 1}`}
-              onopen={() => viewer.open(i)}
+    <Tabs
+      topBar={site.topBar}
+      avatar={site.profile.avatar.src}
+      bind:this={tabs}
+      tabs={views}
+      view={active}
+      onselect={(next) => {
+        view = next;
+      }}
+    >
+      {#if active === "github" && github !== undefined}
+        {#key github}
+          <!-- most visitors never open this tab, so its code waits. -->
+          {#await import("./GithubTab.svelte") then mod}
+            <mod.default
+              user={github}
+              names={site.profile.githubTab?.projects}
+              {preview}
+              {calendarPath}
+              {hosted}
+              {snapshot}
+              {loaded}
             />
-          </div>
-        {/each}
-      </div>
-    {:else}
-      {#each work as { entry, pinned }, i (entry.id)}
-        <Post
-          bind:this={posts[i]}
-          {entry}
-          {pinned}
-          author={site.profile}
-          first={i === 0}
-          {playable}
-          onopen={(idx) => open(i, idx)}
-        />
-      {/each}
-    {/if}
-    {#if site.footer !== undefined}
-      <Footer profile={site.profile} footer={site.footer} />
-    {/if}
-  </Tabs>
+          {:catch}
+            <div class="empty">
+              <h2>This tab did not load</h2>
+              <p>Reload this page to try again.</p>
+            </div>
+          {/await}
+        {/key}
+      {:else if (active === "media" ? pictures : work).length === 0}
+        <div class="empty">
+          <h2>
+            {active === "media"
+              ? "No pictures yet"
+              : "Nothing here yet"}
+          </h2>
+          <p>
+            {active === "media"
+              ? "Pictures from posts will show here."
+              : "New posts will show here."}
+          </p>
+        </div>
+      {:else if active === "media"}
+        <div class="grid">
+          {#each pictures as { entry, picture, idx, key }, i (key)}
+            {const name = $derived(postName(entry))}
+            <div class="art shaped large">
+              <Tile
+                bind:this={tiles[i]}
+                {picture}
+                shows={entry.shows}
+                label={entry.pictures.length === 1
+                  ? `Open ${name}`
+                  : `Open ${name}, picture ${idx + 1}`}
+                onopen={() => viewer.open(i)}
+              />
+            </div>
+          {/each}
+        </div>
+      {:else}
+        {@render postsAndLinks()}
+      {/if}
+      {@render footer()}
+    </Tabs>
+  {/if}
 </main>
+
+{#snippet postsAndLinks()}
+  {#each work as { entry, pinned, step }, i (entry.id)}
+    {const post = $derived(i * 2)}
+    {const continues = $derived(
+      step !== undefined ||
+        (thread !== undefined && i < work.length - 1),
+    )}
+    <div data-work-id={entry.id}>
+      <Post
+        bind:this={posts[post]}
+        {entry}
+        {pinned}
+        {continues}
+        author={site.profile}
+        first={thread === undefined && i === 0}
+        {playable}
+        linkEntry={continues ? entry : (thread ?? entry)}
+        onopen={(idx) => open(post, idx)}
+      />
+      {#if step !== undefined}
+        {const count = $derived((entry.steps?.length ?? 0) - 1)}
+        {const href = $derived(
+          count > 0 ? threadHref?.(entry) : undefined,
+        )}
+        <Post
+          bind:this={posts[post + 1]}
+          entry={step}
+          author={site.profile}
+          more={href === undefined
+            ? undefined
+            : { id: entry.id, count, href }}
+          onopen={(idx) => open(post + 1, idx)}
+        />
+      {/if}
+    </div>
+  {/each}
+{/snippet}
+
+{#snippet footer()}
+  {#if site.footer !== undefined}
+    <Footer profile={site.profile} footer={site.footer} />
+  {/if}
+{/snippet}
 
 <Viewer
   bind:this={viewer}
-  bind:idx={viewed}
   length={pictures.length}
   project={(idx) => pictures[idx]?.post ?? 0}
   name={(idx) => postName(pictures[idx]?.entry)}
@@ -243,8 +298,7 @@
     return width / height;
   }}
   {thumbnail}
-  {title}
-  ceiling={() => tabs.bottom()}
+  ceiling={() => tabs?.bottom() ?? 0}
 >
   {#snippet picture(idx, onready)}
     {const el = $derived(pictures[idx])}

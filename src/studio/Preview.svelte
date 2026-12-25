@@ -3,6 +3,7 @@
   import { toSite } from "#lib/content/site.ts";
   import type { SiteDocuments } from "#lib/content/site.ts";
   import { parts } from "#templates/x/parts.ts";
+  import { plainClick } from "#templates/x/play.ts";
   import type { View } from "#templates/x/Tabs.svelte";
   import Timeline from "#templates/x/Timeline.svelte";
   import type { FromPreview, Part, ToPreview } from "./messages";
@@ -13,9 +14,13 @@
     $props();
   const sheet = new CSSStyleSheet();
   let docs = $state.raw<SiteDocuments>();
+  let threadId = $state<string>();
+  let asked: string | false | undefined = false;
+  const thread = $derived(docs?.work.find(({ id }) => id === threadId));
   let editing = $state(true);
   let view = $state<View>("work");
   let github = false;
+  let css: string | undefined;
   let picked = $state.raw<Element>();
   /** Theme our studio knows about. */
   let dark: boolean | undefined;
@@ -62,21 +67,34 @@
       reveal(el);
       return;
     }
-    if (github !== msg.github) {
+    const enter = !editing && msg.editing;
+    if (enter || github !== msg.github) {
       github = msg.github;
-      if (github || view === "github") {
+      if (enter || github || view === "github") {
         view = github ? "github" : "work";
       }
     }
-    sheet.replaceSync(msg.css);
+    const recolour = css !== msg.css;
+    if (recolour) {
+      css = msg.css;
+      sheet.replaceSync(msg.css);
+    }
     editing = msg.editing;
     if (!editing) {
       picked = undefined;
     }
     docs = msg.docs;
+    // every edit sends this message, and a visitor may have moved on.
+    if (enter || asked !== msg.thread) {
+      asked = msg.thread;
+      threadId = asked === false ? undefined : asked;
+    }
     // pictures read their ink again whenever this attribute is set.
     dark = msg.dark;
-    root.dataset["theme"] = dark ? "dark" : "light";
+    const theme = dark ? "dark" : "light";
+    if (recolour || root.dataset["theme"] !== theme) {
+      root.dataset["theme"] = theme;
+    }
   }
 
   /** Find which editable piece holds an element. */
@@ -107,10 +125,22 @@
     const link =
       e.target instanceof Element &&
       e.target.closest<HTMLAnchorElement>("a[href]");
-    if (!link || link.protocol === "mailto:") {
+    if (
+      !link ||
+      e.defaultPrevented ||
+      !plainClick(e) ||
+      link.protocol === "mailto:"
+    ) {
       return;
     }
     e.preventDefault();
+    if (link.hash === "#thread") {
+      threadId =
+        link.closest("[data-work-id]")?.getAttribute("data-work-id") ??
+        undefined;
+    } else if (link.hash === "#back" && !editing) {
+      threadId = undefined;
+    }
     // our studio has no other pages of this site to show.
     if (link.origin !== location.origin) {
       window.open(link.href, "_blank", "noopener");
@@ -119,8 +149,7 @@
 
   function pick(e: MouseEvent) {
     const { target } = e;
-    if (!editing) {
-      follow(e);
+    if (!editing || thread !== undefined) {
       return;
     }
     const works = target instanceof Element && target.closest(WORKING);
@@ -167,6 +196,7 @@
 <svelte:window
   onmessage={receive}
   onclickcapture={pick}
+  onclick={follow}
   onpointerover={hover}
 />
 
@@ -176,15 +206,28 @@
 
 <div>
   {#if docs !== undefined}
-    {#key `${docs.look.motion}${docs.look.topBar}`}
-      <Timeline
-        site={toSite(docs)}
-        bind:view
-        preview
-        playable={!editing}
-        {calendarPath}
-      />
-    {/key}
+    {const site = $derived(toSite(docs))}
+    {#if thread !== undefined}
+      {#await import("#templates/x/Thread.svelte") then mod}
+        <mod.default
+          {site}
+          post={thread}
+          back="#back"
+          playable={!editing}
+        />
+      {/await}
+    {:else}
+      {#key `${docs.look.motion}${docs.look.topBar}`}
+        <Timeline
+          {site}
+          bind:view
+          preview
+          playable={!editing}
+          {calendarPath}
+          threadHref={() => "#thread"}
+        />
+      {/key}
+    {/if}
   {/if}
 </div>
 
@@ -201,7 +244,7 @@
     cursor: pointer;
   }
 
-  div :global(:is(article, footer, .empty)) {
+  div :global(:is([data-work-id], footer, .empty)) {
     scroll-margin-block-start: var(--space-below-tabs);
   }
 </style>

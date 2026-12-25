@@ -34,4 +34,4 @@
   path="/"
 />
 
-<Timeline {site} {calendarPath} />
+<Timeline {site} {calendarPath} threadHref={() => ""} />

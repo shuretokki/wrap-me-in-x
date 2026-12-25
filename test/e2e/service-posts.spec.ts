@@ -15,6 +15,8 @@ const HEIGHT_PX = 800;
 const viewport = { width: WIDTH_PX, height: HEIGHT_PX };
 const note = "A note from our workshop";
 const pair = "A coat of paint";
+const caption = "From our workshop.";
+const footageTitle = "Workshop footage";
 
 async function publishPosts() {
   const person = await join();
@@ -37,14 +39,24 @@ async function publishPosts() {
       {
         id: "pair",
         title: pair,
+        text: caption,
         compare: true,
         pictures: [before, after],
       },
       {
         id: "single",
         title: "One picture",
+        text: caption,
         compare: true,
         pictures: [after],
+      },
+      { id: "news", title: "Workshop news", text: caption },
+      {
+        id: "footage",
+        title: footageTitle,
+        text: "We paint a board and let it dry. ".repeat(28).trim(),
+        player: "https://youtu.be/Example_-01",
+        pictures: [before, after],
       },
     ];
     const address = `robin-${unique()}`;
@@ -57,10 +69,68 @@ async function publishPosts() {
   }
 }
 
-test.beforeEach(({ browserName: _ }, info) => {
-  test.skip(info.project.name !== "desktop", "Uses hosted fixtures.");
+test("places titles above text across post types", async ({ page }) => {
+  await page.goto(await publishPosts());
+  for (const title of [pair, "One picture", "Workshop news"]) {
+    const post = page.getByRole("article", { name: title });
+    const heading = post.getByRole("heading", { name: title });
+    await expect(heading).toHaveCSS("font-size", "24px");
+    const pos = await heading.evaluate(
+      (el) => el.getBoundingClientRect().top,
+    );
+    const text = await post
+      .getByText(caption)
+      .evaluate((el) => el.getBoundingClientRect().top);
+    expect(pos).toBeLessThan(text);
+    await expect(post.locator(".art h2")).toHaveCount(0);
+  }
 });
 
+test("keeps joined picture proportions under CSP without scripts", async ({
+  browser,
+}) => {
+  const ctx = await browser.newContext({
+    javaScriptEnabled: false,
+    viewport,
+  });
+  try {
+    const page = await ctx.newPage();
+    const res = await page.goto(await publishPosts());
+    expect(res?.headers()["content-security-policy"]).toMatch(
+      /style-src [^;]+/,
+    );
+    const art = page
+      .getByRole("article", { name: footageTitle })
+      .locator(".art");
+    expect(await art.getAttribute("style")).toBeNull();
+    const box = await art.boundingBox();
+    expect((box?.width ?? 0) / (box?.height ?? 1)).toBeCloseTo(2, 2);
+  } finally {
+    await ctx.close();
+  }
+});
+
+test("tabs to and scrolls picture text without links", async ({
+  page,
+}) => {
+  await page.setViewportSize(viewport);
+  await page.goto(await publishPosts());
+  await page
+    .getByRole("button", { name: `Open ${footageTitle}, picture 1` })
+    .click();
+  const view = page.getByRole("dialog", { name: footageTitle });
+  await expect(view).toHaveCSS("opacity", "1");
+  const details = view.getByRole("region", { name: "Picture details" });
+  await expect(details.getByRole("link")).toHaveCount(0);
+  await view.getByRole("button", { name: "Next", exact: true }).focus();
+  await page.keyboard.press("Tab");
+  await expect(details).toBeFocused();
+  await expect(details).toHaveCSS("outline-style", "solid");
+  await page.keyboard.press("End");
+  await expect
+    .poll(() => details.evaluate((el) => el.scrollTop))
+    .toBeGreaterThan(0);
+});
 test("opens an untitled post in Work, Media and its viewer", async ({
   page,
 }) => {

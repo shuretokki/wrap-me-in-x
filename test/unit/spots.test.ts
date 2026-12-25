@@ -10,7 +10,14 @@ const docs = {
     contact: ["me@example.com", "+"],
   },
   work: [
-    { id: "a", title: "Kite", pictures: [], links: [], credits: [] },
+    {
+      id: "a",
+      title: "Kite",
+      pictures: [],
+      links: [],
+      credits: [],
+      steps: [{ pictures: [] }, { title: "Lift off", pictures: [] }],
+    },
   ],
 };
 const at = (key: string) => {
@@ -57,4 +64,21 @@ test("leads each problem to its own field", () => {
     "Look | layout | top-bar | Top bar",
   ]);
   expect(spotOf("work.0.title", docs).post).toBe(0);
+});
+
+test("finds a named or numbered step in a draft problem", () => {
+  expect(spotOf("work.0.steps.1.text", docs)).toEqual({
+    tab: "Work",
+    post: 0,
+    step: 1,
+    group: "thread",
+    field: "step-text",
+    label: "Kite: Lift off",
+  });
+  expect(at("work.0.steps.0.pictures")).toBe(
+    "Work | thread | step-text | Kite: Step 1",
+  );
+  expect(at("work.0.steps")).toBe(
+    "Work | thread | step-text | Kite: Thread",
+  );
 });

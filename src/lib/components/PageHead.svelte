@@ -7,12 +7,14 @@
     origin: string | undefined;
     title: string;
     description: string;
+    picture?: Site["profile"]["banner"] | undefined;
     /** Path of this page, or nothing for one that has no address. */
-    path?: string;
+    path?: string | undefined;
   }
 
-  let { site, origin, title, description, path }: Props = $props();
-  const { banner } = $derived(site.profile);
+  let { site, origin, title, description, path, picture }: Props =
+    $props();
+  const image = $derived(picture ?? site.profile.banner);
 </script>
 
 <svelte:head>
@@ -27,15 +29,17 @@
     <meta property="og:site_name" content={site.profile.name} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:image" content={`${origin}${banner.src}`} />
-    <meta property="og:image:width" content={banner.width.toString()} />
+    <meta property="og:image" content={`${origin}${image.src}`} />
+    <meta property="og:image:width" content={image.width.toString()} />
     <meta
       property="og:image:height"
-      content={banner.height.toString()}
+      content={image.height.toString()}
     />
     <meta
       property="og:image:alt"
-      content={`Banner of ${site.profile.name}`}
+      content={picture === undefined
+        ? `Banner of ${site.profile.name}`
+        : (picture.alt ?? title)}
     />
     <meta name="twitter:card" content="summary_large_image" />
   {/if}

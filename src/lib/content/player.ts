@@ -13,10 +13,12 @@ interface Player {
   src: string;
   box: Box;
   title: string;
+  cover?: string;
 }
 
 export const PLAYER_PROBLEM =
   "Use a share link from YouTube, Vimeo, Spotify or SoundCloud.";
+export const VIMEO_ID_PATTERN = /^[1-9]\d{0,11}$/u;
 
 function player(service: Service, src: URL, box: Box): Player {
   return { service, src: src.href, box, title: `${service} player` };
@@ -58,7 +60,10 @@ function youtube(url: URL) {
     src.searchParams.set("start", String(n));
   }
   const box = kind === "shorts" ? "shorts" : "video";
-  return player("YouTube", src, box);
+  return {
+    ...player("YouTube", src, box),
+    cover: `/cover/youtube-${id}.jpg`,
+  };
 }
 
 function vimeo(url: URL) {
@@ -70,6 +75,7 @@ function vimeo(url: URL) {
   const hash = part ?? url.searchParams.get("h");
   if (
     id === undefined ||
+    !VIMEO_ID_PATTERN.test(id) ||
     (hash !== null && !/^[a-f\d]{10}$/i.test(hash))
   ) {
     return undefined;
@@ -80,7 +86,10 @@ function vimeo(url: URL) {
   }
   src.searchParams.set("dnt", "1");
   src.searchParams.set("autoplay", "1");
-  return player("Vimeo", src, "video");
+  return {
+    ...player("Vimeo", src, "video"),
+    cover: `/cover/vimeo-${id}${hash === null ? "" : `-${hash}`}.jpg`,
+  };
 }
 
 function spotify(url: URL) {

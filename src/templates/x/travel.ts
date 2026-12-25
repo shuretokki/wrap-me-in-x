@@ -1,4 +1,3 @@
-import { matchTitle } from "#lib/ink/caption.ts";
 import { windowShift } from "#lib/ink/zoom.ts";
 import type { Move } from "#lib/motion.ts";
 
@@ -11,8 +10,7 @@ export interface Layers {
   outer: HTMLElement;
   middle: HTMLElement;
   inner: HTMLElement;
-  heading: HTMLElement;
-  about: HTMLElement;
+  textBar: HTMLElement;
 }
 
 type Box = Parameters<typeof windowShift>[1];
@@ -22,8 +20,6 @@ interface Start {
   frame: Box;
   /** Visible part of a thumbnail. */
   box: Box;
-  /** Title on that thumbnail, if it has one. */
-  title: HTMLElement | undefined;
 }
 
 /**
@@ -76,33 +72,28 @@ function fitInside(frame: Box, box: Box): Box {
  * @returns Movement and opacity for each layer.
  */
 export function planOpening(layers: Layers, start: Start): Array<Move> {
-  const { frame, box, title } = start;
-  const { paper, outer, middle, inner, heading, about } = layers;
+  const { frame, box } = start;
+  const { paper, outer, middle, inner, textBar } = layers;
   const shift = windowShift(frame, fitInside(frame, box));
   const starts = [
     { element: outer, transform: shift.outer },
     { element: middle, transform: shift.middle },
     { element: inner, transform: shift.picture },
-    {
-      element: heading,
-      transform:
-        title === undefined ? "none" : matchTitle(heading, title),
-    },
   ];
   const moves = starts.map(({ element, transform }) => ({
     element,
     frames: [{ transform }, { transform: "none" }],
   }));
-  const shows = [outer, heading].map((element) => ({
-    element,
+  const show = {
+    element: outer,
     frames: [
       { opacity: 0 },
       { opacity: 1, offset: SHOW_SHARE },
       { opacity: 1 },
     ],
-  }));
+  };
   const words = {
-    element: about,
+    element: textBar,
     frames: [
       { opacity: 0 },
       { opacity: 0, offset: WORDS_SHARE },
@@ -117,7 +108,7 @@ export function planOpening(layers: Layers, start: Start): Array<Move> {
       { opacity: 1 },
     ],
   };
-  return [...moves, ...shows, words, page];
+  return [...moves, show, words, page];
 }
 
 /**

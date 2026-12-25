@@ -4,6 +4,7 @@ import type { Result } from "neverthrow";
 export const RESERVED_ADDRESSES: ReadonlySet<string> = new Set([
   "api",
   "media",
+  "cover",
   "studio",
   "account",
   "sign-in",

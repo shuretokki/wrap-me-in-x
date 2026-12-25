@@ -44,11 +44,17 @@ export function agentNotes(site: Site) {
  *
  * @param origin - Live address without a path. Without one, this list
  * stays empty, because a sitemap needs full addresses.
- * @returns Sitemap as XML.
+ * @param threadPaths - Encoded paths that start with a slash.
+ * @returns Sitemap XML with no entries when origin is absent.
  */
-export function sitemap(origin: string | undefined) {
+export function sitemap(
+  origin: string | undefined,
+  threadPaths: Array<string> = [],
+) {
   const pages =
-    origin === undefined ? [] : PAGES.map((path) => origin + path);
+    origin === undefined
+      ? []
+      : [...PAGES, ...threadPaths].map((path) => origin + path);
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',

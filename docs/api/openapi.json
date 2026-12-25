@@ -959,6 +959,57 @@
                                 "additionalProperties": false
                               }
                             },
+                            "steps": {
+                              "maxItems": 12,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "title": {
+                                    "type": "string"
+                                  },
+                                  "text": {
+                                    "type": "string"
+                                  },
+                                  "pictures": {
+                                    "maxItems": 4,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "src": {
+                                          "type": "string"
+                                        },
+                                        "alt": {
+                                          "type": "string",
+                                          "minLength": 1
+                                        },
+                                        "width": {
+                                          "type": "integer",
+                                          "exclusiveMinimum": 0,
+                                          "maximum": 9007199254740991
+                                        },
+                                        "height": {
+                                          "type": "integer",
+                                          "exclusiveMinimum": 0,
+                                          "maximum": 9007199254740991
+                                        }
+                                      },
+                                      "required": [
+                                        "src",
+                                        "width",
+                                        "height"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "pictures"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
                             "compare": {
                               "type": "boolean"
                             },
@@ -1024,7 +1075,8 @@
                             "id"
                           ],
                           "additionalProperties": false
-                        }
+                        },
+                        "description": "Up to 20 posts with steps."
                       }
                     },
                     "required": [

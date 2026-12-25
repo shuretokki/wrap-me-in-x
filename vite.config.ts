@@ -4,6 +4,8 @@ import cloudflare from "@sveltejs/adapter-cloudflare";
 import { sveltekit } from "@sveltejs/kit/vite";
 import { defineConfig } from "vite";
 import type { UserConfig } from "vite";
+import { hasSteps } from "#lib/content/work-fields.ts";
+import { loadSite } from "#tools/site/load.ts";
 import { THEME_BOOTSTRAP } from "./src/boundary/preferences.ts";
 import { iconPlugin } from "./tools/icons/plugin.ts";
 import { lookPlugin } from "./tools/look/plugin.ts";
@@ -78,7 +80,20 @@ const viteConfig: UserConfig = {
         own === "service"
           ? cloudflare({ persistState: true })
           : siteAdapter(appRoot, siteRoot, calendar),
-      prerender: { handleHttpError: allowSitePictures(siteRoot) },
+      prerender: {
+        handleHttpError: allowSitePictures(siteRoot),
+        handleUnseenRoutes: ({ routes, message }) => {
+          const site = loadSite(siteRoot);
+          if (
+            routes.length !== 1 ||
+            routes[0] !== "/post/[id]" ||
+            "error" in site ||
+            site.docs.work.some(hasSteps)
+          ) {
+            throw new Error(message);
+          }
+        },
+      },
       // a missing page can sit at any depth, where "./" would fail.
       paths: {
         relative: false,

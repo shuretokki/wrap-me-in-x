@@ -1,10 +1,10 @@
 import type { RequestHandler } from "@sveltejs/kit";
 import { Effect } from "effect";
 import type { PictureAnswer } from "#boundary/api-contract.ts";
+import { MAX_UPLOAD_MB } from "#boundary/upload.ts";
 import { answer, readBytes } from "#service/server/failures.ts";
 import { personOf } from "#service/server/person.ts";
 import { keepPicture } from "#service/server/pictures.ts";
-import { MAX_UPLOAD_MB } from "#service/upload.ts";
 
 const KB_PER_MB = 1000;
 

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { resolve } from "$app/paths";
   import { shortDay } from "#lib/content/day.ts";
   import { isGithub, linkLabel } from "#lib/content/links.ts";
   import { readPlayer } from "#lib/content/player.ts";
@@ -12,7 +13,7 @@
   import Player from "./Player.svelte";
   import PostFacts from "./PostFacts.svelte";
   import RollText from "./RollText.svelte";
-  import Tile from "./Tile.svelte";
+  import Tiles, { SHOWN } from "./Tiles.svelte";
 
   interface Props {
     entry: Site["work"][number];
@@ -21,9 +22,11 @@
     first?: boolean;
     pinned?: boolean;
     playable?: boolean;
+    more?: { id: string; count: number; href: string } | undefined;
+    continues?: boolean;
+    linkEntry?: Site["work"][number];
   }
 
-  const SHOWN = 4;
   const TALL_RATIO = 0.9;
   const WIDE_RATIO = 1.2;
   let {
@@ -33,17 +36,24 @@
     first = false,
     pinned = false,
     playable = true,
+    more,
+    continues = false,
+    linkEntry = entry,
   }: Props = $props();
   const shown = $derived(entry.pictures.slice(0, SHOWN));
   const [before, after] = $derived(shown);
   const comparison = $derived(
     entry.compare === true && shown.length === 2,
   );
-  const plain = $derived(shown.length === 0 || comparison);
+  const player = $derived(readPlayer(entry.player ?? ""));
+  /** Pictures sit in one frame with a video or a song. */
+  const joined = $derived(
+    player !== undefined && shown.length > 0 && !comparison,
+  );
   const headingText = $derived(entry.title?.trim() || undefined);
   const name = $derived(postName(entry));
+  const linkName = $derived(postName(linkEntry));
   const headingId = $props.id();
-  const player = $derived(readPlayer(entry.player ?? ""));
   /** Shape of a single picture, close to its own. */
   const shape = $derived.by(() => {
     const [only, second] = entry.pictures;
@@ -56,9 +66,8 @@
     }
     return ratio < WIDE_RATIO ? "square" : "wide";
   });
-  const tiles: Array<ReturnType<typeof Tile>> = [];
+  let tiles = $state<ReturnType<typeof Tiles>>();
   let compare = $state<ReturnType<typeof Compare>>();
-  let heading = $state<HTMLElement>();
 
   /**
    * Find a button for one of this post's pictures.
@@ -71,21 +80,18 @@
     if (comparison) {
       return compare?.button();
     }
-    return tiles[Math.min(picture, shown.length - 1)]?.button();
-  }
-
-  /**
-   * Find this post's title on its pictures.
-   *
-   * @returns Heading element over a thumbnail, when present.
-   */
-  export function title() {
-    return plain ? undefined : heading;
+    return tiles?.button(picture);
   }
 </script>
 
+{#snippet joinedPictures()}
+  <div class="art joined" data-pictures={shown.length}>
+    <Tiles bind:this={tiles} {entry} {name} {joined} {onopen} />
+  </div>
+{/snippet}
+
 <article
-  data-work-id={entry.id}
+  class={{ continues }}
   aria-labelledby={headingText === undefined ? undefined : headingId}
   aria-label={headingText === undefined ? name : undefined}
 >
@@ -104,8 +110,8 @@
           {/if}
         </span>
       </p>
-      {#if headingText !== undefined && plain}
-        <h2 class="plain" id={headingId}>{headingText}</h2>
+      {#if headingText !== undefined}
+        <h2 id={headingId}>{headingText}</h2>
       {/if}
       {#if entry.text !== undefined}
         <p class="text">{entry.text}</p>
@@ -120,6 +126,7 @@
             title={name}
             {player}
             {playable}
+            pictures={joined ? joinedPictures : undefined}
           />
         {/key}
       </div>
@@ -135,36 +142,18 @@
           onopen={() => onopen(0)}
         />
       </div>
-    {:else if shown.length > 0}
+    {:else if shown.length > 0 && !joined}
       <div class={["art shaped large", shape, { first }]}>
-        <div class={["tiles", { several: shown.length > 1 }]}>
-          {#each shown as picture, idx (idx)}
-            <Tile
-              bind:this={tiles[idx]}
-              {picture}
-              shows={entry.shows}
-              label={shown.length === 1
-                ? `Open ${name}`
-                : `Open ${name}, picture ${idx + 1}`}
-              more={idx === SHOWN - 1
-                ? entry.pictures.length - SHOWN
-                : 0}
-              onopen={() => onopen(idx)}
-            />
-          {/each}
-        </div>
-        {#if headingText !== undefined}
-          <h2 id={headingId} bind:this={heading}>{headingText}</h2>
-        {/if}
+        <Tiles bind:this={tiles} {entry} {name} {joined} {onopen} />
       </div>
     {/if}
-    {#if entry.links.length > 0}
+    {#if linkEntry.links.length > 0}
       <div class="actions">
-        {#each entry.links as link, idx (idx)}
+        {#each linkEntry.links as link, idx (idx)}
           <a
             href={link.url}
             rel="external"
-            aria-label={`${linkLabel(link)}: ${name}`}
+            aria-label={`${linkLabel(link)}: ${linkName}`}
             {@attach playOnEnter}
           >
             <span class="trail">
@@ -175,21 +164,37 @@
             </span>
           </a>
         {/each}
-        {#if entry.stars !== undefined && entry.stars > 0}
+        {#if linkEntry.stars !== undefined && linkEntry.stars > 0}
           <span class="stars">
             <Icon name="star" />
-            <b>{entry.stars}</b>
+            <b>{linkEntry.stars}</b>
             <span class="visually-hidden">
-              GitHub {entry.stars === 1 ? "star" : "stars"}
+              GitHub {linkEntry.stars === 1 ? "star" : "stars"}
             </span>
           </span>
         {/if}
         <CopyButton
-          text={entry.links[0]?.url ?? ""}
+          text={linkEntry.links[0]?.url ?? ""}
           label="Copy link"
-          name={`Copy link to ${name}`}
+          name={`Copy link to ${linkName}`}
         />
       </div>
+    {/if}
+    {#if more !== undefined}
+      {#if more.href === ""}
+        <a
+          class="thread"
+          href={resolve("/post/[id]", {
+            id: encodeURIComponent(more.id),
+          })}
+        >
+          Show {more.count} more
+        </a>
+      {:else}
+        <a class="thread" href={more.href} rel="external">
+          Show {more.count} more
+        </a>
+      {/if}
     {/if}
   </div>
 </article>
@@ -208,12 +213,41 @@
     padding-block-end: var(--space-4);
   }
 
+  .continues {
+    position: relative;
+    border-block-end: 0;
+  }
+
+  .continues::after {
+    position: absolute;
+
+    /* an open end would stretch this box over every column. */
+    grid-column: 1 / 2;
+    justify-self: center;
+    inset-block: var(--space-thread-start) var(--space-thread-end);
+    inline-size: var(--line-width);
+    background: var(--color-line);
+    content: "";
+  }
+
+  .continues:has(.pinned)::after {
+    grid-row-start: 2;
+    inset-block-start: var(--space-10);
+  }
+
+  .thread {
+    display: flex;
+    align-items: center;
+    min-block-size: var(--touch-size);
+    color: var(--color-accent);
+  }
+
   @container post (inline-size < 20.75em) {
     .body:has(.media) {
       display: contents;
     }
 
-    .body > :is(.words, .art, .actions) {
+    .body > :is(.words, .art, .actions, .thread) {
       grid-column: 2;
     }
 
@@ -223,7 +257,14 @@
   }
 
   .by {
+    align-content: center;
+    min-block-size: var(--mini-avatar-size);
     line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+  .by + :is(h2, .text) {
+    margin-block-start: var(--space-1);
   }
 
   .pinned {
@@ -270,38 +311,25 @@
     aspect-ratio: 3 / 4;
   }
 
-  .tiles {
-    display: grid;
-    gap: var(--space-1);
-    inline-size: 100%;
-    block-size: 100%;
+  .joined {
+    margin: 0;
   }
 
-  .several {
-    grid-template-columns: 1fr 1fr;
+  .joined[data-pictures="2"] {
+    aspect-ratio: 2;
   }
 
-  .tiles > :global(:first-child:nth-last-child(3)) {
-    grid-row: span 2;
+  .joined[data-pictures="3"] {
+    aspect-ratio: 3;
   }
 
-  .art h2 {
-    position: absolute;
-    background: var(--color-page);
-    pointer-events: none;
-    inset-inline-start: 0;
-    inset-block-end: 0;
-    max-inline-size: 100%;
-    padding-inline: var(--space-3);
-    box-shadow: var(--shadow-paper);
-    font: 600 var(--font-post-title)/1.4 var(--font-heading);
-    font-variant-ligatures: none;
-    overflow-wrap: anywhere;
+  .joined[data-pictures="4"] {
+    aspect-ratio: 4;
   }
 
-  .plain {
-    margin-block: var(--space-2) var(--space-1);
-    font: 600 var(--font-plain-title)/1.25 var(--font-heading);
+  h2 {
+    margin-block-end: var(--space-1);
+    font: 600 var(--font-post-title)/1.25 var(--font-heading);
     text-wrap: balance;
     overflow-wrap: anywhere;
   }
@@ -329,8 +357,7 @@
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .actions :is(a, :global(button)):hover,
-    .art:hover h2 {
+    .actions :is(a, :global(button)):hover {
       color: var(--color-accent);
     }
   }

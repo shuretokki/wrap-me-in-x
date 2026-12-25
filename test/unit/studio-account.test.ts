@@ -10,6 +10,7 @@ import { blank } from "#studio/blank.ts";
 import { emptySite } from "#studio/start.ts";
 
 const local = { src: "data:image/webp;base64,AA", width: 8, height: 6 };
+const stepPicture = { ...local, src: "data:image/webp;base64,AQ" };
 const saved = { src: "/media/art.webp", width: 4, height: 3 };
 
 function draft(): SiteDocuments {
@@ -22,6 +23,7 @@ function draft(): SiteDocuments {
         id: "art",
         title: "Art",
         pictures: [blank, { ...local, alt: "Study" }, saved],
+        steps: [{ pictures: [{ ...stepPicture, alt: "Detail" }] }],
         links: [],
         credits: [],
       },
@@ -33,6 +35,7 @@ test("collects each local source once across picture slots", () => {
   expect([...localPictures(draft())].map(({ src }) => src)).toEqual([
     blank.src,
     local.src,
+    stepPicture.src,
   ]);
 });
 
@@ -42,6 +45,7 @@ test("skips an empty picture used only in a post", () => {
   docs.profile.avatar = saved;
   expect([...localPictures(docs)].map(({ src }) => src)).toEqual([
     local.src,
+    stepPicture.src,
   ]);
 });
 
@@ -51,6 +55,7 @@ test("replaces sources and sizes and keeps picture descriptions", () => {
   const pics = new Map<string, Picture>([
     [blank.src, empty],
     [local.src, saved],
+    [stepPicture.src, saved],
   ]);
   const next = putPicturePaths(docs, pics);
   expect(next.profile.banner).toEqual(empty);
@@ -62,6 +67,9 @@ test("replaces sources and sizes and keeps picture descriptions", () => {
     saved,
   ]);
   expect(docs.work[0]?.pictures[0]).toEqual(blank);
+  expect(next.work[0]?.steps?.[0]?.pictures).toEqual([
+    { ...saved, alt: "Detail" },
+  ]);
 });
 
 const docs = draft();
