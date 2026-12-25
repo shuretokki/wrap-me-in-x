@@ -79,6 +79,7 @@ test("clears a malformed saved player in Work", async ({
         published: false,
         pages: PAGES,
         docs,
+        github: { state: "none" },
       },
     }),
   );
