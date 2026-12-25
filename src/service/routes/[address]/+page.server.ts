@@ -3,11 +3,11 @@ import { error, redirect } from "@sveltejs/kit";
 import type { RequestEvent } from "@sveltejs/kit";
 import { Effect } from "effect";
 import { GITHUB_LOGIN_HEADER } from "../../../lib/content/calendar";
-import { ownGithub } from "../../../lib/content/github";
 import { toSite } from "../../../lib/content/site";
-import { verifiedGithubLogin } from "../../server/github";
+import { readGithub } from "../../server/github-source";
 import { personOf } from "../../server/person";
-import { findOwn, readDocs } from "../../server/sites";
+import { readPublishDocs } from "../../server/site-docs";
+import { findOwn } from "../../server/sites";
 
 export const load = async ({
   isSubRequest,
@@ -29,19 +29,21 @@ export const load = async ({
   if (own === undefined) {
     error(404, "Nobody has a page here.");
   }
-  const docs = await Effect.runPromise(readDocs(own.draft));
-  const login = await Effect.runPromise(
-    verifiedGithubLogin(userId, docs.profile.github),
+  const res = await Effect.runPromise(
+    Effect.result(readPublishDocs(own.draft, readGithub(userId))),
   );
-  const profile = ownGithub(docs.profile, login);
-  if (
-    profile.github !== undefined &&
-    profile.githubTab?.shown === true
-  ) {
+  if (res._tag === "Failure") {
+    if (res.failure._tag === "Refusal") {
+      error(res.failure.status, res.failure.message);
+    }
+    error(500, "Something broke on our side.");
+  }
+  const { profile } = res.success;
+  if (profile.github !== undefined) {
     setHeaders({ [GITHUB_LOGIN_HEADER]: profile.github });
   }
   return {
-    site: toSite({ ...docs, profile }),
+    site: toSite(res.success),
     origin: env.PAGES_ORIGIN,
     path: `/${params.address}`,
   };

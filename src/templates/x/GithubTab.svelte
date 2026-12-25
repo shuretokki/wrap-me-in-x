@@ -1,13 +1,15 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { ok } from "neverthrow";
   import { readGithubProjects } from "../../boundary/github";
   import { readGithubEvents } from "../../boundary/github-events";
   import { githubUrl } from "../../boundary/github-request";
   import {
-    GITHUB_LOGIN_HEADER,
-    isCalendar,
-  } from "../../lib/content/calendar";
-  import type { Calendar } from "../../lib/content/calendar";
+    OWNER_GITHUB_PATH,
+    readFolderCalendar,
+    readOwnerGithub,
+  } from "../../boundary/github-snapshot";
+  import type { GithubSnapshot } from "../../boundary/github-snapshot";
+  import type { GithubCalendar } from "../../lib/content/calendar";
   import { activityRows } from "../../lib/content/activity";
   import { shortDay } from "../../lib/content/day";
   import { chooseProjects } from "../../lib/content/projects";
@@ -21,59 +23,112 @@
     names?: Array<string> | undefined;
     preview: boolean;
     calendarPath?: string | undefined;
+    hosted: boolean;
+    snapshot?: GithubSnapshot | null | undefined;
+    loaded?: boolean;
   }
 
-  let { user, names, preview, calendarPath }: Props = $props();
-  let calendar = $state.raw<Calendar>();
-  const account = $derived(githubUrl(user));
-  let projects =
+  let {
+    user,
+    names,
+    preview,
+    calendarPath,
+    hosted,
+    snapshot,
+    loaded,
+  }: Props = $props();
+  let folderCalendar = $state.raw<GithubCalendar>();
+  let owner = $state.raw<GithubSnapshot | null>();
+  let ownerLoaded = $state(false);
+  let folderProjects =
     $state.raw<Awaited<ReturnType<typeof readGithubProjects>>>();
-  let events =
+  let folderEvents =
     $state.raw<Awaited<ReturnType<typeof readGithubEvents>>>();
-  const failed = $derived(projects?.isErr() ?? false);
+  const remote = $derived(hosted || calendarPath === OWNER_GITHUB_PATH);
+  const doc = $derived(hosted ? snapshot : owner);
+  const ready = $derived(hosted ? loaded : ownerLoaded);
+  const calendar = $derived(
+    remote ? doc?.calendar : folderCalendar?.calendar,
+  );
+  const login = $derived(
+    (remote ? doc?.login : folderCalendar?.login) ?? user,
+  );
+  const account = $derived(githubUrl(login));
+  const failed = $derived(
+    !remote && (folderProjects?.isErr() ?? false),
+  );
+  const projects = $derived.by(() => {
+    if (remote) {
+      return doc ?? undefined;
+    }
+    if (folderProjects?.isOk() === true) {
+      const [counts, projects] = folderProjects.value;
+      return { counts, projects };
+    }
+    return undefined;
+  });
+  const events = $derived(doc ? ok(doc.events) : folderEvents);
   const status = $derived(
-    projects === undefined
-      ? "Loading GitHub…"
-      : failed
+    remote && ready && doc === null
+      ? "GitHub is not connected right now."
+      : (remote && ready && doc === undefined) || failed
         ? "GitHub does not answer right now."
-        : "",
+        : projects === undefined
+          ? "Loading GitHub…"
+          : "",
   );
 
-  onMount(() => {
-    function read() {
-      void readGithubProjects(user).then((res) => {
-        projects = res;
-      });
-      void readGithubEvents(user).then((res) => {
-        events = res;
-      });
-    }
-    if (!preview) {
-      read();
-      return undefined;
-    }
-    const timer = setTimeout(read, EDIT_PAUSE_MS);
-    return () => clearTimeout(timer);
-  });
-
   $effect(() => {
-    calendar = undefined;
-    if (calendarPath === undefined) {
+    if (hosted) {
       return;
     }
-    const controller = new AbortController();
-    void fetch(calendarPath, {
-      signal: controller.signal,
-      headers: preview ? { [GITHUB_LOGIN_HEADER]: user } : {},
-    })
-      .then((res): unknown => (res.ok ? res.json() : undefined))
-      .then((doc) => {
-        if (!controller.signal.aborted) {
-          calendar = isCalendar(doc) ? doc : undefined;
+    const ctl = new AbortController();
+    const { signal } = ctl;
+    const path = calendarPath;
+    const name = user;
+    const local = preview;
+    folderCalendar = undefined;
+    folderProjects = undefined;
+    folderEvents = undefined;
+    owner = undefined;
+    ownerLoaded = false;
+
+    async function read() {
+      if (path === OWNER_GITHUB_PATH) {
+        const doc = await readOwnerGithub(name);
+        if (!signal.aborted) {
+          owner = doc;
+          ownerLoaded = true;
         }
-      })
-      .catch(() => undefined);
-    return () => controller.abort();
+        return;
+      }
+      const graph =
+        path === undefined ? undefined : await readFolderCalendar(path);
+      if (signal.aborted) {
+        return;
+      }
+      const who = graph?.login ?? name;
+      folderCalendar = graph;
+      void readGithubProjects(who).then((res) => {
+        if (!signal.aborted) {
+          folderProjects = res;
+        }
+      });
+      void readGithubEvents(who).then((res) => {
+        if (!signal.aborted) {
+          folderEvents = res;
+        }
+      });
+    }
+
+    const timer = setTimeout(
+      () => void read(),
+      local ? EDIT_PAUSE_MS : 0,
+    );
+    return () => {
+      clearTimeout(timer);
+      ctl.abort();
+    };
   });
 </script>
 
@@ -91,8 +146,9 @@
     <a class="account" href={account} rel="external"
       >See all on GitHub</a
     >
-  {:else if projects?.isOk()}
-    {const [counts, { repos, limited }] = $derived(projects.value)}
+  {:else if projects !== undefined}
+    {const { counts, projects: page } = $derived(projects)}
+    {const { repos, limited } = $derived(page)}
     {const total = $derived(counts.public_repos ?? repos.length)}
     <div class="summary soft">
       <span>{format(total)} public project{total === 1 ? "" : "s"}</span
@@ -147,7 +203,7 @@
         </p>
       {:else}
         {const rows = $derived(
-          activityRows(events.value, user, Date.now()),
+          activityRows(events.value, login, Date.now()),
         )}
         <ul>
           {#each rows as row (row.id)}

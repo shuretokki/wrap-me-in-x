@@ -77,8 +77,10 @@ returns fewer than 100 repositories.
 
 To include a contribution graph in a folder build, set `GITHUB_TOKEN` in
 your build environment and enable your GitHub tab. Use a token with access
-to GitHub's GraphQL API. Keep it in your environment or CI secrets. If this
-token is missing or GitHub fails, your build prints a note and continues.
+to GitHub's GraphQL API and no access to private repositories. Your build
+publishes this calendar. Keep your token in your environment or CI secrets.
+If this token is missing or GitHub fails, your build prints a note
+and continues.
 
 In hosted studio, sign in with GitHub and choose **Connect GitHub** in
 **Integrations**. This gives your page your verified login and turns on

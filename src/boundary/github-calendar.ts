@@ -1,10 +1,17 @@
 import { err, ok, ResultAsync } from "neverthrow";
+import type { Result } from "neverthrow";
 import { z } from "zod";
-import { isCalendar } from "../lib/content/calendar.ts";
+import {
+  GITHUB_LOGIN_PATTERN,
+  isGithubCalendar,
+} from "../lib/content/calendar.ts";
+import type { GithubCalendar } from "../lib/content/calendar.ts";
 
 const GITHUB_GRAPHQL_URL = "https://api.github.com/graphql";
 const REQUEST_TIMEOUT_MS = 5000;
-const UNAVAILABLE = "GitHub contributions unavailable.";
+const UTC_DAY_MS = 86_400_000;
+const UNAVAILABLE = "unavailable";
+export type CalendarFailure = "refused" | "unavailable";
 const level = z.enum([
   "NONE",
   "FIRST_QUARTILE",
@@ -14,7 +21,7 @@ const level = z.enum([
 ]);
 const day = z.object({ date: z.iso.date(), contributionLevel: level });
 const person = z.object({
-  login: z.string().regex(/^[a-z\d](?:-?[a-z\d]){0,38}$/i),
+  login: z.string().regex(GITHUB_LOGIN_PATTERN),
   contributionsCollection: z.object({
     contributionCalendar: z.object({
       totalContributions: z.int().nonnegative(),
@@ -38,9 +45,11 @@ const fields = `login contributionsCollection { contributionCalendar {
  * Read a contribution calendar from a GitHub GraphQL answer.
  *
  * @param doc - JSON from GitHub.
- * @returns Login and compact calendar, or a generic failure.
+ * @returns Login and calendar, or unavailable if validation fails.
  */
-export function parseGithubCalendar(doc: unknown) {
+export function parseGithubCalendar(
+  doc: unknown,
+): Result<GithubCalendar, CalendarFailure> {
   const { data } = envelope.safeParse(doc);
   const user = data?.data.viewer ?? data?.data.user;
   if (user === undefined) {
@@ -48,16 +57,29 @@ export function parseGithubCalendar(doc: unknown) {
   }
   const { contributionCalendar: row } = user.contributionsCollection;
   const days = row.weeks.flatMap((week) => week.contributionDays);
-  const graph = {
-    total: row.totalContributions,
-    days: days.map((day) =>
-      level.options.indexOf(day.contributionLevel),
-    ),
-    from: days[0]?.date,
+  const from = days[0]?.date;
+  if (from === undefined) {
+    return err(UNAVAILABLE);
+  }
+  const start = Date.parse(from);
+  if (
+    days.some(
+      (day, i) => Date.parse(day.date) !== start + i * UTC_DAY_MS,
+    )
+  ) {
+    return err(UNAVAILABLE);
+  }
+  const reply = {
+    login: user.login,
+    calendar: {
+      total: row.totalContributions,
+      days: days.map((day) =>
+        level.options.indexOf(day.contributionLevel),
+      ),
+      from,
+    },
   };
-  return isCalendar(graph)
-    ? ok({ login: user.login, calendar: graph })
-    : err(UNAVAILABLE);
+  return isGithubCalendar(reply) ? ok(reply) : err(UNAVAILABLE);
 }
 
 /**
@@ -65,9 +87,12 @@ export function parseGithubCalendar(doc: unknown) {
  *
  * @param token - GitHub access token for this request.
  * @param login - Folder owner's login. Omit for a signed-in viewer.
- * @returns A pending result with login and calendar, or a safe error.
+ * @returns A pending result with a calendar, refusal, or outage state.
  */
-export function requestCalendar(token: string, login?: string) {
+export function requestCalendar(
+  token: string,
+  login?: string,
+): ResultAsync<GithubCalendar, CalendarFailure> {
   const query =
     login === undefined
       ? `query { viewer { ${fields} } }`
@@ -83,10 +108,14 @@ export function requestCalendar(token: string, login?: string) {
     signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     redirect: "error",
   }).then(async (res) => {
+    if (res.status === 401) {
+      return err<GithubCalendar, CalendarFailure>("refused");
+    }
     const doc: unknown = res.ok ? await res.json() : undefined;
     return parseGithubCalendar(doc);
   });
-  return ResultAsync.fromPromise(req, () => UNAVAILABLE).andThen(
-    (graph) => graph,
-  );
+  return ResultAsync.fromPromise(
+    req,
+    (): CalendarFailure => UNAVAILABLE,
+  ).andThen((res) => res);
 }

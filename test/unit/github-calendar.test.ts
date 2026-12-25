@@ -1,6 +1,9 @@
 import { expect, test } from "bun:test";
 import { parseGithubCalendar } from "../../src/boundary/github-calendar";
-import { isCalendar } from "../../src/lib/content/calendar";
+import {
+  isCalendar,
+  isGithubCalendar,
+} from "../../src/lib/content/calendar";
 
 const calendar = {
   totalContributions: 5,
@@ -33,6 +36,34 @@ test("compacts GraphQL weeks in day order", () => {
     want,
     want,
   ]);
+});
+
+test("rejects missing, repeated and out-of-order days", () => {
+  for (const date of ["2026-12-21", "2026-12-19", "2026-12-18"]) {
+    const weeks = [
+      ...calendar.weeks.slice(0, 1),
+      { contributionDays: [{ date, contributionLevel: "NONE" }] },
+    ];
+    const user = {
+      login: "Robin",
+      contributionsCollection: {
+        contributionCalendar: { ...calendar, weeks },
+      },
+    };
+    expect(parseGithubCalendar({ data: { user } }).isErr()).toBe(true);
+  }
+});
+
+test("checks both login and calendar in a published file", () => {
+  const graph = { total: 5, days: [0, 4], from: "2026-12-19" };
+  expect(isGithubCalendar({ login: "Robin", calendar: graph })).toBe(
+    true,
+  );
+  expect(isGithubCalendar({ login: "git/hub", calendar: graph })).toBe(
+    false,
+  );
+  expect(isGithubCalendar({ login: "Robin" })).toBe(false);
+  expect(isGithubCalendar(graph)).toBe(false);
 });
 
 const fits = (length: number) =>

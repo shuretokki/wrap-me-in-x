@@ -16,20 +16,3 @@ export function calendarAddress(path: string) {
   }
   return address;
 }
-
-/**
- * Check whether a published tab can show this calendar.
- *
- * @param publishedLogin - Login in published HTML metadata, if present.
- * @param login - Login from a connected account.
- * @returns True when both logins identify one account.
- */
-export function matchesPublishedLogin(
-  publishedLogin?: string,
-  login?: string,
-) {
-  return (
-    login !== undefined &&
-    publishedLogin?.toLowerCase() === login.toLowerCase()
-  );
-}

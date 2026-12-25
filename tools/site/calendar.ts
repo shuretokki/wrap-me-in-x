@@ -26,7 +26,7 @@ export function buildCalendar(root: string) {
     if (token) {
       const res = await requestCalendar(token, github);
       if (res.isOk()) {
-        return res.value.calendar;
+        return res.value;
       }
     }
     process.stdout.write("GitHub contribution calendar skipped.\n");

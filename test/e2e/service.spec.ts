@@ -93,6 +93,9 @@ test("publishes a saved page and takes it down", async ({ page }) => {
   expect(live?.headers()["content-security-policy"]).toContain(
     "script-src",
   );
+  expect(live?.headers()["content-security-policy"]).not.toContain(
+    "api.github.com",
+  );
   await expect(page.locator(".bio")).toHaveText(
     "Paints </script><b>boats</b>.",
   );
@@ -242,8 +245,12 @@ test("drops forged GitHub settings before publishing", async ({
   const saved = await save(person, { ...docs, profile }, 0);
   expect(saved.status()).toBe(200);
   const own = await person.get("/api/site");
-  expect(await own.json()).toMatchObject({ github: null, docs });
+  expect(await own.json()).toMatchObject({
+    github: { state: "none" },
+    docs,
+  });
   expect(await own.text()).not.toContain(github);
+  expect(await own.text()).not.toContain('"githubTab"');
   expect((await person.get("/api/github")).status()).toBe(404);
   expect((await person.get(`${live}/github.json`)).status()).toBe(404);
   expect((await publish(person, address)).status()).toBe(200);

@@ -1,19 +1,18 @@
 import { expect, test } from "@playwright/test";
-import { spawn, spawnSync } from "node:child_process";
-import { once } from "node:events";
 import {
-  cp,
   mkdir,
-  mkdtemp,
   readFile,
   readdir,
   rm,
-  symlink,
   writeFile,
 } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
+import {
+  build,
+  directory as dir,
+  prepareContent,
+  withPreview,
+} from "./content-fixture";
 import { githubRepo, publicActivity, RELEASE_URL } from "./github";
 import { openTab } from "./tabs";
 import hugeicons from "../../src/lib/icons/hugeicons.json" with { type: "json" };
@@ -21,95 +20,7 @@ import lucide from "../../src/lib/icons/lucide.json" with { type: "json" };
 import phosphor from "../../src/lib/icons/phosphor.json" with { type: "json" };
 import pixelarticons from "../../src/lib/icons/pixelarticons.json" with { type: "json" };
 
-const PREVIEW_PORT = 4174;
-const SOURCES = [
-  "src",
-  "content",
-  "static",
-  "tools",
-  "vite.config.ts",
-  "tsconfig.json",
-  "package.json",
-];
-
-let dir = "";
-const vite = () => join(dir, "node_modules/vite/bin/vite.js");
-
-function build() {
-  const run = spawnSync(process.execPath, [vite(), "build"], {
-    cwd: dir,
-    encoding: "utf8",
-    timeout: 60_000,
-  });
-  expect(run.error).toBeUndefined();
-  return {
-    status: run.status,
-    log: `${run.stdout}\n${run.stderr}`,
-  };
-}
-
-async function withPreview(visit: (url: string) => Promise<void>) {
-  const server = spawn(
-    process.execPath,
-    [
-      vite(),
-      "preview",
-      "--host",
-      "127.0.0.1",
-      "--port",
-      String(PREVIEW_PORT),
-      "--strictPort",
-    ],
-    { cwd: dir, stdio: "ignore" },
-  );
-  try {
-    const url = `http://127.0.0.1:${PREVIEW_PORT}/`;
-    await expect
-      .poll(async () =>
-        fetch(url).then(
-          (res) => res.ok,
-          () => false,
-        ),
-      )
-      .toBe(true);
-    await visit(url);
-  } finally {
-    server.kill();
-    await once(server, "exit");
-  }
-}
-
-test.beforeEach(async ({ browserName: _ }, info) => {
-  test.skip(
-    info.project.name !== "desktop",
-    "One production build covers every browser project.",
-  );
-  info.setTimeout(90_000);
-  const root = fileURLToPath(new URL("../../", import.meta.url));
-  dir = await mkdtemp(join(tmpdir(), "portfolio-content-"));
-  await Promise.all(
-    SOURCES.map((path) =>
-      cp(join(root, path), join(dir, path), { recursive: true }),
-    ),
-  );
-  await symlink(
-    join(root, "node_modules"),
-    join(dir, "node_modules"),
-    "junction",
-  );
-});
-
-test.afterEach(async () => {
-  if (dir !== "") {
-    await rm(dir, {
-      recursive: true,
-      force: true,
-      maxRetries: 5,
-      retryDelay: 200,
-    });
-    dir = "";
-  }
-});
+prepareContent();
 
 test("fails a production build and names a project with a missing field", async () => {
   const bad = "content/work/broken-project.json";
@@ -258,18 +169,30 @@ test("shares GitHub data and loads activity on open", async ({
   let status = 200;
   let repoRequests = 0;
   let eventRequests = 0;
+  let countRequests = 0;
+  let calendarRequests = 0;
   const refusal = { message: "API rate limit exceeded" };
   const headers = { "access-control-allow-origin": "*" };
-  await page.route("https://api.github.com/users/robin", (route) =>
-    route.fulfill({
+  await page.route("**/github.json", (route) => {
+    calendarRequests += 1;
+    return route.fulfill({
+      json: {
+        login: "robin",
+        calendar: { total: 1, days: [1], from: "2025-12-21" },
+      },
+    });
+  });
+  await page.route("https://api.github.com/users/robin", (route) => {
+    countRequests += 1;
+    return route.fulfill({
       status,
       headers,
       json:
         status === 200
           ? { followers: 4321, following: 5, public_repos: 1 }
           : refusal,
-    }),
-  );
+    });
+  });
   await page.route(
     "https://api.github.com/users/robin/repos?*",
     (route) => {
@@ -317,12 +240,28 @@ test("shares GitHub data and loads activity on open", async ({
     await expect(page.getByRole("tab").first()).toBeFocused();
     await page.keyboard.press("End");
     await expect(panel.getByText("77 total stars")).toBeVisible();
+    await openTab(page, "Work");
+    await openTab(page, "GitHub");
+    await expect(panel.getByText("77 total stars")).toBeVisible();
     expect(eventRequests).toBe(1);
     expect(repoRequests).toBe(1);
+    expect(calendarRequests).toBe(1);
+
+    await page.reload();
+    await expect(page.getByText("4321 Followers")).toBeVisible();
+    await openTab(page, "GitHub");
+    await expect(panel.getByText("77 total stars")).toBeVisible();
+    expect(countRequests).toBe(1);
+    expect(eventRequests).toBe(1);
+    expect(repoRequests).toBe(1);
+    expect(calendarRequests).toBe(2);
+
+    await page.clock.install({ time: Date.now() + 3_600_001 });
     status = 403;
     const refused = page.waitForResponse(/api\.github\.com.*repos/);
     await page.reload();
     await refused;
+    expect(repoRequests).toBe(2);
     await expect(page.getByText("34 Followers")).toBeVisible();
     await expect(page.getByText("4321 Followers")).toHaveCount(0);
     await expect(page.getByText("GitHub stars")).toHaveCount(0);
@@ -333,6 +272,76 @@ test("shares GitHub data and loads activity on open", async ({
     await expect(
       panel.getByRole("link", { name: "See all on GitHub" }),
     ).toHaveAttribute("href", "https://github.com/robin");
+  });
+});
+
+test("shares hosted GitHub data across counts and three opens", async ({
+  page,
+}) => {
+  const profile = join(dir, "content/profile.json");
+  const text = await readFile(profile, "utf8");
+  await writeFile(
+    profile,
+    text.replace("{", '{"github":"robin","githubTab":{"shown":true},'),
+  );
+  await writeFile(
+    join(dir, "src/routes/+page.svelte"),
+    `
+<script lang="ts">
+  import PersonPage from "../service/PersonPage.svelte";
+  import type { PageProps } from "./$types";
+  let { data }: PageProps = $props();
+</script>
+<PersonPage site={data.site} origin={data.origin} path="/robin" />
+`,
+  );
+  expect(build().status).toBe(0);
+
+  let snapshots = 0;
+  let external = 0;
+  await page.route("https://api.github.com/**", (route) => {
+    external += 1;
+    return route.abort();
+  });
+  await page.route("**/robin/github.json", (route) => {
+    snapshots += 1;
+    return route.fulfill({
+      json: {
+        login: "finch",
+        calendar: { total: 1, days: [1], from: "2025-12-21" },
+        counts: { followers: 4321, following: 5 },
+        projects: { repos: [githubRepo("lily-pond")], limited: false },
+        events: [],
+      },
+    });
+  });
+  await withPreview(async (url) => {
+    await page.goto(url);
+    await expect(page.getByText("4321 Followers")).toBeVisible();
+    for (let i = 0; i < 3; i += 1) {
+      await openTab(page, "GitHub");
+      const panel = page.getByRole("tabpanel", { name: "GitHub" });
+      await expect(panel.getByText("1 public project")).toBeVisible();
+      const link = panel.getByRole("link", {
+        name: "See all on GitHub",
+      });
+      await expect(link).toHaveAttribute(
+        "href",
+        "https://github.com/finch",
+      );
+      await openTab(page, "Work");
+      expect(snapshots).toBe(1);
+      expect(external).toBe(0);
+    }
+    await page.route("**/robin/github.json", (route) =>
+      route.fulfill({ status: 404 }),
+    );
+    await page.reload();
+    await openTab(page, "GitHub");
+    await expect(
+      page.getByText("GitHub is not connected right now."),
+    ).toBeVisible();
+    expect(external).toBe(0);
   });
 });
 

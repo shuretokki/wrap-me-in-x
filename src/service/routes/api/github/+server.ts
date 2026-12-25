@@ -2,14 +2,14 @@ import type { RequestHandler } from "@sveltejs/kit";
 import { Effect } from "effect";
 import { GITHUB_LOGIN_HEADER } from "../../../../lib/content/calendar";
 import { answer, Refusal } from "../../../server/failures";
-import { readGithub } from "../../../server/github";
+import { readGithub } from "../../../server/github-source";
 import { personOf } from "../../../server/person";
 
 /**
- * Serve a calendar only to its signed-in owner.
+ * Serve cached GitHub data to its signed-in owner.
  *
- * @param event - Request with a session and an optional preview login.
- * @returns A private JSON response, or 404 if no calendar matches.
+ * @param event - Request with a session and optional preview login.
+ * @returns Private JSON, 404 for a login mismatch, or 503 for an outage.
  */
 export const GET: RequestHandler = (event) => {
   event.setHeaders({ "cache-control": "private, no-store" });
@@ -20,14 +20,27 @@ export const GET: RequestHandler = (event) => {
     readGithub(personOf(event.locals)).pipe(
       Effect.flatMap((graph) => {
         if (
-          graph === null ||
-          (login !== undefined && login !== graph.login.toLowerCase())
+          graph.state === "none" ||
+          (graph.state === "known" &&
+            login !== undefined &&
+            login !== graph.login.toLowerCase())
         ) {
           return Effect.fail(
-            new Refusal({ status: 404, message: "No calendar." }),
+            new Refusal({
+              status: 404,
+              message: "GitHub is not connected.",
+            }),
           );
         }
-        return Effect.succeed(graph.calendar);
+        if (graph.state !== "known" || graph.snapshot === undefined) {
+          return Effect.fail(
+            new Refusal({
+              status: 503,
+              message: "GitHub does not answer right now.",
+            }),
+          );
+        }
+        return Effect.succeed(graph.snapshot);
       }),
     ),
   );

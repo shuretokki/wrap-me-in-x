@@ -141,7 +141,7 @@ test("shares one repository page and ignores a next link", async () => {
   expect(page._unsafeUnwrap()).toEqual({ repos, limited: true });
   expect(net).toHaveBeenCalledTimes(2);
   expect(net).toHaveBeenCalledWith(
-    "https://api.github.com/users/one-page/repos?per_page=100&sort=pushed",
+    "https://api.github.com/users/one-page/repos?per_page=100&sort=pushed&type=owner",
     { priority: "low" },
   );
 });

@@ -1,5 +1,6 @@
 <script lang="ts">
+  import { OWNER_GITHUB_PATH } from "../../../../boundary/github-snapshot";
   import Preview from "../../../../studio/Preview.svelte";
 </script>
 
-<Preview calendarPath="/api/github" />
+<Preview calendarPath={OWNER_GITHUB_PATH} />

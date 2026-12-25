@@ -16,7 +16,8 @@ import {
   writeAccountDraft,
 } from "../boundary/drafts";
 import { wholePicture } from "../boundary/picture-file";
-import { ownGithub } from "../lib/content/github";
+import { draftGithub } from "../lib/content/github";
+import type { GithubIdentity } from "../lib/content/github";
 import type { Picture } from "../lib/content/schema";
 import type { SiteDocuments } from "../lib/content/site";
 import {
@@ -35,22 +36,25 @@ const PDF =
 const readLocal = async (who: string | undefined) =>
   (await readAccountDraft(who)).unwrapOr(undefined);
 
-function cleanGithub(docs: SiteDocuments, login?: string) {
-  const clean = ownGithub(docs.profile, login);
+function cleanGithub(docs: SiteDocuments, github: GithubIdentity) {
+  const clean = draftGithub(docs.profile, github);
   return clean === docs.profile ? docs : { ...docs, profile: clean };
 }
 
 function chooseOwn(
   found: Parameters<typeof chooseDraft>[0],
-  login: string | undefined,
+  github: GithubIdentity,
 ) {
   const { docs, fresh, spares } = chooseDraft(found);
+  if (github.state === "unavailable") {
+    return { docs, fresh, spares };
+  }
   return {
     fresh,
-    docs: docs === undefined ? undefined : cleanGithub(docs, login),
+    docs: docs === undefined ? undefined : cleanGithub(docs, github),
     spares: spares.map((el) => ({
       ...el,
-      docs: cleanGithub(el.docs, login),
+      docs: cleanGithub(el.docs, github),
     })),
   };
 }
@@ -64,7 +68,7 @@ async function readGuest() {
   if (guest === undefined) {
     return undefined;
   }
-  const docs = cleanGithub(guest.docs);
+  const docs = cleanGithub(guest.docs, { state: "none" });
   if (docs === guest.docs) {
     return guest;
   }
@@ -84,7 +88,7 @@ export function createAccount() {
   let address = $state("");
   let published = $state(false);
   let pages = $state("");
-  let githubLogin = $state<string>();
+  let github = $state.raw<GithubIdentity>({ state: "none" });
   let saving = $state<"saved" | "saving" | "failed">("saved");
   let trouble = $state<string>();
   let spares = $state.raw<Array<Spare>>([]);
@@ -180,14 +184,11 @@ export function createAccount() {
     }
     const { value } = res;
     ({ owner, revision, published, pages } = value);
-    githubLogin = value.github?.login;
+    github = value.github;
     address = value.address ?? "";
     const mine = await readLocal(value.owner);
     const { docs: saved } = value;
-    const next = chooseOwn(
-      { mine, guest, saved, revision },
-      githubLogin,
-    );
+    const next = chooseOwn({ mine, guest, saved, revision }, github);
     const { docs, fresh } = next;
     ({ spares } = next);
     latest = docs;
@@ -238,7 +239,12 @@ export function createAccount() {
       return pages;
     },
     get githubLogin() {
-      return status === "member" ? githubLogin : undefined;
+      return status === "member" && github.state === "known"
+        ? github.login
+        : undefined;
+    },
+    get githubUnavailable() {
+      return status === "member" && github.state === "unavailable";
     },
     get saving() {
       return saving;

@@ -1,7 +1,9 @@
 <script lang="ts">
+  import { err, ok } from "neverthrow";
   import { readGithubRepos } from "../boundary/github";
   import type { GithubRepo } from "../boundary/github";
   import { githubUrl } from "../boundary/github-request";
+  import { readOwnerGithub } from "../boundary/github-snapshot";
   import { repositories } from "../lib/content/counts";
   import { ownGithub } from "../lib/content/github";
   import { MAX_GITHUB_PROJECTS } from "../lib/content/projects";
@@ -15,15 +17,25 @@
 
   interface Props {
     draft: Draft;
+    hosted: boolean;
     login: string | undefined;
+    unavailable: boolean;
     signIn: (() => Promise<void>) | undefined;
     problems: Map<string, string>;
     group: string;
     onimport: () => void;
   }
 
-  let { draft, login, signIn, problems, group, onimport }: Props =
-    $props();
+  let {
+    draft,
+    hosted,
+    login,
+    unavailable,
+    signIn,
+    problems,
+    group,
+    onimport,
+  }: Props = $props();
   const profile = $derived(ownGithub(draft.docs.profile, login));
   const user = $derived(profile.github?.toLowerCase());
   const names = $derived(
@@ -46,7 +58,7 @@
   let importOpen = $state(false);
   let found = $state.raw<{
     user: string;
-    request: ReturnType<typeof readGithubRepos>;
+    request: ReturnType<typeof loadProjects>;
   }>();
   const request = $derived(
     found?.user === user ? found?.request : undefined,
@@ -84,7 +96,17 @@
     if (user === undefined) {
       return;
     }
-    found = { user, request: readGithubRepos(user) };
+    found = { user, request: loadProjects(user, hosted) };
+  }
+
+  async function loadProjects(name: string, remote: boolean) {
+    if (!remote) {
+      return readGithubRepos(name);
+    }
+    const doc = await readOwnerGithub(name);
+    return doc === undefined || doc === null
+      ? err("GitHub is unavailable")
+      : ok(doc.projects);
   }
 
   function feature(name: string, on: boolean) {
@@ -307,7 +329,9 @@
 {/snippet}
 
 <Group label="GitHub" active={group === "github"}>
-  {#if user !== undefined}
+  {#if unavailable}
+    <p role="status">GitHub does not answer right now.</p>
+  {:else if user !== undefined}
     {@render connected()}
   {:else if login !== undefined || signIn !== undefined}
     <p>Show your projects, activity and contributions on your page.</p>

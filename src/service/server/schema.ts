@@ -83,8 +83,8 @@ export const github = sqliteTable("github", {
   accountId: text("account_id")
     .notNull()
     .references(() => account.id, { onDelete: "cascade" }),
-  login: text("login").notNull(),
-  calendar: text("calendar").notNull(),
+  login: text("login"),
+  snapshot: text("snapshot"),
   readAt: integer("read_at", { mode: "timestamp_ms" }).notNull(),
 });
 

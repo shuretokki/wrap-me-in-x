@@ -5,6 +5,20 @@ import { githubRepo } from "./github";
 const APP = "http://localhost:4177";
 const STUDIO_URL = `${APP}/studio`;
 const CALENDAR_URL = `${APP}/api/github`;
+const snapshot = {
+  login: "robin",
+  calendar: { total: 1, from: "2025-12-21", days: [1] },
+  counts: { followers: 5, following: 3 },
+  projects: {
+    repos: [
+      githubRepo("finch", { homepage: "https://example.com/finch" }),
+      githubRepo("wren", { homepage: "http://example.com/wren" }),
+      githubRepo("heron"),
+    ],
+    limited: false,
+  },
+  events: [],
+};
 const preview = (page: Page) => page.frameLocator("iframe");
 const group = (page: Page, name: string) =>
   page.getByRole("region", { name, exact: true });
@@ -43,33 +57,14 @@ test.beforeEach(async ({ page }, info) => {
     expect(res.ok()).toBe(true);
     await route.fulfill({
       response: res,
-      json: { ...(await res.json()), github: { login: "robin" } },
+      json: {
+        ...(await res.json()),
+        github: { state: "known", login: "robin" },
+      },
     });
   });
-  await page.route(CALENDAR_URL, (route) => {
-    return route.fulfill({ status: 404 });
-  });
-  const headers = { "access-control-allow-origin": "*" };
-  await page.route("https://api.github.com/users/robin", (route) =>
-    route.fulfill({ headers, json: { followers: 5, following: 3 } }),
-  );
-  await page.route(
-    "https://api.github.com/users/robin/repos?*",
-    (route) =>
-      route.fulfill({
-        headers,
-        json: [
-          githubRepo("finch", {
-            homepage: "https://example.com/finch",
-          }),
-          githubRepo("wren", { homepage: "http://example.com/wren" }),
-          githubRepo("heron"),
-        ],
-      }),
-  );
-  await page.route(
-    "https://api.github.com/users/robin/events/public?*",
-    (route) => route.fulfill({ headers, json: [] }),
+  await page.route(CALENDAR_URL, (route) =>
+    route.fulfill({ json: snapshot }),
   );
   await page.goto(STUDIO_URL);
   await expect(preview(page).locator("#profile-name")).toBeVisible();
@@ -186,6 +181,28 @@ test("disconnects GitHub in one undo step", async ({ page }) => {
   await page.getByRole("button", { name: "Undo", exact: true }).click();
   await expect(account.getByLabel("Show a GitHub tab")).toBeChecked();
   await expect(account.getByText("Connected as robin")).toBeVisible();
+  await projects.locator("summary").click();
+  await expect(
+    projects.getByRole("checkbox", { name: "heron" }),
+  ).toBeChecked();
+});
+
+test("shows an outage without a connect button", async ({ page }) => {
+  await page.route(`${APP}/api/site`, async (route) => {
+    const res = await route.fetch();
+    await route.fulfill({
+      response: res,
+      json: { ...(await res.json()), github: { state: "unavailable" } },
+    });
+  });
+  await page.reload();
+  await settings(page, "Integrations").click();
+  const panel = group(page, "GitHub");
+  await expect(panel.getByRole("status")).toHaveText(
+    "GitHub does not answer right now.",
+  );
+  const connect = panel.getByRole("button", { name: "Connect GitHub" });
+  await expect(connect).toHaveCount(0);
 });
 
 function measureTabFit(el: Element) {
@@ -207,35 +224,22 @@ function measureTabFit(el: Element) {
   ];
 }
 
-test("keeps a full project page when activity fails", async ({
-  page,
-}) => {
-  const headers = { "access-control-allow-origin": "*" };
+test("shows project results from a full response", async ({ page }) => {
   const repos = Array.from({ length: 100 }, (_, i) =>
     githubRepo(`project-${i}`),
   );
-  await page.route(
-    "https://api.github.com/users/robin/repos?*",
-    (route) => route.fulfill({ headers, json: repos }),
-  );
-  await page.route(
-    "https://api.github.com/users/robin/events/public?*",
-    (route) => route.fulfill({ headers, status: 403, json: {} }),
+  await page.route(CALENDAR_URL, (route) =>
+    route.fulfill({
+      json: { ...snapshot, projects: { repos, limited: true } },
+    }),
   );
   await settings(page, "Integrations").click();
   const reply = page.waitForResponse(CALENDAR_URL);
   await group(page, "GitHub")
     .getByRole("button", { name: "Connect GitHub" })
     .click();
-  expect((await reply).status()).toBe(404);
+  expect((await reply).status()).toBe(200);
   const panel = preview(page).getByRole("tabpanel", { name: "GitHub" });
-  const feed = panel.getByRole("region", { name: "Recent activity" });
-  await expect(feed.getByRole("status")).toHaveText(
-    "Activity does not load right now.",
-  );
-  await expect(
-    panel.getByRole("heading", { name: "Contributions" }),
-  ).toHaveCount(0);
   await expect(
     panel.getByRole("link", { name: /^project-/ }),
   ).toHaveCount(6);
@@ -257,9 +261,12 @@ test("fits three visitor tabs at 320 pixels in both top bars", async ({
   await page.route(CALENDAR_URL, (route) =>
     route.fulfill({
       json: {
-        total: 2329,
-        from: "2025-12-21",
-        days: Array.from({ length: 365 }, (_, i) => i % 5),
+        ...snapshot,
+        calendar: {
+          total: 2329,
+          from: "2025-12-21",
+          days: Array.from({ length: 365 }, (_, i) => i % 5),
+        },
       },
     }),
   );

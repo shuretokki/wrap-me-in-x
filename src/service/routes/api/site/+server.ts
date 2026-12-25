@@ -4,7 +4,7 @@ import { Effect } from "effect";
 import { z } from "zod";
 import { parseJson } from "../../../../boundary/json";
 import { answer, readJson } from "../../../server/failures";
-import { readGithub } from "../../../server/github";
+import { readGithub } from "../../../server/github-source";
 import { findOwn, saveDraft } from "../../../server/sites";
 import { personOf } from "../../../server/person";
 
@@ -26,7 +26,10 @@ export const GET: RequestHandler = ({ locals, setHeaders }) => {
         address: own?.address ?? null,
         published: (own?.published ?? null) !== null,
         pages: env.PAGES_ORIGIN,
-        github: github === null ? null : { login: github.login },
+        github:
+          github.state === "known"
+            ? { state: github.state, login: github.login }
+            : { state: github.state },
       })),
     ),
   );

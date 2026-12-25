@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "89083c3c-540a-4b9c-abed-312ccfd536b4",
+  "id": "dd3c9e93-a32f-4d9a-81ff-6d4931bb6c7c",
   "prevId": "81aee760-7f78-4db4-905c-4a2272e7aa81",
   "tables": {
     "account": {
@@ -143,14 +143,14 @@
           "name": "login",
           "type": "text",
           "primaryKey": false,
-          "notNull": true,
+          "notNull": false,
           "autoincrement": false
         },
-        "calendar": {
-          "name": "calendar",
+        "snapshot": {
+          "name": "snapshot",
           "type": "text",
           "primaryKey": false,
-          "notNull": true,
+          "notNull": false,
           "autoincrement": false
         },
         "read_at": {

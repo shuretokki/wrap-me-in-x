@@ -14,9 +14,7 @@
   const site = $derived(
     counts === undefined ? data.site : withCounts(data.site, counts),
   );
-  const calendarPath = $derived(
-    data.hasCalendar ? `${resolve("/")}${CALENDAR_FILE}` : undefined,
-  );
+  const calendarPath = `${resolve("/")}${CALENDAR_FILE}`;
 
   onMount(() => {
     const { github } = data.site.profile;

@@ -1,124 +1,198 @@
 import { and, eq } from "drizzle-orm";
-import { Clock, Data, Effect } from "effect";
+import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
+import { Clock, Data, Effect, Option } from "effect";
+import type { Result } from "neverthrow";
 import { z } from "zod";
-import { requestCalendar } from "../../boundary/github-calendar";
+import type { CalendarFailure } from "../../boundary/github-calendar";
 import { parseJson } from "../../boundary/json";
-import { isCalendar } from "../../lib/content/calendar";
-import type { Calendar } from "../../lib/content/calendar";
-import { auth } from "./auth";
-import { database } from "./database";
+import type { GithubRepo } from "../../boundary/github";
+import { isOwnerGithub } from "../../boundary/github-snapshot";
+import type { GithubSnapshot } from "../../boundary/github-snapshot";
+import type { GithubIdentity } from "../../lib/content/github";
 import { ask } from "./failures";
 import { account, github } from "./schema";
 
-const CALENDAR_CACHE_MS = 6 * 60 * 60 * 1000;
-const RETRY_MS = 10 * 60 * 1000;
-const GITHUB_PROVIDER = "github";
+const GITHUB_CACHE_MS = 60 * 60 * 1000;
+const REFRESH_CLAIM_MS = 60 * 1000;
+const REFRESH_RETRY_MS = 10 * 60 * 1000;
+const REFRESH_TIMEOUT_SEC = 30;
+const snapshotSchema =
+  z.custom<GithubSnapshot<GithubRepo>>(isOwnerGithub);
 
-const calendarSchema = z.custom<Calendar>(isCalendar);
+const NONE = { state: "none" } satisfies GithubIdentity;
+const UNAVAILABLE = { state: "unavailable" } satisfies GithubIdentity;
 
-class GithubError extends Data.TaggedError("GithubError") {}
+type CachedState =
+  | typeof UNAVAILABLE
+  | {
+      state: "known";
+      login: string;
+      snapshot: GithubSnapshot<GithubRepo> | undefined;
+    };
 
-const refresh = Effect.fnUntraced(function* (
+export type GithubConnection = typeof NONE | CachedState;
+
+type RequestGithub = (
   userId: string,
   accountId: string,
-) {
-  const token = yield* Effect.tryPromise({
-    try: () =>
-      auth().api.getAccessToken({ body: { accountId, userId } }),
-    catch: () => new GithubError(),
-  });
-  const { accessToken } = token;
-  if (accessToken === "") {
-    return yield* new GithubError();
+) => PromiseLike<Result<GithubSnapshot<GithubRepo>, CalendarFailure>>;
+
+type Cached = typeof github.$inferSelect;
+type Claim = Pick<Cached, "userId" | "accountId" | "readAt">;
+
+class GithubReadError extends Data.TaggedError("GithubReadError") {}
+
+function stateOf(row: Cached | null): CachedState {
+  if (row === null || row.login === null) {
+    return UNAVAILABLE;
   }
-  const res = yield* Effect.tryPromise({
-    try: () => requestCalendar(accessToken),
-    catch: () => new GithubError(),
-  });
-  return res.isOk() ? res.value : yield* new GithubError();
-});
+  const res = parseJson(row.snapshot ?? "", snapshotSchema);
+  return {
+    state: "known",
+    login: row.login,
+    snapshot: res.isOk() ? res.value : undefined,
+  };
+}
+
+const atClaim = (row: Claim) =>
+  and(
+    eq(github.userId, row.userId),
+    eq(github.accountId, row.accountId),
+    eq(github.readAt, row.readAt),
+  );
 
 /**
- * Read a connected account's login and contributions.
+ * Coordinate refreshes for one GitHub connection across requests.
  *
- * Reuse one connection's saved calendar for six hours.
- *
- * @param userId - ID of a user who may have a GitHub connection.
- * @returns An effect with a login and calendar, or null if unavailable.
+ * @param database - Function that supplies a SQLite connection.
+ * @param request - Fetcher that uses a selected GitHub account row.
+ * @returns A reader whose visitor mode requires a stored login.
  */
-export const readGithub = Effect.fnUntraced(function* (userId: string) {
-  const row = yield* ask(() =>
-    database()
-      .select({ accountId: account.id, saved: github })
-      .from(account)
-      .leftJoin(github, eq(github.accountId, account.id))
-      .where(
-        and(
-          eq(account.userId, userId),
-          eq(account.providerId, GITHUB_PROVIDER),
-        ),
-      )
-      .orderBy(account.createdAt, account.id)
-      .get(),
-  );
-  if (row === undefined) {
-    return null;
+export function githubReader<TRunResult>(
+  database: () => BaseSQLiteDatabase<"async", TRunResult>,
+  request: RequestGithub,
+) {
+  function find(userId: string) {
+    return ask(() =>
+      database()
+        .select({ accountId: account.id, saved: github })
+        .from(account)
+        .leftJoin(github, eq(github.accountId, account.id))
+        .where(
+          and(
+            eq(account.userId, userId),
+            eq(account.providerId, "github"),
+          ),
+        )
+        .orderBy(account.createdAt, account.id)
+        .limit(1)
+        .all(),
+    );
   }
-  const { accountId, saved } = row;
-  const graph = parseJson(saved?.calendar ?? "", calendarSchema);
-  const stale =
-    saved !== null && graph.isOk()
-      ? { login: saved.login, calendar: graph.value }
-      : null;
-  const now = yield* Clock.currentTimeMillis;
-  if (
-    saved !== null &&
-    stale !== null &&
-    now - saved.readAt.getTime() < CALENDAR_CACHE_MS
-  ) {
-    return stale;
-  }
-  const fresh = yield* refresh(userId, accountId).pipe(Effect.option);
-  if (fresh._tag === "None") {
-    // visitors would otherwise repeat a failing request each time.
-    const readAt = new Date(now - CALENDAR_CACHE_MS + RETRY_MS);
-    yield* ask(() =>
+
+  const readStored = (userId: string) =>
+    find(userId).pipe(
+      Effect.map(([row]) =>
+        row === undefined ? NONE : stateOf(row.saved),
+      ),
+    );
+
+  const claim = (row: Cached | null, next: Claim) =>
+    ask(() =>
+      row === null
+        ? database()
+            .insert(github)
+            .values(next)
+            .onConflictDoNothing()
+            .returning({ id: github.userId })
+            .all()
+        : database()
+            .update(github)
+            .set({ readAt: next.readAt })
+            .where(atClaim(row))
+            .returning({ id: github.userId })
+            .all(),
+    );
+
+  const refresh = Effect.fnUntraced(function* (lease: Claim) {
+    const res = yield* Effect.tryPromise({
+      try: () => request(lease.userId, lease.accountId),
+      catch: () => new GithubReadError(),
+    }).pipe(
+      Effect.timeoutOption(`${REFRESH_TIMEOUT_SEC} seconds`),
+      Effect.orElseSucceed(Option.none),
+    );
+    const reply: Awaited<ReturnType<RequestGithub>> | undefined =
+      Option.getOrUndefined(res);
+    if (reply?.isErr() === true && reply.error === "refused") {
+      const [cut] = yield* ask(() =>
+        database()
+          .delete(github)
+          .where(atClaim(lease))
+          .returning({ id: github.userId })
+          .all(),
+      );
+      if (cut !== undefined) {
+        return NONE;
+      }
+      return yield* readStored(lease.userId);
+    }
+    const now = yield* Clock.currentTimeMillis;
+    const doc = reply?.isOk() === true ? reply.value : undefined;
+    const next =
+      doc === undefined
+        ? {
+            readAt: new Date(now - GITHUB_CACHE_MS + REFRESH_RETRY_MS),
+          }
+        : {
+            login: doc.login,
+            snapshot: JSON.stringify(doc),
+            readAt: new Date(now),
+          };
+    const [set] = yield* ask(() =>
       database()
         .update(github)
-        .set({ readAt })
-        .where(eq(github.userId, userId))
-        .run(),
+        .set(next)
+        .where(atClaim(lease))
+        .returning()
+        .all(),
     );
-    return stale;
-  }
-  const set = {
-    accountId,
-    login: fresh.value.login,
-    calendar: JSON.stringify(fresh.value.calendar),
-    readAt: new Date(yield* Clock.currentTimeMillis),
-  };
-  yield* ask(() =>
-    database()
-      .insert(github)
-      .values({ userId, ...set })
-      .onConflictDoUpdate({ target: github.userId, set })
-      .run(),
-  );
-  return fresh.value;
-});
+    if (set === undefined) {
+      return yield* readStored(lease.userId);
+    }
+    return stateOf(set);
+  });
 
-/**
- * Look up a verified login if a profile names a GitHub account.
- *
- * @param userId - ID of a user who may have a GitHub connection.
- * @param profileLogin - GitHub login in a draft profile, if present.
- * @returns An effect with a verified login, or undefined if absent.
- */
-export function verifiedGithubLogin(
-  userId: string,
-  profileLogin?: string,
-) {
-  return profileLogin === undefined
-    ? Effect.succeed(undefined)
-    : readGithub(userId).pipe(Effect.map((row) => row?.login));
+  return Effect.fnUntraced(function* (
+    userId: string,
+    visitor: boolean = false,
+  ) {
+    const [row] = yield* find(userId);
+    if (row === undefined) {
+      return NONE;
+    }
+    const { accountId, saved } = row;
+    const stale = stateOf(saved);
+    if (visitor && stale.state !== "known") {
+      return stale;
+    }
+    const now = yield* Clock.currentTimeMillis;
+    if (
+      saved !== null &&
+      now - saved.readAt.getTime() < GITHUB_CACHE_MS
+    ) {
+      return stale;
+    }
+    // claims encode expiry in readAt and preserve cached identity.
+    const lease = {
+      userId,
+      accountId,
+      readAt: new Date(now - GITHUB_CACHE_MS + REFRESH_CLAIM_MS),
+    };
+    const [won] = yield* claim(saved, lease);
+    if (won === undefined) {
+      return yield* readStored(userId);
+    }
+    return yield* refresh(lease);
+  });
 }

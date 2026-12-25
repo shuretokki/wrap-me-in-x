@@ -9,7 +9,8 @@ import { database } from "./database";
 import { ask, Refusal, StoreError } from "./failures";
 import { keepRelease } from "./release";
 import { site } from "./schema";
-import { checkFree, findOwn, readDocs } from "./sites";
+import { GITHUB_OUTAGE_MESSAGE, readDocs } from "./site-docs";
+import { checkFree, findOwn } from "./sites";
 
 const POLICY = "content-security-policy";
 
@@ -47,6 +48,12 @@ function drawPage(
 ) {
   return Effect.gen(function* () {
     const res = yield* ask(() => draw(`/${address}`));
+    if (res.status === 503) {
+      return yield* new Refusal({
+        status: 503,
+        message: GITHUB_OUTAGE_MESSAGE,
+      });
+    }
     const policy = res.headers.get(POLICY);
     if (!res.ok || policy === null) {
       return yield* new StoreError({

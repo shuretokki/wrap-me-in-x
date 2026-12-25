@@ -36,7 +36,8 @@ const policy = {
     "unsafe-hashes",
     "sha256-S8qMpvofolR8Mpjy4kQvEm7m1q8clzU4dfDH0AmvZjo=",
   ],
-  "connect-src": ["self", "https://api.github.com"],
+  "connect-src":
+    own === "service" ? ["self"] : ["self", "https://api.github.com"],
   "img-src": ["self", "data:"],
   "object-src": ["none"],
   "base-uri": ["self"],

@@ -1,11 +1,8 @@
 import { expect, test } from "bun:test";
 import content from "../../content/profile.json";
-import { ownGithub } from "../../src/lib/content/github";
+import { draftGithub, ownGithub } from "../../src/lib/content/github";
 import { profileSchema } from "../../src/lib/content/schema";
-import {
-  calendarAddress,
-  matchesPublishedLogin,
-} from "../../src/service/visitor-github";
+import { calendarAddress } from "../../src/service/visitor-github";
 
 test("keeps GitHub settings only for a matching verified login", () => {
   const base = profileSchema.parse(content);
@@ -15,6 +12,7 @@ test("keeps GitHub settings only for a matching verified login", () => {
     githubTab: { shown: true },
   };
   expect(ownGithub(profile, "robin")).toBe(profile);
+  expect(draftGithub(profile, { state: "unavailable" })).toBe(profile);
   for (const login of [undefined, "finch"]) {
     const clean = ownGithub(profile, login);
     expect(clean.github).toBeUndefined();
@@ -23,7 +21,7 @@ test("keeps GitHub settings only for a matching verified login", () => {
   }
 });
 
-test("matches only a published owner's calendar path and login", () => {
+test("matches only a visitor calendar path", () => {
   expect(calendarAddress("/robin/github.json")).toBe("robin");
   for (const path of [
     "/github.json",
@@ -35,8 +33,4 @@ test("matches only a published owner's calendar path and login", () => {
   ]) {
     expect(calendarAddress(path)).toBeUndefined();
   }
-  expect(matchesPublishedLogin("Robin", "robin")).toBe(true);
-  expect(matchesPublishedLogin("robin", "finch")).toBe(false);
-  expect(matchesPublishedLogin(undefined, "robin")).toBe(false);
-  expect(matchesPublishedLogin("robin", undefined)).toBe(false);
 });

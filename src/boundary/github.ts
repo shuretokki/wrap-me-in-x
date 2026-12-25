@@ -14,20 +14,23 @@ export interface GithubCounts {
   stars: ReadonlyMap<string, number>;
 }
 
-export interface GithubRepo {
+export interface GithubProject {
   name: string;
   html_url: string;
   stargazers_count: number;
   description: string | null;
   language: string | null;
-  homepage: string | null;
-  created_at: string;
   pushed_at: string | null;
   fork: boolean;
   archived: boolean;
 }
 
-interface Account {
+export interface GithubRepo extends GithubProject {
+  homepage: string | null;
+  created_at: string;
+}
+
+export interface GithubTotals {
   followers: number;
   following: number;
   public_repos?: number;
@@ -55,7 +58,7 @@ interface RepoReply extends RepoDetails {
   archived?: unknown;
 }
 
-function isAccount(doc: unknown): doc is Account {
+export function isGithubTotals(doc: unknown): doc is GithubTotals {
   if (typeof doc !== "object" || doc === null) {
     return false;
   }
@@ -70,23 +73,19 @@ function isAccount(doc: unknown): doc is Account {
 const isTextOrNull = (val: unknown) =>
   val === null || typeof val === "string";
 
-function hasRepoDetails({
+function hasProjectDetails({
   description,
   language,
-  homepage,
-  created_at,
   pushed_at,
 }: RepoDetails) {
   return (
     isTextOrNull(description) &&
     isTextOrNull(language) &&
-    isTextOrNull(homepage) &&
-    isDate(created_at) &&
     (pushed_at === null || isDate(pushed_at))
   );
 }
 
-function isRepo(doc: unknown): doc is GithubRepo {
+export function isGithubProject(doc: unknown): doc is GithubProject {
   if (typeof doc !== "object" || doc === null) {
     return false;
   }
@@ -95,32 +94,48 @@ function isRepo(doc: unknown): doc is GithubRepo {
   return (
     typeof name === "string" &&
     name.trim() !== "" &&
-    typeof html_url === "string" &&
+    isGithubUrl(html_url) &&
     isCount(stargazers_count) &&
     typeof fork === "boolean" &&
     typeof archived === "boolean" &&
-    hasRepoDetails(raw)
+    hasProjectDetails(raw)
+  );
+}
+
+export function isGithubRepo(doc: unknown): doc is GithubRepo {
+  return (
+    isGithubProject(doc) &&
+    "homepage" in doc &&
+    isTextOrNull(doc.homepage) &&
+    "created_at" in doc &&
+    isDate(doc.created_at)
   );
 }
 
 function areRepos(doc: unknown): doc is Array<GithubRepo> {
-  return Array.isArray(doc) && doc.every(isRepo);
+  return Array.isArray(doc) && doc.every(isGithubRepo);
 }
 
 /**
  * Share one page of up to 100 recently pushed public repositories.
  *
  * @param user - GitHub user name.
+ * @param token - Optional server credential.
  * @returns Repositories with safe links and a flag for a full response
  * page, or a failure message.
  */
-export function readGithubRepos(user: string) {
+export function readGithubRepos(user: string, token?: string) {
   const login = encodeURIComponent(user.toLowerCase());
-  const path = `${login}/repos?per_page=${GITHUB_PAGE_SIZE}&sort=pushed`;
-  return requestGithub(path, areRepos).map((page) => {
+  const query = `per_page=${GITHUB_PAGE_SIZE}&sort=pushed`;
+  const path = `${login}/repos?${query}&type=owner`;
+  return requestGithub(path, areRepos, token).map((page) => {
     const byUrl = new Map<string, GithubRepo>();
     for (const repo of page.slice(0, GITHUB_PAGE_SIZE)) {
-      if (isGithubUrl(repo.html_url)) {
+      const open =
+        "private" in repo
+          ? repo.private === false
+          : token === undefined;
+      if (open) {
         byUrl.set(repo.html_url.toLowerCase(), repo);
       }
     }
@@ -139,9 +154,14 @@ export function readGithubRepos(user: string) {
  */
 export function readGithubProjects(user: string) {
   return ResultAsync.combine([
-    requestGithub(encodeURIComponent(user.toLowerCase()), isAccount),
+    readGithubTotals(user),
     readGithubRepos(user),
   ]);
+}
+
+export function readGithubTotals(user: string, token?: string) {
+  const path = encodeURIComponent(user.toLowerCase());
+  return requestGithub(path, isGithubTotals, token);
 }
 
 /**
@@ -151,16 +171,23 @@ export function readGithubProjects(user: string) {
  * @returns Counts with stars by repository, or a failure message.
  */
 export function readGithubCounts(user: string) {
-  return readGithubProjects(user).map(
-    ([{ followers, following }, { repos }]): GithubCounts => ({
-      followers,
-      following,
-      stars: new Map(
-        repos.map((repo) => [
-          repo.html_url.toLowerCase(),
-          repo.stargazers_count,
-        ]),
-      ),
-    }),
+  return readGithubProjects(user).map(([counts, { repos }]) =>
+    githubCounts(counts, repos),
   );
+}
+
+export function githubCounts(
+  { followers, following }: GithubTotals,
+  repos: Array<GithubProject>,
+): GithubCounts {
+  return {
+    followers,
+    following,
+    stars: new Map(
+      repos.map((repo) => [
+        repo.html_url.toLowerCase(),
+        repo.stargazers_count,
+      ]),
+    ),
+  };
 }

@@ -214,8 +214,10 @@
         />
       {:else if tab === "Integrations"}
         <GithubPanel
+          hosted={account !== undefined}
           {draft}
           {login}
+          unavailable={account?.githubUnavailable === true}
           signIn={account?.status === "guest"
             ? account.signIn
             : undefined}

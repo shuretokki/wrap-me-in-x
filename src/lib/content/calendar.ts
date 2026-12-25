@@ -13,6 +13,14 @@ export interface Calendar {
   from: string;
 }
 
+/** Calendar and login from one GitHub response. */
+export interface GithubCalendar {
+  login: string;
+  calendar: Calendar;
+}
+
+export const GITHUB_LOGIN_PATTERN = /^[a-z\d](?:-?[a-z\d]){0,38}$/i;
+
 interface CalendarReply {
   total?: unknown;
   days?: unknown;
@@ -53,5 +61,29 @@ export function isCalendar(doc: unknown): doc is Calendar {
     days.length > 0 &&
     days.length <= MAX_CALENDAR_DAYS &&
     days.every((day) => isWhole(day, MAX_LEVEL))
+  );
+}
+
+/**
+ * Check a calendar file from a hosted page, folder or studio.
+ *
+ * @param doc - Parsed JSON from a calendar endpoint or file.
+ * @returns True for a GitHub login and a valid calendar.
+ */
+export function isGithubCalendar(doc: unknown): doc is GithubCalendar {
+  if (typeof doc !== "object" || doc === null) {
+    return false;
+  }
+  const {
+    login,
+    calendar,
+  }: {
+    login?: unknown;
+    calendar?: unknown;
+  } = doc;
+  return (
+    typeof login === "string" &&
+    GITHUB_LOGIN_PATTERN.test(login) &&
+    isCalendar(calendar)
   );
 }

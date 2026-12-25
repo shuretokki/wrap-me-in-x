@@ -22,6 +22,7 @@
   import { profileNumbers } from "../../lib/content/counts";
   import { shortDay } from "../../lib/content/day";
   import type { Site } from "../../lib/content/schema";
+  import type { GithubSnapshot } from "../../boundary/github-snapshot";
   import { setIconSet } from "../../lib/icons/style";
 
   interface Props {
@@ -29,6 +30,9 @@
     view?: View;
     preview?: boolean;
     calendarPath?: string | undefined;
+    hosted?: boolean;
+    snapshot?: GithubSnapshot | null | undefined;
+    loaded?: boolean;
   }
 
   let {
@@ -36,6 +40,9 @@
     view = $bindable("work"),
     preview = false,
     calendarPath,
+    hosted = false,
+    snapshot,
+    loaded = false,
   }: Props = $props();
   const github = $derived(
     site.profile.githubTab?.shown === true
@@ -160,6 +167,9 @@
             names={site.profile.githubTab?.projects}
             {preview}
             {calendarPath}
+            {hosted}
+            {snapshot}
+            {loaded}
           />
         {:catch}
           <div class="empty">

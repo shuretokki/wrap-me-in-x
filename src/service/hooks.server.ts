@@ -1,6 +1,11 @@
 import { env } from "cloudflare:workers";
 import type { Handle } from "@sveltejs/kit/hooks";
+import { eq } from "drizzle-orm";
+import { Effect } from "effect";
 import { auth } from "./server/auth";
+import { database } from "./server/database";
+import { readGithub } from "./server/github-source";
+import { site } from "./server/schema";
 import { sendAsset, serveVisitor } from "./server/visitors";
 
 const POLICY = "content-security-policy";
@@ -32,7 +37,16 @@ function fromElsewhere(request: Request) {
 // answers that need nobody to be signed in.
 async function answerEarly(request: Request, url: URL) {
   if (url.origin === env.PAGES_ORIGIN) {
-    return serveVisitor(request);
+    return serveVisitor(request, {
+      files: env.FILES,
+      findPage: (address) =>
+        database()
+          .select({ published: site.published, userId: site.userId })
+          .from(site)
+          .where(eq(site.address, address))
+          .get(),
+      readGithub: (id) => Effect.runPromise(readGithub(id, true)),
+    });
   }
   if (url.origin !== env.APP_ORIGIN) {
     return refuse(404, "Unknown address.");
@@ -40,7 +54,7 @@ async function answerEarly(request: Request, url: URL) {
   if (url.pathname.startsWith("/api/auth/")) {
     return auth().handler(request);
   }
-  return sendAsset(url.pathname);
+  return sendAsset(url.pathname, env.FILES);
 }
 
 export const handle: Handle = async ({ event, resolve }) => {
