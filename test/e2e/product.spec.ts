@@ -63,6 +63,56 @@ test("shows one headline after another while scrolling", async ({
   ).toHaveAttribute("href", "/studio/");
 });
 
+test("rests at one stop after each swipe", async ({ page }, info) => {
+  test.skip(
+    info.project.name !== "narrow-touch",
+    "Only Chromium can fake a finger.",
+  );
+  await open(page);
+  const touch = await page.context().newCDPSession(page);
+  const { width, height } = page.viewportSize() ?? {
+    width: 0,
+    height: 0,
+  };
+  async function swipe(way: number) {
+    const x = width / 2;
+    const steps = Array.from({ length: 9 }, (_, i) => i / 10);
+    for (const [i, part] of steps.entries()) {
+      const y = height * (way > 0 ? 0.9 - part : 0.1 + part);
+      await touch.send("Input.dispatchTouchEvent", {
+        type: i === 0 ? "touchStart" : "touchMove",
+        touchPoints: [{ x, y }],
+      });
+      await page.waitForTimeout(8);
+    }
+    await touch.send("Input.dispatchTouchEvent", {
+      type: "touchEnd",
+      touchPoints: [],
+    });
+  }
+  const screens = () =>
+    page.evaluate(() => {
+      const { clientHeight = 1 } =
+        document.querySelector("canvas") ?? {};
+      return Math.round((scrollY / clientHeight) * 100) / 100;
+    });
+  for (const stop of [1.3, 2.3, 3.3, 4.7]) {
+    await swipe(1);
+    await expect.poll(screens).toBe(stop);
+  }
+  for (const stop of [3.3, 2.3, 1.3, 0]) {
+    await swipe(-1);
+    await expect.poll(screens).toBe(stop);
+  }
+  // browsers must not pass such a stop, even after a hard swipe.
+  const passes = await page
+    .locator(".stops i")
+    .evaluateAll((els) =>
+      els.map((el) => getComputedStyle(el).scrollSnapStop),
+    );
+  expect(passes).toEqual(passes.map(() => "always"));
+});
+
 test("turns with a keyboard and stops on request", async ({ page }) => {
   await open(page);
   await page.getByRole("button", { name: "Stop turning" }).focus();
