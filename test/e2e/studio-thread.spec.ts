@@ -17,7 +17,16 @@ async function openThread(page: Page) {
   if (await tab.isVisible()) {
     await tab.click();
   }
-  return page.getByRole("region", { name: "Thread", exact: true });
+  const group = page.getByRole("region", {
+    name: "Thread",
+    exact: true,
+  });
+  await expect(group).toBeVisible();
+  const start = group.getByRole("button", { name: "Start a thread" });
+  if (await start.isVisible()) {
+    await start.click();
+  }
+  return group;
 }
 
 test("adds, moves and removes steps with touch", async ({
@@ -113,24 +122,41 @@ test("adjusts a surviving step picture after replacing its neighbour", async ({
   const pick = async (label: string, file: string) => {
     const box = group.getByRole("group", { name: label, exact: true });
     await box.locator('input[type="file"]').setInputFiles(file);
+    const crop = box.getByRole("group", { name: /^Position/ });
+    await expect(crop.getByTestId("cropper")).toBeVisible();
+    await expect
+      .poll(() =>
+        crop
+          .locator("img")
+          .evaluate((img: HTMLImageElement) => img.naturalWidth),
+      )
+      .toBeGreaterThan(0);
     await box.getByRole("button", { name: "Use picture" }).click();
+    await expect(crop).toBeHidden();
   };
-  await pick("Add picture", "static/media/banner.webp");
+  await pick("Add picture", "static/media/bookbinder.webp");
   await pick("Add picture", "static/media/avatar.webp");
-  await pick("Picture 1", "static/media/banner.webp");
   const first = group.getByRole("group", {
     name: "Picture 1",
     exact: true,
   });
+  const prior = await first
+    .locator("img")
+    .evaluate((img: HTMLImageElement) => img.src);
   const src = await group
     .getByRole("group", { name: "Picture 2", exact: true })
     .locator("img")
-    .getAttribute("src");
-  await first.getByRole("button", { name: "Remove" }).click();
-  await expect(first.locator("img")).toHaveAttribute("src", src ?? "");
-  await first.getByRole("button", { name: "Adjust" }).click();
-  const crop = first.getByRole("group", { name: /Position/ });
-  await expect(crop.locator("img")).not.toHaveAttribute("src", "");
+    .evaluate((img: HTMLImageElement) => img.src);
+  await pick("Picture 1", "static/media/banner.webp");
+  await expect(first.locator("img")).not.toHaveAttribute("src", prior);
+  await first
+    .getByRole("button", { name: "Remove", exact: true })
+    .click();
+  await expect(first.locator("img")).toHaveAttribute("src", src);
+  await first
+    .getByRole("button", { name: "Adjust", exact: true })
+    .click();
+  const crop = first.getByRole("group", { name: /^Position/ });
   await expect
     .poll(() =>
       crop
@@ -154,12 +180,24 @@ test("takes me to the step named in a draft problem", async ({
   await add.click();
   await page.getByRole("menuitem", { name: "Result" }).click();
   await group
+    .getByRole("list", { name: "Steps" })
     .getByRole("button", { name: "The problem", exact: true })
     .click();
-  await page.getByRole("button", { name: "1 to fix" }).click();
+  const title = group.getByLabel("Step title");
+  const text = group.getByLabel("Step text");
+  await expect(title).toHaveValue("The problem");
+
   await page
-    .getByRole("button", { name: /: Result.*Take me there/ })
+    .getByRole("button", { name: "1 to fix", exact: true })
     .click();
-  await expect(group.getByLabel("Step title")).toHaveValue("Result");
-  await expect(group.getByLabel("Step text")).toBeFocused();
+  const fix = page.getByRole("button", {
+    name: /: Result.*Take me there$/,
+  });
+  await fix.click();
+  await expect(fix).toBeHidden();
+  await expect(add).toBeVisible();
+  await expect(title).toBeVisible();
+  await expect(title).toHaveValue("Result");
+  await expect(text).toBeVisible();
+  await expect(text).toBeFocused();
 });
