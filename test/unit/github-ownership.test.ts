@@ -13,6 +13,13 @@ test("keeps GitHub settings only for a matching verified login", () => {
   };
   expect(ownGithub(profile, "robin")).toBe(profile);
   expect(draftGithub(profile, { state: "unavailable" })).toBe(profile);
+  expect(draftGithub(profile, { state: "known", login: "robin" })).toBe(
+    profile,
+  );
+  expect(
+    draftGithub(profile, { state: "none" }).github,
+  ).toBeUndefined();
+  expect(ownGithub(base, "finch")).toBe(base);
   for (const login of [undefined, "finch"]) {
     const clean = ownGithub(profile, login);
     expect(clean.github).toBeUndefined();

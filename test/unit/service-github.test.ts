@@ -245,6 +245,18 @@ test("deletes a cached row when GitHub refuses its token", async () => {
   expect(await db.select().from(github).all()).toEqual([]);
 });
 
+test("keeps a saved answer when a request breaks", async () => {
+  using sql = new Database(":memory:");
+  const { db, connect, seed } = fixture(sql);
+  connect();
+  await seed();
+  const read = githubReader(
+    () => db,
+    () => Promise.reject(new Error("no session")),
+  );
+  expect(await Effect.runPromise(read(OWNER))).toEqual(known);
+});
+
 test("drops a forged login from a stored draft", async () => {
   using sql = new Database(":memory:");
   const { db } = fixture(sql);
