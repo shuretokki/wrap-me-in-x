@@ -6,6 +6,7 @@ import theme from "../../styles/theme.css?raw";
 import { checkAddress } from "../address";
 import { database } from "./database";
 import { ask, Refusal, StoreError } from "./failures";
+import { keepRelease } from "./release";
 import { site } from "./schema";
 import { checkFree, findOwn, readDocs } from "./sites";
 
@@ -107,6 +108,7 @@ export function publish(
     yield* checkFree(own.id, address);
     const css = yield* writeLook(own.draft);
     const page = yield* drawPage(address, draw);
+    yield* keepRelease(page.html);
     const name = `pages/${own.id}/${crypto.randomUUID()}`;
     yield* storePage(name, { ...page, css });
     const done = yield* ask(() =>

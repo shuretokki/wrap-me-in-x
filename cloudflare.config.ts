@@ -15,6 +15,7 @@ export default defineConfig(({ mode }) => ({
         id: process.env["WRAP_DATABASE_ID"] ?? LOCAL_DATABASE,
         name: "wrap-me-in-x",
       }),
+      ASSETS: bindings.assets(),
       FILES: bindings.r2({ name: "wrap-me-in-x" }),
       APP_ORIGIN: bindings.text(
         process.env["WRAP_APP_ORIGIN"] ?? APP_ORIGIN,
