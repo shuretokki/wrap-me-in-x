@@ -49,7 +49,7 @@
     display: grid;
     place-items: center;
     min-block-size: var(--touch-size);
-    margin-block-start: var(--space-6);
+    margin-block-start: var(--space-5);
     align-self: start;
     color: var(--color-remove);
   }

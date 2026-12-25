@@ -24,6 +24,7 @@
   let { label, name, empty, value, problem, onchange }: Props =
     $props();
   const uid = $props.id();
+  let card: HTMLElement;
   const now = new Date().getFullYear();
   const known = $derived(/^\d{4}(?:-\d{2}){0,2}$/.test(value));
   const parts = $derived(known ? value.split("-") : []);
@@ -73,31 +74,23 @@
 {/snippet}
 
 <div class="field">
-  <span id={`${uid}-name`} class="name">{label}</span>
-  <div class="line">
-    <button
-      class="open"
-      type="button"
-      data-field={name}
-      popovertarget={uid}
-      aria-describedby={`${uid}-name`}
-    >
-      <Glyph name="calendar" />
-      {known ? shortDay(value) : empty}
-    </button>
-    {#if value !== ""}
-      <button
-        class="clear"
-        type="button"
-        aria-label={`Remove date: ${label}`}
-        title="Remove"
-        onclick={() => onchange(undefined)}
-        ><Glyph name="trash" /></button
-      >
-    {/if}
-  </div>
+  <label id={`${uid}-name`} class="name" for={`${uid}-open`}
+    >{label}</label
+  >
+  <button
+    id={`${uid}-open`}
+    class="open"
+    type="button"
+    data-field={name}
+    popovertarget={uid}
+    aria-labelledby={`${uid}-name ${uid}-open`}
+  >
+    <Glyph name="calendar" />
+    {known ? shortDay(value) : empty}
+  </button>
   {#if problem !== undefined}<p role="alert">{problem}</p>{/if}
   <div
+    bind:this={card}
     id={uid}
     class="card"
     popover="auto"
@@ -149,6 +142,20 @@
         {/each}
       </div>
     {/if}
+    {#if value !== ""}
+      <button
+        class="clear"
+        type="button"
+        onclick={() => {
+          // closing first hands focus back to our date button.
+          card.hidePopover();
+          onchange(undefined);
+        }}
+      >
+        <Glyph name="trash" />
+        Remove date
+      </button>
+    {/if}
   </div>
 </div>
 
@@ -164,27 +171,24 @@
     font-weight: 600;
   }
 
-  .line {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-
-  .open {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    min-block-size: var(--touch-size);
-    border-block-end: var(--line-width) solid var(--color-line);
-    padding-inline: var(--space-3);
-    background: var(--color-raised);
-  }
-
+  .open,
   .clear {
     --glyph-size: var(--small-glyph-size);
 
-    display: grid;
-    place-items: center;
-    inline-size: var(--touch-size);
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    white-space: nowrap;
+  }
+
+  .open {
+    min-block-size: var(--field-height);
+    outline-offset: var(--space-1);
+  }
+
+  .clear {
+    justify-content: center;
+    min-block-size: var(--touch-size);
     color: var(--color-remove);
   }
 
@@ -248,7 +252,7 @@
     padding-block-start: var(--space-3);
   }
 
-  label {
+  .card label {
     position: relative;
     display: grid;
     place-items: center;
