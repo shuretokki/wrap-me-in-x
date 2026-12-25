@@ -20,10 +20,10 @@ async function nameOf(userId: string, bytes: Uint8Array) {
 }
 
 // one statement, because two uploads at once could pass a limit.
-const reserve = (name: string, userId: string, size: number) =>
+const count = (name: string, userId: string, size: number) =>
   ask(() =>
     database().run(
-      sql`insert into picture (name, user_id, size) select ${name}, ${userId}, ${size} where (select coalesce(sum(size), 0) from picture where user_id = ${userId}) + ${size} <= ${MAX_ACCOUNT_MB * BYTES_PER_MB}`,
+      sql`insert into picture (name, user_id, size) select ${name}, ${userId}, ${size} where (select coalesce(sum(size), 0) from picture where user_id = ${userId}) + ${size} <= ${MAX_ACCOUNT_MB * BYTES_PER_MB} on conflict do nothing`,
     ),
   );
 
@@ -35,9 +35,6 @@ const find = (name: string) =>
       .where(eq(picture.name, name))
       .get(),
   );
-
-const forget = (name: string) =>
-  ask(() => database().delete(picture).where(eq(picture.name, name)));
 
 /**
  * Keep one picture for a person.
@@ -61,18 +58,20 @@ export function keepPicture(
     const hash = yield* ask(() => nameOf(userId, bytes));
     const name = `${hash}.${ext}`;
     if ((yield* find(name)) === undefined) {
-      yield* reserve(name, userId, bytes.length);
-      if ((yield* find(name)) === undefined) {
-        return yield* new Refusal({
-          status: 413,
-          message: `Your pictures fill ${MAX_ACCOUNT_MB} MB, which is all we can keep.`,
-        });
-      }
+      // our database names only files that exist, so this comes first.
       yield* ask(() =>
         env.FILES.put(`media/${name}`, bytes, {
           httpMetadata: { contentType: type },
         }),
-      ).pipe(Effect.tapError(() => forget(name).pipe(Effect.ignore)));
+      );
+      yield* count(name, userId, bytes.length);
+    }
+    if ((yield* find(name)) === undefined) {
+      yield* ask(() => env.FILES.delete(`media/${name}`));
+      return yield* new Refusal({
+        status: 413,
+        message: `Your pictures fill ${MAX_ACCOUNT_MB} MB, which is all we can keep.`,
+      });
     }
     return { src: `/media/${name}`, width, height };
   });

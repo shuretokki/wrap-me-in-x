@@ -23,6 +23,7 @@ import {
   localPictures,
   putPicturePaths,
 } from "./account-docs";
+import type { Spare } from "./account-docs";
 import type { DraftStorage } from "./draft.svelte";
 
 const SAVE_DELAY_MS = 3000;
@@ -46,7 +47,10 @@ export function createAccount() {
   let pages = $state("");
   let saving = $state<"saved" | "saving" | "failed">("saved");
   let trouble = $state<string>();
-  let spare = $state.raw<SiteDocuments>();
+  let spares = $state.raw<Array<Spare>>([]);
+  let refused = $state(false);
+  /** Documents that our server holds. */
+  let stored: SiteDocuments | undefined;
   // stays after a session ends, or a guest could see this draft.
   let owner: string | undefined;
   let revision = 0;
@@ -93,6 +97,7 @@ export function createAccount() {
       return err(res.error);
     }
     ({ revision } = res.value);
+    stored = docs;
     await keep(latest ?? docs, latest !== docs);
     return ok(undefined);
   }
@@ -102,7 +107,11 @@ export function createAccount() {
     saving = "saving";
     const run = turn.then(async () => {
       const res = await save(who, docs);
-      saving = res.isOk() ? "saved" : "failed";
+      if (res.isErr()) {
+        saving = "failed";
+      } else if (stored === latest || latest === undefined) {
+        saving = "saved";
+      }
       trouble = res.isErr() ? res.error.message : undefined;
       if (res.isErr() && res.error.status === 401) {
         status = "guest";
@@ -136,14 +145,15 @@ export function createAccount() {
     const mine = await readLocal(value.owner);
     const { docs: saved } = value;
     const next = chooseDraft({ mine, guest, saved, revision });
-    ({ spare } = next);
+    ({ spares } = next);
     latest = next.docs;
+    stored = next.fresh ? undefined : next.docs;
     if (next.docs !== undefined && next.fresh) {
-      await keep(next.docs, true);
+      const kept = await keep(next.docs, true);
       plan(value.owner, next.docs);
-    }
-    if (guest !== undefined && spare === undefined) {
-      await forgetAccountDraft(undefined);
+      if (spares.length === 0 && kept.isOk()) {
+        await forgetAccountDraft(undefined);
+      }
     }
     status = "member";
     return next.docs;
@@ -153,9 +163,9 @@ export function createAccount() {
   async function settle(who: string) {
     clearTimeout(timer);
     await turn;
-    return (
-      saving === "saved" || latest === undefined || store(who, latest)
-    );
+    return latest === undefined || latest === stored
+      ? true
+      : store(who, latest);
   }
 
   const storage: DraftStorage = {
@@ -196,26 +206,43 @@ export function createAccount() {
         location.assign(res.value.url);
       }
     },
-    // a second draft to choose about, if any.
+    // another draft to decide about, if any.
     get spare() {
-      return spare;
+      return spares[0];
     },
-    // let go of a second draft, after somebody chose.
-    async dropSpare() {
-      spare = undefined;
-      await forgetAccountDraft(undefined);
-      if (latest !== undefined) {
-        await keep(latest, saving !== "saved");
+    // keep one of two drafts. a draft goes only after its rival is safe.
+    async decide(docs: SiteDocuments, { from }: Spare) {
+      const kept = await keep(docs, docs !== stored);
+      if (kept.isErr()) {
+        trouble = kept.error;
+        return false;
       }
+      if (from === "guest") {
+        await forgetAccountDraft(undefined);
+      }
+      spares = spares.slice(1);
+      return true;
     },
+    // whether a last save before signing out failed.
+    get refused() {
+      return refused;
+    },
+    // a second try leaves unsaved work in this browser for its owner.
     async signOut() {
-      if (owner === undefined || !(await settle(owner))) {
+      if (owner === undefined) {
+        return;
+      }
+      const safe = await settle(owner);
+      if (!safe && !refused) {
+        refused = true;
         return;
       }
       const res = await endSession();
       trouble = res.isErr() ? res.error.message : undefined;
       if (res.isOk()) {
-        await forgetAccountDraft(owner);
+        if (safe) {
+          await forgetAccountDraft(owner);
+        }
         location.reload();
       }
     },

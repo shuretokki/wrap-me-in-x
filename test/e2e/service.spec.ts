@@ -208,12 +208,13 @@ test("leaves hidden words out of a page", async () => {
     ...docs.profile,
     footer: { hidden: true, title: "Secret footer" },
     action: { hidden: true, url: "https://secret.example/" },
+    contact: ["secret@robin.example", "+62 812 0000 0000"],
   };
   await save(person, { ...docs, profile }, 0);
   await publish(person, address);
   const html = await (await person.get(`${PAGES}/${address}`)).text();
   expect(html).toContain("Paints boats.");
-  expect(html).not.toMatch(/secret/i);
+  expect(html).not.toMatch(/secret|0000 0000/i);
 });
 
 test("refuses an old window that shows another account", async () => {
@@ -228,4 +229,12 @@ test("refuses documents that are too large", async () => {
   const person = await join();
   const docs = await draft(person, "a".repeat(600_000));
   expect((await save(person, docs, 0)).status()).toBe(413);
+});
+
+test("takes one picture from two windows at once", async () => {
+  const person = await join();
+  const all = await Promise.all(
+    Array.from({ length: 4 }, () => upload(person, PICTURE)),
+  );
+  expect(all.map((res) => res.status())).toEqual([200, 200, 200, 200]);
 });

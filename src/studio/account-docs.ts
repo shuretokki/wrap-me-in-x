@@ -78,6 +78,21 @@ interface Found {
   revision: number;
 }
 
+/** Another draft that somebody has to decide about. */
+export interface Spare {
+  /** Where this browser keeps it. */
+  from: "mine" | "guest";
+  docs: SiteDocuments;
+}
+
+function spareOf(from: Spare["from"], draft: AccountDraft | undefined) {
+  const spares: Array<Spare> = [];
+  if (draft !== undefined) {
+    spares.push({ from, docs: draft.docs });
+  }
+  return spares;
+}
+
 function editsOf(mine: AccountDraft | undefined) {
   return mine?.unsaved === true ? mine : undefined;
 }
@@ -86,20 +101,22 @@ function editsOf(mine: AccountDraft | undefined) {
  * Choose which draft a signed-in person continues with.
  *
  * @param found - Every draft that exists.
- * @returns Draft to open, whether our server lacks it, and a second
- * draft that somebody has to choose about.
+ * @returns Draft to open, whether our server lacks it, and other
+ * drafts to decide about, one after another.
  */
 export function chooseDraft(found: Found) {
   const { guest, saved, revision } = found;
   const mine = editsOf(found.mine);
   const known = mine?.revision === revision ? mine.docs : undefined;
-  const others = guest?.docs;
-  if (saved === null) {
-    const docs = known ?? others;
-    return { docs, fresh: docs !== undefined, spare: undefined };
+  const others = spareOf("guest", guest);
+  if (known !== undefined) {
+    return { docs: known, fresh: true, spares: others };
   }
-  return known === undefined
-    ? // a second device saved first, or a guest worked here before.
-      { docs: saved, fresh: false, spare: mine?.docs ?? others }
-    : { docs: known, fresh: true, spare: others };
+  // a second device saved first.
+  const overtaken = spareOf("mine", mine);
+  if (saved !== null) {
+    const spares = [...overtaken, ...others];
+    return { docs: saved, fresh: false, spares };
+  }
+  return { docs: guest?.docs, fresh: guest !== undefined, spares: [] };
 }

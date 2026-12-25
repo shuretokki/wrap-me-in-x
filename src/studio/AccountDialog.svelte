@@ -117,7 +117,7 @@
           class="notched"
           type="button"
           onclick={() => void run("Signing out…", account.signOut)}
-          >Sign out</button
+          >{account.refused ? "Leave anyway" : "Sign out"}</button
         >
         <button
           class="notched"

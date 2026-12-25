@@ -72,7 +72,7 @@ const none = { mine: undefined, guest: undefined };
 test("continues unsaved edits on a known revision", () => {
   expect(
     chooseDraft({ ...none, mine: edits, saved: stored, revision: 1 }),
-  ).toEqual({ docs, fresh: true, spare: undefined });
+  ).toEqual({ docs, fresh: true, spares: [] });
   expect(
     chooseDraft({
       ...none,
@@ -80,25 +80,42 @@ test("continues unsaved edits on a known revision", () => {
       saved: stored,
       revision: 1,
     }),
-  ).toEqual({ docs: stored, fresh: false, spare: undefined });
+  ).toEqual({ docs: stored, fresh: false, spares: [] });
 });
 
 test("keeps edits that another device overtook", () => {
   expect(
     chooseDraft({ ...none, mine: edits, saved: stored, revision: 2 }),
-  ).toEqual({ docs: stored, fresh: false, spare: docs });
+  ).toEqual({
+    docs: stored,
+    fresh: false,
+    spares: [{ from: "mine", docs }],
+  });
 });
 
 test("moves a guest's work into a new account, or asks", () => {
   const guest = { ...edits, revision: 0 };
   expect(
     chooseDraft({ ...none, guest, saved: null, revision: 0 }),
-  ).toEqual({ docs, fresh: true, spare: undefined });
+  ).toEqual({ docs, fresh: true, spares: [] });
   expect(
     chooseDraft({ ...none, guest, saved: stored, revision: 1 }),
   ).toEqual({
     docs: stored,
     fresh: false,
-    spare: docs,
+    spares: [{ from: "guest", docs }],
+  });
+});
+
+test("offers every other draft, one after another", () => {
+  const guest = { ...edits, docs: emptySite("Guest") };
+  const all = { mine: edits, guest, saved: stored };
+  expect(
+    chooseDraft({ ...all, revision: 2 }).spares.map(({ from }) => from),
+  ).toEqual(["mine", "guest"]);
+  expect(chooseDraft({ ...all, revision: 1 })).toEqual({
+    docs,
+    fresh: true,
+    spares: [{ from: "guest", docs: guest.docs }],
   });
 });

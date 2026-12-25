@@ -63,14 +63,13 @@ function storePage(
     "</head>",
     `<link rel="stylesheet" href="/look/${name}.css"></head>`,
   );
-  return ask(() =>
-    Promise.all([
-      env.FILES.put(`${name}.css`, files.css),
-      env.FILES.put(`${name}.html`, html, {
-        customMetadata: { policy: files.policy },
-      }),
-    ]),
-  ).pipe(Effect.tapError(() => drop(name).pipe(Effect.ignore)));
+  // one after another, or a late write could follow our cleanup.
+  return ask(async () => {
+    await env.FILES.put(`${name}.css`, files.css);
+    await env.FILES.put(`${name}.html`, html, {
+      customMetadata: { policy: files.policy },
+    });
+  }).pipe(Effect.tapError(() => drop(name).pipe(Effect.ignore)));
 }
 
 /**

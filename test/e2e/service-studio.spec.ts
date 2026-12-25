@@ -164,3 +164,28 @@ test("asks when a guest already has a saved site", async ({ page }) => {
     "Paints boats.",
   );
 });
+
+test("saves a last edit while an earlier save still runs", async ({
+  page,
+}) => {
+  await join(page);
+  const bodies: Array<string> = [];
+  await page.route("**/api/site", async (route) => {
+    if (route.request().method() === "PUT") {
+      bodies.push(route.request().postData() ?? "");
+      await new Promise((done) => {
+        setTimeout(done, 1500);
+      });
+    }
+    await route.continue();
+  });
+  await page.goto(STUDIO);
+  await write(page, "bio", "First words.");
+  await page.waitForRequest((req) => req.method() === "PUT");
+  await field(page, "bio").fill("Last words.");
+  await press(page, "Publish");
+  const loaded = page.waitForEvent("load");
+  await press(page, "Sign out");
+  await loaded;
+  expect(bodies.at(-1)).toContain("Last words.");
+});

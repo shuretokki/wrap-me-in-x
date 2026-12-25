@@ -97,13 +97,14 @@ function footerOf(
 
 // a page carries its data as text, where hidden words would show.
 function describe(profile: Profile): Profile {
-  const { name, banner, avatar, footer: _, action, ...rest } = profile;
+  const { banner, avatar, footer, action, contact, ...rest } = profile;
   return {
     ...rest,
-    name,
+    // contacts show in a footer and nowhere else.
+    contact: footer?.hidden === true ? undefined : contact,
     action: action?.hidden === true ? { hidden: true } : action,
     banner: { alt: "", ...banner },
-    avatar: { alt: `Profile picture of ${name}`, ...avatar },
+    avatar: { alt: `Profile picture of ${rest.name}`, ...avatar },
   };
 }
 

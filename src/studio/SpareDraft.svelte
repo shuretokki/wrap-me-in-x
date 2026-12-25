@@ -11,6 +11,17 @@
       dialog.show();
     }
   });
+
+  async function choose(other: boolean) {
+    const { spare } = account;
+    if (spare === undefined) {
+      return;
+    }
+    const docs = other ? spare.docs : draft.docs;
+    if ((await account.decide(docs, spare)) && other) {
+      draft.change("account!", docs);
+    }
+  }
 </script>
 
 <Dialog
@@ -18,17 +29,11 @@
   title="You have two drafts"
   action="Use the other one"
   stay="Keep this one"
-  onstay={() => void account.dropSpare()}
-  onaction={() => {
-    const { spare } = account;
-    if (spare !== undefined) {
-      void account
-        .dropSpare()
-        .then(() => draft.change("account!", spare));
-    }
-  }}
+  onstay={() => void choose(false)}
+  onaction={() => void choose(true)}
 >
-  We opened the site from your account. This browser also holds a draft
-  that was never saved there. If you keep this one, the other draft is
-  removed.
+  {account.spare?.from === "mine"
+    ? "This site changed on another device. This browser also holds changes that were never saved."
+    : "We opened the site from your account. This browser also holds a draft made without signing in."}
+  If you keep this one, the other draft is removed.
 </Dialog>
