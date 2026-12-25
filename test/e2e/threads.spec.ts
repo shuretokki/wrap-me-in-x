@@ -19,6 +19,8 @@ import {
 const title = "Folding a map";
 const text = "Fold each edge towards its centre.";
 
+const spareWidth = () =>
+  innerWidth - document.documentElement.scrollWidth;
 const lineStart = (el: Element) =>
   Number.parseFloat(getComputedStyle(el, "::after").left);
 
@@ -38,6 +40,8 @@ test.describe("Folder site", () => {
       JSON.stringify({
         title,
         text: "A map that fits in a pocket.",
+        player: "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
+        pictures: [pic, pic],
         steps: [{ text, pictures: [pic] }],
         links: [{ label: "Map", url: "https://example.com/map" }],
       }),
@@ -63,17 +67,24 @@ test.describe("Folder site", () => {
       await expect(plain).toHaveURL(url);
       await plain.close();
       const page = await browser.newPage();
+      await page.setViewportSize({ width: 320, height: 800 });
       await page.goto(`${url}post/map`);
+      const media = page.locator(".frame.shaped");
+      await expect(media.getByRole("button")).toHaveCount(3);
+      const spare = await page.evaluate(spareWidth);
+      expect(spare).toBeGreaterThanOrEqual(0);
       const line = await page
         .locator("article.continues")
         .evaluate(lineStart);
       const post = await page.locator(".continues").boundingBox();
       const words = await page
-        .locator(".continues .body")
+        .locator(".continues .words")
         .boundingBox();
       expect(line).toBeGreaterThan(0);
       expect(line).toBeLessThan((words?.x ?? 0) - (post?.x ?? 0));
-      await page.getByRole("button", { name: /^Open Fold/ }).click();
+      await page
+        .getByRole("button", { name: /^Open Fold each/ })
+        .click();
       await expect(page.getByRole("dialog")).toBeVisible();
       await page.close();
     }, 4181);

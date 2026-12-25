@@ -13,7 +13,9 @@
     $props();
   const sheet = new CSSStyleSheet();
   let docs = $state.raw<SiteDocuments>();
-  let thread = $state.raw<SiteDocuments["work"][number]>();
+  let threadId = $state<string>();
+  let asked: string | false | undefined = false;
+  const thread = $derived(docs?.work.find(({ id }) => id === threadId));
   let editing = $state(true);
   let view = $state<View>("work");
   let github = false;
@@ -75,7 +77,11 @@
       picked = undefined;
     }
     docs = msg.docs;
-    thread = msg.thread;
+    // every edit sends this message, and a visitor may have moved on.
+    if (asked !== msg.thread) {
+      asked = msg.thread;
+      threadId = asked === false ? undefined : asked;
+    }
     // pictures read their ink again whenever this attribute is set.
     dark = msg.dark;
     root.dataset["theme"] = dark ? "dark" : "light";
@@ -114,12 +120,11 @@
     }
     e.preventDefault();
     if (link.hash === "#thread") {
-      const id = link.closest("[data-work-id]");
-      thread = docs?.work.find(
-        (el) => el.id === id?.getAttribute("data-work-id"),
-      );
+      threadId =
+        link.closest("[data-work-id]")?.getAttribute("data-work-id") ??
+        undefined;
     } else if (link.hash === "#back" && !editing) {
-      thread = undefined;
+      threadId = undefined;
     }
     // our studio has no other pages of this site to show.
     if (link.origin !== location.origin) {

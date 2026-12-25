@@ -67,6 +67,7 @@ path = [
   "src/routes/post/[[]id]/+page.server.ts",
   "src/routes/post/[[]id]/+page.svelte",
   "src/templates/x/Thread.svelte",
+  "src/templates/x/Tiles.svelte",
   "src/studio/ThreadGroup.svelte",
   "src/service/thread-address.ts",
   "src/service/server/draw-pages.ts",

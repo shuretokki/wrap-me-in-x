@@ -13,7 +13,7 @@
   import Player from "./Player.svelte";
   import PostFacts from "./PostFacts.svelte";
   import RollText from "./RollText.svelte";
-  import Tile from "./Tile.svelte";
+  import Tiles, { SHOWN } from "./Tiles.svelte";
 
   interface Props {
     entry: Site["work"][number];
@@ -27,9 +27,9 @@
     linkEntry?: Site["work"][number];
   }
 
-  const SHOWN = 4;
   const TALL_RATIO = 0.9;
   const WIDE_RATIO = 1.2;
+  const WIDE_JOINED = 1.6;
   let {
     entry,
     author,
@@ -46,12 +46,16 @@
   const comparison = $derived(
     entry.compare === true && shown.length === 2,
   );
-  const plain = $derived(shown.length === 0 || comparison);
+  const player = $derived(readPlayer(entry.player ?? ""));
+  /** Pictures sit in one frame with a video or a song. */
+  const joined = $derived(
+    player !== undefined && shown.length > 0 && !comparison,
+  );
+  const plain = $derived(shown.length === 0 || comparison || joined);
   const headingText = $derived(entry.title?.trim() || undefined);
   const name = $derived(postName(entry));
   const linkName = $derived(postName(linkEntry));
   const headingId = $props.id();
-  const player = $derived(readPlayer(entry.player ?? ""));
   /** Shape of a single picture, close to its own. */
   const shape = $derived.by(() => {
     const [only, second] = entry.pictures;
@@ -64,7 +68,7 @@
     }
     return ratio < WIDE_RATIO ? "square" : "wide";
   });
-  const tiles: Array<ReturnType<typeof Tile>> = [];
+  let tiles = $state<ReturnType<typeof Tiles>>();
   let compare = $state<ReturnType<typeof Compare>>();
   let heading = $state<HTMLElement>();
 
@@ -79,7 +83,7 @@
     if (comparison) {
       return compare?.button();
     }
-    return tiles[Math.min(picture, shown.length - 1)]?.button();
+    return tiles?.button(picture);
   }
 
   /**
@@ -91,6 +95,15 @@
     return plain ? undefined : heading;
   }
 </script>
+
+{#snippet joinedPictures()}
+  <div
+    class="art joined"
+    style:aspect-ratio={Math.max(shown.length, WIDE_JOINED)}
+  >
+    <Tiles bind:this={tiles} {entry} {name} {joined} {onopen} />
+  </div>
+{/snippet}
 
 <article
   class={{ continues }}
@@ -129,6 +142,7 @@
             title={name}
             {player}
             {playable}
+            pictures={joined ? joinedPictures : undefined}
           />
         {/key}
       </div>
@@ -144,24 +158,9 @@
           onopen={() => onopen(0)}
         />
       </div>
-    {:else if shown.length > 0}
+    {:else if shown.length > 0 && !joined}
       <div class={["art shaped large", shape, { first }]}>
-        <div class={["tiles", { several: shown.length > 1 }]}>
-          {#each shown as picture, idx (idx)}
-            <Tile
-              bind:this={tiles[idx]}
-              {picture}
-              shows={entry.shows}
-              label={shown.length === 1
-                ? `Open ${name}`
-                : `Open ${name}, picture ${idx + 1}`}
-              more={idx === SHOWN - 1
-                ? entry.pictures.length - SHOWN
-                : 0}
-              onopen={() => onopen(idx)}
-            />
-          {/each}
-        </div>
+        <Tiles bind:this={tiles} {entry} {name} {joined} {onopen} />
         {#if headingText !== undefined}
           <h2 id={headingId} bind:this={heading}>{headingText}</h2>
         {/if}
@@ -319,19 +318,8 @@
     aspect-ratio: 3 / 4;
   }
 
-  .tiles {
-    display: grid;
-    gap: var(--space-1);
-    inline-size: 100%;
-    block-size: 100%;
-  }
-
-  .several {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .tiles > :global(:first-child:nth-last-child(3)) {
-    grid-row: span 2;
+  .joined {
+    margin: 0;
   }
 
   .art h2 {

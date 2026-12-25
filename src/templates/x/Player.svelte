@@ -4,6 +4,7 @@
 
 <script lang="ts">
   import { flushSync, onDestroy } from "svelte";
+  import type { Snippet } from "svelte";
   import type { readPlayer } from "#lib/content/player.ts";
   import Icon from "./Icon.svelte";
 
@@ -12,6 +13,8 @@
     title: string;
     player: NonNullable<ReturnType<typeof readPlayer>>;
     playable: boolean;
+    /** Pictures that share one frame with this player. */
+    pictures?: Snippet | undefined;
   }
 
   const permissions = {
@@ -24,7 +27,7 @@
     SoundCloud: "autoplay",
   };
 
-  let { address, title, player, playable }: Props = $props();
+  let { address, title, player, playable, pictures }: Props = $props();
   const notice = $props.id();
   let active = $state(false);
   let frame = $state<HTMLIFrameElement>();
@@ -52,29 +55,32 @@
   });
 </script>
 
-<div class={["player shaped large", player.box]}>
-  {#if active}
-    <iframe
-      bind:this={frame}
-      title={`${player.title}: ${title}`}
-      src={player.src}
-      allow={permissions[player.service]}
-      allowfullscreen={player.service !== "SoundCloud"}
-      referrerpolicy="strict-origin-when-cross-origin"
-    ></iframe>
-  {:else}
-    <button
-      type="button"
-      aria-label={`Play on ${player.service}: ${title}`}
-      aria-describedby={notice}
-      onclick={play}
-    >
-      <span class="play shaped">
-        <Icon name="play" />
-        Play on {player.service}
-      </span>
-    </button>
-  {/if}
+<div class="frame shaped large">
+  <div class={["player", player.box]}>
+    {#if active}
+      <iframe
+        bind:this={frame}
+        title={`${player.title}: ${title}`}
+        src={player.src}
+        allow={permissions[player.service]}
+        allowfullscreen={player.service !== "SoundCloud"}
+        referrerpolicy="strict-origin-when-cross-origin"
+      ></iframe>
+    {:else}
+      <button
+        type="button"
+        aria-label={`Play on ${player.service}: ${title}`}
+        aria-describedby={notice}
+        onclick={play}
+      >
+        <span class="play shaped">
+          <Icon name="play" />
+          Play on {player.service}
+        </span>
+      </button>
+    {/if}
+  </div>
+  {@render pictures?.()}
 </div>
 <p id={notice} class={["notice", { active }]}>
   Press Play to connect to {player.service}.
@@ -90,11 +96,23 @@
 </a>
 
 <style>
+  .frame {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1);
+    inline-size: 100%;
+    margin-block-start: var(--space-3);
+  }
+
   .player {
     position: relative;
     inline-size: 100%;
-    margin-block-start: var(--space-3);
     background: var(--color-line);
+  }
+
+  .frame:has(> .shorts:only-child) {
+    inline-size: fit-content;
+    grid-template-columns: auto;
   }
 
   .video {
@@ -107,6 +125,7 @@
   }
 
   .shorts {
+    justify-self: center;
     inline-size: min(100%, var(--shorts-max-height) * 9 / 16);
     aspect-ratio: 9 / 16;
   }
@@ -160,7 +179,7 @@
   .notice {
     margin-block-start: var(--space-1);
     color: var(--color-soft);
-    font-size: var(--font-player-notice);
+    font-size: var(--font-note);
   }
 
   .notice.active {

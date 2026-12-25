@@ -15,7 +15,7 @@
   --font-text:
     "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
   --font-body: 1.0625rem;
-  --font-player-notice: 0.875rem;
+  --font-note: 0.875rem;
   --font-action: 1.1875rem;
   --font-name-bar: 1.25rem;
   --font-profile: clamp(1.75rem, 6vw, 2rem);

@@ -90,7 +90,7 @@
         dark,
         editing: !trying,
         github: tab === "Integrations",
-        thread: group === "thread" ? draft.docs.work[post] : undefined,
+        thread: group === "thread" && draft.docs.work[post]?.id,
       });
     }
   });

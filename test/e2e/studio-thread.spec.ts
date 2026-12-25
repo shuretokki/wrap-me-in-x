@@ -59,4 +59,21 @@ test("adds, moves and removes steps with touch", async ({
   await expect(
     preview.getByRole("link", { name: "Show thread, 1 more" }),
   ).toBeAttached();
+  const theme = page.getByRole("button", { name: "Dark theme" });
+  const heading = preview.getByRole("heading", {
+    name: "Post",
+    exact: true,
+  });
+  await page.getByRole("button", { name: "Use as a visitor" }).tap();
+  await preview.getByRole("link", { name: /^Show thread/ }).tap();
+  await expect(heading).toBeVisible();
+  await theme.tap();
+  await expect(preview.locator("html")).toHaveAttribute(
+    "data-theme",
+    /dark|light/,
+  );
+  await expect(heading).toBeVisible();
+  await preview.getByRole("link", { name: "Back" }).tap();
+  await theme.tap();
+  await expect(heading).toHaveCount(0);
 });

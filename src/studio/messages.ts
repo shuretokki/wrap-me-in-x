@@ -31,7 +31,8 @@ export type ToPreview =
       dark: boolean;
       editing: boolean;
       github: boolean;
-      thread?: SiteDocuments["work"][number] | undefined;
+      /** ID of a post whose thread our studio opens. */
+      thread: string | false | undefined;
     }
   | { type: "mark"; part: Part; idx: number }
   | { type: "clear" };
