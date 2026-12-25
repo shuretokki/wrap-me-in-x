@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { SiteDocuments } from "../lib/content/site";
+  import type { SiteDocuments } from "#lib/content/site.ts";
   import Glyph from "./Glyph.svelte";
   import { spotOf } from "./spots";
   import type { Spot } from "./spots";

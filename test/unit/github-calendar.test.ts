@@ -1,9 +1,6 @@
 import { expect, test } from "bun:test";
-import { parseGithubCalendar } from "../../src/boundary/github-calendar";
-import {
-  isCalendar,
-  isGithubCalendar,
-} from "../../src/lib/content/calendar";
+import { parseGithubCalendar } from "#boundary/github-calendar.ts";
+import { isCalendar, isGithubCalendar } from "#lib/content/calendar.ts";
 
 const calendar = {
   totalContributions: 5,

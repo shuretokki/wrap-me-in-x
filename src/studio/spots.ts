@@ -1,6 +1,6 @@
-import { contactSchema } from "../lib/content/schema";
-import { postName } from "../lib/content/post-name";
-import type { SiteDocuments } from "../lib/content/site";
+import { postName } from "#lib/content/post-name.ts";
+import { contactSchema } from "#lib/content/schema.ts";
+import type { SiteDocuments } from "#lib/content/site.ts";
 import type { Tab } from "./groups";
 
 /** Where somebody fixes one problem. */

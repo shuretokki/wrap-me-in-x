@@ -11,7 +11,7 @@ module.exports = {
       severity: "error",
       module: {
         path: "^src/",
-        pathNot: String.raw`^src/(?:index\.ts|(?:app|virtual)\.d\.ts|(?:(?:studio|product|service)/)?routes/(?:.*/)?\+[^/]*\.(?:ts|js|svelte)|(?:service/)?hooks[^/]*\.(?:ts|js)|service-worker\.(?:ts|js)|params/.*)$`,
+        pathNot: String.raw`^src/(?:index\.ts|.*\.d\.ts|(?:(?:studio|product|service)/)?routes/(?:.*/)?\+[^/]*\.(?:ts|js|svelte)|(?:service/)?hooks[^/]*\.(?:ts|js)|service-worker\.(?:ts|js)|params/.*)$`,
         numberOfDependentsLessThan: 1,
       },
       from: { path: "^(?:src|test)/" },
@@ -61,6 +61,7 @@ module.exports = {
     enhancedResolveOptions: {
       exportsFields: ["exports"],
       conditionNames: [
+        "types",
         "bun",
         "browser",
         "import",

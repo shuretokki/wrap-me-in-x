@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Tri Rianto Utomo
 // SPDX-License-Identifier: Apache-2.0
 
-import type { Look } from "../content/schema.ts";
+import type { Look } from "#lib/content/schema.ts";
 import {
   luminance,
   contrastProblem,

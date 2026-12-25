@@ -1,21 +1,21 @@
-import { PLAYER_PROBLEM } from "../lib/content/player";
+import { PLAYER_PROBLEM } from "#lib/content/player.ts";
 import {
   lookSchema,
   profileSchema,
   workFields,
-} from "../lib/content/schema";
-import type { Look, Work } from "../lib/content/schema";
-import type { SiteDocuments } from "../lib/content/site";
+} from "#lib/content/schema.ts";
+import type { Look, Work } from "#lib/content/schema.ts";
+import type { SiteDocuments } from "#lib/content/site.ts";
 import {
   EMPTY_POST,
   hasPostContent,
   WORK_RESULT_LIMIT_CHARS,
   WORK_ROLE_LIMIT_CHARS,
-} from "../lib/content/work-fields";
-import { luminance } from "../lib/look/contrast";
-import { lookStyles } from "../lib/look/css";
+} from "#lib/content/work-fields.ts";
+import { luminance } from "#lib/look/contrast.ts";
+import { lookStyles } from "#lib/look/css.ts";
 import { isBlank } from "./blank";
-import theme from "../styles/theme.css?raw";
+import theme from "#styles/theme.css?raw";
 
 // drafts hold pictures as data, which published files never do.
 const profileText = profileSchema.omit({ banner: true, avatar: true });

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { Work } from "../../lib/content/schema";
+  import type { Work } from "#lib/content/schema.ts";
 
   let { entry }: { entry: Pick<Work, "role" | "result"> } = $props();
   const role = $derived(entry.role?.trim());

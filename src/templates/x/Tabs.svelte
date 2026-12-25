@@ -9,9 +9,9 @@
 <script lang="ts">
   import { flushSync } from "svelte";
   import type { Snippet } from "svelte";
-  import { calm, playTogether } from "../../lib/motion";
-  import type { Site } from "../../lib/content/schema";
-  import { jumpBy, scrollToTop } from "../../lib/scroll";
+  import type { Site } from "#lib/content/schema.ts";
+  import { calm, playTogether } from "#lib/motion.ts";
+  import { jumpBy, scrollToTop } from "#lib/scroll.ts";
   import MiniAvatar from "./MiniAvatar.svelte";
   import Settings from "./Settings.svelte";
 

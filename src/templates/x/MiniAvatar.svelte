@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { getAvatarEffect } from "../../lib/components/effect";
-  import { measureLuminanceRange } from "../../lib/ink/range";
+  import { getAvatarEffect } from "#lib/components/effect.ts";
+  import { measureLuminanceRange } from "#lib/ink/range.ts";
 
   let { src }: { src: string } = $props();
 

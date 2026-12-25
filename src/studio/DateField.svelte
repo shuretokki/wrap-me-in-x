@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { shortDay } from "../lib/content/day";
+  import { shortDay } from "#lib/content/day.ts";
   import Glyph from "./Glyph.svelte";
 
   interface Props {

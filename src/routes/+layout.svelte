@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { THEME_BOOTSTRAP } from "../boundary/preferences";
+  import { THEME_BOOTSTRAP } from "#boundary/preferences.ts";
   import "./app.css";
   import "virtual:look.css";
 

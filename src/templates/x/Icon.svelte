@@ -1,6 +1,6 @@
 <script lang="ts" module>
-  import { ICON_NAMES } from "../../lib/icons/names";
-  import type { IconName, IconSet } from "../../lib/icons/names";
+  import { ICON_NAMES } from "#lib/icons/names.ts";
+  import type { IconName, IconSet } from "#lib/icons/names.ts";
 
   const isIcon = (name: string): name is IconName =>
     ICON_NAMES.some((el) => el === name);
@@ -19,7 +19,7 @@
 
 <script lang="ts">
   import packs from "virtual:icons";
-  import { getIconSet } from "../../lib/icons/style";
+  import { getIconSet } from "#lib/icons/style.ts";
 
   interface Props {
     name: IconName;

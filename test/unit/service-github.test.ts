@@ -6,14 +6,14 @@ import { drizzle } from "drizzle-orm/sqlite-proxy";
 import { Effect } from "effect";
 import { err, ok } from "neverthrow";
 import type { Result } from "neverthrow";
-import profile from "../../content/profile.json";
-import type { GithubRepo } from "../../src/boundary/github";
-import type { CalendarFailure } from "../../src/boundary/github-calendar";
-import type { GithubSnapshot } from "../../src/boundary/github-snapshot";
-import { githubReader } from "../../src/service/server/github";
-import type { GithubConnection } from "../../src/service/server/github";
-import { github, site } from "../../src/service/server/schema";
-import { readPublishDocs } from "../../src/service/server/site-docs";
+import type { CalendarFailure } from "#boundary/github-calendar.ts";
+import type { GithubSnapshot } from "#boundary/github-snapshot.ts";
+import type { GithubRepo } from "#boundary/github.ts";
+import profile from "#content/profile.json";
+import { githubReader } from "#service/server/github.ts";
+import type { GithubConnection } from "#service/server/github.ts";
+import { github, site } from "#service/server/schema.ts";
+import { readPublishDocs } from "#service/server/site-docs.ts";
 
 const MIGRATIONS_DIR = new URL(
   "../../src/service/migrations/",

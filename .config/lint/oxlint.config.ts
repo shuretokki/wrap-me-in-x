@@ -14,6 +14,11 @@ export default defineConfig({
   options: { typeAware: true },
   overrides: [
     {
+      files: ["**/{src,test,tools,.storybook}/**/*.{ts,mts,mjs}"],
+      plugins: ["import"],
+      rules: { "import/no-relative-parent-imports": "error" },
+    },
+    {
       files: ["**/{src,test}/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"],
       rules: {
         "typescript/no-unnecessary-condition": "error",

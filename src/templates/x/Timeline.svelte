@@ -1,30 +1,30 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import Background from "./Background.svelte";
-  import NameBar from "./NameBar.svelte";
+  import type { GithubSnapshot } from "#boundary/github-snapshot.ts";
   import {
     setAvatarEffect,
     setPictureEffect,
-  } from "../../lib/components/effect";
-  import InkPicture from "../../lib/components/InkPicture.svelte";
+  } from "#lib/components/effect.ts";
+  import InkPicture from "#lib/components/InkPicture.svelte";
+  import { profileNumbers } from "#lib/content/counts.ts";
+  import { shortDay } from "#lib/content/day.ts";
+  import { linkLabel } from "#lib/content/links.ts";
+  import { postName } from "#lib/content/post-name.ts";
+  import type { Site } from "#lib/content/schema.ts";
+  import { orderWork } from "#lib/content/work-order.ts";
+  import { setIconSet } from "#lib/icons/style.ts";
+  import { calm, watchMovementPreference } from "#lib/motion.ts";
+  import { smoothWheel } from "#lib/scroll.ts";
+  import Background from "./Background.svelte";
   import Footer from "./Footer.svelte";
+  import NameBar from "./NameBar.svelte";
   import Post from "./Post.svelte";
-  import Tile from "./Tile.svelte";
-  import { linkLabel } from "../../lib/content/links";
-  import { postName } from "../../lib/content/post-name";
-  import { orderWork } from "../../lib/content/work-order";
   import PostFacts from "./PostFacts.svelte";
   import ProfileHeader from "./ProfileHeader.svelte";
   import Tabs from "./Tabs.svelte";
   import type { Tab, View } from "./Tabs.svelte";
+  import Tile from "./Tile.svelte";
   import Viewer from "./Viewer.svelte";
-  import { calm, watchMovementPreference } from "../../lib/motion";
-  import { smoothWheel } from "../../lib/scroll";
-  import { profileNumbers } from "../../lib/content/counts";
-  import { shortDay } from "../../lib/content/day";
-  import type { Site } from "../../lib/content/schema";
-  import type { GithubSnapshot } from "../../boundary/github-snapshot";
-  import { setIconSet } from "../../lib/icons/style";
 
   interface Props {
     site: Site;

@@ -1,6 +1,6 @@
 import { getContext, hasContext, setContext } from "svelte";
-import type { PictureChoice } from "../content/schema";
-import { pictureEffect } from "../content/site";
+import type { PictureChoice } from "#lib/content/schema.ts";
+import { pictureEffect } from "#lib/content/site.ts";
 
 const KEY = "picture-effect";
 const AVATAR_KEY = "avatar-effect";

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { Look } from "../lib/content/schema";
+  import type { Look } from "#lib/content/schema.ts";
   import ColourField from "./ColourField.svelte";
   import Group from "./Group.svelte";
   import { palettes } from "./presets";

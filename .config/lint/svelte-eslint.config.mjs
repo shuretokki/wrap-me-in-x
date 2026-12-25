@@ -26,6 +26,17 @@ export default [
     files: svelteFiles,
     languageOptions: svelteLanguageOptions,
     rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              regex: String.raw`^\.\./`,
+              message: "Use a name from imports in package.json.",
+            },
+          ],
+        },
+      ],
       "svelte/block-lang": [
         "error",
         { script: "ts", style: [null, "css"] },

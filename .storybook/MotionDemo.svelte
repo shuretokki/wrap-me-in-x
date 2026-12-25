@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { calm } from "../src/lib/motion";
+  import { calm } from "#lib/motion.ts";
 
   let { pace, curve }: { pace: string; curve: string } = $props();
   let mark: HTMLElement;

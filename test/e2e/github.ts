@@ -1,4 +1,4 @@
-import type { GithubRepo } from "../../src/boundary/github";
+import type { GithubRepo } from "#boundary/github.ts";
 
 /**
  * Make a public repository for a browser mock.

@@ -1,17 +1,10 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { lookSchema } from "../../src/lib/content/schema";
-import {
-  contrastProblem,
-  luminance,
-} from "../../src/lib/look/contrast";
-import { lookStyles } from "../../src/lib/look/css";
-import { shapeOf } from "../../src/lib/look/shape";
-import {
-  fontNames,
-  fontPairs,
-  palettes,
-} from "../../src/studio/presets";
+import { lookSchema } from "#lib/content/schema.ts";
+import { contrastProblem, luminance } from "#lib/look/contrast.ts";
+import { lookStyles } from "#lib/look/css.ts";
+import { shapeOf } from "#lib/look/shape.ts";
+import { fontNames, fontPairs, palettes } from "#studio/presets.ts";
 
 const theme = readFileSync("src/styles/theme.css", "utf8");
 function check(look: unknown) {

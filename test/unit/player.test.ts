@@ -3,8 +3,8 @@ import {
   PLAYER_PROBLEM,
   playerPrivacy,
   readPlayer,
-} from "../../src/lib/content/player";
-import { workSchema } from "../../src/lib/content/schema";
+} from "#lib/content/player.ts";
+import { workSchema } from "#lib/content/schema.ts";
 
 const YOUTUBE_ID = "Example_-01";
 const SPOTIFY_ID = "0123456789abcdefghijkl";

@@ -1,4 +1,4 @@
-import type { SiteDocuments } from "../lib/content/site";
+import type { SiteDocuments } from "#lib/content/site.ts";
 import { blank } from "./blank";
 
 /**

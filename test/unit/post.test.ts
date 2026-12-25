@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
-import { postName } from "../../src/lib/content/post-name";
-import { workSchema } from "../../src/lib/content/schema";
-import { EMPTY_POST } from "../../src/lib/content/work-fields";
+import { postName } from "#lib/content/post-name.ts";
+import { workSchema } from "#lib/content/schema.ts";
+import { EMPTY_POST } from "#lib/content/work-fields.ts";
 
 const picture = { src: "/media/before.webp", width: 480, height: 320 };
 

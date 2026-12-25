@@ -1,4 +1,4 @@
-import type { Look } from "../lib/content/schema";
+import type { Look } from "#lib/content/schema.ts";
 
 type Colours = Pick<Look, "light" | "dark">;
 

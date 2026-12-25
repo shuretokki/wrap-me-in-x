@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { checkSite, picturesOf } from "../../src/service/site-draft.ts";
+import { checkSite, picturesOf } from "#service/site-draft.ts";
 
 function picture(name: string) {
   return { src: `/media/${name}.webp`, width: 2, height: 1 };

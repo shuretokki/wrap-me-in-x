@@ -1,4 +1,4 @@
-import type { Picture } from "../lib/content/schema";
+import type { Picture } from "#lib/content/schema.ts";
 
 /** Empty picture that a new post starts with. */
 export const blank: Picture = {

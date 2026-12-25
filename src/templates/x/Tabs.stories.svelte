@@ -1,8 +1,8 @@
 <script module lang="ts">
   import { userEvent, within } from "storybook/test";
   import content from "virtual:site";
-  import preview from "../../../.storybook/preview";
-  import type { Site } from "../../lib/content/schema";
+  import type { Site } from "#lib/content/schema.ts";
+  import preview from "#storybook/preview.ts";
   import Tabs from "./Tabs.svelte";
 
   if ("error" in content) throw new Error(content.error);

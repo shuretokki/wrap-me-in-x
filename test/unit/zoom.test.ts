@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import fc from "fast-check";
-import { coverShare, windowShift } from "../../src/lib/ink/zoom";
+import { coverShare, windowShift } from "#lib/ink/zoom.ts";
 
 const side = fc.integer({ min: 50, max: 3000 });
 const size = fc.record({ width: side, height: side });

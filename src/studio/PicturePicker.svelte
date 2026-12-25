@@ -1,14 +1,14 @@
 <script lang="ts">
-  import Choice from "./Choice.svelte";
+  import { onDestroy, tick } from "svelte";
   import Cropper from "svelte-easy-crop";
   import {
     closePicture,
     cropPicture,
     openPicture,
-  } from "../boundary/picture-file";
-  import type { CropArea } from "../boundary/picture-file";
-  import { onDestroy, tick } from "svelte";
-  import type { Picture } from "../lib/content/schema";
+  } from "#boundary/picture-file.ts";
+  import type { CropArea } from "#boundary/picture-file.ts";
+  import type { Picture } from "#lib/content/schema.ts";
+  import Choice from "./Choice.svelte";
   import Glyph from "./Glyph.svelte";
   import RangeField from "./RangeField.svelte";
 

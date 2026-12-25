@@ -1,8 +1,8 @@
 import { and, eq, ne } from "drizzle-orm";
 import { Effect } from "effect";
-import type { SiteDocuments } from "../../lib/content/site";
-import { draftGithub } from "../../lib/content/github";
-import { checkSite, picturesOf } from "../site-draft";
+import { draftGithub } from "#lib/content/github.ts";
+import type { SiteDocuments } from "#lib/content/site.ts";
+import { checkSite, picturesOf } from "#service/site-draft.ts";
 import { database } from "./database";
 import { ask, Refusal } from "./failures";
 import { readGithub } from "./github-source";

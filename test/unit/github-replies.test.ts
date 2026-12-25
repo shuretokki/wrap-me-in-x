@@ -1,11 +1,11 @@
 import { afterEach, expect, spyOn, test } from "bun:test";
-import { readGithubRepos } from "../../src/boundary/github";
-import { requestCalendar } from "../../src/boundary/github-calendar";
+import { requestCalendar } from "#boundary/github-calendar.ts";
 import {
   readGithubSnapshot,
   readOwnerGithub,
-} from "../../src/boundary/github-snapshot";
-import { GITHUB_LOGIN_HEADER } from "../../src/lib/content/calendar";
+} from "#boundary/github-snapshot.ts";
+import { readGithubRepos } from "#boundary/github.ts";
+import { GITHUB_LOGIN_HEADER } from "#lib/content/calendar.ts";
 
 const TOKEN = "sample";
 const FILE = "/robin/github.json";

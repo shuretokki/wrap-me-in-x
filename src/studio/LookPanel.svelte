@@ -1,13 +1,13 @@
 <script lang="ts">
-  import type { Look } from "../lib/content/schema";
-  import { DEFAULT_ICONS } from "../lib/icons/names";
-  import type { IconSet } from "../lib/icons/names";
-  import Icon from "../templates/x/Icon.svelte";
-  import { DEFAULT_SHADER } from "../lib/content/site";
-  import { shapeOf } from "../lib/look/shape";
-  import type { Draft } from "./draft.svelte";
+  import type { Look } from "#lib/content/schema.ts";
+  import { DEFAULT_SHADER } from "#lib/content/site.ts";
+  import { DEFAULT_ICONS } from "#lib/icons/names.ts";
+  import type { IconSet } from "#lib/icons/names.ts";
+  import { shapeOf } from "#lib/look/shape.ts";
+  import Icon from "#templates/x/Icon.svelte";
   import Choice from "./Choice.svelte";
   import ColoursGroup from "./ColoursGroup.svelte";
+  import type { Draft } from "./draft.svelte";
   import Group from "./Group.svelte";
   import PicturePicker from "./PicturePicker.svelte";
   import {

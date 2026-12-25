@@ -1,10 +1,10 @@
 import { expect, test } from "bun:test";
-import { lookSchema } from "../../src/lib/content/schema";
-import hugeicons from "../../src/lib/icons/hugeicons.json";
-import lucide from "../../src/lib/icons/lucide.json";
-import { ICON_NAMES, ICON_SETS } from "../../src/lib/icons/names";
-import phosphor from "../../src/lib/icons/phosphor.json";
-import pixelarticons from "../../src/lib/icons/pixelarticons.json";
+import { lookSchema } from "#lib/content/schema.ts";
+import hugeicons from "#lib/icons/hugeicons.json";
+import lucide from "#lib/icons/lucide.json";
+import { ICON_NAMES, ICON_SETS } from "#lib/icons/names.ts";
+import phosphor from "#lib/icons/phosphor.json";
+import pixelarticons from "#lib/icons/pixelarticons.json";
 
 const packs = { pixelarticons, lucide, phosphor, hugeicons };
 

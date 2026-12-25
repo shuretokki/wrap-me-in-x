@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { Work } from "../lib/content/schema";
+  import type { Work } from "#lib/content/schema.ts";
   import AddRow from "./AddRow.svelte";
   import EditRow from "./EditRow.svelte";
   import Field from "./Field.svelte";

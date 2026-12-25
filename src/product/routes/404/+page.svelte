@@ -1,7 +1,7 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
-  import KeyLink from "../../../templates/x/KeyLink.svelte";
-  import Head from "../../Head.svelte";
+  import Head from "#product/Head.svelte";
+  import KeyLink from "#templates/x/KeyLink.svelte";
 </script>
 
 <Head

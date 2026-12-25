@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import type { GithubRepo } from "../../src/boundary/github";
-import { chooseProjects } from "../../src/lib/content/projects";
+import type { GithubRepo } from "#boundary/github.ts";
+import { chooseProjects } from "#lib/content/projects.ts";
 
 const kite: GithubRepo = {
   name: "kite",

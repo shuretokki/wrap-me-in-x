@@ -13,16 +13,16 @@ import { connect } from "node:net";
 import { join, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import { z } from "zod";
-import { parseJson } from "../../src/boundary/json.ts";
+import { parseJson } from "#boundary/json.ts";
 import {
   readText,
   hasPictureFile,
   listDirectory,
-} from "../../src/boundary/site-files.ts";
+} from "#boundary/site-files.ts";
 import {
   makeWorkspace,
   removeWorkspace,
-} from "../../src/boundary/site-output.ts";
+} from "#boundary/site-output.ts";
 
 const appRoot = resolve(import.meta.dirname, "../..");
 const cliPath = join(appRoot, "tools/cli/bin.mjs");

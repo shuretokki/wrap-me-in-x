@@ -1,7 +1,7 @@
 <script lang="ts">
-  import "../../lib/look/every-font";
-  import icon from "../../lib/components/mark.svg";
-  import "../../routes/app.css";
+  import "#lib/look/every-font.ts";
+  import icon from "#lib/components/mark.svg";
+  import "#routes/app.css";
 
   let { children } = $props();
 </script>

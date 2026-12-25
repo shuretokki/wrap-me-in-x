@@ -4,9 +4,9 @@ import { join, resolve } from "node:path";
 import {
   makeWorkspace,
   removeWorkspace,
-} from "../../src/boundary/site-output";
-import { loadSite } from "../../tools/site/load";
-import { validateSite } from "../../tools/site/validate";
+} from "#boundary/site-output.ts";
+import { loadSite } from "#tools/site/load.ts";
+import { validateSite } from "#tools/site/validate.ts";
 
 const app = resolve(import.meta.dirname, "../..");
 let site = "";

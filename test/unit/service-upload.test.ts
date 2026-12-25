@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import fc from "fast-check";
-import { checkUpload } from "../../src/service/upload.ts";
+import { checkUpload } from "#service/upload.ts";
 
 test("reads PNG, JPEG and all three WebP header variants", () => {
   const png = Uint8Array.of(

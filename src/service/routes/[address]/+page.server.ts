@@ -1,13 +1,13 @@
-import { env } from "cloudflare:workers";
 import { error, redirect } from "@sveltejs/kit";
 import type { RequestEvent } from "@sveltejs/kit";
+import { env } from "cloudflare:workers";
 import { Effect } from "effect";
-import { GITHUB_LOGIN_HEADER } from "../../../lib/content/calendar";
-import { toSite } from "../../../lib/content/site";
-import { readGithub } from "../../server/github-source";
-import { personOf } from "../../server/person";
-import { readPublishDocs } from "../../server/site-docs";
-import { findOwn } from "../../server/sites";
+import { GITHUB_LOGIN_HEADER } from "#lib/content/calendar.ts";
+import { toSite } from "#lib/content/site.ts";
+import { readGithub } from "#service/server/github-source.ts";
+import { personOf } from "#service/server/person.ts";
+import { readPublishDocs } from "#service/server/site-docs.ts";
+import { findOwn } from "#service/server/sites.ts";
 
 export const load = async ({
   isSubRequest,

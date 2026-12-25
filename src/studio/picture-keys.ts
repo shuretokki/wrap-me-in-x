@@ -1,4 +1,4 @@
-import type { Picture } from "../lib/content/schema";
+import type { Picture } from "#lib/content/schema.ts";
 
 const known = new WeakMap<Picture, string>();
 

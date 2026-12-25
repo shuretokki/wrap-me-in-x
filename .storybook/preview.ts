@@ -1,19 +1,20 @@
 /// <reference types="vite/client" />
-import { definePreview } from "@storybook/sveltekit";
+
 import addonA11y from "@storybook/addon-a11y";
 import addonDocs from "@storybook/addon-docs";
+import { definePreview } from "@storybook/sveltekit";
 import addonPseudoStates from "storybook-addon-pseudo-states";
 import { GLOBALS_UPDATED } from "storybook/internal/core-events";
 import { addons } from "storybook/preview-api";
 import { sb } from "storybook/test";
 import { get } from "svelte/store";
-import { writePreference } from "../src/boundary/preferences";
-import { calm, toggleMovement } from "../src/lib/motion";
-import "../src/routes/app.css";
+import { writePreference } from "#boundary/preferences.ts";
+import { calm, toggleMovement } from "#lib/motion.ts";
+import "#routes/app.css";
 import "virtual:look.css";
 import "./canvas.css";
 
-sb.mock(import("../src/lib/ink/plates.ts"), { spy: true });
+sb.mock(import("#lib/ink/plates.ts"), { spy: true });
 
 interface Globals {
   theme?: string;

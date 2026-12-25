@@ -1,4 +1,4 @@
-import type { GithubProject } from "../../boundary/github";
+import type { GithubProject } from "#boundary/github.ts";
 
 export const MAX_GITHUB_PROJECTS = 6;
 

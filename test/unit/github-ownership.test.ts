@@ -1,8 +1,8 @@
 import { expect, test } from "bun:test";
-import content from "../../content/profile.json";
-import { draftGithub, ownGithub } from "../../src/lib/content/github";
-import { profileSchema } from "../../src/lib/content/schema";
-import { calendarAddress } from "../../src/service/visitor-github";
+import content from "#content/profile.json";
+import { draftGithub, ownGithub } from "#lib/content/github.ts";
+import { profileSchema } from "#lib/content/schema.ts";
+import { calendarAddress } from "#service/visitor-github.ts";
 
 test("keeps GitHub settings only for a matching verified login", () => {
   const base = profileSchema.parse(content);

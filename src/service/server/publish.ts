@@ -1,16 +1,16 @@
 import { env } from "cloudflare:workers";
 import { and, eq, sql } from "drizzle-orm";
 import { Effect } from "effect";
-import { GITHUB_LOGIN_HEADER } from "../../lib/content/calendar";
-import { lookStyles } from "../../lib/look/css";
-import theme from "../../styles/theme.css?raw";
-import { checkAddress } from "../address";
+import { GITHUB_LOGIN_HEADER } from "#lib/content/calendar.ts";
+import { lookStyles } from "#lib/look/css.ts";
+import { checkAddress } from "#service/address.ts";
 import { database } from "./database";
 import { ask, Refusal, StoreError } from "./failures";
 import { keepRelease } from "./release";
 import { site } from "./schema";
 import { GITHUB_OUTAGE_MESSAGE, readDocs } from "./site-docs";
 import { checkFree, findOwn } from "./sites";
+import theme from "#styles/theme.css?raw";
 
 const POLICY = "content-security-policy";
 

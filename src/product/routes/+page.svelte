@@ -1,14 +1,18 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { calm } from "../../lib/motion";
-  import Head from "../Head.svelte";
-  import Headline from "../Headline.svelte";
-  import { LOOK_HEIGHT, LOOK_WIDTH, looks } from "../looks";
-  import { createScene } from "../scene/scene";
-  import type { Scene } from "../scene/scene";
-  import Start from "../Start.svelte";
-  import Turner from "../Turner.svelte";
-  import Wordmark from "../../lib/components/Wordmark.svelte";
+  import Wordmark from "#lib/components/Wordmark.svelte";
+  import { calm } from "#lib/motion.ts";
+  import Head from "#product/Head.svelte";
+  import Headline from "#product/Headline.svelte";
+  import {
+    LOOK_HEIGHT,
+    LOOK_WIDTH,
+    looks,
+  } from "#product/looks/index.ts";
+  import { createScene } from "#product/scene/scene.ts";
+  import type { Scene } from "#product/scene/scene.ts";
+  import Start from "#product/Start.svelte";
+  import Turner from "#product/Turner.svelte";
 
   const steps = [
     ["One page.", "Any look."],

@@ -1,9 +1,6 @@
 import { expect, test } from "bun:test";
 import fc from "fast-check";
-import {
-  checkAddress,
-  RESERVED_ADDRESSES,
-} from "../../src/service/address.ts";
+import { checkAddress, RESERVED_ADDRESSES } from "#service/address.ts";
 
 test("normalizes valid addresses and rejects invalid names", () => {
   expect(checkAddress("  RoBIN-9 \n")._unsafeUnwrap()).toBe("robin-9");

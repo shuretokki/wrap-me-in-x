@@ -3,12 +3,12 @@ import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 import { Clock, Data, Effect, Option } from "effect";
 import type { Result } from "neverthrow";
 import { z } from "zod";
-import type { CalendarFailure } from "../../boundary/github-calendar";
-import { parseJson } from "../../boundary/json";
-import type { GithubRepo } from "../../boundary/github";
-import { isOwnerGithub } from "../../boundary/github-snapshot";
-import type { GithubSnapshot } from "../../boundary/github-snapshot";
-import type { GithubIdentity } from "../../lib/content/github";
+import type { CalendarFailure } from "#boundary/github-calendar.ts";
+import { isOwnerGithub } from "#boundary/github-snapshot.ts";
+import type { GithubSnapshot } from "#boundary/github-snapshot.ts";
+import type { GithubRepo } from "#boundary/github.ts";
+import { parseJson } from "#boundary/json.ts";
+import type { GithubIdentity } from "#lib/content/github.ts";
 import { ask } from "./failures";
 import { account, github } from "./schema";
 

@@ -1,10 +1,10 @@
 <script lang="ts">
-  import type { profileNumbers } from "../../lib/content/counts";
-  import type { Profile, Site } from "../../lib/content/schema";
-  import InkPicture from "../../lib/components/InkPicture.svelte";
-  import { scrollToTop } from "../../lib/scroll";
+  import InkPicture from "#lib/components/InkPicture.svelte";
+  import type { profileNumbers } from "#lib/content/counts.ts";
+  import type { Profile, Site } from "#lib/content/schema.ts";
+  import { siteName } from "#lib/content/site-name.ts";
+  import { scrollToTop } from "#lib/scroll.ts";
   import Bio from "./Bio.svelte";
-  import { siteName } from "../../lib/content/site-name";
   import Experience from "./Experience.svelte";
   import Icon, { siteIcon } from "./Icon.svelte";
   import KeyLink from "./KeyLink.svelte";

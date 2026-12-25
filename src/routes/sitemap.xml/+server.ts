@@ -1,5 +1,5 @@
-import { siteOrigin } from "../../boundary/origin";
-import { sitemap } from "../../lib/content/crawl";
+import { siteOrigin } from "#boundary/origin.ts";
+import { sitemap } from "#lib/content/crawl.ts";
 
 export const prerender = true;
 

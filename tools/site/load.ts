@@ -3,20 +3,17 @@
 
 import { basename, join } from "node:path";
 import type { ZodType } from "zod";
-import { parseJsonWithIssues } from "../../src/boundary/json.ts";
-import {
-  listDirectory,
-  readText,
-} from "../../src/boundary/site-files.ts";
-import { postName } from "../../src/lib/content/post-name.ts";
+import { parseJsonWithIssues } from "#boundary/json.ts";
+import { listDirectory, readText } from "#boundary/site-files.ts";
+import { postName } from "#lib/content/post-name.ts";
 import {
   lookSchema,
   profileFileSchema,
   workSchema,
-} from "../../src/lib/content/schema.ts";
-import type { Site } from "../../src/lib/content/schema.ts";
-import { toSite } from "../../src/lib/content/site.ts";
-import type { SiteDocuments } from "../../src/lib/content/site.ts";
+} from "#lib/content/schema.ts";
+import type { Site } from "#lib/content/schema.ts";
+import { toSite } from "#lib/content/site.ts";
+import type { SiteDocuments } from "#lib/content/site.ts";
 
 export const PROFILE_FILE = "content/profile.json";
 export const LOOK_FILE = "content/look.json";

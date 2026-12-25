@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import fc from "fast-check";
-import { measureLuminanceRange } from "../../src/lib/ink/range";
+import { measureLuminanceRange } from "#lib/ink/range.ts";
 
 test("measures luminance and ignores alpha", () => {
   const [low, high, exponent] = measureLuminanceRange(

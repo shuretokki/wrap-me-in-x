@@ -1,17 +1,14 @@
-import { env } from "cloudflare:workers";
 import type { RequestHandler } from "@sveltejs/kit";
+import { env } from "cloudflare:workers";
 import { Effect } from "effect";
 import { z } from "zod";
-import { saveRequest } from "../../../../boundary/api-contract";
-import type {
-  SaveAnswer,
-  SiteAnswer,
-} from "../../../../boundary/api-contract";
-import { parseJson } from "../../../../boundary/json";
-import { answer, readJson } from "../../../server/failures";
-import { readGithub } from "../../../server/github-source";
-import { findOwn, saveDraft } from "../../../server/sites";
-import { personOf } from "../../../server/person";
+import { saveRequest } from "#boundary/api-contract.ts";
+import type { SaveAnswer, SiteAnswer } from "#boundary/api-contract.ts";
+import { parseJson } from "#boundary/json.ts";
+import { answer, readJson } from "#service/server/failures.ts";
+import { readGithub } from "#service/server/github-source.ts";
+import { personOf } from "#service/server/person.ts";
+import { findOwn, saveDraft } from "#service/server/sites.ts";
 
 const MAX_SITE_KB = 500;
 

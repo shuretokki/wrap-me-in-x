@@ -1,18 +1,18 @@
 import { expect, test } from "bun:test";
 import { fileURLToPath } from "node:url";
-import profile from "../../content/profile.json";
-import project from "../../content/work/bookbinder.json";
-import { parseJson } from "../../src/boundary/json";
+import { parseJson } from "#boundary/json.ts";
+import profile from "#content/profile.json";
+import project from "#content/work/bookbinder.json";
 import {
   profileFileSchema,
   profileSchema,
   workSchema,
-} from "../../src/lib/content/schema";
+} from "#lib/content/schema.ts";
 import {
   WORK_RESULT_LIMIT_CHARS,
   WORK_ROLE_LIMIT_CHARS,
-} from "../../src/lib/content/work-fields";
-import { orderWork } from "../../src/lib/content/work-order";
+} from "#lib/content/work-fields.ts";
+import { orderWork } from "#lib/content/work-order.ts";
 
 const root = new URL("../../content/", import.meta.url);
 

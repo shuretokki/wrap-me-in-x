@@ -1,7 +1,7 @@
 import { env } from "cloudflare:workers";
 import { eq, sql } from "drizzle-orm";
 import { Effect } from "effect";
-import { checkUpload } from "../upload";
+import { checkUpload } from "#service/upload.ts";
 import { database } from "./database";
 import { ask, Refusal } from "./failures";
 import { picture } from "./schema";

@@ -10,9 +10,9 @@ import {
   installBuild,
   makeWorkspace,
   removeWorkspace,
-} from "../../src/boundary/site-output.ts";
-import { validateSite } from "../site/validate.ts";
-import type { SiteProblem } from "../site/load.ts";
+} from "#boundary/site-output.ts";
+import type { SiteProblem } from "#tools/site/load.ts";
+import { validateSite } from "#tools/site/validate.ts";
 import { parseArgs } from "./args.ts";
 import type { CliRequest } from "./args.ts";
 import { createStarterSite } from "./new.ts";

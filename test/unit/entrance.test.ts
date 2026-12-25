@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import fc from "fast-check";
-import { planSweep, startSweep } from "../../src/lib/ink/entrance";
+import { planSweep, startSweep } from "#lib/ink/entrance.ts";
 
 const FRAME_MS = 16;
 const LAST_MS = 3600;

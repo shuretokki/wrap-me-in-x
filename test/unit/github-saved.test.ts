@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, expect, spyOn, test } from "bun:test";
-import { readGithubTotals } from "../../src/boundary/github";
+import { readGithubTotals } from "#boundary/github.ts";
 
 const HOUR_MS = 60 * 60 * 1000;
 const fresh = { followers: 7, following: 1 };

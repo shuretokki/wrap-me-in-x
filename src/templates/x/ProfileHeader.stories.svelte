@@ -1,8 +1,8 @@
 <script module lang="ts">
   import { fn, userEvent, within } from "storybook/test";
   import content from "virtual:site";
-  import { profileNumbers } from "../../lib/content/counts";
-  import preview from "../../../.storybook/preview";
+  import { profileNumbers } from "#lib/content/counts.ts";
+  import preview from "#storybook/preview.ts";
   import ProfileHeader from "./ProfileHeader.svelte";
 
   if ("error" in content) throw new Error(content.error);

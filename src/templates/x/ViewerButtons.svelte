@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { calm } from "../../lib/motion";
+  import { calm } from "#lib/motion.ts";
   import Icon from "./Icon.svelte";
 
   interface Props {

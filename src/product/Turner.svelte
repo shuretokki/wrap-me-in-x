@@ -1,5 +1,5 @@
 <script lang="ts">
-  import Icon from "../templates/x/Icon.svelte";
+  import Icon from "#templates/x/Icon.svelte";
 
   interface Props {
     drifts: boolean;

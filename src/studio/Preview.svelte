@@ -1,12 +1,12 @@
 <script lang="ts">
   import { onMount, tick } from "svelte";
-  import { toSite } from "../lib/content/site";
-  import type { SiteDocuments } from "../lib/content/site";
-  import { parts } from "../templates/x/parts";
-  import Timeline from "../templates/x/Timeline.svelte";
-  import type { View } from "../templates/x/Tabs.svelte";
-  import PickedFrame from "./PickedFrame.svelte";
+  import { toSite } from "#lib/content/site.ts";
+  import type { SiteDocuments } from "#lib/content/site.ts";
+  import { parts } from "#templates/x/parts.ts";
+  import type { View } from "#templates/x/Tabs.svelte";
+  import Timeline from "#templates/x/Timeline.svelte";
   import type { FromPreview, Part, ToPreview } from "./messages";
+  import PickedFrame from "./PickedFrame.svelte";
 
   const WORKING = '[role="tab"], [popovertarget], [popover]';
   let { calendarPath }: { calendarPath?: string | undefined } =

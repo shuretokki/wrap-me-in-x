@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Tri Rianto Utomo
 // SPDX-License-Identifier: Apache-2.0
 
-import { requestCalendar } from "../../src/boundary/github-calendar.ts";
+import { requestCalendar } from "#boundary/github-calendar.ts";
 import { loadSite } from "./load.ts";
 
 /**

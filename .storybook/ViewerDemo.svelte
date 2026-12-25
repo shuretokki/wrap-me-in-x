@@ -1,8 +1,8 @@
 <script lang="ts">
   import content from "virtual:site";
-  import InkPicture from "../src/lib/components/InkPicture.svelte";
-  import Post from "../src/templates/x/Post.svelte";
-  import Viewer from "../src/templates/x/Viewer.svelte";
+  import InkPicture from "#lib/components/InkPicture.svelte";
+  import Post from "#templates/x/Post.svelte";
+  import Viewer from "#templates/x/Viewer.svelte";
 
   if ("error" in content) throw new Error(content.error);
   const { profile, work } = content.site;

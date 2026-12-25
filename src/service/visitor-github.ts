@@ -1,4 +1,4 @@
-import { CALENDAR_FILE } from "../lib/content/calendar";
+import { CALENDAR_FILE } from "#lib/content/calendar.ts";
 
 /**
  * Match a public path to a site's calendar.

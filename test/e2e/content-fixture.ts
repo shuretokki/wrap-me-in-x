@@ -1,10 +1,10 @@
-import { expect, test } from "@playwright/test";
 import { spawn, spawnSync } from "node:child_process";
 import { once } from "node:events";
 import { cp, mkdtemp, rm, symlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { expect, test } from "@playwright/test";
 
 const PREVIEW_PORT = 4174;
 const SOURCES = [

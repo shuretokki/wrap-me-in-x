@@ -1,6 +1,6 @@
+import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { fileURLToPath } from "node:url";
 
 const PICTURE = fileURLToPath(
   new URL("../../static/media/banner.webp", import.meta.url),

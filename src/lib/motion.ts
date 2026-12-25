@@ -2,7 +2,7 @@ import { get, readonly, writable } from "svelte/store";
 import {
   readPreference,
   writePreference,
-} from "../boundary/preferences";
+} from "#boundary/preferences.ts";
 
 const preference = writable(true);
 export const calm = readonly(preference);

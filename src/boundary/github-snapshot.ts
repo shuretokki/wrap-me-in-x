@@ -2,8 +2,8 @@ import { ResultAsync } from "neverthrow";
 import {
   GITHUB_LOGIN_HEADER,
   isGithubCalendar,
-} from "../lib/content/calendar";
-import type { GithubCalendar } from "../lib/content/calendar";
+} from "#lib/content/calendar.ts";
+import type { GithubCalendar } from "#lib/content/calendar.ts";
 import {
   isGithubProject,
   isGithubRepo,

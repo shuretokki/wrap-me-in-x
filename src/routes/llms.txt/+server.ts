@@ -1,6 +1,6 @@
 import { error } from "@sveltejs/kit";
 import content from "virtual:site";
-import { agentNotes } from "../../lib/content/crawl";
+import { agentNotes } from "#lib/content/crawl.ts";
 
 export const prerender = true;
 

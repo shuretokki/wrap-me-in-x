@@ -1,13 +1,9 @@
 import { expect, test } from "bun:test";
-import profile from "../../content/profile.json";
-import { profileSchema } from "../../src/lib/content/schema";
-import { isKnownSite } from "../../src/lib/content/site-name";
-import { toSite } from "../../src/lib/content/site";
-import {
-  agentNotes,
-  crawlRules,
-  sitemap,
-} from "../../src/lib/content/crawl";
+import profile from "#content/profile.json";
+import { agentNotes, crawlRules, sitemap } from "#lib/content/crawl.ts";
+import { profileSchema } from "#lib/content/schema.ts";
+import { isKnownSite } from "#lib/content/site-name.ts";
+import { toSite } from "#lib/content/site.ts";
 
 test("leaves addresses out until a build knows them", () => {
   expect(crawlRules(undefined)).not.toContain("Sitemap");

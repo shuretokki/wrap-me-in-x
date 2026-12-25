@@ -1,12 +1,9 @@
 import { expect, test } from "bun:test";
-import profile from "../../content/profile.json";
-import {
-  lookSchema,
-  profileSchema,
-} from "../../src/lib/content/schema";
-import { FOOTER_WORDS, toSite } from "../../src/lib/content/site";
-import { blank } from "../../src/studio/blank";
-import { checkDraft } from "../../src/studio/check";
+import profile from "#content/profile.json";
+import { lookSchema, profileSchema } from "#lib/content/schema.ts";
+import { FOOTER_WORDS, toSite } from "#lib/content/site.ts";
+import { blank } from "#studio/blank.ts";
+import { checkDraft } from "#studio/check.ts";
 
 const image = { src: "/media/a.webp", width: 8, height: 3 };
 

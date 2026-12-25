@@ -1,5 +1,5 @@
 <script lang="ts">
-  import PersonPage from "../../PersonPage.svelte";
+  import PersonPage from "#service/PersonPage.svelte";
 
   let { data } = $props();
 </script>

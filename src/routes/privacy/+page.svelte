@@ -1,8 +1,8 @@
 <script lang="ts">
-  import PageHead from "../../lib/components/PageHead.svelte";
-  import { contactLinks } from "../../lib/content/contact";
-  import { playerPrivacy } from "../../lib/content/player";
-  import PlainPage from "../../templates/x/PlainPage.svelte";
+  import PageHead from "#lib/components/PageHead.svelte";
+  import { contactLinks } from "#lib/content/contact.ts";
+  import { playerPrivacy } from "#lib/content/player.ts";
+  import PlainPage from "#templates/x/PlainPage.svelte";
   import type { PageProps } from "./$types";
 
   let { data }: PageProps = $props();

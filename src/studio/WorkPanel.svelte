@@ -3,27 +3,27 @@
     closePicture,
     openPicture,
     wholePicture,
-  } from "../boundary/picture-file";
-  import { linkLabel } from "../lib/content/links";
-  import { postName } from "../lib/content/post-name";
+  } from "#boundary/picture-file.ts";
+  import { linkLabel } from "#lib/content/links.ts";
+  import { readPlayer } from "#lib/content/player.ts";
+  import { postName } from "#lib/content/post-name.ts";
+  import type { Picture, Work } from "#lib/content/schema.ts";
   import {
     WORK_RESULT_LIMIT_CHARS,
     WORK_ROLE_LIMIT_CHARS,
-  } from "../lib/content/work-fields";
-  import { readPlayer } from "../lib/content/player";
-  import type { Picture, Work } from "../lib/content/schema";
-  import { MAX_PINNED } from "../lib/content/work-order";
+  } from "#lib/content/work-fields.ts";
+  import { MAX_PINNED } from "#lib/content/work-order.ts";
   import AddMenu from "./AddMenu.svelte";
   import { blank, isBlank } from "./blank";
   import Chips from "./Chips.svelte";
   import Choice from "./Choice.svelte";
-  import type { Draft } from "./draft.svelte";
   import DateField from "./DateField.svelte";
+  import type { Draft } from "./draft.svelte";
   import Field from "./Field.svelte";
   import { filled } from "./filled";
   import Group from "./Group.svelte";
-  import { pictureKeys } from "./picture-keys";
   import LinkList from "./LinkList.svelte";
+  import { pictureKeys } from "./picture-keys";
   import PicturePicker from "./PicturePicker.svelte";
   import { showNames } from "./presets";
   import SectionName from "./SectionName.svelte";

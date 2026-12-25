@@ -1,7 +1,7 @@
 import { error } from "@sveltejs/kit";
 import content from "virtual:site";
-import { siteOrigin } from "../boundary/origin";
-import type { Site } from "../lib/content/schema";
+import { siteOrigin } from "#boundary/origin.ts";
+import type { Site } from "#lib/content/schema.ts";
 import type { LayoutServerLoad } from "./$types";
 
 interface PageBase {

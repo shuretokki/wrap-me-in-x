@@ -1,7 +1,7 @@
 <script lang="ts">
-  import type { Picture, PictureChoice } from "../content/schema";
-  import { inkPicture } from "../ink/ink";
-  import { PATTERNS } from "../ink/patterns";
+  import type { Picture, PictureChoice } from "#lib/content/schema.ts";
+  import { inkPicture } from "#lib/ink/ink.ts";
+  import { PATTERNS } from "#lib/ink/patterns.ts";
   import { getPictureEffect } from "./effect";
 
   interface Props {

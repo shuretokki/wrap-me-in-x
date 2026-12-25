@@ -1,7 +1,7 @@
 <script lang="ts">
   import { flushSync } from "svelte";
-  import { writePreference } from "../../boundary/preferences";
-  import { calm, toggleMovement } from "../../lib/motion";
+  import { writePreference } from "#boundary/preferences.ts";
+  import { calm, toggleMovement } from "#lib/motion.ts";
   import Icon from "./Icon.svelte";
 
   let dark = $state(false);

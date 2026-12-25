@@ -1,4 +1,4 @@
-import { calm } from "../motion";
+import { calm } from "#lib/motion.ts";
 
 export const MAX_FRAME_STEP_MS = 50;
 const MIN_FRAME_GAP_MS = 12;

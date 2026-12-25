@@ -8,18 +8,18 @@ import {
   startSignIn,
   takeDownSite,
   uploadPicture,
-} from "../boundary/account";
-import type { Trouble } from "../boundary/account";
+} from "#boundary/account.ts";
+import type { Trouble } from "#boundary/account.ts";
 import {
   forgetAccountDraft,
   readAccountDraft,
   writeAccountDraft,
-} from "../boundary/drafts";
-import { wholePicture } from "../boundary/picture-file";
-import { draftGithub } from "../lib/content/github";
-import type { GithubIdentity } from "../lib/content/github";
-import type { Picture } from "../lib/content/schema";
-import type { SiteDocuments } from "../lib/content/site";
+} from "#boundary/drafts.ts";
+import { wholePicture } from "#boundary/picture-file.ts";
+import { draftGithub } from "#lib/content/github.ts";
+import type { GithubIdentity } from "#lib/content/github.ts";
+import type { Picture } from "#lib/content/schema.ts";
+import type { SiteDocuments } from "#lib/content/site.ts";
 import {
   chooseDraft,
   localPictures,

@@ -1,14 +1,14 @@
 import { expect, test } from "bun:test";
 import { join, resolve } from "node:path";
-import profile from "../../content/profile.json";
-import post from "../../content/work/bookbinder.json";
 import {
   makeWorkspace,
   removeWorkspace,
   writeStarter,
-} from "../../src/boundary/site-output.ts";
-import { loadSite } from "../../tools/site/load.ts";
-import { validateSite } from "../../tools/site/validate.ts";
+} from "#boundary/site-output.ts";
+import profile from "#content/profile.json";
+import post from "#content/work/bookbinder.json";
+import { loadSite } from "#tools/site/load.ts";
+import { validateSite } from "#tools/site/validate.ts";
 
 const appRoot = resolve(import.meta.dirname, "../..");
 

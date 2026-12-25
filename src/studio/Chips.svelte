@@ -1,11 +1,11 @@
 <script lang="ts">
   import { tick } from "svelte";
   import type { Snippet } from "svelte";
-  import { fromAction } from "svelte/attachments";
-  import { flip } from "svelte/animate";
-  import { prefersReducedMotion } from "svelte/motion";
   import { dndzone, TRIGGERS } from "svelte-dnd-action";
   import type { DndEvent } from "svelte-dnd-action";
+  import { flip } from "svelte/animate";
+  import { fromAction } from "svelte/attachments";
+  import { prefersReducedMotion } from "svelte/motion";
   import type { Chip } from "./chip";
   import Dialog from "./Dialog.svelte";
   import Glyph from "./Glyph.svelte";

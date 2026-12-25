@@ -1,5 +1,5 @@
 import { get } from "svelte/store";
-import { calm, playTogether } from "../../lib/motion";
+import { calm, playTogether } from "#lib/motion.ts";
 
 const LETTER_DELAY_MS = 24;
 const RIPPLE_DELAY_MS = 55;

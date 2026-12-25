@@ -1,6 +1,6 @@
 import type { ResultAsync } from "neverthrow";
-import { readDraft, writeDraft } from "../boundary/drafts";
-import type { SiteDocuments } from "../lib/content/site";
+import { readDraft, writeDraft } from "#boundary/drafts.ts";
+import type { SiteDocuments } from "#lib/content/site.ts";
 
 const SAME_EDIT_MS = 900;
 const HISTORY_LIMIT = 100;

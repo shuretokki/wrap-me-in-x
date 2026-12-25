@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { SiteDocuments } from "../lib/content/site";
+import type { SiteDocuments } from "#lib/content/site.ts";
 
 const partSchema = z.enum([
   "banner",

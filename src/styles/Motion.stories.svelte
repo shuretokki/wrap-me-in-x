@@ -1,7 +1,7 @@
 <script module lang="ts">
-  import preview from "../../.storybook/preview";
-  import MotionDemo from "../../.storybook/MotionDemo.svelte";
-  import ViewerDemo from "../../.storybook/ViewerDemo.svelte";
+  import MotionDemo from "#storybook/MotionDemo.svelte";
+  import preview from "#storybook/preview.ts";
+  import ViewerDemo from "#storybook/ViewerDemo.svelte";
 
   const { Story } = preview.meta({
     title: "Motion/Timing",

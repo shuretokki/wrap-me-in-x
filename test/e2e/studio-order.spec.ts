@@ -1,6 +1,6 @@
+import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
-import { fileURLToPath } from "node:url";
 
 test.beforeEach(async ({ page }, info) => {
   test.skip(

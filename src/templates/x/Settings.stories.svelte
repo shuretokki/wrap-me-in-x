@@ -1,6 +1,6 @@
 <script module lang="ts">
   import { userEvent, within } from "storybook/test";
-  import preview from "../../../.storybook/preview";
+  import preview from "#storybook/preview.ts";
   import Settings from "./Settings.svelte";
 
   const { Story } = preview.meta({

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { Site } from "../content/schema";
+  import type { Site } from "#lib/content/schema.ts";
 
   interface Props {
     site: Site;

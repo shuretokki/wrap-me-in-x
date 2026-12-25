@@ -1,6 +1,6 @@
 <script lang="ts">
-  import InkPicture from "../../lib/components/InkPicture.svelte";
-  import type { Site } from "../../lib/content/schema";
+  import InkPicture from "#lib/components/InkPicture.svelte";
+  import type { Site } from "#lib/content/schema.ts";
 
   let { background }: { background: Site["background"] } = $props();
 
@@ -18,8 +18,8 @@
       let active = true;
       let detach: (() => void) | void;
       void Promise.all([
-        import("../../lib/ink/background"),
-        import("../../lib/ink/backgrounds"),
+        import("#lib/ink/background.ts"),
+        import("#lib/ink/backgrounds/index.ts"),
       ]).then(([{ shaderBackground }, { backgrounds }]) => {
         if (active) {
           detach = shaderBackground(

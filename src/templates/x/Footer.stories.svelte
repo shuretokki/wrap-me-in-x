@@ -1,7 +1,7 @@
 <script module lang="ts">
   import content from "virtual:site";
-  import preview from "../../../.storybook/preview";
-  import { FOOTER_WORDS } from "../../lib/content/site";
+  import { FOOTER_WORDS } from "#lib/content/site.ts";
+  import preview from "#storybook/preview.ts";
   import Footer from "./Footer.svelte";
 
   if ("error" in content) throw new Error(content.error);

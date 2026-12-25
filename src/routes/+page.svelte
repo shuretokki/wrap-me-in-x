@@ -1,12 +1,12 @@
 <script lang="ts">
-  import { onMount } from "svelte";
   import { resolve } from "$app/paths";
-  import { readGithubCounts } from "../boundary/github";
-  import type { GithubCounts } from "../boundary/github";
-  import PageHead from "../lib/components/PageHead.svelte";
-  import { CALENDAR_FILE } from "../lib/content/calendar";
-  import { withCounts } from "../lib/content/counts";
-  import Timeline from "../templates/x/Timeline.svelte";
+  import { onMount } from "svelte";
+  import { readGithubCounts } from "#boundary/github.ts";
+  import type { GithubCounts } from "#boundary/github.ts";
+  import PageHead from "#lib/components/PageHead.svelte";
+  import { CALENDAR_FILE } from "#lib/content/calendar.ts";
+  import { withCounts } from "#lib/content/counts.ts";
+  import Timeline from "#templates/x/Timeline.svelte";
   import type { PageProps } from "./$types";
 
   let { data }: PageProps = $props();
