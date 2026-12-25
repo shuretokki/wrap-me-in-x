@@ -89,17 +89,17 @@
   .card {
     display: grid;
     gap: var(--space-5);
+    border-radius: var(--corner-large);
     padding: var(--space-5);
     background: var(--color-raised);
-    clip-path: var(--notch);
   }
 
   img {
     display: block;
     inline-size: 100%;
     block-size: var(--picker-height);
+    border-radius: var(--corner-large);
     object-fit: cover;
-    image-rendering: pixelated;
   }
 
   .words {

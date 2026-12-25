@@ -76,3 +76,16 @@ for (const [set, { pack, icons, missing = [] }] of Object.entries(
     `${text}\n`,
   );
 }
+
+const glyphs = JSON.parse(
+  readFileSync(new URL("tools/icons/studio.json", ROOT), "utf8"),
+);
+const hugeicons = readPack("hugeicons");
+const drawn = Object.entries(glyphs).map(([name, icon]) => [
+  name,
+  find(hugeicons, icon).shapes,
+]);
+writeFileSync(
+  new URL("src/studio/glyphs.json", ROOT),
+  `${JSON.stringify(Object.fromEntries(drawn), null, 2)}\n`,
+);

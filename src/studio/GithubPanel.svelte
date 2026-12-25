@@ -10,7 +10,7 @@
   import { MAX_POSTS } from "../lib/content/work-fields";
   import type { Profile, Work } from "../lib/content/schema";
   import type { Draft } from "./draft.svelte";
-  import Icon from "../templates/x/Icon.svelte";
+  import Glyph from "./Glyph.svelte";
   import Group from "./Group.svelte";
   import RepoList from "./RepoList.svelte";
   import Switch from "./Switch.svelte";
@@ -212,7 +212,7 @@
 {/snippet}
 
 {#snippet connected()}
-  <p class="connected"><Icon name="github" />Connected as {login}</p>
+  <p class="connected"><Glyph name="github" />Connected as {login}</p>
   <Switch
     label="Show a GitHub tab"
     name="github-shown"
@@ -350,6 +350,8 @@
   }
 
   .connected {
+    --glyph-size: var(--icon-size);
+
     display: flex;
     align-items: center;
     gap: var(--space-2);

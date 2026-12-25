@@ -29,6 +29,7 @@ Changing a page means editing JSON files. Most people cannot do that, and phones
 - **Player:** paste one share address in **Work** under **Player**.
   Studio names its service or points to a problem with its address.
   Turn on **Use as a visitor** to play it in preview.
+- **Own style:** our studio uses Inter, round shapes and Hugeicons. People's pages keep their own look, and nothing here changes them. `just icons` collects studio icons listed in `tools/icons/studio.json`.
 - **Look:** six colour sets have plain names, and fonts show their own names. One choice sets a pair for headings and text, and custom fonts can differ. A colour comes from a picker that works with a finger, a mouse, arrow keys or a typed value. Colours of your own warn when text gets hard to read. Shaders for a background and for pictures have plain names too. One choice changes every icon of a page, and one shape covers buttons, menus and pictures.
 - **Footer:** an owner writes both lines, picks a layout, a picture or none, or hides this part.
 - **Button:** an owner changes text and link of a main button, or hides it. Without its own link it opens a first link, and without any it stays away.

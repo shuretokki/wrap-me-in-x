@@ -72,11 +72,21 @@
     max-block-size: 70dvh;
     margin: var(--space-2) 0;
     border: var(--line-width) solid var(--color-line);
+    border-radius: var(--corner-large);
     padding: var(--space-4) 0 0;
     background: var(--color-raised);
     color: var(--color-ink);
     white-space: normal;
     overscroll-behavior: contain;
+  }
+
+  @media (width < 22.5em) {
+    .open {
+      --glyph-size: var(--small-glyph-size);
+
+      padding-inline: var(--space-1);
+      white-space: normal;
+    }
   }
 
   h2 {

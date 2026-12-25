@@ -136,7 +136,8 @@
 
   .box,
   .field > textarea {
-    border-block-end: var(--line-width) solid var(--color-line);
+    border-block-end: var(--line-width) solid transparent;
+    border-radius: var(--corner-large);
     background: var(--color-raised);
   }
 
@@ -151,7 +152,8 @@
 
   .box:focus-within,
   .field > textarea:focus-visible {
-    border-block-end-color: var(--color-ink);
+    outline: var(--line-width) solid var(--color-ink);
+    outline-offset: calc(-1 * var(--line-width));
     background: var(--color-focus);
   }
 

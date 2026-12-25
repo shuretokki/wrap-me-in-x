@@ -58,14 +58,15 @@
     display: flex;
     flex-wrap: wrap;
     padding: var(--space-1);
+    border-radius: var(--corner-large);
     background: var(--color-raised);
-    clip-path: var(--notch);
   }
 
   .segments label {
     flex: 1 0 auto;
     place-items: center;
     min-block-size: var(--touch-size);
+    border-radius: var(--corner);
     padding-inline: var(--space-3);
   }
 
@@ -91,13 +92,12 @@
     overflow: hidden;
     place-items: center;
     block-size: var(--tile-height);
+    border-radius: var(--corner-large);
     background: var(--color-raised);
-    clip-path: var(--notch);
   }
 
   .segments label:has(:checked) {
     background: var(--color-ink);
-    clip-path: var(--notch);
     color: var(--color-page);
   }
 
@@ -111,6 +111,7 @@
   }
 
   .text {
+    margin-inline: calc(-1 * var(--space-1));
     overflow-wrap: anywhere;
   }
 

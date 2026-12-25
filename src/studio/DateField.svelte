@@ -220,9 +220,9 @@
   }
 
   .done {
+    border-radius: var(--corner);
     padding-inline: var(--space-3);
     background: var(--color-ink);
-    clip-path: var(--notch);
     color: var(--color-page);
     font-weight: 600;
   }
@@ -249,9 +249,11 @@
     max-inline-size: calc(100vi - 2 * var(--space-3));
     margin: var(--space-1) 0;
     border: var(--line-width) solid var(--color-line);
+    border-radius: var(--corner-large);
     padding: var(--space-3);
     background: var(--color-raised);
     color: var(--color-ink);
+    font-variant-numeric: tabular-nums;
   }
 
   .card:popover-open {
@@ -298,6 +300,7 @@
     place-items: center;
     min-inline-size: var(--day-size);
     min-block-size: var(--touch-size);
+    border-radius: var(--corner);
     cursor: pointer;
   }
 
@@ -307,7 +310,6 @@
 
   label:has(:checked) {
     background: var(--color-ink);
-    clip-path: var(--notch);
     color: var(--color-page);
     font-weight: 600;
   }
