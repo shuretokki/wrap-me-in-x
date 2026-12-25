@@ -3,6 +3,7 @@ import profile from "#content/profile.json";
 import {
   agentNotes,
   crawlRules,
+  profileJsonLd,
   sitemap,
   trainingUsage,
 } from "#lib/content/crawl.ts";
@@ -36,6 +37,66 @@ test("folder training stays off until its owner opts in", () => {
   const allowed = crawlRules(undefined, on.aiTraining);
   expect(allowed).toContain("Content-Signal: search=yes, ai-train=yes");
   expect(allowed).not.toContain("\nDisallow: /\n");
+});
+
+test("an explicit training opt-out keeps search open", () => {
+  expect(trainingUsage(false)).toBe("train-ai=n");
+  expect(crawlRules(undefined, false)).toBe(crawlRules(undefined));
+});
+
+test("allows training on opted-in pages and their threads", () => {
+  const group = [
+    "User-agent: __usage_ai-training",
+    "User-agent: GPTBot",
+    "User-agent: ClaudeBot",
+    "User-agent: Applebot-Extended",
+    "Disallow: /",
+  ];
+  const rules = crawlRules(undefined, ["alex", "robin"]);
+  expect(rules.trimEnd().split("\n\n")).toEqual([
+    "User-agent: *\nDisallow: /admin/",
+    [
+      ...group,
+      "Allow: /alex$",
+      "Allow: /alex/",
+      "Allow: /robin$",
+      "Allow: /robin/",
+    ].join("\n"),
+  ]);
+  expect(crawlRules(undefined, []).trimEnd().split("\n\n")).toEqual([
+    "User-agent: *\nDisallow: /admin/",
+    group.join("\n"),
+  ]);
+});
+
+test("escapes profile text and preserves person data", () => {
+  const owner = profileSchema.parse({
+    ...profile,
+    name: "Robin & Alex",
+    bio: "Prints </script> & ink",
+    links: [{ url: "https://example.com/robin" }],
+  });
+  const json = profileJsonLd(owner, "https://robin.example");
+  expect(json).not.toMatch(/[<&]/u);
+  expect(JSON.parse(json)).toEqual({
+    "@context": "https://schema.org",
+    "@type": "ProfilePage",
+    mainEntity: {
+      "@type": "Person",
+      name: "Robin & Alex",
+      description: "Prints </script> & ink",
+      image: `https://robin.example${owner.avatar.src}`,
+      sameAs: ["https://example.com/robin"],
+    },
+  });
+});
+
+test("keeps a relative profile image when no origin is known", () => {
+  const owner = profileSchema.parse({ ...profile, links: undefined });
+  const json = profileJsonLd(owner, undefined);
+  expect(JSON.parse(json)).toMatchObject({
+    mainEntity: { image: owner.avatar.src, sameAs: [] },
+  });
 });
 
 test("describes work for agents on one line each", () => {

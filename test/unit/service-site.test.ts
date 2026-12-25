@@ -39,6 +39,34 @@ test("collects distinct local media and applies work defaults", () => {
   ]);
 });
 
+test("keeps an uploaded share picture with its source media", () => {
+  const src = `/media/${"a".repeat(64)}.jpg`;
+  const share = { src, width: 1200, height: 630 };
+  const doc = {
+    profile,
+    look,
+    work: [],
+    shares: { [profile.banner.src]: share },
+  };
+  const docs = checkSite(doc)._unsafeUnwrap();
+  expect(docs.shares).toEqual(doc.shares);
+  expect(picturesOf(docs)).toEqual([
+    profile.banner.src,
+    profile.avatar.src,
+    profile.footer.image.src,
+    look.background.image.src,
+    profile.cv,
+    src,
+  ]);
+  const bad = checkSite({
+    ...doc,
+    shares: { [profile.banner.src]: { ...share, width: 600 } },
+  });
+  expect(bad._unsafeUnwrapErr()[0]).toStartWith(
+    `shares.${profile.banner.src}.width:`,
+  );
+});
+
 test("rejects duplicate IDs and caps messages with field paths", () => {
   const dup = checkSite({ profile, look, work: [post, post] });
   expect(dup._unsafeUnwrapErr()[0]).toStartWith("work.1.id:");

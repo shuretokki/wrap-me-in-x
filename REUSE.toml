@@ -70,6 +70,7 @@ path = [
   "tools/site/covers.ts",
   "test/unit/video-cover.test.ts",
   "test/unit/service-cover.test.ts",
+  "test/unit/share-picture.test.ts",
   "test/unit/patterns.test.ts",
   "src/routes/post/[[]id]/+page.server.ts",
   "src/routes/post/[[]id]/+page.svelte",

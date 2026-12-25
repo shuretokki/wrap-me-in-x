@@ -5,7 +5,7 @@ const ORIGIN = "https://pages.example";
 const POLICY = "connect-src 'self' https://api.github.com";
 const bodyOf = (text: string) => new Blob([text]).stream();
 
-function source(files: Record<string, string>) {
+function source(files: Record<string, string>, usage?: string) {
   return {
     files: {
       get: (key: string) => {
@@ -15,7 +15,10 @@ function source(files: Record<string, string>) {
             ? null
             : {
                 body: bodyOf(text),
-                customMetadata: { policy: POLICY },
+                customMetadata:
+                  usage === undefined
+                    ? { policy: POLICY }
+                    : { policy: POLICY, usage },
                 httpMetadata: { contentType: "image/webp" },
               },
         );
@@ -55,6 +58,21 @@ test("sends a published page that cannot ask GitHub", async () => {
     "connect-src 'self'",
   );
 });
+
+test.each(["train-ai=n", "train-ai=y"])(
+  "sends published training choice %s on pages and threads",
+  async (usage) => {
+    const files = { "page.html": "Profile", "page/Ab.html": "Thread" };
+    for (const path of ["/robin", "/robin/print-Ab"]) {
+      const res = await serveVisitor(
+        new Request(`${ORIGIN}${path}`),
+        source(files, usage),
+      );
+      expect(res.status).toBe(200);
+      expect(res.headers.get("content-usage")).toBe(usage);
+    }
+  },
+);
 
 test.each([
   "/",
