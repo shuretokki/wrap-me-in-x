@@ -1,62 +1,9 @@
 <script lang="ts" module>
-  import left from "pixelarticons/svg/arrow-left.svg?raw";
-  import right from "pixelarticons/svg/arrow-right.svg?raw";
-  import calendar from "pixelarticons/svg/calendar.svg?raw";
-  import close from "pixelarticons/svg/close.svg?raw";
-  import download from "pixelarticons/svg/download.svg?raw";
-  import external from "pixelarticons/svg/external-link.svg?raw";
-  import github from "pixelarticons/svg/github.svg?raw";
-  import link from "pixelarticons/svg/link.svg?raw";
-  import pin from "pixelarticons/svg/map-pin.svg?raw";
-  import moon from "pixelarticons/svg/moon.svg?raw";
-  import more from "pixelarticons/svg/more-horizontal.svg?raw";
-  import pause from "pixelarticons/svg/pause.svg?raw";
-  import play from "pixelarticons/svg/play.svg?raw";
-  import plus from "pixelarticons/svg/plus.svg?raw";
-  import star from "pixelarticons/svg/star.svg?raw";
-  import sun from "pixelarticons/svg/sun.svg?raw";
-  import bluesky from "pixelarticons/svg/bluesky.svg?raw";
-  import discord from "pixelarticons/svg/discord.svg?raw";
-  import facebook from "pixelarticons/svg/facebook.svg?raw";
-  import instagram from "pixelarticons/svg/instagram.svg?raw";
-  import linkedin from "pixelarticons/svg/linkedin.svg?raw";
-  import mail from "pixelarticons/svg/mail.svg?raw";
-  import telegram from "pixelarticons/svg/telegram.svg?raw";
-  import tiktok from "pixelarticons/svg/tiktok.svg?raw";
-  import whatsapp from "pixelarticons/svg/whatsapp.svg?raw";
-  import youtube from "pixelarticons/svg/youtube.svg?raw";
+  import { ICON_NAMES } from "../../lib/icons/names";
+  import type { IconName, IconSet } from "../../lib/icons/names";
 
-  const icons = {
-    bluesky,
-    discord,
-    facebook,
-    instagram,
-    linkedin,
-    mail,
-    telegram,
-    tiktok,
-    whatsapp,
-    youtube,
-    left,
-    right,
-    calendar,
-    close,
-    download,
-    external,
-    github,
-    link,
-    pin,
-    moon,
-    more,
-    pause,
-    play,
-    plus,
-    star,
-    sun,
-  };
-
-  /** Every icon by its name. */
-  export type IconName = keyof typeof icons;
+  const isIcon = (name: string): name is IconName =>
+    ICON_NAMES.some((el) => el === name);
 
   /**
    * Find an icon that fits a site.
@@ -68,26 +15,43 @@
     const name = site.toLowerCase();
     return isIcon(name) ? name : "external";
   }
-
-  const isIcon = (name: string): name is IconName =>
-    Object.hasOwn(icons, name);
 </script>
 
 <script lang="ts">
-  let { name }: { name: IconName } = $props();
-  const paths = $derived(
-    Array.from(
-      icons[name].matchAll(/<path\s+d="([^"]+)"/g),
-      ([, d]) => d,
-    ),
+  import packs from "virtual:icons";
+  import { getIconSet } from "../../lib/icons/style";
+
+  interface Props {
+    name: IconName;
+    /** Shows one set, whatever an owner chose. */
+    set?: IconSet;
+  }
+
+  let { name, set }: Props = $props();
+  const chosen = getIconSet();
+  // a published page holds one set, which then serves every icon.
+  const pack = $derived(
+    packs[set ?? chosen()] ?? Object.values(packs)[0],
   );
+  const icon = $derived(pack?.[name]);
 </script>
 
-<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24">
-  {#each paths as d (d)}
-    <path {d} />
-  {/each}
-</svg>
+{#if icon !== undefined}
+  <svg
+    aria-hidden="true"
+    width="24"
+    height="24"
+    viewBox={`0 0 ${icon.size} ${icon.size}`}
+  >
+    {#each icon.shapes as { tag, attrs }, i (i)}
+      <svelte:element
+        this={tag}
+        xmlns="http://www.w3.org/2000/svg"
+        {...attrs}
+      />
+    {/each}
+  </svg>
+{/if}
 
 <style>
   svg {

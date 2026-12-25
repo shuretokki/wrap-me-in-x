@@ -1,0 +1,68 @@
+{
+  "pixelarticons": {
+    "pack": "pixelarticons",
+    "icons": {
+      "pin": "map-pin",
+      "external": "external-link",
+      "more": "more-horizontal",
+      "left": "arrow-left",
+      "right": "arrow-right"
+    }
+  },
+  "lucide": {
+    "pack": "lucide",
+    "icons": {
+      "pin": "map-pin",
+      "external": "external-link",
+      "more": "ellipsis",
+      "close": "x",
+      "left": "arrow-left",
+      "right": "arrow-right"
+    },
+    "missing": ["discord", "telegram", "tiktok", "whatsapp", "bluesky"]
+  },
+  "phosphor": {
+    "pack": "ph",
+    "icons": {
+      "pin": "map-pin",
+      "calendar": "calendar-blank",
+      "external": "arrow-square-out",
+      "download": "download-simple",
+      "mail": "envelope-simple",
+      "more": "dots-three",
+      "close": "x",
+      "left": "arrow-left",
+      "right": "arrow-right",
+      "github": "github-logo",
+      "instagram": "instagram-logo",
+      "linkedin": "linkedin-logo",
+      "youtube": "youtube-logo",
+      "facebook": "facebook-logo",
+      "discord": "discord-logo",
+      "telegram": "telegram-logo",
+      "tiktok": "tiktok-logo",
+      "whatsapp": "whatsapp-logo",
+      "bluesky": "butterfly"
+    }
+  },
+  "hugeicons": {
+    "pack": "hugeicons",
+    "icons": {
+      "pin": "location-01",
+      "calendar": "calendar-03",
+      "link": "link-01",
+      "external": "link-square-01",
+      "download": "download-01",
+      "mail": "mail-01",
+      "sun": "sun-03",
+      "moon": "moon-02",
+      "more": "more-horizontal",
+      "close": "cancel-01",
+      "left": "arrow-left-02",
+      "right": "arrow-right-02",
+      "plus": "plus-sign",
+      "linkedin": "linkedin-01",
+      "facebook": "facebook-01"
+    }
+  }
+}

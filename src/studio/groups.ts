@@ -19,6 +19,7 @@ export const groups = {
   Look: [
     ["colours", "Colours"],
     ["fonts", "Fonts"],
+    ["icons", "Icons"],
     ["background", "Background"],
     ["effect", "Pictures"],
     ["buttons", "Buttons"],

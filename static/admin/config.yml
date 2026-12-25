@@ -128,6 +128,7 @@ collections:
             fields:
               - {name: shape, label: Shape, widget: select, options: [notched, square, round], required: false}
               - {name: color, label: Colour, widget: select, options: [text, accent, light], required: false}
+          - {name: icons, label: Icons, widget: select, options: [pixelarticons, lucide, phosphor, hugeicons], required: false}
           - name: topBar
             label: Top bar
             widget: select

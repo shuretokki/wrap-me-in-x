@@ -114,6 +114,7 @@ Edit `content/look.json` or open **Look** in Sveltia CMS.
   `original`, `squares`, `dots`, `lines` or `grain`.
 - `buttons` has a `shape`: `notched`, `square` or `round`, and a
   `color`: `text`, `accent` or `light`.
+- `icons` chooses `pixelarticons`, `lucide`, `phosphor` or `hugeicons`.
 - `bodyFont` and `headingFont` choose fonts.
 - `motion` set to `off` starts with motion paused. A visitor's saved choice and reduced motion setting take
 priority over your starting motion setting.
@@ -182,7 +183,7 @@ this editor out.
 - [Lenis](https://lenis.dev/) for smooth wheel scrolling.
 - [Pixelify Sans](https://fonts.google.com/specimen/Pixelify+Sans) and
   [Atkinson Hyperlegible Next](https://fonts.google.com/specimen/Atkinson+Hyperlegible+Next) for typography.
-- [Pixelarticons](https://pixelarticons.com/) for icons.
+- [Pixelarticons](https://pixelarticons.com/), [Lucide](https://lucide.dev/), [Phosphor](https://phosphoricons.com/), [Hugeicons](https://hugeicons.com/) and [Simple Icons](https://simpleicons.org/) for icons.
 
 ## Contributing
 

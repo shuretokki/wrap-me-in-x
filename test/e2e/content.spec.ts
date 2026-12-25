@@ -15,6 +15,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { openTab } from "./tabs";
+import hugeicons from "../../src/lib/icons/hugeicons.json" with { type: "json" };
+import lucide from "../../src/lib/icons/lucide.json" with { type: "json" };
+import phosphor from "../../src/lib/icons/phosphor.json" with { type: "json" };
+import pixelarticons from "../../src/lib/icons/pixelarticons.json" with { type: "json" };
 
 const PREVIEW_PORT = 4174;
 const SOURCES = [
@@ -179,6 +183,7 @@ test("builds a site with a look of its own", async ({ page }) => {
     join(dir, "content/look.json"),
     JSON.stringify({
       bodyFont: "jersey-10",
+      icons: "lucide",
       background: { effect: "none" },
       motion: "off",
       light: { page: "#fff8e7", accent: "#8a2be2" },
@@ -191,12 +196,24 @@ test("builds a site with a look of its own", async ({ page }) => {
   const fonts = assets.filter((name) => name.includes("woff2"));
   expect(fonts.join(" ")).toContain("jersey-10");
   expect(fonts.join(" ")).not.toContain("atkinson");
+  const scripts = join(dir, "build/_app/immutable/chunks");
+  const code = await Promise.all(
+    (await readdir(scripts)).map((el) =>
+      readFile(join(scripts, el), "utf8"),
+    ),
+  );
+  // a page carries one set of icons.
+  for (const pack of [pixelarticons, phosphor, hugeicons]) {
+    expect(code.join("")).not.toContain(pack.star.shapes[0]?.attrs.d);
+  }
+  expect(code.join("")).toContain(lucide.star.shapes[0]?.attrs.d);
   await withPreview(async (url) => {
     await page.emulateMedia({ colorScheme: "light" });
     const asked: Array<string> = [];
     page.on("request", (req) => asked.push(req.url()));
     await page.goto(url);
     await expect(page.locator("canvas.background")).toHaveCount(0);
+    await expect(page.locator(".place circle")).toHaveCount(1);
     await expect(
       page.locator("main canvas[data-printed]").first(),
     ).toBeAttached({ timeout: 20_000 });

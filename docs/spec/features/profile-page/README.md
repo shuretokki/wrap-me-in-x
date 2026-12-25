@@ -123,7 +123,7 @@ another. A hop ends when a pointer arrives, when its button leaves
 your screen or when movement is paused. Screen readers get each
 label as one plain text.
 
-Post links roll their letters over a dotted line. Icon buttons
+Icons come in four styles: Pixelarticons, Lucide, Phosphor and Hugeicons. A page carries one style only. Simple Icons fills in site logos that Lucide lacks. Post links roll their letters over a dotted line. Icon buttons
 show two corners, and Settings turns its dots into a cross while
 its panel is open.
 

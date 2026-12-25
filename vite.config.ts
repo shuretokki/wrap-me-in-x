@@ -4,6 +4,7 @@ import { sveltekit } from "@sveltejs/kit/vite";
 import { defineConfig } from "vite";
 import type { UserConfig } from "vite";
 import { THEME_BOOTSTRAP } from "./src/boundary/preferences.ts";
+import { iconPlugin } from "./tools/icons/plugin.ts";
 import { lookPlugin } from "./tools/look/plugin.ts";
 import { allowSitePictures, siteAdapter } from "./tools/site/media.ts";
 import { sitePlugin } from "./tools/site/plugin.ts";
@@ -42,6 +43,7 @@ const viteConfig: UserConfig = {
   plugins: [
     sitePlugin(siteRoot, appRoot),
     lookPlugin(appRoot, siteRoot),
+    iconPlugin(appRoot, siteRoot, own === "studio"),
     sveltekit({
       adapter: siteAdapter(appRoot, siteRoot),
       prerender: { handleHttpError: allowSitePictures(siteRoot) },

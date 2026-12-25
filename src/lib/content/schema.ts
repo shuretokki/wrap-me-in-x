@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { ICON_SETS } from "../icons/names.ts";
+import type { IconSet } from "../icons/names.ts";
 import { PATTERNS } from "../ink/patterns.ts";
 
 const text = z.string().trim().min(1);
@@ -245,6 +247,7 @@ export const lookSchema = z.strictObject({
       color: optionalField(z.enum(["text", "accent", "light"])),
     }),
   ),
+  icons: optionalField(z.enum(ICON_SETS)),
   topBar: optionalField(z.enum(["name", "tabs"])),
   motion: optionalField(z.enum(["on", "off"])),
   light: palette,
@@ -300,6 +303,7 @@ export interface Site {
   startsPaused: boolean;
   /** Whether a name bar sits above our tabs, or tabs stand alone. */
   topBar: "name" | "tabs";
+  icons: IconSet;
   profile: Profile;
   /** Work in display order, with stars where GitHub gave some. */
   work: Array<Work & { stars?: number }>;

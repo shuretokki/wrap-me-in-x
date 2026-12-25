@@ -108,3 +108,33 @@ path = [
 precedence = "aggregate"
 SPDX-FileCopyrightText = "Tri Rianto Utomo"
 SPDX-License-Identifier = "CC0-1.0"
+
+[[annotations]]
+path = ["src/lib/icons/lucide.json"]
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 Lucide Icons and Contributors", "2013 Cole Bemis"]
+SPDX-License-Identifier = "ISC AND MIT AND CC0-1.0"
+
+[[annotations]]
+path = ["src/lib/icons/phosphor.json"]
+precedence = "override"
+SPDX-FileCopyrightText = "2023 Phosphor Icons"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["src/lib/icons/hugeicons.json"]
+precedence = "override"
+SPDX-FileCopyrightText = "Hugeicons"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["src/lib/icons/pixelarticons.json"]
+precedence = "override"
+SPDX-FileCopyrightText = "2019 Gerrit Halfmann"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["tools/icons/packs.json"]
+precedence = "override"
+SPDX-FileCopyrightText = "Tri Rianto Utomo"
+SPDX-License-Identifier = "Apache-2.0"
