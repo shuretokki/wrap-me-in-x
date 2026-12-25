@@ -139,7 +139,7 @@ A post needs a title and one of text, pictures or links. It may carry a date, up
 
 `contact` in a profile takes up to four email addresses, phone numbers with a country code, or links. Each gets a button in our footer, and an email address also gets a copy button. Without `contact`, this button opens a first link, and nothing shows without links.
 
-A footer closes our page with a title, a line, a contact button and a picture. `footer` in a profile changes its words, layout and picture, or hides all of it. Every footer picture gets one box of 8 by 3, filled or with a whole picture inside. Banner, profile picture and footer picture can each have their own shader. `buttons` in a look change shape and colour of our main buttons.
+A footer closes our page with a title, a line, a contact button and a picture. `footer` in a profile changes its words, layout and picture, or hides all of it. Every footer picture gets one box of 8 by 3, filled or with a whole picture inside. Banner, profile picture and footer picture can each have their own shader. `shape` in a look gives buttons, menus, profile pictures and post pictures one outline: notched, square or round. Focus rings follow it. A `shape` inside `buttons`, as older sites have it, still works. `buttons` changes colour of our main buttons. An accent button keeps a deep accent with light words in both themes.
 
 Owners can edit `content/look.json` or open **Look** in Sveltia
 CMS to choose fonts for headings, text and buttons, a background, starting motion and light or

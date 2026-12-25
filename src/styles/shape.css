@@ -1,89 +1,103 @@
-.notched {
-  clip-path: var(--notch);
+.shaped {
+  --ring-corner: var(--corner);
+
+  clip-path: var(--shape);
   -webkit-tap-highlight-color: transparent;
 }
 
+.shaped.large {
+  --ring-corner: var(--corner-large);
+
+  clip-path: var(--shape-large);
+}
+
 .key:focus-visible,
-.notched:focus-visible,
-.notched > :focus-visible {
+.shaped:focus-visible,
+.shaped > :focus-visible {
   outline-color: transparent;
 }
 
 :is(
-  .notched:is(:focus-visible, :has(> :focus-visible)),
-  .key:focus-visible > .notched
+  .shaped:is(:focus-visible, :has(> :focus-visible)),
+  .key:focus-visible > .shaped
 )::before,
 :is(
-  .notched:is(:focus-visible, :has(> :focus-visible)),
-  .key:focus-visible > .notched
+  .shaped:is(:focus-visible, :has(> :focus-visible)),
+  .key:focus-visible > .shaped
 )::after {
   --in-b: calc(var(--ring-width) + var(--space-1));
   --in-c: calc(var(--ring-width) + var(--space-2));
+  --ring-steps: var(--stepped)
+    polygon(
+      evenodd,
+      0 var(--space-2),
+      var(--space-1) var(--space-2),
+      var(--space-1) var(--space-1),
+      var(--space-2) var(--space-1),
+      var(--space-2) 0,
+      calc(100% - var(--space-2)) 0,
+      calc(100% - var(--space-2)) var(--space-1),
+      calc(100% - var(--space-1)) var(--space-1),
+      calc(100% - var(--space-1)) var(--space-2),
+      100% var(--space-2),
+      100% calc(100% - var(--space-2)),
+      calc(100% - var(--space-1)) calc(100% - var(--space-2)),
+      calc(100% - var(--space-1)) calc(100% - var(--space-1)),
+      calc(100% - var(--space-2)) calc(100% - var(--space-1)),
+      calc(100% - var(--space-2)) 100%,
+      var(--space-2) 100%,
+      var(--space-2) calc(100% - var(--space-1)),
+      var(--space-1) calc(100% - var(--space-1)),
+      var(--space-1) calc(100% - var(--space-2)),
+      0 calc(100% - var(--space-2)),
+      0 var(--space-2),
+      var(--ring-width) var(--in-c),
+      var(--in-b) var(--in-c),
+      var(--in-b) var(--in-b),
+      var(--in-c) var(--in-b),
+      var(--in-c) var(--ring-width),
+      calc(100% - var(--in-c)) var(--ring-width),
+      calc(100% - var(--in-c)) var(--in-b),
+      calc(100% - var(--in-b)) var(--in-b),
+      calc(100% - var(--in-b)) var(--in-c),
+      calc(100% - var(--ring-width)) var(--in-c),
+      calc(100% - var(--ring-width)) calc(100% - var(--in-c)),
+      calc(100% - var(--in-b)) calc(100% - var(--in-c)),
+      calc(100% - var(--in-b)) calc(100% - var(--in-b)),
+      calc(100% - var(--in-c)) calc(100% - var(--in-b)),
+      calc(100% - var(--in-c)) calc(100% - var(--ring-width)),
+      var(--in-c) calc(100% - var(--ring-width)),
+      var(--in-c) calc(100% - var(--in-b)),
+      var(--in-b) calc(100% - var(--in-b)),
+      var(--in-b) calc(100% - var(--in-c)),
+      var(--ring-width) calc(100% - var(--in-c)),
+      var(--ring-width) var(--in-c)
+    );
+  --ring-line: inset 0 0 0 var(--ring-width) var(--ring-color);
+  --ring-fill: var(--stepped) var(--ring-color);
 
   position: absolute;
   z-index: 1;
   inset: 0;
-  background: var(--ring-color);
-  clip-path: polygon(
-    evenodd,
-    0 var(--space-2),
-    var(--space-1) var(--space-2),
-    var(--space-1) var(--space-1),
-    var(--space-2) var(--space-1),
-    var(--space-2) 0,
-    calc(100% - var(--space-2)) 0,
-    calc(100% - var(--space-2)) var(--space-1),
-    calc(100% - var(--space-1)) var(--space-1),
-    calc(100% - var(--space-1)) var(--space-2),
-    100% var(--space-2),
-    100% calc(100% - var(--space-2)),
-    calc(100% - var(--space-1)) calc(100% - var(--space-2)),
-    calc(100% - var(--space-1)) calc(100% - var(--space-1)),
-    calc(100% - var(--space-2)) calc(100% - var(--space-1)),
-    calc(100% - var(--space-2)) 100%,
-    var(--space-2) 100%,
-    var(--space-2) calc(100% - var(--space-1)),
-    var(--space-1) calc(100% - var(--space-1)),
-    var(--space-1) calc(100% - var(--space-2)),
-    0 calc(100% - var(--space-2)),
-    0 var(--space-2),
-    var(--ring-width) var(--in-c),
-    var(--in-b) var(--in-c),
-    var(--in-b) var(--in-b),
-    var(--in-c) var(--in-b),
-    var(--in-c) var(--ring-width),
-    calc(100% - var(--in-c)) var(--ring-width),
-    calc(100% - var(--in-c)) var(--in-b),
-    calc(100% - var(--in-b)) var(--in-b),
-    calc(100% - var(--in-b)) var(--in-c),
-    calc(100% - var(--ring-width)) var(--in-c),
-    calc(100% - var(--ring-width)) calc(100% - var(--in-c)),
-    calc(100% - var(--in-b)) calc(100% - var(--in-c)),
-    calc(100% - var(--in-b)) calc(100% - var(--in-b)),
-    calc(100% - var(--in-c)) calc(100% - var(--in-b)),
-    calc(100% - var(--in-c)) calc(100% - var(--ring-width)),
-    var(--in-c) calc(100% - var(--ring-width)),
-    var(--in-c) calc(100% - var(--in-b)),
-    var(--in-b) calc(100% - var(--in-b)),
-    var(--in-b) calc(100% - var(--in-c)),
-    var(--ring-width) calc(100% - var(--in-c)),
-    var(--ring-width) var(--in-c)
-  );
+  background: var(--ring-fill, none);
+  border-radius: var(--ring-corner);
+  box-shadow: var(--ring-line);
+  clip-path: var(--ring-steps, none);
   content: "";
   pointer-events: none;
 }
 
 :is(
-  .notched:is(:focus-visible, :has(> :focus-visible)),
-  .key:focus-visible > .notched
+  .shaped:is(:focus-visible, :has(> :focus-visible)),
+  .key:focus-visible > .shaped
 )::before {
   --ring-width: calc(var(--focus-width) + var(--line-width));
   --ring-color: var(--color-page);
 }
 
 :is(
-  .notched:is(:focus-visible, :has(> :focus-visible)),
-  .key:focus-visible > .notched
+  .shaped:is(:focus-visible, :has(> :focus-visible)),
+  .key:focus-visible > .shaped
 )::after {
   --ring-width: var(--focus-width);
   --ring-color: var(--color-accent);
@@ -91,12 +105,12 @@
 
 @media (forced-colors: active) {
   :is(
-    .notched:is(:focus-visible, :has(> :focus-visible)),
-    .key:focus-visible > .notched
+    .shaped:is(:focus-visible, :has(> :focus-visible)),
+    .key:focus-visible > .shaped
   )::before,
   :is(
-    .notched:is(:focus-visible, :has(> :focus-visible)),
-    .key:focus-visible > .notched
+    .shaped:is(:focus-visible, :has(> :focus-visible)),
+    .key:focus-visible > .shaped
   )::after {
     content: none;
   }

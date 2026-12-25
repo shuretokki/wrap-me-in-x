@@ -69,7 +69,7 @@
     />
   </div>
   <div class="face">
-    <div class="avatar notched" inert={travels && small}>
+    <div class="avatar shaped" inert={travels && small}>
       <InkPicture
         picture={profile.avatar}
         effect={effects.avatar}
@@ -79,7 +79,7 @@
     </div>
     {#if travels}
       <button
-        class="mini notched"
+        class="mini shaped"
         type="button"
         aria-label="Back to top"
         inert={!small}
@@ -174,7 +174,7 @@
   }
 
   .avatar > :global(.picture) {
-    clip-path: var(--notch);
+    clip-path: var(--shape);
   }
 
   /* this button only covers our picture once that has shrunk. */

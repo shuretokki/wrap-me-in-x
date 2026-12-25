@@ -108,8 +108,16 @@ export const fontNames = [
   ["jersey-10", "Jersey 10"],
   ["geist-pixel", "Geist Pixel"],
   ["bitcount", "Bitcount Prop Single"],
+  ["vt323", "VT323"],
+  ["silkscreen", "Silkscreen"],
   ["atkinson", "Atkinson Hyperlegible Next"],
   ["hanken", "Hanken Grotesk"],
+  ["inter", "Inter"],
+  ["space-grotesk", "Space Grotesk"],
+  ["bricolage", "Bricolage Grotesque"],
+  ["newsreader", "Newsreader"],
+  ["instrument-serif", "Instrument Serif"],
+  ["jetbrains-mono", "JetBrains Mono"],
 ] as const;
 
 /** Heading and text fonts that suit each other. */
@@ -118,8 +126,16 @@ export const fontPairs = [
   { headingFont: "geist-pixel", bodyFont: "hanken" },
   { headingFont: "jersey-10", bodyFont: "atkinson" },
   { headingFont: "bitcount", bodyFont: "hanken" },
+  { headingFont: "vt323", bodyFont: "vt323" },
+  { headingFont: "silkscreen", bodyFont: "space-grotesk" },
   { headingFont: "hanken", bodyFont: "hanken" },
   { headingFont: "atkinson", bodyFont: "atkinson" },
+  { headingFont: "inter", bodyFont: "inter" },
+  { headingFont: "space-grotesk", bodyFont: "inter" },
+  { headingFont: "bricolage", bodyFont: "inter" },
+  { headingFont: "newsreader", bodyFont: "newsreader" },
+  { headingFont: "instrument-serif", bodyFont: "inter" },
+  { headingFont: "jetbrains-mono", bodyFont: "jetbrains-mono" },
 ] as const;
 
 /** Ways to draw a picture, with plain names. */
@@ -150,7 +166,7 @@ export const iconNames = [
   ["hugeicons", "Hugeicons"],
 ] as const;
 
-/** Button outlines, with plain names. */
+/** Outlines, with plain names. */
 export const shapeNames = [
   ["notched", "Notched"],
   ["square", "Square"],

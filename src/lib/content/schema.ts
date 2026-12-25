@@ -172,6 +172,14 @@ const hex = optionalField(
 const font = z.enum([
   "atkinson",
   "hanken",
+  "inter",
+  "space-grotesk",
+  "bricolage",
+  "newsreader",
+  "instrument-serif",
+  "jetbrains-mono",
+  "vt323",
+  "silkscreen",
   "pixelify",
   "jersey-10",
   "geist-pixel",
@@ -201,6 +209,7 @@ const palette = optionalField(
 /** Shader of one picture. Nothing follows all other pictures. */
 const ownEffect = optionalField(z.enum(["original", ...PATTERNS]));
 
+const shape = optionalField(z.enum(["notched", "square", "round"]));
 export const lookSchema = z.strictObject({
   bodyFont: optionalField(font),
   headingFont: optionalField(font),
@@ -241,9 +250,12 @@ export const lookSchema = z.strictObject({
   banner: ownEffect,
   avatar: ownEffect,
   footer: ownEffect,
+  /** Outline of buttons, menus and pictures. */
+  shape,
   buttons: optionalField(
     z.strictObject({
-      shape: optionalField(z.enum(["notched", "square", "round"])),
+      /** Where older sites keep their outline. */
+      shape,
       color: optionalField(z.enum(["text", "accent", "light"])),
     }),
   ),

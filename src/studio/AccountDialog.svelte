@@ -88,7 +88,7 @@
         {/if}
       </p>
       <button
-        class="main notched"
+        class="main shaped"
         type="button"
         aria-disabled={problems > 0 || working !== undefined}
         onclick={() => {
@@ -102,7 +102,7 @@
       <div class="quiet">
         {#if account.published}
           <button
-            class="notched"
+            class="shaped"
             type="button"
             onclick={() => {
               if (sure) {
@@ -114,13 +114,13 @@
           >
         {/if}
         <button
-          class="notched"
+          class="shaped"
           type="button"
           onclick={() => void run("Signing out…", account.signOut)}
           >{account.refused ? "Leave anyway" : "Sign out"}</button
         >
         <button
-          class="notched"
+          class="shaped"
           type="button"
           onclick={() => dialog.close()}>Close</button
         >
@@ -130,14 +130,14 @@
       <p>Your draft stays in this browser while you sign in.</p>
       <p role="status">{working ?? account.trouble ?? ""}</p>
       <button
-        class="main notched"
+        class="main shaped"
         type="button"
         onclick={() => void run("Opening GitHub…", account.signIn)}
         >Continue with GitHub</button
       >
       <div class="quiet">
         <button
-          class="notched"
+          class="shaped"
           type="button"
           onclick={() => dialog.close()}>Close</button
         >

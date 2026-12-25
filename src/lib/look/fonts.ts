@@ -41,6 +41,54 @@ const fonts = {
     size: "1rem",
     wordSpacing: "normal",
   },
+  inter: {
+    package: "@fontsource-variable/inter",
+    family: '"Inter Variable", sans-serif',
+    size: "1rem",
+    wordSpacing: "normal",
+  },
+  "space-grotesk": {
+    package: "@fontsource-variable/space-grotesk",
+    family: '"Space Grotesk Variable", sans-serif',
+    size: "1rem",
+    wordSpacing: "normal",
+  },
+  bricolage: {
+    package: "@fontsource-variable/bricolage-grotesque",
+    family: '"Bricolage Grotesque Variable", sans-serif',
+    size: "1.0625rem",
+    wordSpacing: "normal",
+  },
+  newsreader: {
+    package: "@fontsource-variable/newsreader",
+    family: '"Newsreader Variable", serif',
+    size: "1.125rem",
+    wordSpacing: "normal",
+  },
+  "instrument-serif": {
+    package: "@fontsource/instrument-serif",
+    family: '"Instrument Serif", serif',
+    size: "1.1875rem",
+    wordSpacing: "normal",
+  },
+  "jetbrains-mono": {
+    package: "@fontsource-variable/jetbrains-mono",
+    family: '"JetBrains Mono Variable", monospace',
+    size: "0.9375rem",
+    wordSpacing: "normal",
+  },
+  vt323: {
+    package: "@fontsource/vt323",
+    family: '"VT323", monospace',
+    size: "1.25rem",
+    wordSpacing: "normal",
+  },
+  silkscreen: {
+    package: "@fontsource/silkscreen",
+    family: '"Silkscreen", sans-serif',
+    size: "0.9375rem",
+    wordSpacing: "normal",
+  },
 };
 
 /**

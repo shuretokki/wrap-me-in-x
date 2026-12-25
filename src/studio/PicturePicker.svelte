@@ -238,7 +238,7 @@
       <button type="button" onclick={() => void leave(source)}
         >Cancel</button
       >
-      <button class="main notched" type="button" onclick={finish}>
+      <button class="main shaped" type="button" onclick={finish}>
         Use picture
       </button>
     </div>

@@ -111,11 +111,42 @@ test("changes, renames and hides a main button", async ({ page }) => {
   await page.locator('[data-field="action-text"]').fill("Hire me");
   await expect(button).toHaveAccessibleName(/Hire me/);
   await open(page, "Look");
-  await pick(page, "Buttons", "Round");
+  await pick(page, "Shape", "Round");
   await expect(button.locator(".face")).toHaveCSS("clip-path", /round/);
   await open(page, "Profile");
   await page.locator('[data-field="action"]').uncheck();
   await expect(button).toHaveCount(0);
+});
+
+test("shapes buttons, menus and pictures together", async ({
+  page,
+}) => {
+  await open(page, "Look");
+  await pick(page, "Shape", "Round");
+  const site = preview(page);
+  await site.getByRole("button", { name: "Settings" }).click();
+  for (const part of [
+    ".action .face",
+    "#profile-settings",
+    ".avatar",
+    ".avatar .picture",
+    "article canvas",
+    "article .art",
+  ]) {
+    await expect(site.locator(part).first()).toHaveCSS(
+      "clip-path",
+      /round/,
+    );
+  }
+  await page.keyboard.press("Escape");
+  const follow = site.locator(".action a");
+  await follow.focus();
+  const ring = follow.locator(".face").evaluate((el) => {
+    const css = getComputedStyle(el, "::after");
+    return [css.clipPath, css.boxShadow];
+  });
+  expect((await ring)[0]).toBe("none");
+  expect((await ring)[1]).toMatch(/inset/);
 });
 
 test("gives every footer picture one box", async ({ page }) => {

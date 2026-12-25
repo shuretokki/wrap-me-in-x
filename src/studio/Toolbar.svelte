@@ -101,7 +101,7 @@
       trying = !trying;
     }}><Glyph name="eye" /></button
   >
-  <button class="publish notched" type="button" onclick={onpublish}>
+  <button class="publish shaped" type="button" onclick={onpublish}>
     Publish
   </button>
 </header>

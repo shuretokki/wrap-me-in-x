@@ -80,7 +80,7 @@
     block-size: var(--mini-avatar-size);
     color: var(--color-picture);
     background: var(--color-page);
-    clip-path: var(--notch);
+    clip-path: var(--shape);
     object-fit: cover;
     image-rendering: pixelated;
   }

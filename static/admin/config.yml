@@ -87,7 +87,7 @@ collections:
             label: Body font
             widget: select
             required: false
-            options: &fonts [pixelify, jersey-10, geist-pixel, bitcount, atkinson, hanken]
+            options: &fonts [pixelify, jersey-10, geist-pixel, bitcount, vt323, silkscreen, atkinson, hanken, inter, space-grotesk, bricolage, newsreader, instrument-serif, jetbrains-mono]
           - name: headingFont
             label: Heading font
             widget: select
@@ -121,12 +121,12 @@ collections:
           - {name: banner, label: Banner shader, widget: select, options: &own [original, squares, dots, lines, grain], required: false}
           - {name: avatar, label: Profile picture shader, widget: select, options: *own, required: false}
           - {name: footer, label: Footer picture shader, widget: select, options: *own, required: false}
+          - {name: shape, label: Shape, widget: select, options: [notched, square, round], required: false}
           - name: buttons
             label: Buttons
             widget: object
             required: false
             fields:
-              - {name: shape, label: Shape, widget: select, options: [notched, square, round], required: false}
               - {name: color, label: Colour, widget: select, options: [text, accent, light], required: false}
           - {name: icons, label: Icons, widget: select, options: [pixelarticons, lucide, phosphor, hugeicons], required: false}
           - name: topBar

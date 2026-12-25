@@ -44,13 +44,9 @@
   <p>
     <code>{curve}</code>{curve === easing ? "" : ` · ${easing}`}
   </p>
-  <span class="mark notched" bind:this={mark} aria-hidden="true">
-  </span>
-  <button
-    class="notched"
-    type="button"
-    onclick={replay}
-    disabled={$calm}>Replay</button
+  <span class="mark shaped" bind:this={mark} aria-hidden="true"> </span>
+  <button class="shaped" type="button" onclick={replay} disabled={$calm}
+    >Replay</button
   >
 </div>
 

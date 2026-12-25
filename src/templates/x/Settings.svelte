@@ -51,7 +51,7 @@
 </script>
 
 <button
-  class="trigger notched"
+  class="trigger shaped"
   type="button"
   aria-label="Settings"
   popovertarget="profile-settings"
@@ -66,22 +66,24 @@
   id="profile-settings"
   popover="auto"
 >
-  <button type="button" onclick={toggleTheme}>
-    {#key dark}
-      <span class="label">
-        <Icon name={dark ? "sun" : "moon"} />
-        {dark ? "Light Mode" : "Dark Mode"}
-      </span>
-    {/key}
-  </button>
-  <button type="button" onclick={toggleMovement}>
-    {#key $calm}
-      <span class="label">
-        <Icon name={$calm ? "play" : "pause"} />
-        {$calm ? "Enable Motion" : "Disable Motion"}
-      </span>
-    {/key}
-  </button>
+  <div class="sheet">
+    <button type="button" onclick={toggleTheme}>
+      {#key dark}
+        <span class="label">
+          <Icon name={dark ? "sun" : "moon"} />
+          {dark ? "Light Mode" : "Dark Mode"}
+        </span>
+      {/key}
+    </button>
+    <button type="button" onclick={toggleMovement}>
+      {#key $calm}
+        <span class="label">
+          <Icon name={$calm ? "play" : "pause"} />
+          {$calm ? "Enable Motion" : "Disable Motion"}
+        </span>
+      {/key}
+    </button>
+  </div>
 </div>
 
 <style>
@@ -101,7 +103,8 @@
     margin: 0;
     padding: 0;
     border: var(--line-width) solid var(--color-line);
-    background: var(--color-page);
+    background: var(--color-line);
+    clip-path: var(--shape-large);
     color: var(--color-ink);
     opacity: 0;
     transform-origin: 100% 0;
@@ -115,6 +118,11 @@
   .panel:popover-open {
     opacity: 1;
     transition-duration: var(--motion-base);
+  }
+
+  .sheet {
+    background: var(--color-page);
+    clip-path: var(--shape-large);
   }
 
   .panel button {

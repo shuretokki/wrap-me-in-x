@@ -162,4 +162,36 @@
   .atkinson {
     font-family: "Atkinson Hyperlegible Next Variable", sans-serif;
   }
+
+  .inter {
+    font-family: "Inter Variable", sans-serif;
+  }
+
+  .space-grotesk {
+    font-family: "Space Grotesk Variable", sans-serif;
+  }
+
+  .bricolage {
+    font-family: "Bricolage Grotesque Variable", sans-serif;
+  }
+
+  .newsreader {
+    font-family: "Newsreader Variable", serif;
+  }
+
+  .instrument-serif {
+    font-family: "Instrument Serif", serif;
+  }
+
+  .jetbrains-mono {
+    font-family: "JetBrains Mono Variable", monospace;
+  }
+
+  .vt323 {
+    font-family: "VT323", monospace;
+  }
+
+  .silkscreen {
+    font-family: Silkscreen, sans-serif;
+  }
 </style>

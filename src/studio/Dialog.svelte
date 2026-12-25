@@ -54,7 +54,7 @@
     <div class="answers">
       <button
         bind:this={quiet}
-        class="notched"
+        class="shaped"
         type="button"
         onclick={() => {
           dialog.close();
@@ -62,7 +62,7 @@
         }}>{stay}</button
       >
       <button
-        class="action notched"
+        class="action shaped"
         type="button"
         onclick={() => {
           dialog.close();

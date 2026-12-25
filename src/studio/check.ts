@@ -118,7 +118,7 @@ export function checkDraft(docs: SiteDocuments) {
   const fits = lookSchema.safeParse({ ...plain, background: effect });
   collect(problems, "look.", fits.error?.issues ?? []);
   const css = fits.success
-    ? lookStyles(docs.look, theme, (field) => {
+    ? lookStyles(fits.data, theme, (field) => {
         problems.set(`look.${field}`, colourHint(docs.look, field));
       })
     : "";

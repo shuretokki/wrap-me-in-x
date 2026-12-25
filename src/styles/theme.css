@@ -5,7 +5,6 @@
   --color-soft: light-dark(#5f626e, #a3abca);
   --color-line: light-dark(#e3e4e9, #353c60);
   --color-accent: light-dark(#3448d6, #97a5ff);
-  --color-on-accent: light-dark(#fff, #171b31);
   --color-picture: light-dark(#2938b8, #b3c2ff);
   --color-picture-base: light-dark(#2938b8, #171b31);
   --color-background: light-dark(#dfe0e6, #2a304f);
@@ -24,7 +23,6 @@
   --font-view-title: clamp(1.5rem, 8.8vi, 4.5rem);
   --background-strength: 1;
   --background-blend: multiply;
-  --button-shape: var(--notch);
   --button-face: var(--color-ink);
   --button-text: var(--color-page);
   --button-edge: var(--color-accent);

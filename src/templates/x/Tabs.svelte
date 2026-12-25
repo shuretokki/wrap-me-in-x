@@ -100,7 +100,7 @@
 >
   {#if topBar === "tabs"}
     <button
-      class="top notched"
+      class="top shaped"
       type="button"
       aria-label="Back to top"
       onclick={scrollToTop}

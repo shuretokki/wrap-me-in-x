@@ -8,9 +8,11 @@ import {
   softPagePercent,
 } from "./contrast.ts";
 import { fontStyles } from "./fonts.ts";
+import { shapeOf } from "./shape.ts";
 
 const RAISED_INK_PERCENT = 5;
 const LINE_INK_PERCENT = 14;
+const DARK_EDGE_PERCENT = 50;
 
 type Theme = "light" | "dark";
 type Palette = NonNullable<Look[Theme]>;
@@ -87,7 +89,6 @@ function themeStyles(look: Palette, theme: Theme, source: Source) {
     "--color-page": look.page,
     "--color-ink": look.text,
     "--color-accent": look.accent,
-    "--color-on-accent": look.page,
     "--color-picture": look.picture,
     "--color-picture-base":
       theme === "light" ? look.picture : look.page,
@@ -96,30 +97,63 @@ function themeStyles(look: Palette, theme: Theme, source: Source) {
   };
 }
 
-const shapes = {
-  notched: "var(--notch)",
-  square: "inset(0)",
-  round: "inset(0 round var(--touch-size))",
+const corners = {
+  square: { small: "0", large: "0" },
+  round: { small: "999px", large: "var(--space-4)" },
 };
-const faces = {
-  text: ["ink", "page", "accent"],
-  accent: ["accent", "on-accent", "ink"],
-  light: ["raised", "ink", "line"],
-} as const;
 
-function partStyles({ buttons, background }: Look) {
-  const tokens: Array<string> = [];
-  if (buttons?.shape !== undefined) {
-    tokens.push(`--button-shape: ${shapes[buttons.shape]};`);
+function shapeStyles(look: Look) {
+  const shape = shapeOf(look);
+  if (shape === "notched") {
+    return [];
   }
-  if (buttons?.color !== undefined) {
-    const [face, text, edge] = faces[buttons.color];
-    tokens.push(
-      `--button-face: var(--color-${face});`,
-      `--button-text: var(--color-${text});`,
-      `--button-edge: var(--color-${edge});`,
-    );
+  const { small, large } = corners[shape];
+  return [
+    `--corner: ${small};`,
+    `--corner-large: ${large};`,
+    `--shape: inset(0 round ${small});`,
+    `--shape-large: inset(0 round ${large});`,
+    "--stepped: initial;",
+  ];
+}
+
+// a pale dark accent looks washed out as a face. keep a deep one.
+function accentButton(look: Look, source: Source) {
+  const { page, text, accent } = look.light ?? {};
+  const paper = page ?? readColor(source, "--color-page", "light");
+  const ink = text ?? readColor(source, "--color-ink", "light");
+  const deep = accent ?? readColor(source, "--color-accent", "light");
+  // a lighter face stands out more on a dark page.
+  const white = luminance(paper);
+  const share = softPagePercent(white, luminance(deep));
+  // a mix could match our words when they sit between both colours.
+  const between = luminance(deep) > white !== luminance(ink) > white;
+  const edge = between ? ink : mix(deep, ink, DARK_EDGE_PERCENT);
+  return [
+    `--button-face: light-dark(${deep}, ${mix(deep, paper, share)});`,
+    `--button-text: ${paper};`,
+    `--button-edge: light-dark(${ink}, ${edge});`,
+  ];
+}
+
+function buttonStyles(look: Look, source: Source) {
+  switch (look.buttons?.color) {
+    case "accent":
+      return accentButton(look, source);
+    case "light":
+      return [
+        "--button-face: var(--color-raised);",
+        "--button-text: var(--color-ink);",
+        "--button-edge: var(--color-line);",
+      ];
+    default:
+      return [];
   }
+}
+
+function partStyles(look: Look, source: Source) {
+  const tokens = [...shapeStyles(look), ...buttonStyles(look, source)];
+  const { background } = look;
   if (background?.strength !== undefined) {
     tokens.push(`--background-strength: ${background.strength};`);
   }
@@ -148,7 +182,7 @@ export function lookStyles(look: Look, theme: string, report: Report) {
     Object.entries(themeStyles(look.dark ?? {}, "dark", source)),
   );
   const { imports, tokens, spacing } = fontStyles(look);
-  tokens.push(...partStyles(look));
+  tokens.push(...partStyles(look, source));
   for (const name of new Set([...light.keys(), ...dark.keys()])) {
     const day = light.get(name);
     const night = dark.get(name);
