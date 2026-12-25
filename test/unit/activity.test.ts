@@ -4,7 +4,7 @@ import { activityRows } from "../../src/lib/content/activity";
 
 const VISIT_MS = Date.parse("2026-05-31T12:00:00Z");
 
-test("merges events once per UTC day and project name", () => {
+test("merges events once per UTC day and repository", () => {
   const push = {
     id: "1",
     date: "2026-05-30T12:00:00Z",
@@ -26,6 +26,7 @@ test("merges events once per UTC day and project name", () => {
       { ...push, id: "11", date: "2026-05-31T12:00:01Z" },
       push,
     ],
+    "robin",
     VISIT_MS,
   );
   expect(rows.map(({ repo, text }) => [repo, text])).toEqual([
@@ -33,7 +34,7 @@ test("merges events once per UTC day and project name", () => {
     [
       "is",
       [
-        "3 pushes",
+        "2 pushes",
         "1 pull request opened",
         "1 pull request merged",
         "1 issue opened",
@@ -41,6 +42,7 @@ test("merges events once per UTC day and project name", () => {
         "1 comment",
       ].join(", "),
     ],
+    ["other/is", "1 push"],
   ]);
 });
 
@@ -64,6 +66,7 @@ test("reserves rows for releases and displays newest first", () => {
         url,
       },
     ],
+    "robin",
     VISIT_MS,
   );
   expect(rows).toHaveLength(15);
@@ -73,5 +76,5 @@ test("reserves rows for releases and displays newest first", () => {
     text: "Released v1",
     url,
   });
-  expect(activityRows([], VISIT_MS)).toEqual([]);
+  expect(activityRows([], "robin", VISIT_MS)).toEqual([]);
 });

@@ -126,6 +126,24 @@ test("chooses featured projects and imports three posts in one undo", async ({
   await expect(account.getByLabel("GitHub user name")).toBeFocused();
 });
 
+test("forgets chosen projects of an earlier account", async ({
+  page,
+}) => {
+  await settings(page, "GitHub").click();
+  const account = group(page, "Account").getByLabel("GitHub user name");
+  await account.fill("robin");
+  const projects = group(page, "Projects");
+  await projects
+    .getByRole("button", { name: "Choose projects" })
+    .click();
+  await projects.getByRole("checkbox", { name: "heron" }).check();
+  await account.fill("wren");
+  await expect(projects.getByRole("checkbox")).toHaveCount(0);
+  await expect(
+    group(page, "Account").getByLabel("Show a GitHub tab"),
+  ).toBeChecked();
+});
+
 function measureTabFit(el: Element) {
   const root = el.ownerDocument.documentElement;
   const fit = [...el.querySelectorAll("button")].map((tab) => {

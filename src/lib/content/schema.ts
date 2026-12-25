@@ -36,6 +36,9 @@ const partialDate = z.union([
   z.string().regex(/^\d{4}(?:-(?:0[1-9]|1[0-2]))?$/),
 ]);
 
+/** Most posts in one account. */
+export const MAX_POSTS = 100;
+
 /** Most ways to reach somebody. */
 export const MAX_CONTACTS = 4;
 

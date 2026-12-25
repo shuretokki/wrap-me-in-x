@@ -3,6 +3,7 @@ import {
   readGithubCounts,
   readGithubRepos,
 } from "../../src/boundary/github";
+import { githubAccountUrl } from "../../src/boundary/github-request";
 import type { GithubRepo } from "../../src/boundary/github";
 import {
   profileNumbers,
@@ -174,4 +175,11 @@ test("leaves out a number that nobody gave", () => {
   const { followers: _, ...rest } = profile;
   const row = profileNumbers({ ...site, profile: rest });
   expect(row.map(({ label }) => label)).toEqual(["Following"]);
+});
+
+test("links an account without letting its name change this path", () => {
+  expect(githubAccountUrl("robin")).toBe("https://github.com/robin");
+  expect(githubAccountUrl("../a?b")).toBe(
+    "https://github.com/..%2Fa%3Fb",
+  );
 });

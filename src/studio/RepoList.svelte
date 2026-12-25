@@ -25,17 +25,20 @@
 
   let { name, items, empty, onpick }: Props = $props();
   let query = $state("");
+  const searched = $derived(items.length > MIN_SEARCHED);
   const shown = $derived(
-    items.filter((el) =>
-      [el.name, ...el.notes]
-        .join(" ")
-        .toLowerCase()
-        .includes(query.trim().toLowerCase()),
+    items.filter(
+      (el) =>
+        !searched ||
+        [el.name, ...el.notes]
+          .join(" ")
+          .toLowerCase()
+          .includes(query.trim().toLowerCase()),
     ),
   );
 </script>
 
-{#if items.length > MIN_SEARCHED}
+{#if searched}
   <Field
     label="Search"
     {name}

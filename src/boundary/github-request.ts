@@ -4,29 +4,23 @@ const GITHUB_USERS_API = "https://api.github.com/users";
 const GITHUB_WEB_ROOT = "https://github.com/";
 export const GITHUB_PAGE_SIZE = 100;
 
-interface CachedRequest {
-  reply: ResultAsync<unknown, string>;
-  failed: boolean;
-}
-
-const requests = new Map<string, CachedRequest>();
+const requests = new Map<string, ResultAsync<unknown, string>>();
 
 /**
  * Share one public request per path across page features.
  *
  * @param path - Path after `/users/`, with encoded segments.
  * @param matches - Function that validates a successful response body.
- * @param retry - If true, replace a failed request.
- * @returns Checked response body or a fetch, JSON or shape error.
+ * @returns Checked response body or a fetch, JSON or shape error. A
+ * failed request is forgotten, and a next call asks again.
  */
 export function requestGithub<T>(
   path: string,
   matches: (doc: unknown) => doc is T,
-  retry = false,
 ) {
-  let req = requests.get(path);
-  if (req === undefined || (retry && req.failed)) {
-    const reply = ResultAsync.fromPromise(
+  const req =
+    requests.get(path) ??
+    ResultAsync.fromPromise(
       fetch(`${GITHUB_USERS_API}/${path}`, { priority: "low" }).then(
         async (res) => {
           const doc: unknown = await res.json();
@@ -35,16 +29,13 @@ export function requestGithub<T>(
       ),
       String,
     );
-    req = { reply, failed: false };
-    requests.set(path, req);
-  }
-  const hit = req;
-  return hit.reply
+  requests.set(path, req);
+  return req
     .andThen((doc) =>
       matches(doc) ? ok(doc) : err("unexpected answer"),
     )
     .orTee(() => {
-      hit.failed = true;
+      requests.delete(path);
     });
 }
 

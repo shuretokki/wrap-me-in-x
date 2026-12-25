@@ -4,6 +4,7 @@
   import { githubAccountUrl } from "../boundary/github-request";
   import { repositories } from "../lib/content/counts";
   import { MAX_GITHUB_PROJECTS } from "../lib/content/projects";
+  import { MAX_POSTS } from "../lib/content/schema";
   import type { Profile, Work } from "../lib/content/schema";
   import type { Draft } from "./draft.svelte";
   import Field from "./Field.svelte";
@@ -21,7 +22,15 @@
   let { draft, problems, group, onimport }: Props = $props();
   const profile = $derived(draft.docs.profile);
   const user = $derived(profile.github?.toLowerCase());
-  const names = $derived(profile.githubTab?.projects ?? []);
+  const names = $derived(
+    (profile.githubTab?.projects ?? []).filter(
+      (name, i, all) =>
+        all.findIndex(
+          (el) => el.toLowerCase() === name.toLowerCase(),
+        ) === i,
+    ),
+  );
+  const room = $derived(MAX_POSTS - draft.docs.work.length);
   const chosen = $derived(names.map((name) => name.toLowerCase()));
   const linked = $derived(
     new Set(
@@ -56,9 +65,11 @@
       .replace(/^(?:https?:\/\/)?(?:www\.)?github\.com\//i, "");
     const github = name === "" ? undefined : name;
     const first = profile.github === undefined && github !== undefined;
-    const githubTab =
+    let githubTab =
       profile.githubTab ?? (first ? { shown: true } : undefined);
     if (github?.toLowerCase() !== user) {
+      // chosen projects belong to an earlier account.
+      githubTab = githubTab && { shown: githubTab.shown };
       found = undefined;
       selected = [];
       prompt = false;
@@ -75,7 +86,7 @@
 
   function find() {
     if (user === undefined || !canFind) return;
-    found = { user, request: readGithubRepos(user, true) };
+    found = { user, request: readGithubRepos(user) };
   }
 
   function feature(name: string, on: boolean) {
@@ -114,6 +125,9 @@
       .map(postFrom);
     if (posts.length === 0) {
       prompt = true;
+      return;
+    }
+    if (posts.length > room) {
       return;
     }
     draft.change("work.import!", {
@@ -281,6 +295,14 @@
             ? "Add posts"
             : `Add ${selected.length} post${selected.length === 1 ? "" : "s"}`}
         </button>
+        {#if selected.length > room}
+          <p role="status">
+            Your site has room for {Math.max(0, room)} more post{room ===
+            1
+              ? ""
+              : "s"}.
+          </p>
+        {/if}
         {#if prompt}<p role="status">Pick a few projects</p>{/if}
       {/if}
     {/await}

@@ -29,6 +29,14 @@ const words: Record<Kind, readonly [one: string, many: string]> = {
   comment: ["comment", "comments"],
 };
 
+// two owners can use one name. Projects of others keep their owner.
+function shortName(repo: string, user: string) {
+  const start = `${user}/`.toLowerCase();
+  return repo.toLowerCase().startsWith(start)
+    ? repo.slice(start.length)
+    : repo;
+}
+
 function newest(a: { date: string }, b: { date: string }) {
   return Date.parse(b.date) - Date.parse(a.date);
 }
@@ -46,10 +54,15 @@ function groupRow(id: string, { repo, date, counts }: Group): Row {
  * If more than 15 rows qualify, select release rows first.
  *
  * @param events - Supported events from GitHub.
+ * @param user - Account whose own projects go by a short name.
  * @param now - Time of this visit in milliseconds since epoch.
  * @returns Up to 15 rows from 30 days, newest first.
  */
-export function activityRows(events: Array<GithubEvent>, now: number) {
+export function activityRows(
+  events: Array<GithubEvent>,
+  user: string,
+  now: number,
+) {
   const releases: Array<Row> = [];
   const groups = new Map<string, Group>();
   const since = now - ACTIVITY_WINDOW_DAYS * DAY_MS;
@@ -61,7 +74,7 @@ export function activityRows(events: Array<GithubEvent>, now: number) {
       continue;
     }
     seen.add(event.id);
-    const repo = event.repo.split("/").at(-1) ?? event.repo;
+    const repo = shortName(event.repo, user);
     if (event.kind === "release") {
       releases.push({
         id: `release:${event.id}`,
@@ -73,8 +86,7 @@ export function activityRows(events: Array<GithubEvent>, now: number) {
       continue;
     }
     const day = new Date(at).toISOString().slice(0, 10);
-    // a fork carries an equal name, and looks like a repeated row.
-    const key = `${day}:${repo.toLowerCase()}`;
+    const key = `${day}:${event.repo.toLowerCase()}`;
     const group = groups.get(key) ?? {
       repo,
       date: event.date,

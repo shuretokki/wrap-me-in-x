@@ -111,14 +111,13 @@ function areRepos(doc: unknown): doc is Array<GithubRepo> {
  * Share one page of up to 100 recently pushed public repositories.
  *
  * @param user - GitHub user name.
- * @param retry - If true, replace a failed request.
  * @returns Repositories with safe links and a flag for a full response
  * page, or a failure message.
  */
-export function readGithubRepos(user: string, retry = false) {
+export function readGithubRepos(user: string) {
   const login = encodeURIComponent(user.toLowerCase());
   const path = `${login}/repos?per_page=${GITHUB_PAGE_SIZE}&sort=pushed`;
-  return requestGithub(path, areRepos, retry).map((page) => {
+  return requestGithub(path, areRepos).map((page) => {
     const byUrl = new Map<string, GithubRepo>();
     for (const repo of page.slice(0, GITHUB_PAGE_SIZE)) {
       if (isGithubUrl(repo.html_url)) {

@@ -115,7 +115,9 @@
           Activity does not load right now.
         </p>
       {:else}
-        {const rows = $derived(activityRows(events.value, Date.now()))}
+        {const rows = $derived(
+          activityRows(events.value, user, Date.now()),
+        )}
         <ul>
           {#each rows as row (row.id)}
             <li class="activity">

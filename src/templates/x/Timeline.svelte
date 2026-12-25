@@ -8,7 +8,6 @@
   } from "../../lib/components/effect";
   import InkPicture from "../../lib/components/InkPicture.svelte";
   import Footer from "./Footer.svelte";
-  import GithubTab from "./GithubTab.svelte";
   import Post from "./Post.svelte";
   import Tile from "./Tile.svelte";
   import { linkLabel } from "../../lib/content/links";
@@ -150,11 +149,19 @@
   >
     {#if active === "github" && github !== undefined}
       {#key github}
-        <GithubTab
-          user={github}
-          names={site.profile.githubTab?.projects}
-          {preview}
-        />
+        <!-- most visitors never open this tab, so its code waits. -->
+        {#await import("./GithubTab.svelte") then { default: GithubTab }}
+          <GithubTab
+            user={github}
+            names={site.profile.githubTab?.projects}
+            {preview}
+          />
+        {:catch}
+          <div class="empty">
+            <h2>This tab did not load</h2>
+            <p>Reload this page to try again.</p>
+          </div>
+        {/await}
       {/key}
     {:else if (active === "pictures" ? pictures : site.work).length === 0}
       <div class="empty">
