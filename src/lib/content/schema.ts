@@ -4,6 +4,12 @@ import type { IconSet } from "../icons/names.ts";
 import { PATTERNS } from "../ink/patterns.ts";
 import { MAX_GITHUB_PROJECTS } from "./projects.ts";
 import { PLAYER_PROBLEM, readPlayer } from "./player.ts";
+import {
+  EMPTY_POST,
+  hasPostContent,
+  WORK_RESULT_LIMIT_CHARS,
+  WORK_ROLE_LIMIT_CHARS,
+} from "./work-fields.ts";
 
 const text = z.string().trim().min(1);
 const count = z.int().nonnegative();
@@ -36,12 +42,6 @@ const partialDate = z.union([
   z.iso.date(),
   z.string().regex(/^\d{4}(?:-(?:0[1-9]|1[0-2]))?$/),
 ]);
-
-/** Most posts in one account. */
-export const MAX_POSTS = 100;
-
-export const WORK_ROLE_LIMIT_CHARS = 80;
-export const WORK_RESULT_LIMIT_CHARS = 80;
 
 /** Most ways to reach somebody. */
 export const MAX_CONTACTS = 4;
@@ -160,11 +160,17 @@ export const profileFileSchema = z.preprocess(joinLinks, profileSchema);
 
 /** How a picture looks before a visitor taps it. */
 const shows = optionalField(z.enum(["shader", "original"]));
+const postWords = optionalField(
+  z
+    .string()
+    .trim()
+    .transform((val) => (val === "" ? undefined : val)),
+);
 
 /** One piece of work, from a photograph to a research paper. */
-export const workSchema = z.strictObject({
-  title: text,
-  text: optionalField(text),
+export const workFields = z.strictObject({
+  title: postWords,
+  text: postWords,
   pinned: z.boolean().optional(),
   role: optionalField(text.max(WORK_ROLE_LIMIT_CHARS)),
   result: optionalField(text.max(WORK_RESULT_LIMIT_CHARS)),
@@ -176,6 +182,7 @@ export const workSchema = z.strictObject({
       .refine((url) => readPlayer(url) !== undefined, PLAYER_PROBLEM),
   ),
   pictures: z.array(pictureSchema).max(12).default([]),
+  compare: z.boolean().optional(),
   /** Replaces how a look shows pictures, for this post only. */
   shows,
   links: z
@@ -187,6 +194,11 @@ export const workSchema = z.strictObject({
     .array(z.strictObject({ label: text, value: text }))
     .max(8)
     .default([]),
+});
+
+export const workSchema = workFields.refine(hasPostContent, {
+  path: ["title"],
+  message: EMPTY_POST,
 });
 
 const hex = optionalField(

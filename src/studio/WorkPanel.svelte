@@ -5,29 +5,30 @@
     wholePicture,
   } from "../boundary/picture-file";
   import { linkLabel } from "../lib/content/links";
+  import { postName } from "../lib/content/post-name";
   import {
     WORK_RESULT_LIMIT_CHARS,
     WORK_ROLE_LIMIT_CHARS,
-  } from "../lib/content/schema";
+  } from "../lib/content/work-fields";
   import { readPlayer } from "../lib/content/player";
   import type { Picture, Work } from "../lib/content/schema";
   import { MAX_PINNED } from "../lib/content/work-order";
-  import AddRow from "./AddRow.svelte";
+  import AddMenu from "./AddMenu.svelte";
   import { blank, isBlank } from "./blank";
   import Chips from "./Chips.svelte";
   import Choice from "./Choice.svelte";
   import type { Draft } from "./draft.svelte";
   import DateField from "./DateField.svelte";
-  import EditRow from "./EditRow.svelte";
   import Field from "./Field.svelte";
+  import { filled } from "./filled";
   import Group from "./Group.svelte";
   import { pictureKeys } from "./picture-keys";
   import LinkList from "./LinkList.svelte";
   import PicturePicker from "./PicturePicker.svelte";
   import { showNames } from "./presets";
-  import { put } from "./put";
   import SectionName from "./SectionName.svelte";
   import Switch from "./Switch.svelte";
+  import WorkCredits from "./WorkCredits.svelte";
 
   interface Props {
     draft: Draft;
@@ -36,10 +37,11 @@
     /** Position of a post in this panel. */
     idx: number;
     onmark: (idx: number) => void;
+    onnote: (focus: boolean) => Promise<void>;
   }
 
   const PICTURE_PX = 1536;
-  const MAX = { pictures: 12, links: 6, credits: 8 };
+  const MAX = { pictures: 12, links: 6 };
   const shapes = [
     ["Whole", "whole"],
     ["Wide", 1.5],
@@ -47,14 +49,11 @@
     ["Tall", 0.75],
   ] as const;
   const siteWide = [["site", "Same as others"], ...showNames] as const;
-  const roles = [
-    "Client",
-    "Role",
-    "With",
-    "Tools",
-    "Materials",
-    "Published in",
-  ];
+  const options = [
+    { id: "project", text: "Project", glyph: "briefcase" },
+    { id: "note", text: "Note", glyph: "file" },
+    { id: "compare", text: "Before and after", glyph: "image" },
+  ] as const;
 
   let {
     draft,
@@ -62,6 +61,7 @@
     group,
     idx = $bindable(),
     onmark,
+    onnote,
   }: Props = $props();
   const work = $derived(draft.docs.work);
   const post = $derived(work[idx]);
@@ -77,6 +77,7 @@
   let picked = $state(0);
   let files = $state<HTMLInputElement>();
   let trouble = $state<string>();
+  let noteAdded = false;
   const at = $derived(
     Math.min(picked, Math.max(0, (post?.pictures.length ?? 0) - 1)),
   );
@@ -97,17 +98,32 @@
     });
   }
 
-  function add() {
+  async function addPost(id: (typeof options)[number]["id"]) {
+    const project = id === "project";
+    const compare = id === "compare";
     const entry: Work = {
       id: crypto.randomUUID(),
-      title: "New post",
-      text: "Say what it is in a sentence or two.",
-      pictures: [blank],
+      title: project ? "New post" : undefined,
+      text: project ? "Say what it is in a sentence or two." : "",
+      pictures: compare ? [blank, blank] : project ? [blank] : [],
+      compare: compare || undefined,
       links: [],
       credits: [],
     };
     draft.change("work.add!", { work: [entry, ...work] });
+    noteAdded = id === "note";
     pick(0);
+  }
+
+  function closeMenu(e: Event) {
+    if (noteAdded) {
+      const focus = matchMedia("(pointer: fine)").matches;
+      if (focus) {
+        e.preventDefault();
+      }
+      void onnote(focus);
+    }
+    noteAdded = false;
   }
 
   function remove() {
@@ -138,14 +154,17 @@
     if (target === undefined || added.length === 0) {
       return;
     }
-    const kept = target.pictures.filter((el) => !isBlank(el));
-    const pictures = [...kept, ...added].slice(0, MAX.pictures);
+    const first = target.pictures.findIndex(isBlank);
+    const pictures = target.pictures.map((el) =>
+      isBlank(el) ? (added.shift() ?? el) : el,
+    );
+    const next = [...pictures, ...added].slice(0, MAX.pictures);
     draft.change("work.pictures!", {
       work: draft.docs.work.map((el) =>
-        el.id === id ? { ...el, pictures } : el,
+        el.id === id ? { ...el, pictures: next } : el,
       ),
     });
-    picked = kept.length;
+    picked = first < 0 ? pictures.length : first;
   }
 </script>
 
@@ -166,7 +185,6 @@
   careful
   {idx}
   onpick={pick}
-  onadd={add}
   onorder={(order) => {
     draft.change("work.order!", {
       work: order.flatMap((from) => work[from] ?? []),
@@ -174,13 +192,22 @@
     pick(order.indexOf(idx));
   }}
   onremove={remove}
-  chips={work.map(({ id, title, pictures }, i) => ({
-    id,
-    src: pictures.find((el) => !isBlank(el))?.src,
-    label: title,
+  chips={work.map((entry, i) => ({
+    id: entry.id,
+    src: entry.pictures.find((el) => !isBlank(el))?.src,
+    label: postName(entry),
     broken: broken(i),
   }))}
-/>
+>
+  {#snippet add()}
+    <AddMenu
+      label="Add post"
+      {options}
+      onadd={addPost}
+      onclose={closeMenu}
+    />
+  {/snippet}
+</Chips>
 {#if post === undefined}
   <p>Add your first piece of work.</p>
 {:else}
@@ -188,9 +215,9 @@
     <Field
       label="Title"
       name="title"
-      value={post.title}
+      value={post.title ?? ""}
       problem={problem("title")}
-      onchange={(title) => set("title", { title })}
+      onchange={(title) => set("title", { title: filled(title) })}
     />
     <Field
       label="About it"
@@ -198,7 +225,7 @@
       long
       value={post.text ?? ""}
       problem={problem("text")}
-      onchange={(text) => set("text", { text: text || undefined })}
+      onchange={(text) => set("text", { text: filled(text) })}
     />
     <DateField
       label="When"
@@ -261,6 +288,15 @@
     {#if player !== undefined}<p>Found {player.service}.</p>{/if}
   </Group>
   <Group label="Pictures" active={group === "pictures"}>
+    {#if post.pictures.length === 2}
+      <Switch
+        label="Before and after"
+        name="compare"
+        checked={post.compare === true}
+        problem={problem("compare")}
+        onchange={(compare) => set("compare!", { compare })}
+      />
+    {/if}
     <input
       bind:this={files}
       class="visually-hidden"
@@ -335,57 +371,11 @@
     />
   </Group>
   <Group label="Credits" active={group === "credits"}>
-    <datalist id="credit-names">
-      {#each roles as role (role)}<option value={role}></option>{/each}
-    </datalist>
-    {#each post.credits as credit, i (i)}
-      <EditRow
-        remove={`Remove credit ${i + 1}`}
-        onremove={() =>
-          set("credits!", {
-            credits: post.credits.filter((_, k) => k !== i),
-          })}
-      >
-        <Field
-          label="What"
-          name={`credit-${i}`}
-          list="credit-names"
-          placeholder="Role"
-          value={credit.label}
-          problem={problem(`credits.${i}.label`)}
-          onchange={(label) =>
-            set(`credits.${i}.label`, {
-              credits: put(post.credits, i, { label }),
-            })}
-        />
-        <Field
-          label="Who or which"
-          name={`credit-value-${i}`}
-          placeholder="Art direction"
-          value={credit.value}
-          problem={problem(`credits.${i}.value`)}
-          onchange={(value) =>
-            set(`credits.${i}.value`, {
-              credits: put(post.credits, i, { value }),
-            })}
-        />
-      </EditRow>
-    {/each}
-    {#if post.credits.length < MAX.credits}
-      <AddRow
-        text="Add credit"
-        onadd={() =>
-          set("credits!", {
-            credits: [
-              ...post.credits,
-              {
-                label: roles[post.credits.length] ?? "Role",
-                value: "",
-              },
-            ],
-          })}
-      />
-    {/if}
+    <WorkCredits
+      credits={post.credits}
+      {problem}
+      onchange={(name, credits) => set(name, { credits })}
+    />
   </Group>
 {/if}
 

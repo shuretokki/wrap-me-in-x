@@ -68,7 +68,12 @@
   async function mark(part: Part, idx = 0) {
     // our preview needs a new order before it can find a piece.
     await tick();
-    send({ type: "mark", part, idx });
+    const id = draft.docs.work[idx]?.id;
+    const at =
+      part === "work"
+        ? good.docs.work.findIndex((entry) => entry.id === id)
+        : idx;
+    send(at < 0 ? { type: "clear" } : { type: "mark", part, idx: at });
   }
 
   $effect(() => {
@@ -133,7 +138,11 @@
         : isWork
           ? "Work"
           : "Profile";
-    post = isWork ? msg.idx : post;
+    if (isWork) {
+      const id = good.docs.work[msg.idx]?.id;
+      const at = draft.docs.work.findIndex((entry) => entry.id === id);
+      post = at < 0 ? post : at;
+    }
     openSheet();
     await show(groupOf[msg.part]);
     // a phone keyboard would hide what somebody just tapped.
@@ -211,6 +220,12 @@
           {group}
           bind:idx={post}
           onmark={(idx) => void mark("work", idx)}
+          onnote={async (focus) => {
+            await show("text");
+            if (focus) {
+              revealField(content, "text");
+            }
+          }}
         />
       {:else if tab === "Integrations"}
         <GithubPanel

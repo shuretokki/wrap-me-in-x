@@ -1,5 +1,6 @@
 <script lang="ts">
   import { tick } from "svelte";
+  import type { Snippet } from "svelte";
   import { fromAction } from "svelte/attachments";
   import { flip } from "svelte/animate";
   import { prefersReducedMotion } from "svelte/motion";
@@ -15,7 +16,8 @@
     chips: Array<Chip>;
     idx: number;
     onpick: (idx: number) => void;
-    onadd: () => void;
+    onadd?: () => void;
+    add?: Snippet;
     /** Receives old positions in their new order. */
     onorder: (order: Array<number>) => void;
     onremove: () => void;
@@ -31,13 +33,14 @@
     idx,
     onpick,
     onadd,
+    add,
     onorder,
     onremove,
     careful = false,
   }: Props = $props();
   let question = $state<ReturnType<typeof Dialog>>();
   let list: HTMLElement;
-  let adder: HTMLElement;
+  let row: HTMLElement;
   /** Order while somebody drags, before it counts. */
   let dragged = $state.raw<Array<Chip>>();
   const shown = $derived(dragged ?? chips);
@@ -77,20 +80,19 @@
     const chosen = list.querySelector<HTMLElement>(
       '[aria-pressed="true"]',
     );
-    (chosen ?? adder).focus();
+    (chosen ?? row.querySelector("button"))?.focus();
   }
 </script>
 
 <div class="chips">
-  <div class="row">
-    <button
-      bind:this={adder}
-      class="chip"
-      type="button"
-      onclick={onadd}
-    >
-      <span class="add"><Glyph name="plus" /></span>Add
-    </button>
+  <div class="row" bind:this={row}>
+    {#if add !== undefined}
+      {@render add()}
+    {:else}
+      <button class="chip" type="button" onclick={onadd}>
+        <span class="add"><Glyph name="plus" /></span>Add
+      </button>
+    {/if}
     <ul
       bind:this={list}
       aria-label={name}

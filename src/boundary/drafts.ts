@@ -25,7 +25,7 @@ const shape = z.object({
   work: z.array(
     z.looseObject({
       id: z.string(),
-      title: z.string(),
+      title: z.string().optional(),
       pictures: z.array(picture),
       links: z.array(z.object({ url: z.string() })),
       credits: z.array(

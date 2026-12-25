@@ -178,8 +178,9 @@ collections:
     format: json
     extension: json
     identifier_field: title
+    slug: "{{title | default('{{uuid}}')}}"
     fields:
-      - {name: title, label: Title, widget: string}
+      - {name: title, label: Title, widget: string, required: false}
       - {name: text, label: About it, widget: text, required: false}
       - name: pinned
         label: Pin to top
@@ -204,6 +205,11 @@ collections:
         hint: YouTube, Vimeo, Spotify or SoundCloud.
         pattern: ['^https://', 'Start with https://']
       - {name: pictures, label: Pictures, widget: list, required: false, max: 12, fields: *picture}
+      - name: compare
+        label: Before and after
+        widget: boolean
+        required: false
+        hint: With exactly two pictures, put Before first and After second.
       - *shows
       - name: links
         label: Links

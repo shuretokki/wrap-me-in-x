@@ -11,6 +11,7 @@
   import Post from "./Post.svelte";
   import Tile from "./Tile.svelte";
   import { linkLabel } from "../../lib/content/links";
+  import { postName } from "../../lib/content/post-name";
   import { orderWork } from "../../lib/content/work-order";
   import PostFacts from "./PostFacts.svelte";
   import ProfileHeader from "./ProfileHeader.svelte";
@@ -194,14 +195,15 @@
     {:else if active === "media"}
       <div class="grid">
         {#each pictures as { entry, picture, idx }, i (`${entry.id}${idx}`)}
+          {const name = $derived(postName(entry))}
           <div class="art shaped large">
             <Tile
               bind:this={tiles[i]}
               {picture}
               shows={entry.shows}
               label={entry.pictures.length === 1
-                ? `Open ${entry.title}`
-                : `Open ${entry.title}, picture ${idx + 1}`}
+                ? `Open ${name}`
+                : `Open ${name}, picture ${idx + 1}`}
               onopen={() => viewer.open(i)}
             />
           </div>
@@ -231,7 +233,8 @@
   bind:idx={viewed}
   length={pictures.length}
   project={(idx) => pictures[idx]?.post ?? 0}
-  name={(idx) => pictures[idx]?.entry.title ?? ""}
+  name={(idx) => postName(pictures[idx]?.entry)}
+  titled={(idx) => Boolean(pictures[idx]?.entry.title?.trim())}
   ratio={(idx) => {
     const { width, height } = pictures[idx]?.picture ?? {
       width: 1,
@@ -250,7 +253,7 @@
         <InkPicture
           picture={el.picture}
           shows={el.entry.shows}
-          toggle={`Show ${el.entry.title} in full colour`}
+          toggle={`Show ${postName(el.entry)} in full colour`}
           eager
           {onready}
         />

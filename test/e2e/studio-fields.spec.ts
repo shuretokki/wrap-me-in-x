@@ -29,13 +29,13 @@ test("allows four pins and opens a slot when one is removed", async ({
     await pick(i);
     await pin.check();
   }
-  const add = page.locator(".chips").first().getByRole("button", {
-    name: "Add",
-    exact: true,
-  });
-  await add.click();
+  const add = async () => {
+    await open(page, "Add post");
+    await page.getByRole("menuitem", { name: "Project" }).click();
+  };
+  await add();
   await pin.check();
-  await add.click();
+  await add();
   await expect(pin).toBeDisabled();
   await expect(pin).toHaveAccessibleDescription(
     "Four posts are pinned already.",
@@ -216,7 +216,8 @@ test("opens a menu and picks from it with keys alone", async ({
 
 test("picks a year, a month or a day, or no date", async ({ page }) => {
   await open(page, "Work");
-  await open(page, "Add");
+  await open(page, "Add post");
+  await page.getByRole("menuitem", { name: "Project" }).click();
   const post = preview(page).locator("article").first();
   await expect(post.locator("time")).toHaveCount(0);
   const field = page.locator('[data-field="date"]');

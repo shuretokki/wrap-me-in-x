@@ -2,7 +2,9 @@
   import { shortDay } from "../../lib/content/day";
   import { isGithub, linkLabel } from "../../lib/content/links";
   import { readPlayer } from "../../lib/content/player";
+  import { postName } from "../../lib/content/post-name";
   import type { Profile, Site } from "../../lib/content/schema";
+  import Compare from "./Compare.svelte";
   import CopyButton from "./CopyButton.svelte";
   import Icon from "./Icon.svelte";
   import MiniAvatar from "./MiniAvatar.svelte";
@@ -33,6 +35,14 @@
     playable = true,
   }: Props = $props();
   const shown = $derived(entry.pictures.slice(0, SHOWN));
+  const [before, after] = $derived(shown);
+  const comparison = $derived(
+    entry.compare === true && shown.length === 2,
+  );
+  const plain = $derived(shown.length === 0 || comparison);
+  const headingText = $derived(entry.title?.trim() || undefined);
+  const name = $derived(postName(entry));
+  const headingId = $props.id();
   const player = $derived(readPlayer(entry.player ?? ""));
   /** Shape of a single picture, close to its own. */
   const shape = $derived.by(() => {
@@ -47,6 +57,7 @@
     return ratio < WIDE_RATIO ? "square" : "wide";
   });
   const tiles: Array<ReturnType<typeof Tile>> = [];
+  let compare = $state<ReturnType<typeof Compare>>();
   let heading = $state<HTMLElement>();
 
   /**
@@ -57,20 +68,27 @@
    * fit.
    */
   export function pictureButton(picture: number) {
+    if (comparison) {
+      return compare?.button();
+    }
     return tiles[Math.min(picture, shown.length - 1)]?.button();
   }
 
   /**
    * Find this post's title on its pictures.
    *
-   * @returns Title element, or undefined without pictures.
+   * @returns Heading element over a thumbnail, when present.
    */
   export function title() {
-    return shown.length > 0 ? heading : undefined;
+    return plain ? undefined : heading;
   }
 </script>
 
-<article data-work-id={entry.id}>
+<article
+  data-work-id={entry.id}
+  aria-labelledby={headingText === undefined ? undefined : headingId}
+  aria-label={headingText === undefined ? name : undefined}
+>
   {#if pinned}
     <p class="pinned"><Icon name="pinned" /> Pinned</p>
   {/if}
@@ -86,8 +104,8 @@
           {/if}
         </span>
       </p>
-      {#if shown.length === 0}
-        <h2 class="plain" bind:this={heading}>{entry.title}</h2>
+      {#if headingText !== undefined && plain}
+        <h2 class="plain" id={headingId}>{headingText}</h2>
       {/if}
       {#if entry.text !== undefined}
         <p class="text">{entry.text}</p>
@@ -99,14 +117,25 @@
         {#key `${entry.player}:${playable}`}
           <Player
             address={entry.player}
-            title={entry.title}
+            title={name}
             {player}
             {playable}
           />
         {/key}
       </div>
     {/if}
-    {#if shown.length > 0}
+    {#if comparison && before !== undefined && after !== undefined}
+      <div class="art comparison">
+        <Compare
+          bind:this={compare}
+          {before}
+          {after}
+          {name}
+          shows={entry.shows}
+          onopen={() => onopen(0)}
+        />
+      </div>
+    {:else if shown.length > 0}
       <div class={["art shaped large", shape, { first }]}>
         <div class={["tiles", { several: shown.length > 1 }]}>
           {#each shown as picture, idx (idx)}
@@ -115,8 +144,8 @@
               {picture}
               shows={entry.shows}
               label={shown.length === 1
-                ? `Open ${entry.title}`
-                : `Open ${entry.title}, picture ${idx + 1}`}
+                ? `Open ${name}`
+                : `Open ${name}, picture ${idx + 1}`}
               more={idx === SHOWN - 1
                 ? entry.pictures.length - SHOWN
                 : 0}
@@ -124,7 +153,9 @@
             />
           {/each}
         </div>
-        <h2 bind:this={heading}>{entry.title}</h2>
+        {#if headingText !== undefined}
+          <h2 id={headingId} bind:this={heading}>{headingText}</h2>
+        {/if}
       </div>
     {/if}
     {#if entry.links.length > 0}
@@ -133,7 +164,7 @@
           <a
             href={link.url}
             rel="external"
-            aria-label={`${linkLabel(link)}: ${entry.title}`}
+            aria-label={`${linkLabel(link)}: ${name}`}
             {@attach playOnEnter}
           >
             <span class="trail">
@@ -156,7 +187,7 @@
         <CopyButton
           text={entry.links[0]?.url ?? ""}
           label="Copy link"
-          name={`Copy link to ${entry.title}`}
+          name={`Copy link to ${name}`}
         />
       </div>
     {/if}
@@ -228,6 +259,10 @@
   .square,
   .wide.first {
     aspect-ratio: 1;
+  }
+
+  .comparison {
+    aspect-ratio: auto;
   }
 
   .tall {

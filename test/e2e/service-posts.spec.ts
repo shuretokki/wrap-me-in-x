@@ -1,0 +1,165 @@
+import { expect, test } from "@playwright/test";
+import { readFileSync } from "node:fs";
+import {
+  draft,
+  join,
+  PAGES,
+  publish,
+  save,
+  unique,
+  upload,
+} from "./service";
+
+const WIDTH_PX = 320;
+const HEIGHT_PX = 800;
+const viewport = { width: WIDTH_PX, height: HEIGHT_PX };
+const note = "A note from our workshop";
+const pair = "A coat of paint";
+
+async function publishPosts() {
+  const person = await join();
+  try {
+    const docs = await draft(person, "Notes and comparisons.");
+    const after = docs.profile.avatar;
+    const image = readFileSync(
+      new URL("../../static/media/banner.webp", import.meta.url),
+    );
+    const res = await upload(person, image);
+    expect(res.status()).toBe(200);
+    const before: unknown = await res.json();
+    const work = [
+      {
+        id: "note",
+        text: note,
+        pictures: [after],
+        links: [{ url: "https://example.com" }],
+      },
+      {
+        id: "pair",
+        title: pair,
+        compare: true,
+        pictures: [before, after],
+      },
+      {
+        id: "single",
+        title: "One picture",
+        compare: true,
+        pictures: [after],
+      },
+    ];
+    const address = `robin-${unique()}`;
+    const saved = await save(person, { ...docs, work }, 0);
+    expect(saved.status()).toBe(200);
+    expect((await publish(person, address)).status()).toBe(200);
+    return `${PAGES}/${address}`;
+  } finally {
+    await person.dispose();
+  }
+}
+
+test.beforeEach(({ browserName: _ }, info) => {
+  test.skip(info.project.name !== "desktop", "Uses hosted fixtures.");
+});
+
+test("opens an untitled post in Work, Media and its viewer", async ({
+  page,
+}) => {
+  await page.goto(await publishPosts());
+  const post = page.getByRole("article", { name: note });
+  await expect(post.getByRole("heading")).toHaveCount(0);
+  await expect(post.getByAltText(`Picture of ${note}`)).toBeVisible();
+  const copy = post.getByRole("button", {
+    name: `Copy link to ${note}`,
+  });
+  await expect(copy).toBeVisible();
+  await post.getByRole("button", { name: `Open ${note}` }).click();
+  const viewer = page.getByRole("dialog", { name: note });
+  await expect(viewer).toBeVisible();
+  await expect(viewer.getByRole("heading")).toHaveCount(0);
+  await viewer.getByRole("button", { name: "Close" }).click();
+  await page.getByRole("tab", { name: "Media" }).click();
+  await expect(
+    page.getByRole("button", { name: `Open ${note}` }),
+  ).toBeVisible();
+  for (const idx of [1, 2]) {
+    await expect(
+      page.getByRole("button", {
+        name: `Open ${pair}, picture ${idx}`,
+      }),
+    ).toBeVisible();
+  }
+});
+
+test("compares two pictures at 320 px with keys and a drag", async ({
+  page,
+}) => {
+  await page.setViewportSize(viewport);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(await publishPosts());
+  const name = `Compare before and after: ${pair}`;
+  const slider = page.getByRole("slider", { name });
+  await expect(page.getByRole("slider")).toHaveCount(1);
+  await expect(slider).toHaveAttribute("aria-valuetext", "50% before");
+  await slider.press("ArrowRight");
+  await expect(slider).toHaveAttribute("aria-valuetext", "51% before");
+  const post = page.getByRole("article", { name: pair });
+  const image = post.getByAltText(`Picture of ${pair}`).first();
+  const ratio = await image.evaluate((el) => {
+    const width = Number(el.getAttribute("width"));
+    const height = Number(el.getAttribute("height"));
+    return width / height;
+  });
+  await slider.scrollIntoViewIfNeeded();
+  const { left, top, width, height } = await slider.evaluate((el) => {
+    const { left, top, width, height } = el.getBoundingClientRect();
+    return { left, top, width, height };
+  });
+  expect(width / height).toBeCloseTo(ratio, 2);
+  const y = top + height / 2;
+  await page.mouse.move(left + width / 2, y);
+  await page.mouse.down();
+  await page.mouse.move(left + width * 0.75, y, { steps: 4 });
+  await page.mouse.up();
+  await expect(slider).toHaveAttribute(
+    "aria-valuetext",
+    /^7\d% before$/,
+  );
+  const widthPx = await page
+    .locator("html")
+    .evaluate((el) => el.scrollWidth);
+  expect(widthPx).toBe(WIDTH_PX);
+  const open = page.getByRole("button", {
+    name: `Open ${pair}, picture 1`,
+  });
+  await open.click();
+  await expect(page.getByRole("dialog", { name: pair })).toBeVisible();
+});
+
+test("shows both pictures side by side without scripts", async ({
+  browser,
+}) => {
+  const url = await publishPosts();
+  const ctx = await browser.newContext({
+    javaScriptEnabled: false,
+    viewport,
+  });
+  try {
+    const page = await ctx.newPage();
+    await page.goto(url);
+    const post = page.getByRole("article", { name: pair });
+    await expect(post.getByRole("slider")).toHaveCount(0);
+    const style = await post.locator(".compare").getAttribute("style");
+    expect(style).toBeNull();
+    await expect(post.getByText("Before")).toBeVisible();
+    await expect(post.getByText("After")).toBeVisible();
+    const pictures = post.getByAltText(`Picture of ${pair}`);
+    await expect(pictures).toHaveCount(2);
+    const before = await pictures.first().boundingBox();
+    const after = await pictures.last().boundingBox();
+    expect(before?.width ?? 0).toBeGreaterThan(0);
+    expect(after?.x ?? 0).toBeGreaterThan(before?.x ?? 0);
+    expect(after?.y).toBe(before?.y);
+  } finally {
+    await ctx.close();
+  }
+});

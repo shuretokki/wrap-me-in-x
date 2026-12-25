@@ -1,13 +1,17 @@
+import { PLAYER_PROBLEM } from "../lib/content/player";
 import {
   lookSchema,
   profileSchema,
-  WORK_RESULT_LIMIT_CHARS,
-  WORK_ROLE_LIMIT_CHARS,
-  workSchema,
+  workFields,
 } from "../lib/content/schema";
 import type { Look, Work } from "../lib/content/schema";
-import { PLAYER_PROBLEM } from "../lib/content/player";
 import type { SiteDocuments } from "../lib/content/site";
+import {
+  EMPTY_POST,
+  hasPostContent,
+  WORK_RESULT_LIMIT_CHARS,
+  WORK_ROLE_LIMIT_CHARS,
+} from "../lib/content/work-fields";
 import { luminance } from "../lib/look/contrast";
 import { lookStyles } from "../lib/look/css";
 import { isBlank } from "./blank";
@@ -15,7 +19,7 @@ import theme from "../styles/theme.css?raw";
 
 // drafts hold pictures as data, which published files never do.
 const profileText = profileSchema.omit({ banner: true, avatar: true });
-const workText = workSchema.omit({ pictures: true });
+const workText = workFields.omit({ pictures: true });
 
 const MIDDLE_LUMINANCE = 0.18;
 const ADDRESS =
@@ -32,7 +36,6 @@ const hints = new Map([
   ["githubTab.projects", "Pick up to six project names."],
   ["githubTab.shown", "Choose whether to show a GitHub tab."],
   ["topBar", "Choose Name or Tabs only."],
-  ["title", "Give this a title, so people know what it is."],
   ["player", PLAYER_PROBLEM],
   [
     "date",
@@ -48,6 +51,8 @@ const hints = new Map([
 ]);
 const workHints = new Map([
   ["pinned", "Choose whether to pin this post."],
+  ["title", "Use text for a title."],
+  ["compare", "Choose whether to compare these pictures."],
   ["role", `Use up to ${WORK_ROLE_LIMIT_CHARS} characters here.`],
   ["result", `Use up to ${WORK_RESULT_LIMIT_CHARS} characters here.`],
 ]);
@@ -84,18 +89,17 @@ function checkWork(
   idx: number,
 ) {
   const doc = workText.safeParse(rest);
-  collect(problems, `work.${idx}.`, doc.error?.issues ?? []);
-  const { text = "", links, player } = rest;
+  if (!doc.success) {
+    collect(problems, `work.${idx}.`, doc.error.issues);
+    return;
+  }
   if (
-    text === "" &&
-    player === undefined &&
-    links.length === 0 &&
-    pictures.every(isBlank)
+    !hasPostContent({
+      ...doc.data,
+      pictures: pictures.filter((pic) => !isBlank(pic)),
+    })
   ) {
-    problems.set(
-      `work.${idx}.text`,
-      "Add text, a picture, a link, or a video or sound address.",
-    );
+    problems.set(`work.${idx}.title`, EMPTY_POST);
   }
 }
 

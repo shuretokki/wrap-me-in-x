@@ -37,7 +37,7 @@ test("finds nothing wrong with our sample person", () => {
 test("names each broken file and field at once", () => {
   put("content/look.json", '{"light":{"accent":"#ffee88"}}');
   put("content/profile.json", "{oops");
-  put("content/work/extra.json", '{"text":"extra"}');
+  put("content/work/extra.json", "{}");
   const problems = found();
   expect(problems).toContain("content/look.json light.accent");
   expect(problems).toContain("content/profile.json ");
