@@ -238,7 +238,7 @@
       <button type="button" onclick={() => void leave(source)}
         >Cancel</button
       >
-      <button class="main shaped" type="button" onclick={finish}>
+      <button class="main slim" type="button" onclick={finish}>
         Use picture
       </button>
     </div>
@@ -381,8 +381,8 @@
   }
 
   .main {
-    background: var(--color-ink);
+    --fill: var(--color-ink);
+
     color: var(--color-page);
-    font-weight: 600;
   }
 </style>

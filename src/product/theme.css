@@ -1,10 +1,18 @@
 :root {
   --color-ground: #a9dcb8;
   --color-accent: #14623a;
+  --corner: 999px;
+  --shape: inset(0 round var(--corner));
+  --stepped: initial;
+  --font-text: "Inter Variable", system-ui, sans-serif;
+  --font-heading: var(--font-text);
+  --font-button: var(--font-text);
+  --tracking-large: -0.045em;
+  --font-note: 0.9375rem;
   --font-lead: clamp(1.1875rem, 0.8rem + 1vi, 1.625rem);
   --font-headline: clamp(3.375rem, 1.6rem + 5.4vi, 8rem);
   --font-title: 16vi;
-  --font-closing: clamp(4rem, 1rem + 10.4vi, 13rem);
+  --font-closing: clamp(4rem, 1rem + 9vi, 11rem);
 }
 
 @media (orientation: landscape) {

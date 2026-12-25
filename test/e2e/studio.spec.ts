@@ -36,6 +36,17 @@ test("edits what a visitor taps and keeps a draft", async ({
     "Paints boats.",
   );
   await expect(page.getByRole("status").first()).toHaveText("Saved");
+  const left = () =>
+    page
+      .getByRole("button", { name: "Dark theme" })
+      .evaluate((el) => el.getBoundingClientRect().left);
+  const before = await left();
+  await page.getByLabel("Name", { exact: true }).press("End");
+  await page.keyboard.type("!");
+  await expect(page.getByRole("status").first()).toHaveText("Saving…");
+  expect(await left()).toBe(before);
+  await expect(page.getByRole("status").first()).toHaveText("Saved");
+  expect(await left()).toBe(before);
   await page.reload();
   await expect(preview(page).locator(".bio")).toHaveText(
     "Paints boats.",

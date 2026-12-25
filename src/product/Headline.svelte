@@ -56,7 +56,8 @@
 
 <style>
   h2 {
-    font: 600 var(--font-headline) / 0.95 var(--font-heading);
+    font: 700 var(--font-headline) / 1 var(--font-heading);
+    letter-spacing: var(--tracking-large);
   }
 
   .line {

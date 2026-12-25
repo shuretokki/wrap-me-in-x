@@ -88,7 +88,7 @@
         {/if}
       </p>
       <button
-        class="main shaped"
+        class="main slim"
         type="button"
         aria-disabled={problems > 0 || working !== undefined}
         onclick={() => {
@@ -102,7 +102,7 @@
       <div class="quiet">
         {#if account.published}
           <button
-            class="shaped"
+            class="slim"
             type="button"
             onclick={() => {
               if (sure) {
@@ -114,13 +114,13 @@
           >
         {/if}
         <button
-          class="shaped"
+          class="slim"
           type="button"
           onclick={() => void run("Signing out…", account.signOut)}
           >{account.refused ? "Leave anyway" : "Sign out"}</button
         >
         <button
-          class="shaped"
+          class="slim"
           type="button"
           onclick={() => dialog.close()}>Close</button
         >
@@ -130,14 +130,14 @@
       <p>Your draft stays in this browser while you sign in.</p>
       <p role="status">{working ?? account.trouble ?? ""}</p>
       <button
-        class="main shaped"
+        class="main slim"
         type="button"
         onclick={() => void run("Opening GitHub…", account.signIn)}
         >Continue with GitHub</button
       >
       <div class="quiet">
         <button
-          class="shaped"
+          class="slim"
           type="button"
           onclick={() => dialog.close()}>Close</button
         >
@@ -189,18 +189,12 @@
   }
 
   button {
-    min-block-size: var(--touch-size);
-    background: var(--color-line);
-    font-weight: 600;
-  }
-
-  button:focus-visible {
-    text-decoration: underline var(--line-width);
-    text-underline-offset: var(--space-1);
+    --fill: var(--color-line);
   }
 
   .main {
-    background: var(--color-ink);
+    --fill: var(--color-ink);
+
     color: var(--color-page);
   }
 

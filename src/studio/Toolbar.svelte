@@ -28,10 +28,11 @@
     onpublish,
   }: Props = $props();
   const saving = {
-    saved: "Saved",
-    saving: "Saving…",
-    failed: "Not saved",
-  };
+    saved: { text: "Saved", glyph: "check" },
+    saving: { text: "Saving…", glyph: "loading" },
+    failed: { text: "Not saved", glyph: "alert" },
+  } as const;
+  const state = $derived(accountSaving ?? draft.saving);
 
   function keys(e: KeyboardEvent) {
     if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== "z") {
@@ -51,57 +52,64 @@
 <header>
   <h1 class="visually-hidden">Studio</h1>
   <div class="mark"><Wordmark part="mark" /></div>
-  <button
-    type="button"
-    aria-label="Undo"
-    title="Undo"
-    disabled={!draft.canUndo}
-    onclick={draft.undo}><Glyph name="undo" /></button
-  >
-  <button
-    class="redo"
-    type="button"
-    aria-label="Redo"
-    title="Redo"
-    disabled={!draft.canRedo}
-    onclick={draft.redo}><Glyph name="redo" /></button
-  >
+  <div class="set slim">
+    <button
+      type="button"
+      aria-label="Undo"
+      title="Undo"
+      disabled={!draft.canUndo}
+      onclick={draft.undo}><Glyph name="undo" /></button
+    >
+    <button
+      class="redo"
+      type="button"
+      aria-label="Redo"
+      title="Redo"
+      disabled={!draft.canRedo}
+      onclick={draft.redo}><Glyph name="redo" /></button
+    >
+  </div>
   <div class="state" role="status">
     {#if problems.size > 0}
       <FixList {problems} {onfix} docs={draft.docs} />
     {:else}
-      {saving[accountSaving ?? draft.saving]}
+      <span class={["sign", state]} title={saving[state].text}>
+        <Glyph name={saving[state].glyph} />
+      </span>
+      <span class="word">{saving[state].text}</span>
     {/if}
   </div>
-  <button
-    type="button"
-    aria-label="Dark theme"
-    title="Dark theme"
-    aria-pressed={dark}
-    onclick={() => {
-      dark = !dark;
-    }}><Glyph name="moon" /></button
-  >
-  <button
-    class="wide"
-    type="button"
-    aria-label="Phone size"
-    title="Phone size"
-    aria-pressed={narrow}
-    onclick={() => {
-      narrow = !narrow;
-    }}><Glyph name="phone" /></button
-  >
-  <button
-    type="button"
-    aria-label="Use as a visitor"
-    title="Use as a visitor"
-    aria-pressed={trying}
-    onclick={() => {
-      trying = !trying;
-    }}><Glyph name="eye" /></button
-  >
-  <button class="publish shaped" type="button" onclick={onpublish}>
+  <div class="set slim">
+    <button
+      type="button"
+      aria-label="Dark theme"
+      title="Dark theme"
+      aria-pressed={dark}
+      onclick={() => {
+        dark = !dark;
+      }}><Glyph name="moon" /></button
+    >
+    <button
+      class="wide"
+      type="button"
+      aria-label="Phone size"
+      title="Phone size"
+      aria-pressed={narrow}
+      onclick={() => {
+        narrow = !narrow;
+      }}><Glyph name="phone" /></button
+    >
+    <button
+      type="button"
+      aria-label="Use as a visitor"
+      title="Use as a visitor"
+      aria-pressed={trying}
+      onclick={() => {
+        trying = !trying;
+      }}><Glyph name="eye" /></button
+    >
+  </div>
+  <button class="publish slim" type="button" onclick={onpublish}>
     Publish
   </button>
 </header>
@@ -110,9 +118,9 @@
   header {
     display: flex;
     align-items: center;
-    gap: var(--space-1);
+    gap: var(--space-2);
     border-block-end: var(--line-width) solid var(--color-line);
-    padding: var(--space-2) var(--space-3);
+    padding: var(--space-1) var(--space-3);
   }
 
   button {
@@ -127,8 +135,26 @@
     cursor: default;
   }
 
-  [aria-pressed="true"] {
-    box-shadow: var(--shadow-active);
+  .set {
+    gap: 0;
+    padding: 0;
+  }
+
+  .set button {
+    position: relative;
+  }
+
+  .set [aria-pressed="true"] {
+    color: var(--color-page);
+  }
+
+  .set [aria-pressed="true"]::before {
+    position: absolute;
+    z-index: -1;
+    inset: var(--space-1) 0;
+    border-radius: var(--corner-control);
+    background: var(--color-ink);
+    content: "";
   }
 
   .mark {
@@ -143,12 +169,19 @@
     white-space: nowrap;
   }
 
+  .sign {
+    display: none;
+  }
+
+  .failed {
+    color: var(--color-problem);
+  }
+
   .publish {
-    margin-inline-start: var(--space-2);
+    --fill: var(--color-ink);
+
     padding-inline: var(--space-4);
-    background: var(--color-ink);
     color: var(--color-page);
-    font: 600 var(--font-action)/1.4 var(--font-heading);
   }
 
   @media (width < 22.5em) {
@@ -168,12 +201,24 @@
 
   @media (width < 56.25em) {
     header {
-      gap: 0;
-      padding-inline: var(--space-1);
+      padding-inline: var(--space-2);
+    }
+
+    /* words of different lengths would push every button here. */
+    .sign {
+      display: grid;
+      place-items: center;
+    }
+
+    .word {
+      position: absolute;
+      overflow: clip;
+      inline-size: var(--line-width);
+      block-size: var(--line-width);
     }
 
     .wide,
-    .redo:has(~ .state :global(button)) {
+    .set:has(~ .state :global(button)) .redo {
       display: none;
     }
   }

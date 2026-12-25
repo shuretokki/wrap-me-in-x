@@ -4,19 +4,9 @@
 </script>
 
 <script lang="ts">
-  import KeyLink from "#templates/x/KeyLink.svelte";
+  import Pill from "./Pill.svelte";
 
   let { large = false }: { large?: boolean } = $props();
 </script>
 
-<div class={{ large }}>
-  <KeyLink href={STUDIO} text="Make your page" />
-</div>
-
-<style>
-  .large {
-    --touch-size: var(--start-height);
-    --font-action: var(--font-lead);
-    --space-5: var(--space-7);
-  }
-</style>
+<Pill href={STUDIO} text="Make your page" {large} />

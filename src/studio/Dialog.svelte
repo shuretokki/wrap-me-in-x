@@ -54,7 +54,7 @@
     <div class="answers">
       <button
         bind:this={quiet}
-        class="shaped"
+        class="slim"
         type="button"
         onclick={() => {
           dialog.close();
@@ -62,7 +62,7 @@
         }}>{stay}</button
       >
       <button
-        class="action shaped"
+        class="action slim"
         type="button"
         onclick={() => {
           dialog.close();
@@ -123,18 +123,12 @@
   }
 
   button {
-    min-block-size: var(--touch-size);
-    background: var(--color-line);
-    font-weight: 600;
-  }
-
-  button:focus-visible {
-    text-decoration: underline var(--line-width);
-    text-underline-offset: var(--space-1);
+    --fill: var(--color-line);
   }
 
   .action {
-    background: var(--color-problem);
+    --fill: var(--color-problem);
+
     color: var(--color-page);
   }
 
