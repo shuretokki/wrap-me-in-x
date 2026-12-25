@@ -83,11 +83,11 @@ If this token is missing or GitHub fails, your build prints a note
 and continues.
 
 In hosted studio, sign in with GitHub and choose **Connect GitHub** in
-**Integrations**. This gives your page your verified login and turns on
+**Site**, under **Connections**. This gives your page your verified login and turns on
 its GitHub tab. A folder studio uses your login from your profile file.
 Use **Disconnect** to remove GitHub settings from your draft.
 Use **Add projects as posts** there to turn selected repositories
-into Work posts. In **Look**, use **Layout** to set **Top bar** to
+into Work posts. In **Look**, use **Page** to set **Top bar** to
 **Name** or **Tabs only**.
 
 Set `showPosts` to `true` to show your post count under your bio.

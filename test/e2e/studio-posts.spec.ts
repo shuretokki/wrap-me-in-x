@@ -133,3 +133,24 @@ test("returns focus from a section to its post and list", async ({
     page.getByRole("button", { name: "Work" }),
   ).toBeFocused();
 });
+
+test("keeps Close and fields inside our card with a long title", async ({
+  page,
+}) => {
+  await page.goto("http://127.0.0.1:4175/");
+  await openWorkList(page);
+  await workRows(page).locator("[data-settings-post]").first().click();
+  const title = page.getByRole("textbox", { name: "Title" });
+  await title.fill("A long title that never ends ".repeat(4));
+  const card = await page
+    .getByRole("complementary", { name: "Studio settings" })
+    .boundingBox();
+  const end = (card?.x ?? 0) + (card?.width ?? 0);
+  for (const el of [
+    title,
+    page.getByRole("button", { name: "Close settings" }),
+  ]) {
+    const box = await el.boundingBox();
+    expect((box?.x ?? end) + (box?.width ?? 0)).toBeLessThan(end);
+  }
+});

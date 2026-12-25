@@ -119,6 +119,7 @@
     inset-inline: var(--space-3);
     display: grid;
     grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     overflow: clip;
     max-inline-size: var(--frame-card-narrow-max-width);
     max-block-size: min(
