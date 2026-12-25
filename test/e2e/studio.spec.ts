@@ -64,7 +64,11 @@ test("starts a post with an empty picture and checks it", async ({
   );
   await field(page, "text").fill("");
   await expect(
-    page.locator(".content").getByText("This post is empty."),
+    page
+      .locator(".content")
+      .getByText(
+        "Add text, a picture, a link, or a video or sound address.",
+      ),
   ).toBeVisible();
   await field(page, "text").fill("A poster.");
 });

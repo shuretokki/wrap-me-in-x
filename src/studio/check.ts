@@ -6,6 +6,7 @@ import {
   workSchema,
 } from "../lib/content/schema";
 import type { Look, Work } from "../lib/content/schema";
+import { PLAYER_PROBLEM } from "../lib/content/player";
 import type { SiteDocuments } from "../lib/content/site";
 import { luminance } from "../lib/look/contrast";
 import { lookStyles } from "../lib/look/css";
@@ -32,6 +33,7 @@ const hints = new Map([
   ["githubTab.shown", "Choose whether to show a GitHub tab."],
   ["topBar", "Choose Name or Tabs only."],
   ["title", "Give this a title, so people know what it is."],
+  ["player", PLAYER_PROBLEM],
   [
     "date",
     "Use a year such as 2026, a month such as 2026-05, or a day such as 2026-05-21.",
@@ -83,11 +85,16 @@ function checkWork(
 ) {
   const doc = workText.safeParse(rest);
   collect(problems, `work.${idx}.`, doc.error?.issues ?? []);
-  const { text = "", links } = rest;
-  if (pictures.every(isBlank) && links.length === 0 && text === "") {
+  const { text = "", links, player } = rest;
+  if (
+    text === "" &&
+    player === undefined &&
+    links.length === 0 &&
+    pictures.every(isBlank)
+  ) {
     problems.set(
       `work.${idx}.text`,
-      "This post is empty. Add some text, a picture or a link.",
+      "Add text, a picture, a link, or a video or sound address.",
     );
   }
 }

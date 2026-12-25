@@ -1,12 +1,15 @@
 import { expect, request, test } from "@playwright/test";
-import type { APIRequestContext } from "@playwright/test";
-import { readFileSync } from "node:fs";
-
-const APP = "http://localhost:4177";
-const PAGES = "http://127.0.0.1:4177";
-const PICTURE = readFileSync(
-  new URL("../../static/media/avatar.webp", import.meta.url),
-);
+import {
+  APP,
+  draft,
+  join,
+  PAGES,
+  PICTURE,
+  publish,
+  save,
+  unique,
+  upload,
+} from "./service";
 
 test.beforeEach(({ browserName: _ }, info) => {
   test.skip(
@@ -14,63 +17,6 @@ test.beforeEach(({ browserName: _ }, info) => {
     "Our server answers every browser alike.",
   );
 });
-
-const unique = () => crypto.randomUUID().slice(0, 8);
-
-async function join(name = `Robin ${unique()}`) {
-  const person = await request.newContext({
-    baseURL: APP,
-    extraHTTPHeaders: { origin: APP },
-  });
-  const res = await person.post("/api/auth/sign-up/email", {
-    data: {
-      name,
-      email: `${unique()}@robin.example`,
-      password: crypto.randomUUID(),
-    },
-  });
-  expect(res.status()).toBe(200);
-  return person;
-}
-
-const upload = (person: APIRequestContext, data: Buffer) =>
-  person.post("/api/pictures", {
-    data,
-    headers: { "content-type": "application/octet-stream" },
-  });
-
-async function draft(person: APIRequestContext, bio: string) {
-  const res = await upload(person, PICTURE);
-  expect(res.status()).toBe(200);
-  const picture: unknown = await res.json();
-  return {
-    look: { light: { accent: "#7a1fa2" }, icons: "lucide" },
-    profile: {
-      name: "Robin Example",
-      handle: "robin",
-      bio,
-      banner: picture,
-      avatar: picture,
-    },
-    work: [
-      {
-        id: "first",
-        title: "First post",
-        pictures: [picture],
-        links: [],
-        credits: [],
-      },
-    ],
-  };
-}
-
-const save = (
-  person: APIRequestContext,
-  docs: unknown,
-  revision: number,
-) => person.put("/api/site", { data: { docs, revision } });
-const publish = (person: APIRequestContext, address: string) =>
-  person.post("/api/site/publish", { data: { address } });
 
 test("publishes a saved page and takes it down", async ({ page }) => {
   const person = await join();

@@ -3,6 +3,7 @@ import { ICON_SETS } from "../icons/names.ts";
 import type { IconSet } from "../icons/names.ts";
 import { PATTERNS } from "../ink/patterns.ts";
 import { MAX_GITHUB_PROJECTS } from "./projects.ts";
+import { PLAYER_PROBLEM, readPlayer } from "./player.ts";
 
 const text = z.string().trim().min(1);
 const count = z.int().nonnegative();
@@ -168,6 +169,12 @@ export const workSchema = z.strictObject({
   role: optionalField(text.max(WORK_ROLE_LIMIT_CHARS)),
   result: optionalField(text.max(WORK_RESULT_LIMIT_CHARS)),
   date: optionalField(partialDate),
+  player: optionalField(
+    z
+      .string(PLAYER_PROBLEM)
+      .trim()
+      .refine((url) => readPlayer(url) !== undefined, PLAYER_PROBLEM),
+  ),
   pictures: z.array(pictureSchema).max(12).default([]),
   /** Replaces how a look shows pictures, for this post only. */
   shows,

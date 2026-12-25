@@ -197,6 +197,12 @@ collections:
         required: false
         pattern: *work-fact
       - {name: date, label: When, widget: string, required: false, hint: 'A year, a month such as 2026-05, or a day.'}
+      - name: player
+        label: Video or sound
+        widget: string
+        required: false
+        hint: YouTube, Vimeo, Spotify or SoundCloud.
+        pattern: ['^https://', 'Start with https://']
       - {name: pictures, label: Pictures, widget: list, required: false, max: 12, fields: *picture}
       - *shows
       - name: links

@@ -1,12 +1,14 @@
 <script lang="ts">
   import { shortDay } from "../../lib/content/day";
   import { isGithub, linkLabel } from "../../lib/content/links";
+  import { readPlayer } from "../../lib/content/player";
   import type { Profile, Site } from "../../lib/content/schema";
   import CopyButton from "./CopyButton.svelte";
   import Icon from "./Icon.svelte";
   import MiniAvatar from "./MiniAvatar.svelte";
   import { playOnEnter } from "./play";
   import PostFacts from "./PostFacts.svelte";
+  import Player from "./Player.svelte";
   import RollText from "./RollText.svelte";
   import Tile from "./Tile.svelte";
 
@@ -16,6 +18,7 @@
     onopen: (picture: number) => void;
     first?: boolean;
     pinned?: boolean;
+    playable?: boolean;
   }
 
   const SHOWN = 4;
@@ -27,8 +30,10 @@
     onopen,
     first = false,
     pinned = false,
+    playable = true,
   }: Props = $props();
   const shown = $derived(entry.pictures.slice(0, SHOWN));
+  const player = $derived(readPlayer(entry.player ?? ""));
   /** Shape of a single picture, close to its own. */
   const shape = $derived.by(() => {
     const [only, second] = entry.pictures;
@@ -70,23 +75,37 @@
     <p class="pinned"><Icon name="pinned" /> Pinned</p>
   {/if}
   <MiniAvatar src={author.avatar.src} />
-  <div>
-    <p class="by">
-      <b>{author.name}</b>
-      <span>
-        @{author.handle}
-        {#if entry.date !== undefined}
-          <time datetime={entry.date}>· {shortDay(entry.date)}</time>
-        {/if}
-      </span>
-    </p>
-    {#if shown.length === 0}
-      <h2 class="plain" bind:this={heading}>{entry.title}</h2>
+  <div class="body">
+    <div class="words">
+      <p class="by">
+        <b>{author.name}</b>
+        <span>
+          @{author.handle}
+          {#if entry.date !== undefined}
+            <time datetime={entry.date}>· {shortDay(entry.date)}</time>
+          {/if}
+        </span>
+      </p>
+      {#if shown.length === 0}
+        <h2 class="plain" bind:this={heading}>{entry.title}</h2>
+      {/if}
+      {#if entry.text !== undefined}
+        <p class="text">{entry.text}</p>
+      {/if}
+      <PostFacts {entry} />
+    </div>
+    {#if player !== undefined && entry.player !== undefined}
+      <div class="media">
+        {#key `${entry.player}:${playable}`}
+          <Player
+            address={entry.player}
+            title={entry.title}
+            {player}
+            {playable}
+          />
+        {/key}
+      </div>
     {/if}
-    {#if entry.text !== undefined}
-      <p class="text">{entry.text}</p>
-    {/if}
-    <PostFacts {entry} />
     {#if shown.length > 0}
       <div class={["art shaped large", shape, { first }]}>
         <div class={["tiles", { several: shown.length > 1 }]}>
@@ -147,14 +166,29 @@
 <style>
   article {
     display: grid;
+    container: post / inline-size;
     grid-template-columns: var(--mini-avatar-size) minmax(0, 1fr);
-    gap: var(--space-3);
+    column-gap: var(--space-3);
     padding: var(--space-3) var(--space-4) var(--space-1);
     border-block-end: var(--line-width) solid var(--color-line);
   }
 
   article:not(:has(.actions)) {
     padding-block-end: var(--space-4);
+  }
+
+  @container post (inline-size < 20.75em) {
+    .body:has(.media) {
+      display: contents;
+    }
+
+    .body > :is(.words, .art, .actions) {
+      grid-column: 2;
+    }
+
+    .media {
+      grid-column: 1 / -1;
+    }
   }
 
   .by {

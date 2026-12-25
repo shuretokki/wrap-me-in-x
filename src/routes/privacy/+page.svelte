@@ -1,12 +1,14 @@
 <script lang="ts">
   import PageHead from "../../lib/components/PageHead.svelte";
   import { contactLinks } from "../../lib/content/contact";
+  import { playerPrivacy } from "../../lib/content/player";
   import PlainPage from "../../templates/x/PlainPage.svelte";
   import type { PageProps } from "./$types";
 
   let { data }: PageProps = $props();
   const { profile } = $derived(data.site);
   const contacts = $derived(contactLinks(profile));
+  const players = $derived(playerPrivacy(data.site.work));
 </script>
 
 <PageHead
@@ -20,8 +22,12 @@
 <PlainPage site={data.site}>
   <h1>Privacy</h1>
   <p>
-    This site belongs to {profile.name}. It has no accounts, no ads, no
-    cookies and no visitor statistics.
+    This site belongs to {profile.name}. It has no accounts, no ads,
+    {#if players === undefined}
+      no cookies and no visitor statistics.
+    {:else}
+      and no visitor statistics. This site sets no cookies of its own.
+    {/if}
   </p>
   <h2>What stays on your device</h2>
   <p>
@@ -61,6 +67,7 @@
     Hosted pages serve GitHub data from our server. Visiting a hosted
     page sends no requests to GitHub.
   </p>
+  {#if players !== undefined}<p>{players}</p>{/if}
   <p>Links lead to other sites, which have rules of their own.</p>
   <h2>Questions</h2>
   <ul>

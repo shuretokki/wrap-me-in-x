@@ -213,7 +213,18 @@ test(
       expect(readText(join(out, "_headers")).isOk()).toBe(true);
       const robots = readText(join(out, "robots.txt")).unwrapOr("");
       expect(robots).not.toContain("Sitemap");
+      const page = join(out, "privacy.html");
+      const words = "tap Play";
+      const plain = readText(page).unwrapOr("");
+      expect(plain).toContain("<h1>Privacy</h1>");
+      expect(plain).not.toContain(words);
+      const video = join(site, "content/work/video.json");
+      writeFileSync(
+        video,
+        '{"title":"Video","player":"https://vimeo.com/123456"}',
+      );
       run("build", site, ["--origin", "https://alex.example"]);
+      expect(readText(page).unwrapOr("")).toContain(words);
       const map = readText(join(out, "sitemap.xml")).unwrapOr("");
       expect(map).toContain("<loc>https://alex.example/privacy</loc>");
       const lost = readText(join(out, "404.html")).unwrapOr("");

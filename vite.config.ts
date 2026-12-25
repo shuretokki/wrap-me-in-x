@@ -39,6 +39,12 @@ const policy = {
   "connect-src":
     own === "service" ? ["self"] : ["self", "https://api.github.com"],
   "img-src": ["self", "data:"],
+  "frame-src": [
+    "https://www.youtube-nocookie.com",
+    "https://player.vimeo.com",
+    "https://open.spotify.com",
+    "https://w.soundcloud.com",
+  ],
   "object-src": ["none"],
   "base-uri": ["self"],
   "form-action": ["none"],

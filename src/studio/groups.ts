@@ -17,6 +17,7 @@ export const groups: Record<
   ],
   Work: [
     ["text", "Text"],
+    ["player", "Video or sound"],
     ["pictures", "Pictures"],
     ["links", "Links"],
     ["credits", "Credits"],
