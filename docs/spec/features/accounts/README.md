@@ -22,6 +22,7 @@ Drafts live in one browser, and nobody else can see them.
 Our server is one Cloudflare Worker with a database (D1) and a file store (R2). It runs on one computer for now.
 
 - **Studio first:** anybody can edit without an account. Publishing asks a person to sign in with GitHub, and their draft stays.
+- **GitHub:** saving and publishing keep GitHub settings only when a profile login matches its owner's verified login. Our server reads and stores a calendar with that account and reuses it for six hours. If GitHub fails, our server can serve an older calendar for that connection.
 - **Saving:** a change is saved three seconds after a last edit, and before signing out. Each save carries a revision. A window that is behind gets a message instead of replacing newer work. A window that still shows another account is refused.
 - **Drafts in a browser:** each account has its own, and a guest never sees one. When a browser and an account hold different drafts, our studio asks which one to use. Nobody can edit before their saved site has loaded.
 - **Pictures:** a browser makes them small and uploads each one. Our server reads their content, takes WebP, PNG and JPEG up to 5 MB, and keeps up to 100 MB for one account. A site can only use pictures of its owner.

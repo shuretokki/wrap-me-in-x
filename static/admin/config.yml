@@ -18,7 +18,11 @@ collections:
           - {name: handle, label: Handle, widget: string}
           - {name: bio, label: Bio, widget: text}
           - {name: location, label: Location, widget: string, required: false}
-          - {name: github, label: GitHub user name, widget: string, required: false}
+          - name: github
+            label: GitHub login
+            widget: string
+            required: false
+            hint: Use your own login for this folder site.
           - name: githubTab
             label: GitHub tab
             widget: object

@@ -1,11 +1,13 @@
 import { and, eq, ne } from "drizzle-orm";
 import { Effect } from "effect";
 import type { SiteDocuments } from "../../lib/content/site";
+import { ownGithub } from "../../lib/content/github";
 import { parseJson } from "../../boundary/json";
 import { checkSite, picturesOf } from "../site-draft";
 import { z } from "zod";
 import { database } from "./database";
 import { ask, Refusal } from "./failures";
+import { verifiedGithubLogin } from "./github";
 import { picture, site } from "./schema";
 
 const BEHIND =
@@ -83,7 +85,12 @@ export function saveDraft(
       });
     }
     yield* ownPictures(userId, docs.value);
-    const draft = JSON.stringify(docs.value);
+    const { profile } = docs.value;
+    const login = yield* verifiedGithubLogin(userId, profile.github);
+    const draft = JSON.stringify({
+      ...docs.value,
+      profile: ownGithub(profile, login),
+    });
     const next = revision + 1;
     const res = yield* ask(() =>
       revision === 0

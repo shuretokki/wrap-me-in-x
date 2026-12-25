@@ -3,24 +3,28 @@
   import type { GithubRepo } from "../boundary/github";
   import { githubUrl } from "../boundary/github-request";
   import { repositories } from "../lib/content/counts";
+  import { ownGithub } from "../lib/content/github";
   import { MAX_GITHUB_PROJECTS } from "../lib/content/projects";
   import { MAX_POSTS } from "../lib/content/schema";
   import type { Profile, Work } from "../lib/content/schema";
   import type { Draft } from "./draft.svelte";
-  import Field from "./Field.svelte";
+  import Icon from "../templates/x/Icon.svelte";
   import Group from "./Group.svelte";
   import RepoList from "./RepoList.svelte";
   import Switch from "./Switch.svelte";
 
   interface Props {
     draft: Draft;
+    login: string | undefined;
+    signIn: (() => Promise<void>) | undefined;
     problems: Map<string, string>;
     group: string;
     onimport: () => void;
   }
 
-  let { draft, problems, group, onimport }: Props = $props();
-  const profile = $derived(draft.docs.profile);
+  let { draft, login, signIn, problems, group, onimport }: Props =
+    $props();
+  const profile = $derived(ownGithub(draft.docs.profile, login));
   const user = $derived(profile.github?.toLowerCase());
   const names = $derived(
     (profile.githubTab?.projects ?? []).filter(
@@ -47,11 +51,6 @@
   const request = $derived(
     found?.user === user ? found?.request : undefined,
   );
-  const canFind = $derived(
-    user !== undefined &&
-      user !== "" &&
-      !problems.has("profile.github"),
-  );
 
   function set(field: string, next: Partial<Profile>) {
     draft.change(`profile.${field}`, {
@@ -59,23 +58,20 @@
     });
   }
 
-  function nameUser(val: string) {
-    const name = val
-      .trim()
-      .replace(/^(?:https?:\/\/)?(?:www\.)?github\.com\//i, "");
-    const github = name === "" ? undefined : name;
-    const first = profile.github === undefined && github !== undefined;
-    let githubTab =
-      profile.githubTab ?? (first ? { shown: true } : undefined);
-    if (github?.toLowerCase() !== user) {
-      // chosen projects belong to an earlier account.
-      githubTab = githubTab && { shown: githubTab.shown };
-      found = undefined;
-      selected = [];
-      prompt = false;
-      importOpen = false;
+  function connect() {
+    if (login === undefined) {
+      void signIn?.();
+    } else {
+      set("github!", { github: login, githubTab: { shown: true } });
     }
-    set("github", { github, githubTab });
+  }
+
+  function disconnect() {
+    found = undefined;
+    selected = [];
+    prompt = false;
+    importOpen = false;
+    draft.change("profile.github!", { profile: ownGithub(profile) });
   }
 
   function setTab(field: string, next: Profile["githubTab"]) {
@@ -85,14 +81,18 @@
   }
 
   function find() {
-    if (user === undefined || !canFind) return;
+    if (user === undefined) {
+      return;
+    }
     found = { user, request: readGithubRepos(user) };
   }
 
   function feature(name: string, on: boolean) {
     const key = name.toLowerCase();
     const keep = names.filter((el) => el.toLowerCase() !== key);
-    if (on && keep.length >= MAX_GITHUB_PROJECTS) return;
+    if (on && keep.length >= MAX_GITHUB_PROJECTS) {
+      return;
+    }
     setTab("projects", { projects: on ? [...keep, name] : keep });
   }
 
@@ -189,17 +189,8 @@
   {/if}
 {/snippet}
 
-<Group label="GitHub" active={group === "github"}>
-  <Field
-    label="GitHub user name"
-    name="github"
-    prefix="github.com/"
-    placeholder="you"
-    value={profile.github ?? ""}
-    hint="Keeps your public numbers up to date."
-    problem={problems.get("profile.github")}
-    onchange={nameUser}
-  />
+{#snippet connected()}
+  <p class="connected"><Icon name="github" />Connected as {login}</p>
   <Switch
     label="Show a GitHub tab"
     name="github-shown"
@@ -220,7 +211,6 @@
         type="button"
         class="shaped"
         data-field="github-projects"
-        disabled={!canFind}
         onclick={find}
       >
         Choose projects
@@ -255,7 +245,6 @@
       <button
         type="button"
         class="shaped"
-        disabled={!canFind}
         onclick={() => {
           importOpen = true;
           find();
@@ -312,12 +301,34 @@
       {/if}
     </div>
   </details>
+  <button type="button" class="quiet" onclick={disconnect}>
+    Disconnect
+  </button>
+{/snippet}
+
+<Group label="GitHub" active={group === "github"}>
+  {#if user !== undefined}
+    {@render connected()}
+  {:else if login !== undefined || signIn !== undefined}
+    <p>Show your projects, activity and contributions on your page.</p>
+    <button type="button" class="shaped" onclick={connect}>
+      Connect GitHub
+    </button>
+  {:else}
+    <p>Connect GitHub after you sign in.</p>
+  {/if}
 </Group>
 
 <style>
   .part {
     display: grid;
     gap: var(--space-3);
+  }
+
+  .connected {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
   }
 
   summary {
@@ -350,7 +361,9 @@
     color: var(--color-page);
   }
 
-  button:disabled {
-    opacity: 0.55;
+  .quiet {
+    justify-self: start;
+    background: transparent;
+    color: var(--color-soft);
   }
 </style>

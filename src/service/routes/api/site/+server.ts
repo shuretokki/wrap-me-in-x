@@ -4,6 +4,7 @@ import { Effect } from "effect";
 import { z } from "zod";
 import { parseJson } from "../../../../boundary/json";
 import { answer, readJson } from "../../../server/failures";
+import { readGithub } from "../../../server/github";
 import { findOwn, saveDraft } from "../../../server/sites";
 import { personOf } from "../../../server/person";
 
@@ -13,17 +14,19 @@ const body = z.object({
   revision: z.int().nonnegative(),
 });
 
-export const GET: RequestHandler = ({ locals }) => {
+export const GET: RequestHandler = ({ locals, setHeaders }) => {
   const owner = personOf(locals);
+  setHeaders({ "cache-control": "private, no-store" });
   return answer(
-    findOwn(owner).pipe(
-      Effect.map((own) => ({
+    Effect.all([findOwn(owner), readGithub(owner)]).pipe(
+      Effect.map(([own, github]) => ({
         owner,
         docs: parseJson(own?.draft ?? "", z.unknown()).unwrapOr(null),
         revision: own?.revision ?? 0,
         address: own?.address ?? null,
         published: (own?.published ?? null) !== null,
         pages: env.PAGES_ORIGIN,
+        github: github === null ? null : { login: github.login },
       })),
     ),
   );

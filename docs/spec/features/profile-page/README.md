@@ -179,7 +179,8 @@ against page colour. Derived soft text meets that same threshold.
 
 ### Live GitHub numbers
 
-A profile may name a GitHub account in `github`. On load, each
+A folder profile may name its owner's GitHub account in `github`.
+A hosted profile uses a verified GitHub login. On load, each
 visitor's browser asks GitHub for account numbers and up to 100
 recently pushed repositories. Stars appear on posts that link a listed
 repository.
@@ -196,6 +197,10 @@ GitHub returns fewer than 100 repositories. Use `githubTab.projects`
 to list up to six repository names in display order. With an empty or
 absent list, most stars come first, with latest push breaking ties.
 Forks and archived repositories stay out of Projects.
+
+When a calendar is available, Contributions shows a year's total and a
+grid with seven rows and one column per week. Narrow panels show only
+recent weeks. Screen readers get one image label with its total.
 
 Live numbers and this tab share one repository load per account.
 Opening this tab fetches one page of up to 100 public events. It

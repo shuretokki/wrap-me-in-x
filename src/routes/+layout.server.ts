@@ -8,6 +8,7 @@ interface PageBase {
   site: Site;
   /** Live address without a path, when a build knows it. */
   origin: string | undefined;
+  hasCalendar: boolean;
 }
 
 export const load: LayoutServerLoad = (): PageBase => {
@@ -18,5 +19,6 @@ export const load: LayoutServerLoad = (): PageBase => {
   return {
     site: content.site,
     origin: siteOrigin,
+    hasCalendar: content.hasCalendar,
   };
 };

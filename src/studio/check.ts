@@ -28,10 +28,6 @@ const hints = new Map([
     "contact",
     "One contact is not complete. Finish it, or remove it with its bin.",
   ],
-  [
-    "github",
-    "Use only your user name, such as robin for github.com/robin.",
-  ],
   ["githubTab.projects", "Pick up to six project names."],
   ["githubTab.shown", "Choose whether to show a GitHub tab."],
   ["topBar", "Choose Name or Tabs only."],

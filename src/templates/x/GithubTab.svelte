@@ -3,10 +3,16 @@
   import { readGithubProjects } from "../../boundary/github";
   import { readGithubEvents } from "../../boundary/github-events";
   import { githubUrl } from "../../boundary/github-request";
+  import {
+    GITHUB_LOGIN_HEADER,
+    isCalendar,
+  } from "../../lib/content/calendar";
+  import type { Calendar } from "../../lib/content/calendar";
   import { activityRows } from "../../lib/content/activity";
   import { shortDay } from "../../lib/content/day";
   import { chooseProjects } from "../../lib/content/projects";
   import Icon from "./Icon.svelte";
+  import Contributions from "./Contributions.svelte";
 
   const EDIT_PAUSE_MS = 500;
   const format = (n: number) => n.toLocaleString("en");
@@ -14,9 +20,11 @@
     user: string;
     names?: Array<string> | undefined;
     preview: boolean;
+    calendarPath?: string | undefined;
   }
 
-  let { user, names, preview }: Props = $props();
+  let { user, names, preview, calendarPath }: Props = $props();
+  let calendar = $state.raw<Calendar>();
   const account = $derived(githubUrl(user));
   let projects =
     $state.raw<Awaited<ReturnType<typeof readGithubProjects>>>();
@@ -47,9 +55,32 @@
     const timer = setTimeout(read, EDIT_PAUSE_MS);
     return () => clearTimeout(timer);
   });
+
+  $effect(() => {
+    calendar = undefined;
+    if (calendarPath === undefined) {
+      return;
+    }
+    const controller = new AbortController();
+    void fetch(calendarPath, {
+      signal: controller.signal,
+      headers: preview ? { [GITHUB_LOGIN_HEADER]: user } : {},
+    })
+      .then((res): unknown => (res.ok ? res.json() : undefined))
+      .then((doc) => {
+        if (!controller.signal.aborted) {
+          calendar = isCalendar(doc) ? doc : undefined;
+        }
+      })
+      .catch(() => undefined);
+    return () => controller.abort();
+  });
 </script>
 
 <div class="github-panel">
+  {#if calendar !== undefined}
+    <Contributions {calendar} />
+  {/if}
   <p
     class={["soft", { "visually-hidden": status === "" }]}
     aria-live="polite"

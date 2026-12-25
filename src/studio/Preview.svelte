@@ -9,6 +9,7 @@
   import type { FromPreview, Part, ToPreview } from "./messages";
 
   const WORKING = '[role="tab"], [popovertarget], [popover]';
+  let { calendarPath }: { calendarPath?: string } = $props();
   const sheet = new CSSStyleSheet();
   let docs = $state.raw<SiteDocuments>();
   let editing = $state(true);
@@ -175,7 +176,7 @@
 <div>
   {#if docs !== undefined}
     {#key `${docs.look.motion}${docs.look.topBar}`}
-      <Timeline site={toSite(docs)} bind:view preview />
+      <Timeline site={toSite(docs)} bind:view preview {calendarPath} />
     {/key}
   {/if}
 </div>

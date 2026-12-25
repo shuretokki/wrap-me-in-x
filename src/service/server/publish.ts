@@ -1,6 +1,7 @@
 import { env } from "cloudflare:workers";
 import { and, eq, sql } from "drizzle-orm";
 import { Effect } from "effect";
+import { GITHUB_LOGIN_HEADER } from "../../lib/content/calendar";
 import { lookStyles } from "../../lib/look/css";
 import theme from "../../styles/theme.css?raw";
 import { checkAddress } from "../address";
@@ -52,24 +53,34 @@ function drawPage(
         cause: `page answered ${res.status}`,
       });
     }
-    return { policy, html: yield* ask(() => res.text()) };
+    return {
+      policy,
+      html: yield* ask(() => res.text()),
+      login: res.headers.get(GITHUB_LOGIN_HEADER),
+    };
   });
 }
 
 function storePage(
   name: string,
-  files: { html: string; css: string; policy: string },
+  files: {
+    html: string;
+    css: string;
+    policy: string;
+    login: string | null;
+  },
 ) {
   const html = files.html.replace(
     "</head>",
     `<link rel="stylesheet" href="/look/${name}.css"></head>`,
   );
+  const { policy, login } = files;
+  const customMetadata =
+    login === null ? { policy } : { policy, github: login };
   // one after another, or a late write could follow our cleanup.
   return ask(async () => {
     await env.FILES.put(`${name}.css`, files.css);
-    await env.FILES.put(`${name}.html`, html, {
-      customMetadata: { policy: files.policy },
-    });
+    await env.FILES.put(`${name}.html`, html, { customMetadata });
   }).pipe(Effect.tapError(() => drop(name).pipe(Effect.ignore)));
 }
 

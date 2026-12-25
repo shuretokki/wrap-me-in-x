@@ -2,4 +2,4 @@
   import Preview from "../../../../studio/Preview.svelte";
 </script>
 
-<Preview />
+<Preview calendarPath="/api/github" />

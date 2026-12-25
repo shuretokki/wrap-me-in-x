@@ -22,6 +22,7 @@ const own = z.object({
   published: z.boolean(),
   /** Address that holds people's pages, without a path. */
   pages: z.url(),
+  github: z.object({ login: z.string() }).nullable(),
 });
 const revised = z.object({ revision: z.int() });
 const link = z.object({ url: z.url() });

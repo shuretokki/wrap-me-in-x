@@ -1,6 +1,12 @@
 import { env } from "cloudflare:workers";
 import { eq } from "drizzle-orm";
+import { Effect } from "effect";
+import {
+  calendarAddress,
+  matchesPublishedLogin,
+} from "../visitor-github";
 import { database } from "./database";
+import { readGithub } from "./github";
 import { site } from "./schema";
 
 const FOREVER = "public, max-age=31556952, immutable";
@@ -35,12 +41,16 @@ async function sendFile(key: string, type: string | undefined) {
       });
 }
 
-async function sendPage(address: string) {
-  const row = await database()
-    .select({ published: site.published })
+function findPage(address: string) {
+  return database()
+    .select({ published: site.published, userId: site.userId })
     .from(site)
     .where(eq(site.address, address))
     .get();
+}
+
+async function sendPage(address: string) {
+  const row = await findPage(address);
   const name = row?.published ?? undefined;
   if (name === undefined) {
     return undefined;
@@ -59,6 +69,32 @@ async function sendPage(address: string) {
           "x-frame-options": "DENY",
         },
       });
+}
+
+async function sendCalendar(address: string, method: string) {
+  const row = await findPage(address);
+  if (row === undefined || row.published === null) {
+    return missing();
+  }
+  const html = await env.FILES.head(`${row.published}.html`);
+  const login = html?.customMetadata?.["github"];
+  if (login === undefined) {
+    return missing();
+  }
+  const graph = await Effect.runPromise(readGithub(row.userId));
+  if (graph === null || !matchesPublishedLogin(login, graph.login)) {
+    return missing();
+  }
+  return new Response(
+    method === "HEAD" ? null : JSON.stringify(graph.calendar),
+    {
+      headers: {
+        ...safe,
+        "content-type": "application/json",
+        "cache-control": "public, max-age=3600",
+      },
+    },
+  );
 }
 
 /**
@@ -95,6 +131,10 @@ export async function serveVisitor(request: Request) {
     return new Response(null, { status: 405, headers: safe });
   }
   const { pathname } = new URL(request.url);
+  const addr = calendarAddress(pathname);
+  if (addr !== undefined) {
+    return sendCalendar(addr, request.method);
+  }
   const asset = await sendAsset(pathname);
   if (asset !== undefined) {
     return asset;

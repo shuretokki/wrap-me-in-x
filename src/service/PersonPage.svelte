@@ -4,6 +4,7 @@
   import type { GithubCounts } from "../boundary/github";
   import { THEME_BOOTSTRAP } from "../boundary/preferences";
   import PageHead from "../lib/components/PageHead.svelte";
+  import { CALENDAR_FILE } from "../lib/content/calendar";
   import { withCounts } from "../lib/content/counts";
   import type { Site } from "../lib/content/schema";
   import Timeline from "../templates/x/Timeline.svelte";
@@ -44,7 +45,7 @@
 />
 
 <a class="skip" href="#content">Skip to content</a>
-<Timeline site={shown} />
+<Timeline site={shown} calendarPath={`${path}/${CALENDAR_FILE}`} />
 
 <style>
   .skip:not(:focus) {

@@ -39,14 +39,24 @@
   </p>
   {#if profile.github !== undefined}
     <p>
-      Your browser asks GitHub for public numbers, such as stars. GitHub
-      then sees your IP address. Read
+      Your browser asks GitHub for public numbers, such as stars. When
+      you open a GitHub tab, your browser asks GitHub for projects and
+      public activity. GitHub then sees your IP address. Read
       <a
         href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement"
         rel="external">GitHub’s privacy statement</a
       >.
     </p>
   {/if}
+  <h2>GitHub in hosted studio</h2>
+  <p>
+    If you sign in with GitHub in our hosted studio, we use your
+    connection to read your login and contribution calendar. We store
+    this calendar with your account. If you publish a GitHub tab,
+    visitors can see its daily activity levels and annual total. Their
+    browsers ask GitHub for projects and public activity when they open
+    your tab.
+  </p>
   <p>Links lead to other sites, which have rules of their own.</p>
   <h2>Questions</h2>
   <ul>

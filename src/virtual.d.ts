@@ -1,5 +1,5 @@
 declare module "virtual:site" {
-  const content: SiteContent;
+  const content: SiteContent & { hasCalendar: boolean };
   export default content;
 }
 

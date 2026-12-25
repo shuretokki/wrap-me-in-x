@@ -28,12 +28,14 @@
     site: Site;
     view?: View;
     preview?: boolean;
+    calendarPath?: string | undefined;
   }
 
   let {
     site,
     view = $bindable("work"),
     preview = false,
+    calendarPath,
   }: Props = $props();
   const github = $derived(
     site.profile.githubTab?.shown === true
@@ -157,6 +159,7 @@
             user={github}
             names={site.profile.githubTab?.projects}
             {preview}
+            {calendarPath}
           />
         {:catch}
           <div class="empty">
