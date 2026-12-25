@@ -240,6 +240,9 @@ test("lists roles with their years, and offers a CV", async ({
   const { height } = (await from.boundingBox()) ?? { height: 0 };
   await card.getByText("Sep", { exact: true }).click();
   await card.getByText("28", { exact: true }).click();
+  await expect(card.getByRole("status")).toHaveText("Sep 28, 2021");
+  await card.getByRole("button", { name: "Done" }).click();
+  await expect(card).toBeHidden();
   await expect(from).toHaveText("Sep 28, 2021");
   expect((await from.boundingBox())?.height).toBe(height);
   await page.keyboard.press("Escape");

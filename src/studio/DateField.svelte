@@ -97,6 +97,27 @@
     role="group"
     aria-label={`Date: ${label}`}
   >
+    <div class="head">
+      <output>{known ? shortDay(value) : "Pick a date"}</output>
+      {#if value !== ""}
+        <button
+          class="clear"
+          type="button"
+          aria-label="Remove date"
+          title="Remove"
+          onclick={() => {
+            // closing first hands focus back to our date button.
+            card.hidePopover();
+            onchange(undefined);
+          }}><Glyph name="trash" /></button
+        >
+      {/if}
+      <button
+        class="done"
+        type="button"
+        onclick={() => card.hidePopover()}>Done</button
+      >
+    </div>
     <div class="year">
       <button
         type="button"
@@ -142,20 +163,6 @@
         {/each}
       </div>
     {/if}
-    {#if value !== ""}
-      <button
-        class="clear"
-        type="button"
-        onclick={() => {
-          // closing first hands focus back to our date button.
-          card.hidePopover();
-          onchange(undefined);
-        }}
-      >
-        <Glyph name="trash" />
-        Remove date
-      </button>
-    {/if}
   </div>
 </div>
 
@@ -186,10 +193,43 @@
     outline-offset: var(--space-1);
   }
 
+  .head {
+    display: flex;
+    position: sticky;
+    inset-block-start: calc(-1 * var(--space-3));
+    z-index: 1;
+    background: var(--color-raised);
+  }
+
+  output {
+    flex: 1;
+    align-self: center;
+    padding-inline-start: var(--space-2);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .head button {
+    min-inline-size: var(--touch-size);
+    min-block-size: var(--touch-size);
+  }
+
   .clear {
     justify-content: center;
-    min-block-size: var(--touch-size);
     color: var(--color-remove);
+  }
+
+  .done {
+    padding-inline: var(--space-3);
+    background: var(--color-ink);
+    clip-path: var(--notch);
+    color: var(--color-page);
+    font-weight: 600;
+  }
+
+  .done:focus-visible {
+    text-decoration: underline var(--line-width);
+    text-underline-offset: var(--space-1);
   }
 
   p {
@@ -275,6 +315,24 @@
   label:has(:focus-visible) {
     text-decoration: underline var(--line-width);
     text-underline-offset: var(--space-1);
+  }
+
+  /* a sheet leaves its chosen date and a way out in reach. */
+  @media (width < 56.25em) {
+    .card {
+      position-area: none;
+      inset: auto 0 0;
+      inline-size: 100%;
+      max-inline-size: none;
+      max-block-size: 100dvh;
+      margin: 0;
+      border-inline: 0;
+      border-block-end: 0;
+    }
+
+    .card::backdrop {
+      background: var(--color-veil);
+    }
   }
 
   @media (hover: hover) and (pointer: fine) {
