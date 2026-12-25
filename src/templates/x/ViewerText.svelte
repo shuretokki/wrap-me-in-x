@@ -15,7 +15,15 @@
   }
 </script>
 
-<div bind:this={textBar} class="text">
+<div
+  bind:this={textBar}
+  class="text"
+  role="region"
+  aria-label="Picture details"
+  {@attach (el) => {
+    el.tabIndex = 0;
+  }}
+>
   {#if name !== undefined}<h2>{name}</h2>{/if}
   {@render children()}
 </div>
@@ -32,6 +40,11 @@
     background: var(--color-page);
     touch-action: pan-y pinch-zoom;
     pointer-events: auto;
+  }
+
+  .text:focus-visible {
+    outline: var(--line-width) solid var(--color-accent);
+    outline-offset: calc(-1 * var(--line-width));
   }
 
   h2 {

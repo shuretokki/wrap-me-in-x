@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { flushSync } from "svelte";
+  import { flushSync, onDestroy } from "svelte";
   import type { Snippet } from "svelte";
   import { limitCanvases } from "#lib/ink/frames.ts";
   import { calm, playTogether } from "#lib/motion.ts";
@@ -29,7 +29,6 @@
     picture: Snippet<[number, () => void]>;
     details: Snippet<[number]>;
   }
-
   const FIRST_FRAME_LIMIT_MS = 250;
   const SCROLL_KEYS = /^(?:Arrow(?:Up|Down)|Page(?:Up|Down)|Home|End)$/;
   const FADE_LIMIT_MS = 300;
@@ -54,7 +53,7 @@
   let buttons: ReturnType<typeof ViewerButtons>;
   let phase = $state<"waiting" | "open" | "closing">("waiting");
   let opened: number | undefined;
-  let ready = () => {};
+  let ready: (() => void) | undefined;
   let travel: ReturnType<typeof playTogether> | undefined;
 
   const all = $derived(Array.from({ length }, (_, i) => i));
@@ -100,8 +99,12 @@
     }
     opened = project;
     const { promise: drawn, resolve } = Promise.withResolvers<void>();
-    ready = resolve;
-    setTimeout(resolve, FIRST_FRAME_LIMIT_MS);
+    const timer = setTimeout(resolve, FIRST_FRAME_LIMIT_MS);
+    const finish = () => {
+      clearTimeout(timer);
+      resolve();
+    };
+    ready = finish;
     limitCanvases((el) => dialog.contains(el));
     flushSync(() => {
       idx = project;
@@ -110,9 +113,10 @@
     dialog.showModal();
     buttons.focus();
     await drawn;
-    if (phase !== "waiting" || ready !== resolve) {
+    if (ready !== finish) {
       return;
     }
+    ready = undefined;
     if (!$calm) {
       limitCanvases(() => false);
       travel = playTogether(plan(source), "grow");
@@ -157,8 +161,7 @@
       return;
     }
     const visible = phase === "open";
-    phase = visible ? "closing" : "waiting";
-    ready = () => {};
+    phase = "closing";
     const target = thumbnail(idx);
     const hidden =
       target !== undefined && shownPart(target).height === 0;
@@ -173,16 +176,25 @@
     } else if (visible && target !== undefined) {
       await shrink(target);
     }
+    if (opened === undefined) return;
     dialog.close();
-    travel?.clear();
-    travel = undefined;
+    release();
     idx = undefined;
-    phase = "waiting";
-    limitCanvases();
-    holdScroll(false);
     target?.focus({ preventScroll: true });
   }
 
+  function release() {
+    if (opened === undefined) return;
+    opened = undefined;
+    ready?.();
+    ready = undefined;
+    phase = "waiting";
+    travel?.clear();
+    travel = undefined;
+    limitCanvases();
+    holdScroll(false);
+  }
+  onDestroy(release);
   // a picture can vanish while somebody edits this page.
   $effect(() => {
     if (idx !== undefined && idx >= length) {
@@ -231,24 +243,15 @@
     if (SCROLL_KEYS.test(e.key)) {
       holdPage(e);
     }
-    if (e.key === "ArrowLeft") {
-      step(-1);
-    }
-    if (e.key === "ArrowRight") {
-      step(1);
-    }
-    const reading = e.composedPath().includes(text.bar());
-    if (e.key === "ArrowUp" && !reading) {
-      stepProject(-1);
-    }
-    if (e.key === "ArrowDown" && !reading) {
-      stepProject(1);
-    }
+    if (e.key === "ArrowLeft") step(-1);
+    if (e.key === "ArrowRight") step(1);
+    if (e.composedPath().includes(text.bar())) return;
+    if (e.key === "ArrowUp") stepProject(-1);
+    if (e.key === "ArrowDown") stepProject(1);
   }
 </script>
 
 <svelte:window onresize={settle} />
-
 <dialog
   bind:this={dialog}
   class={[phase, { calm: $calm }]}
@@ -268,7 +271,7 @@
         <div bind:this={middle} class="window">
           <div bind:this={inner} class="window">
             {#if idx !== undefined}
-              {@render picture(idx, () => ready())}
+              {@render picture(idx, () => ready?.())}
             {/if}
           </div>
         </div>

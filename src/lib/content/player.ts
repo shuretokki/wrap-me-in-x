@@ -18,6 +18,7 @@ interface Player {
 
 export const PLAYER_PROBLEM =
   "Use a share link from YouTube, Vimeo, Spotify or SoundCloud.";
+export const VIMEO_ID_PATTERN = /^[1-9]\d{0,11}$/u;
 
 function player(service: Service, src: URL, box: Box): Player {
   return { service, src: src.href, box, title: `${service} player` };
@@ -74,6 +75,7 @@ function vimeo(url: URL) {
   const hash = part ?? url.searchParams.get("h");
   if (
     id === undefined ||
+    !VIMEO_ID_PATTERN.test(id) ||
     (hash !== null && !/^[a-f\d]{10}$/i.test(hash))
   ) {
     return undefined;
