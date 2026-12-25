@@ -1,4 +1,6 @@
 import type { GithubEvent } from "../../boundary/github-events";
+import { githubUrl } from "../../boundary/github-request";
+import type { IconName } from "../icons/names";
 
 const DAY_MS = 86_400_000;
 const ACTIVITY_WINDOW_DAYS = 30;
@@ -11,11 +13,13 @@ interface Row {
   date: string;
   repo: string;
   text: string;
-  url?: string;
+  icon: IconName;
+  url: string;
 }
 
 interface Group {
   repo: string;
+  url: string;
   date: string;
   counts: Map<Kind, number>;
 }
@@ -29,6 +33,16 @@ const words: Record<Kind, readonly [one: string, many: string]> = {
   comment: ["comment", "comments"],
 };
 
+// a row that mixes kinds shows an icon of its first match here.
+const icons: Array<[Kind, IconName]> = [
+  ["mergePull", "pull"],
+  ["openPull", "pull"],
+  ["push", "commit"],
+  ["openIssue", "issue"],
+  ["closeIssue", "issue"],
+  ["comment", "comment"],
+];
+
 // two owners can use one name. Projects of others keep their owner.
 function shortName(repo: string, user: string) {
   const start = `${user}/`.toLowerCase();
@@ -41,11 +55,13 @@ function newest(a: { date: string }, b: { date: string }) {
   return Date.parse(b.date) - Date.parse(a.date);
 }
 
-function groupRow(id: string, { repo, date, counts }: Group): Row {
+function groupRow(id: string, { counts, ...rest }: Group): Row {
   const parts = [...counts].map(
     ([kind, n]) => `${n} ${words[kind][n === 1 ? 0 : 1]}`,
   );
-  return { id, date, repo, text: parts.join(", ") };
+  const [, icon = "commit"] =
+    icons.find(([kind]) => counts.has(kind)) ?? [];
+  return { ...rest, id, icon, text: parts.join(", ") };
 }
 
 /**
@@ -81,6 +97,7 @@ export function activityRows(
         date: event.date,
         repo,
         text: `Released ${event.tag}`,
+        icon: "release",
         url: event.url,
       });
       continue;
@@ -89,6 +106,7 @@ export function activityRows(
     const key = `${day}:${event.repo.toLowerCase()}`;
     const group = groups.get(key) ?? {
       repo,
+      url: githubUrl(event.repo),
       date: event.date,
       counts: new Map<Kind, number>(),
     };

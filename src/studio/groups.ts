@@ -4,7 +4,7 @@ type Group = readonly [id: string, label: string];
 
 /** Settings of each tab, in small groups that fit a phone. */
 export const groups: Record<
-  "Profile" | "Work" | "GitHub" | "Look",
+  "Profile" | "Work" | "Integrations" | "Look",
   readonly [Group, ...Array<Group>]
 > = {
   Profile: [
@@ -21,11 +21,7 @@ export const groups: Record<
     ["links", "Links"],
     ["credits", "Credits"],
   ],
-  GitHub: [
-    ["account", "Account"],
-    ["projects", "Projects"],
-    ["import", "Import"],
-  ],
+  Integrations: [["github", "GitHub"]],
   Look: [
     ["colours", "Colours"],
     ["fonts", "Fonts"],
@@ -42,11 +38,11 @@ export const groups: Record<
 export type Tab = keyof typeof groups;
 
 export const tabs: Array<
-  [tab: Tab, icon: "user" | "briefcase" | "github" | "swatch"]
+  [tab: Tab, icon: "user" | "briefcase" | "plug" | "swatch"]
 > = [
   ["Profile", "user"],
   ["Work", "briefcase"],
-  ["GitHub", "github"],
+  ["Integrations", "plug"],
   ["Look", "swatch"],
 ];
 
@@ -64,7 +60,7 @@ export const groupOf: Record<Part, string> = {
   numbers: "details",
   experience: "experience",
   work: "text",
-  github: "account",
+  github: "github",
   action: "action",
   footer: "footer",
 };

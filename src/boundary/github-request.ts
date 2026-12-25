@@ -79,11 +79,12 @@ export function isGithubUrl(url: unknown): url is string {
 }
 
 /**
- * Build a public account link with an encoded path segment.
+ * Build a public link to an account or one of its projects.
  *
- * @param user - GitHub user name.
- * @returns Address on github.com.
+ * @param path - User name, or an owner and a project such as `robin/is`.
+ * @returns Address on github.com, with each segment encoded.
  */
-export function githubAccountUrl(user: string) {
-  return `${GITHUB_WEB_ROOT}${encodeURIComponent(user)}`;
+export function githubUrl(path: string) {
+  const parts = path.split("/").map(encodeURIComponent);
+  return `${GITHUB_WEB_ROOT}${parts.join("/")}`;
 }

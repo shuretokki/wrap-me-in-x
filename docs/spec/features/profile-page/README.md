@@ -180,9 +180,10 @@ Forks and archived repositories stay out of Projects.
 
 Live numbers and this tab share one repository load per account.
 Opening this tab fetches one page of up to 100 public events. It
-shows at most 15 rows from 30 days, newest first. Releases get
-space first and link to their release pages. Other rows group pushes,
-pull requests, issues and comments by UTC day and repository. Each
+shows at most 15 rows from 30 days, newest first, in same layout as
+posts, with an icon for each kind. Releases get space first and link
+to their release pages. Other rows group pushes, pull requests, issues
+and comments by UTC day and repository, and link to that repository. Each
 GitHub link leads to `https://github.com/`. If projects fail to load,
 this tab shows a message and an account link. If activity fails to
 load, its section shows a message and projects stay visible.

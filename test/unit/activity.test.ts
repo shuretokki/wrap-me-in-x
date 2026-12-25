@@ -29,10 +29,13 @@ test("merges events once per UTC day and repository", () => {
     "robin",
     VISIT_MS,
   );
-  expect(rows.map(({ repo, text }) => [repo, text])).toEqual([
-    ["is", "1 push"],
+  expect(
+    rows.map(({ repo, icon, text }) => [repo, icon, text]),
+  ).toEqual([
+    ["is", "commit", "1 push"],
     [
       "is",
+      "pull",
       [
         "2 pushes",
         "1 pull request opened",
@@ -42,7 +45,7 @@ test("merges events once per UTC day and repository", () => {
         "1 comment",
       ].join(", "),
     ],
-    ["other/is", "1 push"],
+    ["other/is", "commit", "1 push"],
   ]);
 });
 
@@ -70,7 +73,11 @@ test("reserves rows for releases and displays newest first", () => {
     VISIT_MS,
   );
   expect(rows).toHaveLength(15);
-  expect(rows[0]).toMatchObject({ repo: "project-0", text: "1 push" });
+  expect(rows[0]).toMatchObject({
+    repo: "project-0",
+    text: "1 push",
+    url: "https://github.com/robin/project-0",
+  });
   expect(rows.at(-1)).toMatchObject({
     repo: "is",
     text: "Released v1",

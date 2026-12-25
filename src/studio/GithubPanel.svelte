@@ -1,7 +1,7 @@
 <script lang="ts">
   import { readGithubRepos } from "../boundary/github";
   import type { GithubRepo } from "../boundary/github";
-  import { githubAccountUrl } from "../boundary/github-request";
+  import { githubUrl } from "../boundary/github-request";
   import { repositories } from "../lib/content/counts";
   import { MAX_GITHUB_PROJECTS } from "../lib/content/projects";
   import { MAX_POSTS } from "../lib/content/schema";
@@ -185,12 +185,11 @@
 {#snippet failure()}
   <p role="status">GitHub does not answer right now.</p>
   {#if user !== undefined}
-    <a href={githubAccountUrl(user)} rel="external">See all on GitHub</a
-    >
+    <a href={githubUrl(user)} rel="external">See all on GitHub</a>
   {/if}
 {/snippet}
 
-<Group label="Account" active={group === "account"}>
+<Group label="GitHub" active={group === "github"}>
   <Field
     label="GitHub user name"
     name="github"
@@ -210,106 +209,124 @@
   {#if problems.has("profile.githubTab.shown")}
     <p role="status">{problems.get("profile.githubTab.shown")}</p>
   {/if}
-</Group>
-
-<Group label="Projects" active={group === "projects"}>
-  <p>
-    Pick up to six, in your order. Without any, your tab shows those
-    with most stars.
-  </p>
-  <button
-    type="button"
-    class="shaped"
-    data-field="github-projects"
-    disabled={!canFind}
-    onclick={find}
-  >
-    Choose projects
-  </button>
-  {#if request === undefined}
-    {@render choices(projectNames([]))}
-  {:else}
-    {#await request}
-      <p aria-live="polite">Loading GitHub…</p>
-    {:then res}
-      {#if res.isErr()}
-        {@render failure()}
+  <details>
+    <summary>Projects on your tab</summary>
+    <div class="part">
+      <p>
+        Pick up to six, in your order. Without any, your tab shows those
+        with most stars.
+      </p>
+      <button
+        type="button"
+        class="shaped"
+        data-field="github-projects"
+        disabled={!canFind}
+        onclick={find}
+      >
+        Choose projects
+      </button>
+      {#if request === undefined}
         {@render choices(projectNames([]))}
       {:else}
-        {#if res.value.limited}
-          <p>Shows your 100 most recent projects.</p>
-        {/if}
-        {@render choices(projectNames(res.value.repos))}
+        {#await request}
+          <p aria-live="polite">Loading GitHub…</p>
+        {:then res}
+          {#if res.isErr()}
+            {@render failure()}
+            {@render choices(projectNames([]))}
+          {:else}
+            {#if res.value.limited}
+              <p>Shows your 100 most recent projects.</p>
+            {/if}
+            {@render choices(projectNames(res.value.repos))}
+          {/if}
+        {/await}
       {/if}
-    {/await}
-  {/if}
-  {#if problems.has("profile.githubTab.projects")}
-    <p role="status">{problems.get("profile.githubTab.projects")}</p>
-  {/if}
-</Group>
-
-<Group label="Import" active={group === "import"}>
-  <button
-    type="button"
-    class="shaped"
-    disabled={!canFind}
-    onclick={() => {
-      importOpen = true;
-      find();
-    }}
-  >
-    Find my projects
-  </button>
-  {#if importOpen && request !== undefined}
-    {#await request}
-      <p aria-live="polite">Loading GitHub…</p>
-    {:then res}
-      {#if res.isErr()}
-        {@render failure()}
-      {:else}
-        {#if res.value.limited}
-          <p>Shows your 100 most recent projects.</p>
-        {/if}
-        <RepoList
-          name="import-search"
-          empty="No projects to import."
-          items={res.value.repos.map((repo) => {
-            const added = linked.has(repo.html_url.toLowerCase());
-            return {
-              id: repo.html_url,
-              name: repo.name,
-              notes: notesOf(repo),
-              end: added ? "Added" : "",
-              checked: !added && selected.includes(repo.html_url),
-              disabled: added,
-            };
-          })}
-          onpick={pick}
-        />
-        <button
-          type="button"
-          class="shaped"
-          onclick={() => add(res.value.repos)}
-        >
-          {selected.length === 0
-            ? "Add posts"
-            : `Add ${selected.length} post${selected.length === 1 ? "" : "s"}`}
-        </button>
-        {#if selected.length > room}
-          <p role="status">
-            Your site has room for {Math.max(0, room)} more post{room ===
-            1
-              ? ""
-              : "s"}.
-          </p>
-        {/if}
-        {#if prompt}<p role="status">Pick a few projects</p>{/if}
+      {#if problems.has("profile.githubTab.projects")}
+        <p role="status">
+          {problems.get("profile.githubTab.projects")}
+        </p>
       {/if}
-    {/await}
-  {/if}
+    </div>
+  </details>
+  <details>
+    <summary>Add projects as posts</summary>
+    <div class="part">
+      <button
+        type="button"
+        class="shaped"
+        disabled={!canFind}
+        onclick={() => {
+          importOpen = true;
+          find();
+        }}
+      >
+        Find my projects
+      </button>
+      {#if importOpen && request !== undefined}
+        {#await request}
+          <p aria-live="polite">Loading GitHub…</p>
+        {:then res}
+          {#if res.isErr()}
+            {@render failure()}
+          {:else}
+            {#if res.value.limited}
+              <p>Shows your 100 most recent projects.</p>
+            {/if}
+            <RepoList
+              name="import-search"
+              empty="No projects to import."
+              items={res.value.repos.map((repo) => {
+                const added = linked.has(repo.html_url.toLowerCase());
+                return {
+                  id: repo.html_url,
+                  name: repo.name,
+                  notes: notesOf(repo),
+                  end: added ? "Added" : "",
+                  checked: !added && selected.includes(repo.html_url),
+                  disabled: added,
+                };
+              })}
+              onpick={pick}
+            />
+            <button
+              type="button"
+              class="shaped"
+              onclick={() => add(res.value.repos)}
+            >
+              {selected.length === 0
+                ? "Add posts"
+                : `Add ${selected.length} post${selected.length === 1 ? "" : "s"}`}
+            </button>
+            {#if selected.length > room}
+              <p role="status">
+                Your site has room for {Math.max(0, room)} more post{room ===
+                1
+                  ? ""
+                  : "s"}.
+              </p>
+            {/if}
+            {#if prompt}<p role="status">Pick a few projects</p>{/if}
+          {/if}
+        {/await}
+      {/if}
+    </div>
+  </details>
 </Group>
 
 <style>
+  .part {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  summary {
+    min-block-size: var(--touch-size);
+    align-content: center;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
   p {
     color: var(--color-soft);
     font-size: var(--font-note);

@@ -75,8 +75,8 @@ empty to show projects with most stars. Forks and archived projects
 stay out of this list. This tab shows total stars when GitHub
 returns fewer than 100 repositories.
 
-In studio, open **GitHub** to set your account and pick projects.
-Use **Find my projects** in Import to turn selected repositories
+In studio, open **Integrations** to set your account and pick projects.
+Use **Add projects as posts** there to turn selected repositories
 into Work posts. In **Look**, use **Layout** to set **Top bar** to
 **Name** or **Tabs only**.
 

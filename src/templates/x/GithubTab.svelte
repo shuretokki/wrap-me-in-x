@@ -2,7 +2,7 @@
   import { onMount } from "svelte";
   import { readGithubProjects } from "../../boundary/github";
   import { readGithubEvents } from "../../boundary/github-events";
-  import { githubAccountUrl } from "../../boundary/github-request";
+  import { githubUrl } from "../../boundary/github-request";
   import { activityRows } from "../../lib/content/activity";
   import { shortDay } from "../../lib/content/day";
   import { chooseProjects } from "../../lib/content/projects";
@@ -17,7 +17,7 @@
   }
 
   let { user, names, preview }: Props = $props();
-  const account = $derived(githubAccountUrl(user));
+  const account = $derived(githubUrl(user));
   let projects =
     $state.raw<Awaited<ReturnType<typeof readGithubProjects>>>();
   let events =
@@ -86,7 +86,7 @@
       <ul>
         {#each chooseProjects(repos, names) as repo (repo.html_url)}
           <li>
-            <a class="project" href={repo.html_url} rel="external">
+            <a class="row project" href={repo.html_url} rel="external">
               <strong>{repo.name}</strong>
               {#if repo.description}
                 <span>{repo.description}</span>
@@ -102,7 +102,7 @@
             </a>
           </li>
         {:else}
-          <li class="soft">No projects to show.</li>
+          <li class="empty soft">No projects to show.</li>
         {/each}
       </ul>
     </section>
@@ -120,28 +120,26 @@
         )}
         <ul>
           {#each rows as row (row.id)}
-            <li class="activity">
-              {#if row.url === undefined}
-                <strong>{row.repo}</strong>
-                <p>{row.text}</p>
-                <time datetime={row.date}>
-                  {shortDay(row.date.slice(0, 10))}
-                </time>
-              {:else}
-                <a class="release shaped" href={row.url} rel="external">
-                  <Icon name="github" />
-                  <span>
-                    <strong>{row.repo}</strong>
-                    <span class="line">{row.text}</span>
-                    <time datetime={row.date}>
-                      {shortDay(row.date.slice(0, 10))}
-                    </time>
-                  </span>
-                </a>
-              {/if}
+            <li>
+              <a class="row activity" href={row.url} rel="external">
+                <span
+                  class={["tile", { release: row.icon === "release" }]}
+                >
+                  <Icon name={row.icon} />
+                </span>
+                <span>
+                  <strong>{row.repo}</strong>
+                  <time class="soft" datetime={row.date}>
+                    · {shortDay(row.date.slice(0, 10))}
+                  </time>
+                  <span class="line">{row.text}</span>
+                </span>
+              </a>
             </li>
           {:else}
-            <li class="soft">Nothing public in the last 30 days.</li>
+            <li class="empty soft">
+              Nothing public in the last 30 days.
+            </li>
           {/each}
         </ul>
       {/if}
@@ -151,14 +149,20 @@
 
 <style>
   .github-panel {
-    display: grid;
-    gap: var(--space-4);
-    padding: var(--space-3) var(--space-4) var(--space-6);
+    padding-block-end: var(--space-6);
     overflow-wrap: anywhere;
   }
 
   h2 {
+    padding: var(--space-4) var(--space-4) var(--space-2);
+    border-block-end: var(--line-width) solid var(--color-line);
     font: 600 var(--font-name-bar)/1.4 var(--font-heading);
+  }
+
+  p,
+  .summary,
+  .empty {
+    padding: var(--space-3) var(--space-4);
   }
 
   .summary,
@@ -170,14 +174,16 @@
     gap: 0 var(--space-3);
   }
 
+  .summary {
+    padding-block: var(--space-1);
+  }
+
   .stars {
     gap: var(--space-1);
   }
 
-  .soft,
-  time {
+  .soft {
     color: var(--color-soft);
-    font-size: var(--font-note);
   }
 
   .account {
@@ -188,44 +194,52 @@
     color: var(--color-accent);
   }
 
-  :is(.project, .release) {
+  .github-panel > .account {
+    padding-inline: var(--space-4);
+  }
+
+  .row {
+    display: grid;
+    gap: var(--space-1) var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border-block-end: var(--line-width) solid var(--color-line);
     color: inherit;
     text-decoration: none;
   }
 
-  .project {
-    display: grid;
-    gap: var(--space-1);
-    min-block-size: var(--touch-size);
-    padding-block: var(--space-2);
-    border-block-end: var(--line-width) solid var(--color-line);
+  .activity {
+    grid-template-columns: var(--mini-avatar-size) minmax(0, 1fr);
   }
 
-  .activity {
-    padding-block: var(--space-2);
+  .tile {
+    display: grid;
+    place-items: center;
+    block-size: var(--mini-avatar-size);
+    background: var(--color-raised);
+    color: var(--color-accent);
+    clip-path: var(--shape);
   }
 
   .release {
-    display: flex;
-    align-items: start;
-    gap: var(--space-2);
-    min-block-size: var(--touch-size);
-    padding: var(--space-3);
-    background: var(--color-raised);
+    background: var(--color-accent);
+    color: var(--color-page);
   }
 
-  time,
+  time {
+    white-space: nowrap;
+  }
+
   .line {
     display: block;
   }
 
-  :is(.project, .release):focus-visible strong,
+  .row:focus-visible strong,
   .account:focus-visible {
     text-decoration: underline;
   }
 
   @media (hover: hover) and (pointer: fine) {
-    :is(.project, .release):hover strong {
+    .row:hover strong {
       color: var(--color-accent);
     }
   }

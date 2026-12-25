@@ -6,7 +6,11 @@
       "external": "external-link",
       "more": "more-horizontal",
       "left": "arrow-left",
-      "right": "arrow-right"
+      "right": "arrow-right",
+      "commit": "git-commit",
+      "pull": "git-pull-request",
+      "release": "label",
+      "issue": "bullseye"
     }
   },
   "lucide": {
@@ -17,7 +21,12 @@
       "more": "ellipsis",
       "close": "x",
       "left": "arrow-left",
-      "right": "arrow-right"
+      "right": "arrow-right",
+      "commit": "git-commit-horizontal",
+      "pull": "git-pull-request",
+      "release": "tag",
+      "issue": "circle-dot",
+      "comment": "message-circle"
     },
     "missing": ["discord", "telegram", "tiktok", "whatsapp", "bluesky"]
   },
@@ -42,7 +51,12 @@
       "telegram": "telegram-logo",
       "tiktok": "tiktok-logo",
       "whatsapp": "whatsapp-logo",
-      "bluesky": "butterfly"
+      "bluesky": "butterfly",
+      "commit": "git-commit",
+      "pull": "git-pull-request",
+      "release": "tag",
+      "issue": "warning-circle",
+      "comment": "chat-circle"
     }
   },
   "hugeicons": {
@@ -62,7 +76,12 @@
       "right": "arrow-right-02",
       "plus": "plus-sign",
       "linkedin": "linkedin-01",
-      "facebook": "facebook-01"
+      "facebook": "facebook-01",
+      "commit": "git-commit",
+      "pull": "git-pull-request",
+      "release": "tag-01",
+      "issue": "circle-dot",
+      "comment": "comment-01"
     }
   }
 }

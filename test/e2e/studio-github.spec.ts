@@ -6,6 +6,10 @@ const STUDIO_URL = "http://127.0.0.1:4175/";
 const preview = (page: Page) => page.frameLocator("iframe");
 const group = (page: Page, name: string) =>
   page.getByRole("region", { name, exact: true });
+const part = (page: Page, name: string) =>
+  page.locator("details").filter({
+    has: page.locator("summary").filter({ hasText: name }),
+  });
 const settings = (page: Page, name: string) =>
   page
     .getByRole("navigation", { name: "Settings" })
@@ -49,8 +53,16 @@ test("chooses featured projects and imports three posts in one undo", async ({
   await expect(frame.getByRole("tab", { name: "GitHub" })).toHaveCount(
     0,
   );
-  await settings(page, "GitHub").click();
-  const account = group(page, "Account");
+  await settings(page, "Integrations").click();
+  const bar = page.getByRole("navigation", { name: "Settings" });
+  expect(
+    await bar
+      .getByRole("button")
+      .evaluateAll((all) =>
+        all.every((el) => el.scrollWidth <= el.clientWidth),
+      ),
+  ).toBe(true);
+  const account = group(page, "GitHub");
   await account.getByLabel("GitHub user name").fill("robin");
   await expect(account.getByLabel("Show a GitHub tab")).toBeChecked();
   const panel = frame.getByRole("tabpanel", { name: "GitHub" });
@@ -58,7 +70,8 @@ test("chooses featured projects and imports three posts in one undo", async ({
     panel.getByText("Nothing public in the last 30 days."),
   ).toBeVisible();
 
-  const projects = group(page, "Projects");
+  const projects = part(page, "Projects on your tab");
+  await projects.locator("summary").click();
   await projects
     .getByRole("button", { name: "Choose projects" })
     .click();
@@ -70,7 +83,8 @@ test("chooses featured projects and imports three posts in one undo", async ({
     "finch",
   ]);
 
-  const imports = group(page, "Import");
+  const imports = part(page, "Add projects as posts");
+  await imports.locator("summary").click();
   await imports
     .getByRole("button", { name: "Find my projects" })
     .click();
@@ -119,7 +133,7 @@ test("chooses featured projects and imports three posts in one undo", async ({
   ).toHaveCount(0);
 
   await frame.getByRole("tab", { name: "GitHub" }).click();
-  await expect(settings(page, "GitHub")).toHaveAttribute(
+  await expect(settings(page, "Integrations")).toHaveAttribute(
     "aria-pressed",
     "true",
   );
@@ -129,10 +143,11 @@ test("chooses featured projects and imports three posts in one undo", async ({
 test("forgets chosen projects of an earlier account", async ({
   page,
 }) => {
-  await settings(page, "GitHub").click();
-  const account = group(page, "Account").getByLabel("GitHub user name");
+  await settings(page, "Integrations").click();
+  const account = group(page, "GitHub").getByLabel("GitHub user name");
   await account.fill("robin");
-  const projects = group(page, "Projects");
+  const projects = part(page, "Projects on your tab");
+  await projects.locator("summary").click();
   await projects
     .getByRole("button", { name: "Choose projects" })
     .click();
@@ -140,7 +155,7 @@ test("forgets chosen projects of an earlier account", async ({
   await account.fill("wren");
   await expect(projects.getByRole("checkbox")).toHaveCount(0);
   await expect(
-    group(page, "Account").getByLabel("Show a GitHub tab"),
+    group(page, "GitHub").getByLabel("Show a GitHub tab"),
   ).toBeChecked();
 });
 
@@ -178,8 +193,8 @@ test("keeps a full project page when activity fails", async ({
     "https://api.github.com/users/robin/events/public?*",
     (route) => route.fulfill({ headers, status: 403, json: {} }),
   );
-  await settings(page, "GitHub").click();
-  await group(page, "Account")
+  await settings(page, "Integrations").click();
+  await group(page, "GitHub")
     .getByLabel("GitHub user name")
     .fill("robin");
   const panel = preview(page).getByRole("tabpanel", { name: "GitHub" });
@@ -192,7 +207,8 @@ test("keeps a full project page when activity fails", async ({
   ).toHaveCount(6);
   await expect(panel.getByText("total stars")).toHaveCount(0);
 
-  const imports = group(page, "Import");
+  const imports = part(page, "Add projects as posts");
+  await imports.locator("summary").click();
   await imports
     .getByRole("button", { name: "Find my projects" })
     .click();
@@ -208,8 +224,8 @@ test("fits three visitor tabs at 320 pixels in both top bars", async ({
     el.style.inlineSize = "320px";
   });
   const frame = preview(page);
-  await settings(page, "GitHub").click();
-  await group(page, "Account")
+  await settings(page, "Integrations").click();
+  await group(page, "GitHub")
     .getByLabel("GitHub user name")
     .fill("robin");
 

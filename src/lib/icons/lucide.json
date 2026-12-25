@@ -380,6 +380,153 @@
       }
     ]
   },
+  "commit": {
+    "size": 24,
+    "shapes": [
+      {
+        "tag": "circle",
+        "attrs": {
+          "fill": "none",
+          "stroke": "currentColor",
+          "stroke-linecap": "round",
+          "stroke-linejoin": "round",
+          "stroke-width": "2",
+          "cx": "12",
+          "cy": "12",
+          "r": "3"
+        }
+      },
+      {
+        "tag": "path",
+        "attrs": {
+          "fill": "none",
+          "stroke": "currentColor",
+          "stroke-linecap": "round",
+          "stroke-linejoin": "round",
+          "stroke-width": "2",
+          "d": "M3 12h6m6 0h6"
+        }
+      }
+    ]
+  },
+  "pull": {
+    "size": 24,
+    "shapes": [
+      {
+        "tag": "circle",
+        "attrs": {
+          "fill": "none",
+          "stroke": "currentColor",
+          "stroke-linecap": "round",
+          "stroke-linejoin": "round",
+          "stroke-width": "2",
+          "cx": "18",
+          "cy": "18",
+          "r": "3"
+        }
+      },
+      {
+        "tag": "circle",
+        "attrs": {
+          "fill": "none",
+          "stroke": "currentColor",
+          "stroke-linecap": "round",
+          "stroke-linejoin": "round",
+          "stroke-width": "2",
+          "cx": "6",
+          "cy": "6",
+          "r": "3"
+        }
+      },
+      {
+        "tag": "path",
+        "attrs": {
+          "fill": "none",
+          "stroke": "currentColor",
+          "stroke-linecap": "round",
+          "stroke-linejoin": "round",
+          "stroke-width": "2",
+          "d": "M13 6h3a2 2 0 0 1 2 2v7M6 9v12"
+        }
+      }
+    ]
+  },
+  "release": {
+    "size": 24,
+    "shapes": [
+      {
+        "tag": "path",
+        "attrs": {
+          "fill": "none",
+          "stroke": "currentColor",
+          "stroke-linecap": "round",
+          "stroke-linejoin": "round",
+          "stroke-width": "2",
+          "d": "M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"
+        }
+      },
+      {
+        "tag": "circle",
+        "attrs": {
+          "fill": "currentColor",
+          "stroke": "currentColor",
+          "stroke-linecap": "round",
+          "stroke-linejoin": "round",
+          "stroke-width": "2",
+          "cx": "7.5",
+          "cy": "7.5",
+          "r": ".5"
+        }
+      }
+    ]
+  },
+  "issue": {
+    "size": 24,
+    "shapes": [
+      {
+        "tag": "circle",
+        "attrs": {
+          "fill": "none",
+          "stroke": "currentColor",
+          "stroke-linecap": "round",
+          "stroke-linejoin": "round",
+          "stroke-width": "2",
+          "cx": "12",
+          "cy": "12",
+          "r": "1"
+        }
+      },
+      {
+        "tag": "circle",
+        "attrs": {
+          "fill": "none",
+          "stroke": "currentColor",
+          "stroke-linecap": "round",
+          "stroke-linejoin": "round",
+          "stroke-width": "2",
+          "cx": "12",
+          "cy": "12",
+          "r": "10"
+        }
+      }
+    ]
+  },
+  "comment": {
+    "size": 24,
+    "shapes": [
+      {
+        "tag": "path",
+        "attrs": {
+          "fill": "none",
+          "stroke": "currentColor",
+          "stroke-linecap": "round",
+          "stroke-linejoin": "round",
+          "stroke-width": "2",
+          "d": "M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092a10 10 0 1 0-4.777-4.719"
+        }
+      }
+    ]
+  },
   "github": {
     "size": 24,
     "shapes": [

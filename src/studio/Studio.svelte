@@ -3,7 +3,6 @@
   import { pushState } from "$app/navigation";
   import { page } from "$app/state";
   import type { SiteDocuments } from "../lib/content/site";
-  import Icon from "../templates/x/Icon.svelte";
   import type { Account } from "./account.svelte";
   import { checkDraft } from "./check";
   import { createDraft } from "./draft.svelte";
@@ -70,7 +69,7 @@
         ...good,
         dark,
         editing: !trying,
-        github: tab === "GitHub",
+        github: tab === "Integrations",
       });
     }
   });
@@ -113,7 +112,11 @@
     }
     const isWork = msg.part === "work";
     tab =
-      msg.part === "github" ? "GitHub" : isWork ? "Work" : "Profile";
+      msg.part === "github"
+        ? "Integrations"
+        : isWork
+          ? "Work"
+          : "Profile";
     post = isWork ? msg.idx : post;
     openSheet();
     await show(groupOf[msg.part]);
@@ -160,8 +163,7 @@
           aria-pressed={tab === name}
           onclick={() => choose(name)}
         >
-          {#if icon === "github"}<Icon name={icon} />
-          {:else}<Glyph name={icon} />{/if}
+          <Glyph name={icon} />
           {name}
         </button>
       {/each}
@@ -194,7 +196,7 @@
           bind:idx={post}
           onmark={(idx) => void mark("work", idx)}
         />
-      {:else if tab === "GitHub"}
+      {:else if tab === "Integrations"}
         <GithubPanel
           {draft}
           problems={check.problems}
@@ -266,7 +268,7 @@
 
   .tabs {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(4, auto);
     border-block-end: var(--line-width) solid var(--color-line);
   }
 
@@ -320,6 +322,7 @@
 
     .tabs {
       grid-area: tabs;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       border-block-end: 0;
       touch-action: none;
     }

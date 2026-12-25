@@ -27,8 +27,8 @@ const fixed = new Map([
   [
     "github",
     {
-      tab: "GitHub",
-      group: "account",
+      tab: "Integrations",
+      group: "github",
       field: "github",
       label: "GitHub user name",
     } satisfies Spot,
@@ -36,8 +36,8 @@ const fixed = new Map([
   [
     "githubTab.shown",
     {
-      tab: "GitHub",
-      group: "account",
+      tab: "Integrations",
+      group: "github",
       field: "github-shown",
       label: "Show a GitHub tab",
     } satisfies Spot,
@@ -45,10 +45,10 @@ const fixed = new Map([
   [
     "githubTab.projects",
     {
-      tab: "GitHub",
-      group: "projects",
+      tab: "Integrations",
+      group: "github",
       field: "github-projects",
-      label: "Projects",
+      label: "GitHub projects",
     } satisfies Spot,
   ],
   ["action.url", profile("action", "action-url", "Button link")],
