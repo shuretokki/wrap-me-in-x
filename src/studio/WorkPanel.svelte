@@ -5,7 +5,12 @@
     wholePicture,
   } from "../boundary/picture-file";
   import { linkLabel } from "../lib/content/links";
+  import {
+    WORK_RESULT_LIMIT_CHARS,
+    WORK_ROLE_LIMIT_CHARS,
+  } from "../lib/content/schema";
   import type { Picture, Work } from "../lib/content/schema";
+  import { MAX_PINNED } from "../lib/content/work-order";
   import AddRow from "./AddRow.svelte";
   import { blank, isBlank } from "./blank";
   import Chips from "./Chips.svelte";
@@ -21,6 +26,7 @@
   import { showNames } from "./presets";
   import { put } from "./put";
   import SectionName from "./SectionName.svelte";
+  import Switch from "./Switch.svelte";
 
   interface Props {
     draft: Draft;
@@ -58,6 +64,10 @@
   }: Props = $props();
   const work = $derived(draft.docs.work);
   const post = $derived(work[idx]);
+  const pins = $derived(work.filter(({ pinned }) => pinned === true));
+  const pinFull = $derived(
+    post?.pinned !== true && pins.length >= MAX_PINNED,
+  );
   let picked = $state(0);
   let files = $state<HTMLInputElement>();
   let trouble = $state<string>();
@@ -192,6 +202,35 @@
       problem={problem("date")}
       onchange={(date) => set("date!", { date })}
     />
+    <Switch
+      label="Pin to top"
+      name="pinned"
+      checked={post.pinned === true}
+      disabled={pinFull}
+      hint={pinFull ? "Four posts are pinned already." : undefined}
+      problem={problem("pinned")}
+      onchange={(pin) => set("pinned!", { pinned: pin })}
+    />
+    {#if post.pinned || post.role || post.result}
+      <Field
+        label="My role"
+        name="role"
+        placeholder="Design and code"
+        value={post.role ?? ""}
+        maxlength={WORK_ROLE_LIMIT_CHARS}
+        problem={problem("role")}
+        onchange={(role) => set("role", { role: role || undefined })}
+      />
+      <Field
+        label="Result"
+        name="result"
+        placeholder="Used by 2,000 people"
+        value={post.result ?? ""}
+        maxlength={WORK_RESULT_LIMIT_CHARS}
+        problem={problem("result")}
+        onchange={(val) => set("result", { result: val || undefined })}
+      />
+    {/if}
   </Group>
   <Group label="Pictures" active={group === "pictures"}>
     <input

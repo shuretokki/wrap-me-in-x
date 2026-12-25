@@ -19,7 +19,7 @@
 
   const tabs: Array<Tab> = [
     { id: "work", label: "Work" },
-    { id: "pictures", label: "Pictures" },
+    { id: "media", label: "Media" },
     { id: "github", label: "GitHub" },
   ];
   let view = $state<View>("work");
@@ -47,10 +47,10 @@
   {#snippet template()}{@render panel("name")}{/snippet}
 </Story>
 <Story
-  name="Pictures"
+  name="Media"
   play={async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const el = canvas.getByRole("tab", { name: "Pictures" });
+    const el = canvas.getByRole("tab", { name: "Media" });
     await userEvent.click(el);
   }}
 >

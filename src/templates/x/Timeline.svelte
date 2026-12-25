@@ -11,6 +11,8 @@
   import Post from "./Post.svelte";
   import Tile from "./Tile.svelte";
   import { linkLabel } from "../../lib/content/links";
+  import { orderWork } from "../../lib/content/work-order";
+  import PostFacts from "./PostFacts.svelte";
   import ProfileHeader from "./ProfileHeader.svelte";
   import Tabs from "./Tabs.svelte";
   import type { Tab, View } from "./Tabs.svelte";
@@ -41,7 +43,7 @@
   const views = $derived.by(() => {
     const list: Array<Tab> = [
       { id: "work", label: site.profile.workLabel ?? "Work" },
-      { id: "pictures", label: "Pictures" },
+      { id: "media", label: "Media" },
     ];
     if (github !== undefined && github !== "") {
       list.push({ id: "github", label: "GitHub" });
@@ -54,9 +56,10 @@
   let arrived = $state(false);
   let fits = $state(true);
   let follows = $state(false);
+  const work = $derived(orderWork(site.work));
   // one list for our viewer, whichever tab opens it.
   const pictures = $derived(
-    site.work.flatMap((entry, post) =>
+    work.flatMap(({ entry }, post) =>
       entry.pictures.map((picture, idx) => ({
         entry,
         post,
@@ -67,9 +70,8 @@
   );
   const count = $derived.by(() => {
     if (active === "github") return "GitHub";
-    const total =
-      active === "pictures" ? pictures.length : site.work.length;
-    const word = active === "pictures" ? "picture" : "post";
+    const total = active === "media" ? pictures.length : work.length;
+    const word = active === "media" ? "picture" : "post";
     return `${total} ${word}${total === 1 ? "" : "s"}`;
   });
   const travels = $derived(
@@ -89,7 +91,7 @@
 
   function thumbnail(idx: number) {
     const el = pictures[idx];
-    return active === "pictures"
+    return active === "media"
       ? tiles[idx]?.button()
       : el && posts[el.post]?.pictureButton(el.idx);
   }
@@ -163,20 +165,18 @@
           </div>
         {/await}
       {/key}
-    {:else if (active === "pictures" ? pictures : site.work).length === 0}
+    {:else if (active === "media" ? pictures : work).length === 0}
       <div class="empty">
         <h2>
-          {active === "pictures"
-            ? "No pictures yet"
-            : "Nothing here yet"}
+          {active === "media" ? "No pictures yet" : "Nothing here yet"}
         </h2>
         <p>
-          {active === "pictures"
+          {active === "media"
             ? "Pictures from posts will show here."
             : "New posts will show here."}
         </p>
       </div>
-    {:else if active === "pictures"}
+    {:else if active === "media"}
       <div class="grid">
         {#each pictures as { entry, picture, idx }, i (`${entry.id}${idx}`)}
           <div class="art shaped large">
@@ -193,10 +193,11 @@
         {/each}
       </div>
     {:else}
-      {#each site.work as entry, i (entry.id)}
+      {#each work as { entry, pinned }, i (entry.id)}
         <Post
           bind:this={posts[i]}
           {entry}
+          {pinned}
           author={site.profile}
           first={i === 0}
           onopen={(idx) => open(i, idx)}
@@ -245,6 +246,7 @@
     {#if entry !== undefined}
       <div class="details">
         {#if entry.text !== undefined}<p>{entry.text}</p>{/if}
+        <PostFacts {entry} />
         <ul>
           {#each entry.links as link, i (i)}
             <li>

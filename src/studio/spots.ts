@@ -119,6 +119,9 @@ function inWork(path: string, docs: SiteDocuments): Spot {
     ],
     ["date", inText("date", "When")],
     ["text", inText("text", "About it")],
+    ["pinned", inText("pinned", "Pin to top")],
+    ["role", inText("role", "My role")],
+    ["result", inText("result", "Result")],
   ]);
   const { label, ...rest } =
     spots.get(part) ?? inText("title", "Title");

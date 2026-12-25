@@ -31,6 +31,13 @@
   }
 
   function find(part: Part, idx: number) {
+    const id = part === "work" ? docs?.work[idx]?.id : undefined;
+    if (id !== undefined) {
+      return (
+        document.querySelector(`[data-work-id="${CSS.escape(id)}"]`) ??
+        undefined
+      );
+    }
     const query = parts.find(([name]) => name === part)?.[1];
     return query === undefined
       ? undefined
@@ -126,7 +133,14 @@
     const piece = pieceOf(e);
     if (piece !== undefined) {
       const { part, query, el } = piece;
-      const idx = [...document.querySelectorAll(query)].indexOf(el);
+      const id = el.getAttribute("data-work-id");
+      const idx =
+        id === null
+          ? [...document.querySelectorAll(query)].indexOf(el)
+          : (docs?.work.findIndex((entry) => entry.id === id) ?? -1);
+      if (idx < 0) {
+        return;
+      }
       picked = el;
       send({ type: "pick", part, idx });
     }

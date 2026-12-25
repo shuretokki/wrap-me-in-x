@@ -88,8 +88,8 @@ for (const theme of ["light", "dark"] as const) {
     });
 
     test("Media tab", async ({ page }) => {
-      await page.getByRole("tab", { name: "Pictures" }).click();
-      const media = page.getByRole("tabpanel", { name: "Pictures" });
+      await page.getByRole("tab", { name: "Media" }).click();
+      const media = page.getByRole("tabpanel", { name: "Media" });
       await media.scrollIntoViewIfNeeded();
       await waitForRender(page);
       await expect(page).toHaveScreenshot(`media-${theme}.png`);

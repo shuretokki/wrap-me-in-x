@@ -61,7 +61,23 @@ Banner, profile picture and post pictures are plain images. Site owners can turn
 
 ### Timeline and media
 
-Our first tab lists work as posts. Its name is `Work` unless `workLabel` says otherwise. A post shows a title, and optionally a date, text, pictures and links. Up to four pictures share one frame, and a number covers any that did not fit. A title without pictures stands above its text. Links name themselves from their address unless they carry a label. Stars appear only for a linked repository that GitHub listed. Pictures tab shows every picture in a grid. A single upright picture keeps an upright frame, and a square one a square frame. Without any work, both tabs say that nothing is here yet.
+Our first tab lists work as posts. Its name is `Work` unless `workLabel`
+says otherwise. Up to four posts marked `pinned` come first in owner
+order, with a Pinned label above each author line. All remaining posts
+follow in owner order, including any extra posts marked `pinned`.
+
+A post shows its title and can also show a date, text, pictures and
+links. Role and Result appear below post text when present, regardless
+of pin status. A picture viewer shows these fields alongside credits.
+Up to four pictures share one frame, with a count for any extra
+pictures. A title without pictures stands above its text. Links name
+themselves from their address unless they carry a label. Stars appear
+only for a linked repository that GitHub listed.
+
+Media shows every picture in a grid, in Work order. Viewer navigation
+uses this same project order. A single upright picture keeps an
+upright frame, and a square one keeps a square frame. Without any
+work, both tabs show an empty message.
 
 A picture opens from its thumbnail into a full screen viewer with
 previous and next buttons at both sides, and a close button at its top
@@ -137,6 +153,9 @@ Profile and post text live in JSON files under `content`. A schema checks each f
 
 A post needs a title and one of text, pictures or links. It may carry a date, up to 12 pictures, 6 links and 8 credits such as a client or a role. A picture gets its description from a name or a title when its file holds none.
 
+Each post can set `pinned` to `true`. Optional `role` and `result`
+take up to 80 characters each after trimming spaces at both ends.
+
 `contact` in a profile takes up to four email addresses, phone numbers with a country code, or links. Each gets a button in our footer, and an email address also gets a copy button. Without `contact`, this button opens a first link, and nothing shows without links.
 
 A footer closes our page with a title, a line, a contact button and a picture. `footer` in a profile changes its words, layout and picture, or hides all of it. Every footer picture gets one box of 8 by 3, filled or with a whole picture inside. Banner, profile picture and footer picture can each have their own shader. `shape` in a look gives buttons, menus, profile pictures and post pictures one outline: notched, square or round. Focus rings follow it. A `shape` inside `buttons`, as older sites have it, still works. `buttons` changes colour of our main buttons. An accent button keeps a deep accent with light words in both themes.
@@ -171,7 +190,7 @@ answer. Stored stars stay when a repository is absent. Without
 ### GitHub tab
 
 With a `github` name and `githubTab.shown: true`, a GitHub tab
-appears beside Work and Pictures. It shows public projects and
+appears beside Work and Media. It shows public projects and
 followers, with a link to that account. Total stars appear when
 GitHub returns fewer than 100 repositories. Use `githubTab.projects`
 to list up to six repository names in display order. With an empty or

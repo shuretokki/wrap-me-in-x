@@ -1,5 +1,5 @@
 <script module lang="ts">
-  export type View = "work" | "pictures" | "github";
+  export type View = "work" | "media" | "github";
   export interface Tab {
     id: View;
     label: string;

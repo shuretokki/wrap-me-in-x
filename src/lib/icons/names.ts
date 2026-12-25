@@ -13,6 +13,7 @@ export const DEFAULT_ICONS: IconSet = "pixelarticons";
 /** Every icon that a page can show. */
 export const ICON_NAMES = [
   "pin",
+  "pinned",
   "calendar",
   "link",
   "external",

@@ -14,7 +14,7 @@ test("opens a picture from Media and returns to it", async ({
   await expect(
     page.locator("main canvas[data-printed]").first(),
   ).toBeAttached({ timeout: 20_000 });
-  await page.getByRole("tab", { name: "Pictures" }).click();
+  await page.getByRole("tab", { name: "Media" }).click();
   const trigger = page.getByRole("button", {
     name: "Open air-watch",
   });

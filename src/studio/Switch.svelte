@@ -6,21 +6,41 @@
     /** Finds this switch from our preview. */
     name?: string | undefined;
     onfocus?: () => void;
+    disabled?: boolean;
+    hint?: string | undefined;
+    problem?: string | undefined;
   }
 
-  let { label, checked, onchange, name, onfocus }: Props = $props();
+  let {
+    label,
+    checked,
+    onchange,
+    name,
+    onfocus,
+    disabled = false,
+    hint,
+    problem,
+  }: Props = $props();
+  const uid = $props.id();
+  const note = $derived(problem ?? hint);
 </script>
 
-<label>
+<label class={[{ disabled }]}>
   {label}
   <input
     type="checkbox"
     data-field={name}
     {checked}
+    {disabled}
     {onfocus}
+    aria-invalid={problem === undefined ? undefined : true}
+    aria-describedby={note === undefined ? undefined : uid}
     onchange={(e) => onchange(e.currentTarget.checked)}
   />
 </label>
+{#if note !== undefined}
+  <p id={uid} class={[{ problem }]}>{note}</p>
+{/if}
 
 <style>
   label {
@@ -56,5 +76,22 @@
 
   label:has(:focus-visible) {
     outline: var(--focus-width) solid var(--color-accent);
+  }
+
+  .disabled,
+  p {
+    color: var(--color-soft);
+  }
+
+  .disabled {
+    cursor: default;
+  }
+
+  p {
+    font-size: var(--font-note);
+  }
+
+  .problem {
+    color: var(--color-problem);
   }
 </style>
