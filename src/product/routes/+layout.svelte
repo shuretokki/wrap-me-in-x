@@ -1,6 +1,5 @@
 <script lang="ts">
-  import "@fontsource-variable/atkinson-hyperlegible-next";
-  import "@fontsource-variable/pixelify-sans";
+  import "@fontsource-variable/inter";
   import { onMount } from "svelte";
   import icon from "#lib/components/mark.svg";
   import "#routes/app.css";

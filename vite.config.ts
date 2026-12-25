@@ -5,6 +5,7 @@ import { sveltekit } from "@sveltejs/kit/vite";
 import { defineConfig } from "vite";
 import type { UserConfig } from "vite";
 import { hasSteps } from "#lib/content/work-fields.ts";
+import { ICON_SETS } from "#lib/icons/names.ts";
 import { loadSite } from "#tools/site/load.ts";
 import { THEME_BOOTSTRAP } from "./src/boundary/preferences.ts";
 import { iconPlugin } from "./tools/icons/plugin.ts";
@@ -64,15 +65,18 @@ const calendar =
     ? buildCalendar(siteRoot)
     : undefined;
 
+const icons =
+  own === "product"
+    ? (["hugeicons"] as const)
+    : own === undefined
+      ? undefined
+      : ICON_SETS;
+
 const viteConfig: UserConfig = {
   plugins: [
     sitePlugin(siteRoot, appRoot, calendar),
     lookPlugin(appRoot, siteRoot),
-    iconPlugin(
-      appRoot,
-      siteRoot,
-      own === "studio" || own === "service",
-    ),
+    iconPlugin(appRoot, siteRoot, icons),
     own === "service" && releasePlugin(appDir),
     sveltekit({
       appDir,

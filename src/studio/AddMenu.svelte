@@ -21,7 +21,7 @@
 
 <div class="add">
   <DropdownMenu.Root>
-    <DropdownMenu.Trigger class="shaped" aria-label={label} {disabled}>
+    <DropdownMenu.Trigger class="slim" aria-label={label} {disabled}>
       <Glyph name="plus" /> Add
     </DropdownMenu.Trigger>
     <DropdownMenu.Portal>
@@ -53,18 +53,9 @@
     justify-self: start;
   }
 
-  .add > :global(button) {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    min-block-size: var(--touch-size);
-    padding-inline: var(--space-3);
-    background: var(--color-raised);
-    font-weight: 600;
-  }
-
   .add > :global(button[data-state="open"]) {
-    background: var(--color-ink);
+    --fill: var(--color-ink);
+
     color: var(--color-page);
   }
 

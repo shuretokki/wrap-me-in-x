@@ -23,7 +23,7 @@
   );
 </script>
 
-<button class="open shaped" type="button" popovertarget={uid}>
+<button class="open slim" type="button" popovertarget={uid}>
   {problems.size} to fix <Glyph name="chevron" />
 </button>
 <div bind:this={list} id={uid} popover="auto">
@@ -52,14 +52,11 @@
 
 <style>
   .open {
-    display: flex;
-    align-items: center;
+    --fill: var(--color-problem);
+
     gap: var(--space-1);
-    min-block-size: var(--touch-size);
     padding-inline: var(--space-3) var(--space-2);
-    background: var(--color-problem);
     color: var(--color-page);
-    font-weight: 600;
     white-space: nowrap;
   }
 

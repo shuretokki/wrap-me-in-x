@@ -155,7 +155,7 @@
       {/key}
     {/if}
   {:else}
-    <button class="edit shaped" type="button" onclick={onedit}>
+    <button class="edit slim" type="button" onclick={onedit}>
       {steps.length === 0 ? "Start a thread" : "Edit thread"}
     </button>
   {/if}
@@ -164,8 +164,5 @@
 <style>
   .edit {
     justify-self: start;
-    min-block-size: var(--touch-size);
-    padding-inline: var(--space-3);
-    background: var(--color-raised);
   }
 </style>

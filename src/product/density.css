@@ -1,6 +1,10 @@
 :root {
   --logo-width: 124px;
-  --start-height: 68px;
+  --start-height: 64px;
+  --start-arrow: 44px;
+
+  /* browser bars cover this much once they slide back in. */
+  --covered-height: calc(100lvh - 100svh + env(safe-area-inset-bottom));
   --space-7: calc(var(--space-4) * 2);
   --space-bar: calc(var(--space-10) * 2);
   --space-word: clamp(var(--space-2), 3vi, var(--space-bar));

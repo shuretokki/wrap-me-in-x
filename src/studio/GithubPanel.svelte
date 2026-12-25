@@ -231,7 +231,7 @@
       </p>
       <button
         type="button"
-        class="shaped"
+        class="slim"
         data-field="github-projects"
         onclick={find}
       >
@@ -266,7 +266,7 @@
     <div class="part">
       <button
         type="button"
-        class="shaped"
+        class="slim"
         onclick={() => {
           importOpen = true;
           find();
@@ -302,7 +302,7 @@
             />
             <button
               type="button"
-              class="shaped"
+              class="slim"
               onclick={() => add(res.value.repos)}
             >
               {selected.length === 0
@@ -335,7 +335,7 @@
     {@render connected()}
   {:else if login !== undefined || signIn !== undefined}
     <p>Show your projects, activity and contributions on your page.</p>
-    <button type="button" class="shaped" onclick={connect}>
+    <button type="button" class="slim" onclick={connect}>
       Connect GitHub
     </button>
   {:else}
@@ -382,8 +382,8 @@
   }
 
   button {
-    padding-inline: var(--space-3);
-    background: var(--color-ink);
+    --fill: var(--color-ink);
+
     color: var(--color-page);
   }
 

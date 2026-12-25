@@ -220,7 +220,8 @@
   }
 
   h2 {
-    font: 600 var(--font-closing) / 0.9 var(--font-heading);
+    font: 700 var(--font-closing) / 0.95 var(--font-heading);
+    letter-spacing: var(--tracking-large);
   }
 
   .steps.flat {
@@ -258,9 +259,14 @@
     flex-direction: column;
     align-items: flex-start;
     justify-content: flex-end;
-    gap: calc(var(--space-10) + var(--space-6));
+    gap: var(--space-7);
     min-block-size: 140lvh;
-    padding: 0 var(--space-edge) var(--space-7);
+    padding: 0 var(--space-edge);
+  }
+
+  .closing::after {
+    block-size: var(--covered-height);
+    content: "";
   }
 
   /* one swipe on a phone leads to one stop, however hard it is. */

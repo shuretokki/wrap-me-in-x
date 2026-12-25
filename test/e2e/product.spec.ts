@@ -61,6 +61,9 @@ test("shows one headline after another while scrolling", async ({
   await expect(
     page.getByRole("link", { name: "Make your page" }).last(),
   ).toHaveAttribute("href", "/studio/");
+  await expect(
+    page.getByRole("link", { name: "Make your page" }).last(),
+  ).toBeInViewport({ ratio: 1 });
 });
 
 test("rests at one stop after each swipe", async ({ page }, info) => {
