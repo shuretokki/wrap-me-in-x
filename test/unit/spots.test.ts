@@ -34,6 +34,7 @@ test("leads each problem to its own field", () => {
       "work.0.pinned",
       "work.0.role",
       "work.0.result",
+      "work.0.player",
       "look.dark.accent",
       "look.topBar",
     ].map(at),
@@ -51,6 +52,7 @@ test("leads each problem to its own field", () => {
     "Work | text | pinned | Kite: Pin to top",
     "Work | text | role | Kite: My role",
     "Work | text | result | Kite: Result",
+    "Work | player | player | Kite: Video or sound",
     "Look | colours | dark-accent | Dark page: accent",
     "Look | layout | top-bar | Top bar",
   ]);

@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
+import { emptySite } from "../../src/studio/start";
 
 const APP = "http://localhost:4177";
 const PAGES = "http://127.0.0.1:4177";
@@ -49,6 +50,54 @@ test("lets a guest edit and asks them to sign in", async ({ page }) => {
   // what a guest made moves into their new account.
   await expect(preview(page).locator(".bio")).toHaveText(
     "Paints boats.",
+  );
+});
+
+test("clears a malformed saved player in Work", async ({
+  page,
+}, info) => {
+  const docs = {
+    ...emptySite("Robin"),
+    work: [
+      {
+        id: "first",
+        title: "Painted boats",
+        text: "A post worth keeping.",
+        pictures: [],
+        links: [],
+        credits: [],
+        player: { address: "https://vimeo.com/123456" },
+      },
+    ],
+  };
+  await page.route("**/api/site", (route) =>
+    route.fulfill({
+      json: {
+        owner: "robin",
+        revision: 1,
+        address: null,
+        published: false,
+        pages: PAGES,
+        docs,
+        github: { state: "none" },
+      },
+    }),
+  );
+  await page.goto(STUDIO);
+  await press(page, "Work");
+  if (info.project.name === "narrow-touch") {
+    await press(page, "Video or sound");
+  }
+  const el = field(page, "player");
+  await expect(el).toHaveValue("");
+  await expect(el).toHaveAttribute("aria-invalid", "true");
+  await expect(el).toHaveAccessibleDescription(/^Use a share link/);
+  const clear = page.getByRole("button", { name: "Clear address" });
+  await clear.click();
+  await expect(el).toHaveAttribute("aria-invalid", "false");
+  await expect(clear).toHaveCount(0);
+  await expect(preview(page).locator("article h2")).toHaveText(
+    "Painted boats",
   );
 });
 

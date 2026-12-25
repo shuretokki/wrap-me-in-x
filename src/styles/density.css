@@ -31,6 +31,12 @@
   --space-profile-width: calc(15 * var(--space-10));
   --mini-avatar-size: 40px;
   --focus-width: 3px;
+  --video-min-height: 200px;
+  --shorts-max-height: 28rem;
+  --spotify-compact-height: 9.5rem;
+  --spotify-full-height: 22rem;
+  --soundcloud-track-height: 10.375rem;
+  --soundcloud-set-height: 28.125rem;
   --view-text-width: 46ch;
   --view-text-height: clamp(160px, 28svh, 224px);
   --notch: polygon(

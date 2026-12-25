@@ -115,7 +115,8 @@ your footer. Without one, a button leads to your first link.
 
 `location` and `since` are optional lines below your bio.
 
-A post needs a `title` and one of `text`, `pictures` or `links`.
+A post needs a `title` and one of `text`, `player`, `pictures` or
+`links`.
 `date` takes a year, a month or a day. `links` name themselves unless
 you give a `label`, and `credits` hold facts such as a client or a
 role. Set `workLabel` in your profile to rename this tab.
@@ -128,6 +129,11 @@ characters each after trimming. Both appear on posts and in their
 picture viewer. In Studio, open **Work** → **Text** to find
 **Pin to top**, **My role** and **Result**. Unpinning keeps both
 fields' text.
+
+Set `player` to one HTTPS share link from YouTube, Vimeo, Spotify
+or SoundCloud. In Studio, open **Work** and choose **Player**.
+Visitors can tap Play to load it or open its link on that service.
+Use a public SoundCloud track or set link.
 
 Edit `content/look.json` or open **Look** in Sveltia CMS.
 
@@ -202,8 +208,9 @@ A build adds a page for wrong addresses, a privacy page, a security
 policy, `robots.txt` and `llms.txt`. `--origin` on `build` or `publish`
 also fills `sitemap.xml` and share previews. Our privacy page at
 `/privacy` has no link from your home page. It describes
-what this software does. Change it before you add anything that
-collects data.
+what this software does, including how embedded players load when
+a visitor taps Play. Change it before you add anything that collects
+data.
 
 To edit content at `/admin/`, set `repository` in your site's
 `package.json` to `github:owner/name`. Without it, a build leaves

@@ -24,7 +24,12 @@ function protect(res: Response, path: string) {
     const loose = policy
       .replace(/style-src [^;]*/, "style-src 'self' 'unsafe-inline'")
       .replace(/img-src [^;]*/, "img-src 'self' data: blob:");
-    res.headers.set(POLICY, loose);
+    // our editor needs a same-origin frame to preview a draft.
+    const shell = /^\/studio\/?$/.test(path);
+    const csp = shell
+      ? loose.replace(/frame-src [^;]*/, "frame-src 'self'")
+      : loose;
+    res.headers.set(POLICY, csp);
   }
   return res;
 }

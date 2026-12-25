@@ -113,6 +113,10 @@ function inWork(path: string, docs: SiteDocuments): Spot {
     ["pinned", inText("pinned", "Pin to top")],
     ["role", inText("role", "My role")],
     ["result", inText("result", "Result")],
+    [
+      "player",
+      { group: "player", field: "player", label: "Video or sound" },
+    ],
   ]);
   const { label, ...rest } =
     spots.get(part) ?? inText("title", "Title");

@@ -177,7 +177,13 @@
 <div>
   {#if docs !== undefined}
     {#key `${docs.look.motion}${docs.look.topBar}`}
-      <Timeline site={toSite(docs)} bind:view preview {calendarPath} />
+      <Timeline
+        site={toSite(docs)}
+        bind:view
+        preview
+        playable={!editing}
+        {calendarPath}
+      />
     {/key}
   {/if}
 </div>

@@ -9,6 +9,7 @@
     WORK_RESULT_LIMIT_CHARS,
     WORK_ROLE_LIMIT_CHARS,
   } from "../lib/content/schema";
+  import { readPlayer } from "../lib/content/player";
   import type { Picture, Work } from "../lib/content/schema";
   import { MAX_PINNED } from "../lib/content/work-order";
   import AddRow from "./AddRow.svelte";
@@ -67,6 +68,11 @@
   const pins = $derived(work.filter(({ pinned }) => pinned === true));
   const pinFull = $derived(
     post?.pinned !== true && pins.length >= MAX_PINNED,
+  );
+  const storedPlayer: unknown = $derived(post?.player);
+  const player = $derived(readPlayer(storedPlayer));
+  const playerAddress = $derived(
+    typeof storedPlayer === "string" ? storedPlayer : "",
   );
   let picked = $state(0);
   let files = $state<HTMLInputElement>();
@@ -232,6 +238,28 @@
       />
     {/if}
   </Group>
+  <Group label="Video or sound" active={group === "player"}>
+    <Field
+      label="Address"
+      name="player"
+      type="url"
+      hint="YouTube, Vimeo, Spotify or SoundCloud."
+      value={playerAddress}
+      problem={problem("player")}
+      onchange={(val) =>
+        set("player", { player: val.trim() || undefined })}
+    />
+    {#if storedPlayer !== undefined && typeof storedPlayer !== "string"}
+      <button
+        class="clear"
+        type="button"
+        onclick={() => set("player!", { player: undefined })}
+      >
+        Clear address
+      </button>
+    {/if}
+    {#if player !== undefined}<p>Found {player.service}.</p>{/if}
+  </Group>
   <Group label="Pictures" active={group === "pictures"}>
     <input
       bind:this={files}
@@ -360,3 +388,11 @@
     {/if}
   </Group>
 {/if}
+
+<style>
+  .clear {
+    justify-self: start;
+    min-block-size: var(--touch-size);
+    color: var(--color-soft);
+  }
+</style>

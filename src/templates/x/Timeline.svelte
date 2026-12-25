@@ -29,6 +29,7 @@
     site: Site;
     view?: View;
     preview?: boolean;
+    playable?: boolean;
     calendarPath?: string | undefined;
     hosted?: boolean;
     snapshot?: GithubSnapshot | null | undefined;
@@ -39,6 +40,7 @@
     site,
     view = $bindable("work"),
     preview = false,
+    playable = true,
     calendarPath,
     hosted = false,
     snapshot,
@@ -213,6 +215,7 @@
           {pinned}
           author={site.profile}
           first={i === 0}
+          {playable}
           onopen={(idx) => open(i, idx)}
         />
       {/each}

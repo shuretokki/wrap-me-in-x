@@ -79,6 +79,16 @@ uses this same project order. A single upright picture keeps an
 upright frame, and a square one keeps a square frame. Without any
 work, both tabs show an empty message.
 
+One optional player fits between text and pictures. A shaped button
+fills its frame. A link below opens its address on that service, even
+without scripts. A tap loads a player in place and moves focus into
+it. Opening another player closes its frame and restores its button.
+Pictures tab shows pictures only.
+
+Video uses 16:9, or 9:16 for YouTube Shorts up to 28 rem tall.
+Spotify tracks and episodes use 152 px, and other Spotify players
+use 352 px. SoundCloud tracks use 166 px, and sets use 450 px.
+
 A picture opens from its thumbnail into a full screen viewer with
 previous and next buttons at both sides, and a close button at its top
 right. These buttons, sideways swipes, and left and right arrow keys
@@ -147,11 +157,20 @@ its panel is open.
 
 A page for wrong addresses and a privacy page share one plain column with a way home and Settings. Our privacy page names what a browser stores, Cloudflare, and GitHub when a profile uses it. Nothing on a home page links to it. A skip link leads keyboard users to content.
 
+When posts have players, our privacy page says that a tap shares a
+visitor's IP address with that service, which may set cookies.
+
 ### Content
 
 Profile and post text live in JSON files under `content`. A schema checks each file during a build, and a bad file stops that build. Sveltia CMS edits these same files at `/admin/`.
 
-A post needs a title and one of text, pictures or links. It may carry a date, up to 12 pictures, 6 links and 8 credits such as a client or a role. A picture gets its description from a name or a title when its file holds none.
+A post needs a title and one of text, a player, pictures or links.
+It may carry a date, up to 12 pictures, 6 links and 8 credits such
+as a client or a role. A picture gets its description from a name or
+a title when its file holds none.
+
+`player` accepts one HTTPS share link from YouTube, Vimeo, Spotify,
+or SoundCloud. A build reports an error for an unsupported address.
 
 Each post can set `pinned` to `true`. Optional `role` and `result`
 take up to 80 characters each after trimming spaces at both ends.
