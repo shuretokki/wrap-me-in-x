@@ -29,6 +29,10 @@ function mapPictures(
     work: work.map((post) => ({
       ...post,
       pictures: post.pictures.filter((pic) => !isBlank(pic)).map(map),
+      steps: post.steps?.map((el) => ({
+        ...el,
+        pictures: el.pictures.map(map),
+      })),
     })),
   };
 }

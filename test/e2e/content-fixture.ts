@@ -35,6 +35,7 @@ export function build() {
 
 export async function withPreview(
   visit: (url: string) => Promise<void>,
+  port = PREVIEW_PORT,
 ) {
   const server = spawn(
     process.execPath,
@@ -44,13 +45,13 @@ export async function withPreview(
       "--host",
       "127.0.0.1",
       "--port",
-      String(PREVIEW_PORT),
+      String(port),
       "--strictPort",
     ],
     { cwd: directory, stdio: "ignore" },
   );
   try {
-    const url = `http://127.0.0.1:${PREVIEW_PORT}/`;
+    const url = `http://127.0.0.1:${port}/`;
     await expect
       .poll(async () =>
         fetch(url).then(

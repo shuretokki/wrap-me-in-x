@@ -52,8 +52,7 @@
   let trying = $state(false);
   let narrow = $state(false);
   let dark = $state(matchMedia("(prefers-color-scheme: dark)").matches);
-  /** How often our preview has loaded. */
-  let loads = $state(0);
+  let loads = $state(0); // how often our preview has loaded
   // a page cannot show broken addresses, and keeps its last good state.
   let good = $state.raw(untrack(() => ({ docs: start, css: "" })));
   let frame: HTMLIFrameElement;
@@ -91,6 +90,7 @@
         dark,
         editing: !trying,
         github: tab === "Integrations",
+        thread: group === "thread" ? draft.docs.work[post] : undefined,
       });
     }
   });
@@ -217,7 +217,7 @@
         <WorkPanel
           {draft}
           problems={check.problems}
-          {group}
+          bind:group
           bind:idx={post}
           onmark={(idx) => void mark("work", idx)}
           onnote={async (focus) => {

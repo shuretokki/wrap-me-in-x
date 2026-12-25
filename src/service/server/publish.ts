@@ -1,26 +1,25 @@
 import { env } from "cloudflare:workers";
 import { and, eq, sql } from "drizzle-orm";
 import { Effect } from "effect";
-import { GITHUB_LOGIN_HEADER } from "#lib/content/calendar.ts";
 import { lookStyles } from "#lib/look/css.ts";
 import { checkAddress } from "#service/address.ts";
 import { database } from "./database";
-import { ask, Refusal, StoreError } from "./failures";
+import { drawPages } from "./draw-pages.ts";
+import { ask, Refusal } from "./failures";
 import { keepRelease } from "./release";
 import { site } from "./schema";
-import { GITHUB_OUTAGE_MESSAGE, readDocs } from "./site-docs";
+import { readDocs } from "./site-docs";
 import { checkFree, findOwn } from "./sites";
 import theme from "#styles/theme.css?raw";
 
-const POLICY = "content-security-policy";
-
 /**
- * Write one site's colours and fonts as a stylesheet.
+ * Prepare a saved draft for publication.
  *
  * @param draft - Stored draft.
- * @returns CSS without font imports, because our pages hold all fonts.
+ * @returns Posts and CSS without font imports, or a refusal if
+ * draft content or colours fail validation.
  */
-function writeLook(draft: string) {
+function prepareDraft(draft: string) {
   return Effect.gen(function* () {
     const docs = yield* readDocs(draft);
     const problems: Array<string> = [];
@@ -33,62 +32,46 @@ function writeLook(draft: string) {
         message: problems.join(", "),
       });
     }
-    return css.replaceAll(/@import [^;]+;\n?/g, "");
-  });
-}
-
-const drop = (name: string | null) =>
-  name === null
-    ? Effect.void
-    : ask(() => env.FILES.delete([`${name}.html`, `${name}.css`]));
-
-function drawPage(
-  address: string,
-  draw: (path: string) => Promise<Response>,
-) {
-  return Effect.gen(function* () {
-    const res = yield* ask(() => draw(`/${address}`));
-    if (res.status === 503) {
-      return yield* new Refusal({
-        status: 503,
-        message: GITHUB_OUTAGE_MESSAGE,
-      });
-    }
-    const policy = res.headers.get(POLICY);
-    if (!res.ok || policy === null) {
-      return yield* new StoreError({
-        cause: `page answered ${res.status}`,
-      });
-    }
     return {
-      policy,
-      html: yield* ask(() => res.text()),
-      login: res.headers.get(GITHUB_LOGIN_HEADER),
+      css: css.replaceAll(/@import [^;]+;\n?/g, ""),
+      work: docs.work,
     };
   });
 }
 
+function drop(name: string | null) {
+  if (name === null) {
+    return Effect.void;
+  }
+  return ask(async () => {
+    const { objects } = await env.FILES.list({ prefix: `${name}/` });
+    await env.FILES.delete([
+      `${name}.html`,
+      `${name}.css`,
+      ...objects.map(({ key }) => key),
+    ]);
+  });
+}
+
 function storePage(
+  path: string,
   name: string,
-  files: {
+  page: {
     html: string;
-    css: string;
     policy: string;
     login: string | null;
   },
 ) {
-  const html = files.html.replace(
+  const html = page.html.replace(
     "</head>",
     `<link rel="stylesheet" href="/look/${name}.css"></head>`,
   );
-  const { policy, login } = files;
+  const { policy, login } = page;
   const customMetadata =
     login === null ? { policy } : { policy, github: login };
-  // one after another, or a late write could follow our cleanup.
-  return ask(async () => {
-    await env.FILES.put(`${name}.css`, files.css);
-    await env.FILES.put(`${name}.html`, html, { customMetadata });
-  }).pipe(Effect.tapError(() => drop(name).pipe(Effect.ignore)));
+  return ask(() =>
+    env.FILES.put(`${path}.html`, html, { customMetadata }),
+  );
 }
 
 /**
@@ -124,11 +107,16 @@ export function publish(
       });
     }
     yield* checkFree(own.id, address);
-    const css = yield* writeLook(own.draft);
-    const page = yield* drawPage(address, draw);
-    yield* keepRelease(page.html);
+    const { css, work } = yield* prepareDraft(own.draft);
+    const pages = yield* drawPages(address, work, draw);
+    yield* keepRelease(pages[0]?.html ?? "");
     const name = `pages/${own.id}/${crypto.randomUUID()}`;
-    yield* storePage(name, { ...page, css });
+    yield* Effect.gen(function* () {
+      yield* ask(() => env.FILES.put(`${name}.css`, css));
+      for (const page of pages) {
+        yield* storePage(`${name}${page.suffix}`, name, page);
+      }
+    }).pipe(Effect.tapError(() => drop(name).pipe(Effect.ignore)));
     const done = yield* ask(() =>
       database()
         .update(site)
@@ -168,17 +156,28 @@ export function publish(
  */
 export function unpublish(userId: string) {
   return Effect.gen(function* () {
-    const own = yield* findOwn(userId);
-    yield* ask(() =>
-      database()
-        .update(site)
-        .set({
-          published: null,
-          generation: sql`${site.generation} + 1`,
-        })
-        .where(eq(site.userId, userId)),
-    );
-    yield* drop(own?.published ?? null).pipe(Effect.ignore);
-    return { published: false as const };
+    const published: false = false;
+    for (;;) {
+      const own = yield* findOwn(userId);
+      if (own === undefined) {
+        return { published };
+      }
+      const done = yield* ask(() =>
+        database()
+          .update(site)
+          .set({ published: null, generation: own.generation + 1 })
+          .where(
+            and(
+              eq(site.id, own.id),
+              eq(site.generation, own.generation),
+            ),
+          )
+          .returning({ id: site.id }),
+      );
+      if (done.length > 0) {
+        yield* drop(own.published).pipe(Effect.ignore);
+        return { published };
+      }
+    }
   });
 }

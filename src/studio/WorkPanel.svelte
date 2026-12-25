@@ -28,6 +28,7 @@
   import { showNames } from "./presets";
   import SectionName from "./SectionName.svelte";
   import Switch from "./Switch.svelte";
+  import ThreadGroup from "./ThreadGroup.svelte";
   import WorkCredits from "./WorkCredits.svelte";
 
   interface Props {
@@ -58,7 +59,7 @@
   let {
     draft,
     problems,
-    group,
+    group = $bindable(),
     idx = $bindable(),
     onmark,
     onnote,
@@ -265,6 +266,16 @@
       />
     {/if}
   </Group>
+  {#key post.id}<ThreadGroup
+      {post}
+      {work}
+      {group}
+      {problem}
+      {set}
+      onedit={() => {
+        group = "thread";
+      }}
+    />{/key}
   <Group label="Video or sound" active={group === "player"}>
     <Field
       label="Address"

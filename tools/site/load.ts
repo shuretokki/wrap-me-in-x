@@ -14,6 +14,11 @@ import {
 import type { Site } from "#lib/content/schema.ts";
 import { toSite } from "#lib/content/site.ts";
 import type { SiteDocuments } from "#lib/content/site.ts";
+import {
+  hasSteps,
+  MAX_THREADS,
+  THREAD_LIMIT,
+} from "#lib/content/work-fields.ts";
 
 export const PROFILE_FILE = "content/profile.json";
 export const LOOK_FILE = "content/look.json";
@@ -84,7 +89,7 @@ function readWork(root: string) {
           },
         ];
   }
-  return dir.value
+  const work = dir.value
     .filter((el) => {
       return !el.isDirectory() && el.name.endsWith(".json");
     })
@@ -94,6 +99,13 @@ function readWork(root: string) {
       const file = `${WORK_DIR}/${name}`;
       return { file, doc: read(root, file, workSchema) };
     });
+  const count = work.filter(
+    ({ doc }) => "value" in doc && hasSteps(doc.value),
+  ).length;
+  if (count > MAX_THREADS) {
+    work.push({ file: WORK_DIR, doc: invalid(WORK_DIR, THREAD_LIMIT) });
+  }
+  return work;
 }
 
 /**

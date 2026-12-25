@@ -8,7 +8,13 @@ import {
   workSchema,
 } from "#lib/content/schema.ts";
 import type { SiteDocuments } from "#lib/content/site.ts";
-import { MAX_POSTS } from "#lib/content/work-fields.ts";
+import {
+  hasSteps,
+  MAX_POSTS,
+  MAX_THREADS,
+  THREAD_LIMIT,
+} from "#lib/content/work-fields.ts";
+import { threadKey } from "#service/thread-address.ts";
 
 const MAX_ID_CHARS = 64;
 const MAX_SITE_ERRORS = 20;
@@ -22,9 +28,15 @@ const workEntrySchema = workSchema.safeExtend({
 });
 const workEntriesSchema = z
   .array(workEntrySchema)
+  .refine(
+    (work) => work.filter(hasSteps).length <= MAX_THREADS,
+    THREAD_LIMIT,
+  )
   .superRefine((work, ctx) => {
     const ids = new Set<string>();
-    for (const [idx, { id }] of work.entries()) {
+    const threads = new Set<string>();
+    for (const [idx, post] of work.entries()) {
+      const { id } = post;
       if (ids.has(id)) {
         ctx.addIssue({
           code: "custom",
@@ -33,6 +45,17 @@ const workEntriesSchema = z
         });
       }
       ids.add(id);
+      if (hasSteps(post)) {
+        const key = threadKey(id);
+        if (key === "" || threads.has(key)) {
+          ctx.addIssue({
+            code: "custom",
+            path: [idx, "id"],
+            message: "Give each thread a different start to its ID.",
+          });
+        }
+        threads.add(key);
+      }
     }
   });
 /** Documents of one site, as our server accepts them. */
@@ -79,7 +102,12 @@ export function picturesOf(docs: SiteDocuments): Array<string> {
   const paths = [
     profile.banner.src,
     profile.avatar.src,
-    ...work.flatMap((entry) => entry.pictures.map(({ src }) => src)),
+    ...work.flatMap(({ pictures, steps }) => [
+      ...pictures.map(({ src }) => src),
+      ...(steps ?? []).flatMap((el) =>
+        el.pictures.map(({ src }) => src),
+      ),
+    ]),
     profile.footer?.image?.src,
     look.background?.image?.src,
     profile.cv,

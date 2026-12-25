@@ -90,3 +90,14 @@ test("refuses to change anything for a visitor", async () => {
   const res = await visit("/robin", files, "POST");
   expect(res.status).toBe(405);
 });
+
+test("reads a thread by key within its published release", async () => {
+  const files = { "page/Ab.html": "<h1>A thread</h1>" };
+  for (const path of ["/robin/old-Ab", "/robin/new-Ab"]) {
+    const res = await visit(path, files);
+    expect(res.status).toBe(200);
+    expect(await res.text()).toBe("<h1>A thread</h1>");
+  }
+  expect((await visit("/hidden/old-Ab", files)).status).toBe(404);
+  expect((await visit("/robin/old-Ab")).status).toBe(404);
+});

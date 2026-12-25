@@ -5,6 +5,25 @@ import { EMPTY_POST } from "#lib/content/work-fields.ts";
 
 const picture = { src: "/media/before.webp", width: 480, height: 320 };
 
+test("checks thread step content and limits", () => {
+  const pictures = Array.from({ length: 4 }, () => picture);
+  const step = { text: " A step ", pictures };
+  const post = {
+    title: "Post",
+    steps: Array.from({ length: 12 }, () => step),
+  };
+  expect(workSchema.parse(post).steps?.[0]?.text).toBe("A step");
+  for (const steps of [
+    [...post.steps, step],
+    [{ ...step, pictures: [...pictures, picture] }],
+    [{ title: "Only a title", text: "   ", pictures: [] }],
+  ]) {
+    expect(workSchema.safeParse({ ...post, steps }).success).toBe(
+      false,
+    );
+  }
+});
+
 test("names a post from its title, opening words, or default", () => {
   expect(postName({ title: " A note ", text: "Words" })).toBe("A note");
   expect(postName({ text: "One\n\tline" })).toBe("One line");

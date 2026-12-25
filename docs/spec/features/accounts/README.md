@@ -29,7 +29,8 @@ Our server is one Cloudflare Worker with a database (D1) and a file store (R2). 
 - **Addresses:** 3 to 30 letters, digits and single hyphens. Names that our own pages need are reserved. Two people can never hold one address.
 - **Publishing:** our server checks a saved draft again, draws its page once, and stores this result. Later edits stay private until somebody publishes again. Address and page change together in one last step, and a failure before it leaves an earlier page in place. Hidden words stay out of a published page.
 - **Releases:** a stored page names scripts, styles and fonts of one release. Each release has its own folder. Its first publishing copies these files into our file store, and a page asks our server for them once a newer release has replaced them.
-- **Taking down:** a page disappears at once. Its draft and address stay.
+- **Threads:** a thread lives below its owner's address, at words from its title and a key of up to 8 letters and digits. Only that key is read. A shared link therefore survives a new title.
+- **Taking down:** a page and its threads disappear at once. Its draft and address stay.
 - **Visitors:** people's pages live at another address than our studio. That address reads no sign-in cookies and offers no account requests.
 - **Tests:** a `sandbox` build adds sign-in with a password. Other builds leave it out.
 

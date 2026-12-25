@@ -1,3 +1,4 @@
+import { keyFromSlug } from "#service/thread-address.ts";
 import { calendarAddress } from "#service/visitor-github.ts";
 import type { GithubConnection } from "./github";
 
@@ -55,13 +56,31 @@ async function sendFile(
       });
 }
 
-async function sendPage(address: string, source: VisitorSource) {
+function sendPageAt(pathname: string, source: VisitorSource) {
+  const [, address, slug] =
+    /^\/([a-z\d-]+)(?:\/([^/]+))?$/.exec(pathname) ?? [];
+  if (address === undefined) {
+    return undefined;
+  }
+  const key = slug === undefined ? undefined : keyFromSlug(slug);
+  if (slug !== undefined && key === undefined) {
+    return undefined;
+  }
+  return sendPage(address, source, key);
+}
+
+async function sendPage(
+  address: string,
+  source: VisitorSource,
+  key?: string,
+) {
   const row = await source.findPage(address);
   const name = row?.published ?? undefined;
   if (name === undefined) {
     return undefined;
   }
-  const file = await source.files.get(`${name}.html`);
+  const path = key === undefined ? name : `${name}/${key}`;
+  const file = await source.files.get(`${path}.html`);
   return file === null
     ? undefined
     : new Response(file.body, {
@@ -177,8 +196,5 @@ export async function serveVisitor(
   if (asset !== undefined) {
     return asset;
   }
-  const address = /^\/([a-z\d-]+)$/.exec(pathname)?.[1];
-  const page =
-    address === undefined ? undefined : await sendPage(address, source);
-  return page ?? missing();
+  return (await sendPageAt(pathname, source)) ?? missing();
 }

@@ -76,6 +76,31 @@ test("warns about colours that are hard to read", () => {
   expect(problems.get("look.light.text")).toMatch(/darker one/);
 });
 
+test("shows studio limits and says when a step needs content", () => {
+  const step = { title: "Result", pictures: [] };
+  const full = { pictures: Array.from({ length: 5 }, () => image) };
+  const work = Array.from({ length: 21 }, (_, i) => ({
+    id: String(i),
+    title: "Print",
+    pictures: [],
+    links: [],
+    credits: [],
+    steps:
+      i === 0
+        ? [step, ...Array.from({ length: 12 }, () => full)]
+        : [full],
+  }));
+  const { problems } = checkDraft({ ...docs(undefined), work });
+  expect(problems.get("work.0.steps.0.text")).toMatch(
+    /Add text or a picture/,
+  );
+  expect(problems.get("work.0.steps.1.pictures")).toMatch(
+    /up to 4 pictures/,
+  );
+  expect(problems.get("work.0.steps")).toMatch(/up to 12 steps/);
+  expect(problems.get("work.20.steps")).toMatch(/up to 20 posts/i);
+});
+
 test("draws one picture in its own way", () => {
   const look = {
     pictures: { shows: "original" as const },

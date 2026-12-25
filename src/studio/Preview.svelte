@@ -13,6 +13,7 @@
     $props();
   const sheet = new CSSStyleSheet();
   let docs = $state.raw<SiteDocuments>();
+  let thread = $state.raw<SiteDocuments["work"][number]>();
   let editing = $state(true);
   let view = $state<View>("work");
   let github = false;
@@ -74,6 +75,7 @@
       picked = undefined;
     }
     docs = msg.docs;
+    thread = msg.thread;
     // pictures read their ink again whenever this attribute is set.
     dark = msg.dark;
     root.dataset["theme"] = dark ? "dark" : "light";
@@ -111,6 +113,14 @@
       return;
     }
     e.preventDefault();
+    if (link.hash === "#thread") {
+      const id = link.closest("[data-work-id]");
+      thread = docs?.work.find(
+        (el) => el.id === id?.getAttribute("data-work-id"),
+      );
+    } else if (link.hash === "#back" && !editing) {
+      thread = undefined;
+    }
     // our studio has no other pages of this site to show.
     if (link.origin !== location.origin) {
       window.open(link.href, "_blank", "noopener");
@@ -119,7 +129,7 @@
 
   function pick(e: MouseEvent) {
     const { target } = e;
-    if (!editing) {
+    if (!editing || thread !== undefined) {
       follow(e);
       return;
     }
@@ -176,15 +186,28 @@
 
 <div>
   {#if docs !== undefined}
-    {#key `${docs.look.motion}${docs.look.topBar}`}
-      <Timeline
-        site={toSite(docs)}
-        bind:view
-        preview
-        playable={!editing}
-        {calendarPath}
-      />
-    {/key}
+    {const site = $derived(toSite(docs))}
+    {#if thread !== undefined}
+      {#await import("#templates/x/Thread.svelte") then mod}
+        <mod.default
+          {site}
+          post={thread}
+          back="#back"
+          playable={!editing}
+        />
+      {/await}
+    {:else}
+      {#key `${docs.look.motion}${docs.look.topBar}`}
+        <Timeline
+          {site}
+          bind:view
+          preview
+          playable={!editing}
+          {calendarPath}
+          threadHref={() => "#thread"}
+        />
+      {/key}
+    {/if}
   {/if}
 </div>
 

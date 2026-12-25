@@ -61,6 +61,31 @@ test("checks a background image like any other picture", () => {
   expect(found()).toEqual(["content/look.json background.image.src"]);
 });
 
+test("reports missing step pictures and too many threads", () => {
+  const file = "content/work/print.json";
+  const pic = { src: "/media/none.webp", width: 9, height: 9 };
+  put(
+    file,
+    JSON.stringify({
+      title: "Print",
+      steps: [{ pictures: [pic] }],
+    }),
+  );
+  expect(found()).toEqual([`${file} steps.0.pictures.0.src`]);
+  const steps = [{ text: "Ink dries.", pictures: [] }];
+  for (let i = 0; i < 20; i += 1) {
+    put(
+      `content/work/print-${i}.json`,
+      JSON.stringify({ title: "Print", steps }),
+    );
+  }
+  expect(found()).toContain("content/work ");
+  expect(loadSite(site)).toHaveProperty(
+    "error",
+    "Invalid /content/work: Up to 20 posts with steps.",
+  );
+});
+
 test("reports files that nothing reads", () => {
   put("content/profil.json", "{}");
   expect(found()).toEqual(["content/profil.json "]);

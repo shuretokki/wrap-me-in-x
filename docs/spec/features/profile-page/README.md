@@ -89,6 +89,12 @@ drags move its divider. Vertical swipes scroll a page. Both pictures
 keep their effects and appear side by side without scripts. A corner
 button opens Before in our viewer, which can also show After.
 
+A post with `steps` becomes a thread. Work shows a plain link with a
+count of its steps. That link opens a page with this post in full, its
+steps joined by a line between profile pictures, and its links last.
+Each thread page has its own title, description, main address and share
+picture. A back link returns to Work. All of this works without scripts.
+
 One optional player fits between text and pictures. A shaped button
 fills its frame. A link below opens its address on that service, even
 without scripts. A tap loads a player in place and moves focus into

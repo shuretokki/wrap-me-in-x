@@ -8,7 +8,13 @@ import type { Look, Work } from "#lib/content/schema.ts";
 import type { SiteDocuments } from "#lib/content/site.ts";
 import {
   EMPTY_POST,
+  EMPTY_STEP,
   hasPostContent,
+  hasSteps,
+  MAX_STEP_PICTURES,
+  MAX_STEPS,
+  MAX_THREADS,
+  THREAD_LIMIT,
   WORK_RESULT_LIMIT_CHARS,
   WORK_ROLE_LIMIT_CHARS,
 } from "#lib/content/work-fields.ts";
@@ -19,7 +25,7 @@ import theme from "#styles/theme.css?raw";
 
 // drafts hold pictures as data, which published files never do.
 const profileText = profileSchema.omit({ banner: true, avatar: true });
-const workText = workFields.omit({ pictures: true });
+const workText = workFields.omit({ pictures: true, steps: true });
 
 const MIDDLE_LUMINANCE = 0.18;
 const ADDRESS =
@@ -85,7 +91,7 @@ function collect(
 
 function checkWork(
   problems: Map<string, string>,
-  { id: _, pictures, ...rest }: Work,
+  { id: _, pictures, steps: __, ...rest }: Work,
   idx: number,
 ) {
   const doc = workText.safeParse(rest);
@@ -100,6 +106,34 @@ function checkWork(
     })
   ) {
     problems.set(`work.${idx}.title`, EMPTY_POST);
+  }
+}
+
+function checkSteps(
+  problems: Map<string, string>,
+  steps: NonNullable<Work["steps"]>,
+  idx: number,
+) {
+  for (const [i, step] of steps.entries()) {
+    const field = `work.${idx}.steps.${i}`;
+    if (step.pictures.length > MAX_STEP_PICTURES) {
+      problems.set(
+        `${field}.pictures`,
+        `Use up to ${MAX_STEP_PICTURES} pictures in a step.`,
+      );
+    }
+    if (
+      (step.text?.trim() ?? "") === "" &&
+      step.pictures.length === 0
+    ) {
+      problems.set(`${field}.text`, EMPTY_STEP);
+    }
+  }
+  if (steps.length > MAX_STEPS) {
+    problems.set(
+      `work.${idx}.steps`,
+      `Use up to ${MAX_STEPS} steps in a thread.`,
+    );
   }
 }
 
@@ -138,6 +172,12 @@ export function checkDraft(docs: SiteDocuments) {
   checkProfile(problems, docs.profile);
   for (const [idx, entry] of docs.work.entries()) {
     checkWork(problems, entry, idx);
+    checkSteps(problems, entry.steps ?? [], idx);
+  }
+  const posts = docs.work.filter(hasSteps);
+  for (const post of posts.slice(MAX_THREADS)) {
+    const idx = docs.work.indexOf(post);
+    problems.set(`work.${idx}.steps`, THREAD_LIMIT);
   }
   const { background, ...plain } = docs.look;
   const { image: ___, ...effect } = background ?? {};

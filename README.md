@@ -142,6 +142,12 @@ or SoundCloud. In Studio, open **Work** and choose **Player**.
 Visitors can tap Play to load it or open its link on that service.
 Use a public SoundCloud track or set link.
 
+Add `steps` to continue a post as a thread, up to 12 steps for each
+post and 20 threads for each site. A step holds an optional `title`,
+`text` and up to 4 `pictures`, and needs text or a picture. In Studio,
+open **Work** → **Thread**. Your feed then links to a page of its own
+for that post, at `/post/` and its file name.
+
 Edit `content/look.json` or open **Look** in Sveltia CMS.
 
 - `background` takes an `image`, an `effect` of `shader` or `none`,

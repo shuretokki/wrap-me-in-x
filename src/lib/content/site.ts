@@ -135,6 +135,13 @@ export function toSite(docs: SiteDocuments): Site {
           ...picture,
           alt: picture.alt ?? alt,
         })),
+        steps: entry.steps?.map((step) => ({
+          ...step,
+          pictures: step.pictures.map((pic) => ({
+            ...pic,
+            alt: pic.alt ?? `Picture of ${postName(step)}`,
+          })),
+        })),
       };
     }),
   };

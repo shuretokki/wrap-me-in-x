@@ -14,7 +14,7 @@ import {
   siteAnswer,
   takeDownAnswer,
 } from "#boundary/api-contract.ts";
-import { MAX_POSTS } from "#lib/content/work-fields.ts";
+import { MAX_POSTS, THREAD_LIMIT } from "#lib/content/work-fields.ts";
 import { siteSchema } from "#service/site-draft.ts";
 
 /** Where our repository keeps this description. */
@@ -43,7 +43,9 @@ const ignoresCase = ({ _zod: { def } }: $ZodType) =>
 
 // our server counts posts before it reads any.
 const { work } = siteSchema.shape;
-const site = siteSchema.extend({ work: work.out.max(MAX_POSTS) });
+const site = siteSchema.extend({
+  work: work.out.max(MAX_POSTS).meta({ description: THREAD_LIMIT }),
+});
 
 const json = (schema: ZodType) => ({ "application/json": { schema } });
 

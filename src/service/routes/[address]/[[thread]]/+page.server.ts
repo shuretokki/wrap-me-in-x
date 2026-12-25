@@ -4,25 +4,29 @@ import { env } from "cloudflare:workers";
 import { Effect } from "effect";
 import { GITHUB_LOGIN_HEADER } from "#lib/content/calendar.ts";
 import { toSite } from "#lib/content/site.ts";
+import { hasSteps } from "#lib/content/work-fields.ts";
 import { readGithub } from "#service/server/github-source.ts";
 import { personOf } from "#service/server/person.ts";
 import { readPublishDocs } from "#service/server/site-docs.ts";
 import { findOwn } from "#service/server/sites.ts";
+import { keyFromSlug, threadKey } from "#service/thread-address.ts";
 
 export const load = async ({
   isSubRequest,
   locals,
   params,
   setHeaders,
+  url,
 }: {
   isSubRequest: boolean;
   locals: App.Locals;
-  params: { address: string };
+  params: { address: string; thread?: string };
   setHeaders: RequestEvent["setHeaders"];
+  url: URL;
 }) => {
   // only our own publishing step draws a page here.
   if (!isSubRequest) {
-    redirect(302, `${env.PAGES_ORIGIN}/${params.address}`);
+    redirect(302, `${env.PAGES_ORIGIN}${url.pathname}`);
   }
   const userId = personOf(locals);
   const own = await Effect.runPromise(findOwn(userId));
@@ -42,9 +46,22 @@ export const load = async ({
   if (profile.github !== undefined) {
     setHeaders({ [GITHUB_LOGIN_HEADER]: profile.github });
   }
-  return {
-    site: toSite(res.success),
+  const site = toSite(res.success);
+  const path = `/${params.address}`;
+  const page = {
+    site,
     origin: env.PAGES_ORIGIN,
-    path: `/${params.address}`,
+    path,
   };
+  if (params.thread === undefined) {
+    return page;
+  }
+  const key = keyFromSlug(url.pathname.split("/").at(-1) ?? "");
+  const post = site.work.find(
+    (el) => hasSteps(el) && threadKey(el.id) === key,
+  );
+  if (post === undefined) {
+    error(404, "This post has no thread.");
+  }
+  return { ...page, post };
 };

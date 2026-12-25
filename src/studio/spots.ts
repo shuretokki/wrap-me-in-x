@@ -91,6 +91,7 @@ function inWork(path: string, docs: SiteDocuments): Spot {
   const place = postName(docs.work[post]);
   const nth = Number(row) + 1;
   const spots = new Map([
+    ["steps", { group: "thread", field: "step-text", label: "Thread" }],
     [
       "links",
       {

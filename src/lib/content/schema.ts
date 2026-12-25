@@ -7,7 +7,10 @@ import { PLAYER_PROBLEM, readPlayer } from "./player.ts";
 import { MAX_GITHUB_PROJECTS } from "./projects.ts";
 import {
   EMPTY_POST,
+  EMPTY_STEP,
   hasPostContent,
+  MAX_STEP_PICTURES,
+  MAX_STEPS,
   WORK_RESULT_LIMIT_CHARS,
   WORK_ROLE_LIMIT_CHARS,
 } from "./work-fields.ts";
@@ -166,6 +169,17 @@ const postWords = optionalField(
     .transform((val) => (val === "" ? undefined : val)),
 );
 
+const stepSchema = z
+  .strictObject({
+    title: postWords,
+    text: postWords,
+    pictures: z.array(pictureSchema).max(MAX_STEP_PICTURES),
+  })
+  .refine(
+    ({ text, pictures }) => text !== undefined || pictures.length > 0,
+    { path: ["text"], message: EMPTY_STEP },
+  );
+
 /** One piece of work, from a photograph to a research paper. */
 export const workFields = z.strictObject({
   title: postWords,
@@ -181,6 +195,7 @@ export const workFields = z.strictObject({
       .refine((url) => readPlayer(url) !== undefined, PLAYER_PROBLEM),
   ),
   pictures: z.array(pictureSchema).max(12).default([]),
+  steps: z.array(stepSchema).max(MAX_STEPS).optional(),
   compare: z.boolean().optional(),
   /** Replaces how a look shows pictures, for this post only. */
   shows,

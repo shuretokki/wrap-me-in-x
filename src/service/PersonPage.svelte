@@ -8,6 +8,8 @@
   import { CALENDAR_FILE } from "#lib/content/calendar.ts";
   import { withCounts } from "#lib/content/counts.ts";
   import type { Site } from "#lib/content/schema.ts";
+  import { threadSlug } from "#service/thread-address.ts";
+  import Thread from "#templates/x/Thread.svelte";
   import Timeline from "#templates/x/Timeline.svelte";
 
   interface Props {
@@ -15,9 +17,10 @@
     /** Address of all pages, without a path. */
     origin: string;
     path: string;
+    post?: Site["work"][number];
   }
 
-  let { site, origin, path }: Props = $props();
+  let { site, origin, path, post }: Props = $props();
   let snapshot = $state.raw<GithubSnapshot | null>();
   let loaded = $state(false);
   const shown = $derived.by(() => {
@@ -29,7 +32,7 @@
   });
 
   onMount(() => {
-    if (site.profile.github !== undefined) {
+    if (post === undefined && site.profile.github !== undefined) {
       const url = `${path}/${CALENDAR_FILE}`;
       void readGithubSnapshot(url).then((doc) => {
         snapshot = doc;
@@ -43,16 +46,31 @@
   <svelte:element this={"script"}>{THEME_BOOTSTRAP}</svelte:element>
 </svelte:head>
 
-<PageHead
-  {site}
-  {origin}
-  {path}
-  title={`${site.profile.name} · Portfolio`}
-  description={site.profile.bio}
-/>
-
 <a class="skip" href="#content">Skip to content</a>
-<Timeline site={shown} {snapshot} {loaded} hosted />
+{#if post === undefined}
+  <PageHead
+    {site}
+    {origin}
+    {path}
+    title={`${site.profile.name} · Portfolio`}
+    description={site.profile.bio}
+  />
+  <Timeline
+    site={shown}
+    {snapshot}
+    {loaded}
+    hosted
+    threadHref={(row) => `${origin}${path}/${threadSlug(row)}`}
+  />
+{:else}
+  <Thread
+    {site}
+    {post}
+    {origin}
+    path={`${path}/${threadSlug(post)}`}
+    back={`${origin}${path}`}
+  />
+{/if}
 
 <style>
   .skip:not(:focus) {

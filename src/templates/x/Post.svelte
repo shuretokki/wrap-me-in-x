@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { resolve } from "$app/paths";
   import { shortDay } from "#lib/content/day.ts";
   import { isGithub, linkLabel } from "#lib/content/links.ts";
   import { readPlayer } from "#lib/content/player.ts";
@@ -21,6 +22,9 @@
     first?: boolean;
     pinned?: boolean;
     playable?: boolean;
+    threadHref?: string | undefined;
+    continues?: boolean;
+    linkEntry?: Site["work"][number];
   }
 
   const SHOWN = 4;
@@ -33,6 +37,9 @@
     first = false,
     pinned = false,
     playable = true,
+    threadHref,
+    continues = false,
+    linkEntry = entry,
   }: Props = $props();
   const shown = $derived(entry.pictures.slice(0, SHOWN));
   const [before, after] = $derived(shown);
@@ -42,6 +49,7 @@
   const plain = $derived(shown.length === 0 || comparison);
   const headingText = $derived(entry.title?.trim() || undefined);
   const name = $derived(postName(entry));
+  const linkName = $derived(postName(linkEntry));
   const headingId = $props.id();
   const player = $derived(readPlayer(entry.player ?? ""));
   /** Shape of a single picture, close to its own. */
@@ -85,6 +93,7 @@
 </script>
 
 <article
+  class={{ continues }}
   data-work-id={entry.id}
   aria-labelledby={headingText === undefined ? undefined : headingId}
   aria-label={headingText === undefined ? name : undefined}
@@ -158,13 +167,13 @@
         {/if}
       </div>
     {/if}
-    {#if entry.links.length > 0}
+    {#if linkEntry.links.length > 0}
       <div class="actions">
-        {#each entry.links as link, idx (idx)}
+        {#each linkEntry.links as link, idx (idx)}
           <a
             href={link.url}
             rel="external"
-            aria-label={`${linkLabel(link)}: ${name}`}
+            aria-label={`${linkLabel(link)}: ${linkName}`}
             {@attach playOnEnter}
           >
             <span class="trail">
@@ -175,21 +184,37 @@
             </span>
           </a>
         {/each}
-        {#if entry.stars !== undefined && entry.stars > 0}
+        {#if linkEntry.stars !== undefined && linkEntry.stars > 0}
           <span class="stars">
             <Icon name="star" />
-            <b>{entry.stars}</b>
+            <b>{linkEntry.stars}</b>
             <span class="visually-hidden">
-              GitHub {entry.stars === 1 ? "star" : "stars"}
+              GitHub {linkEntry.stars === 1 ? "star" : "stars"}
             </span>
           </span>
         {/if}
         <CopyButton
-          text={entry.links[0]?.url ?? ""}
+          text={linkEntry.links[0]?.url ?? ""}
           label="Copy link"
-          name={`Copy link to ${name}`}
+          name={`Copy link to ${linkName}`}
         />
       </div>
+    {/if}
+    {#if threadHref !== undefined && entry.steps?.length}
+      {#if threadHref === ""}
+        <a
+          class="thread"
+          href={resolve("/post/[id]", {
+            id: encodeURIComponent(entry.id),
+          })}
+        >
+          Show thread, {entry.steps.length} more
+        </a>
+      {:else}
+        <a class="thread" href={threadHref} rel="external">
+          Show thread, {entry.steps.length} more
+        </a>
+      {/if}
     {/if}
   </div>
 </article>
@@ -208,12 +233,36 @@
     padding-block-end: var(--space-4);
   }
 
+  .continues {
+    position: relative;
+    border-block-end: 0;
+  }
+
+  .continues::after {
+    position: absolute;
+
+    /* an open end would stretch this box over every column. */
+    grid-column: 1 / 2;
+    justify-self: center;
+    inset-block: var(--space-thread-start) var(--space-thread-end);
+    inline-size: var(--line-width);
+    background: var(--color-line);
+    content: "";
+  }
+
+  .thread {
+    display: flex;
+    align-items: center;
+    min-block-size: var(--touch-size);
+    color: var(--color-accent);
+  }
+
   @container post (inline-size < 20.75em) {
     .body:has(.media) {
       display: contents;
     }
 
-    .body > :is(.words, .art, .actions) {
+    .body > :is(.words, .art, .actions, .thread) {
       grid-column: 2;
     }
 

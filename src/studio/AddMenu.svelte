@@ -13,14 +13,15 @@
     }>;
     onadd: (id: T) => Promise<void>;
     onclose?: (e: Event) => void;
+    disabled?: boolean;
   }
 
-  let { label, options, onadd, onclose }: Props = $props();
+  let { label, options, onadd, onclose, disabled }: Props = $props();
 </script>
 
 <div class="add">
   <DropdownMenu.Root>
-    <DropdownMenu.Trigger class="shaped" aria-label={label}>
+    <DropdownMenu.Trigger class="shaped" aria-label={label} {disabled}>
       <Glyph name="plus" /> Add
     </DropdownMenu.Trigger>
     <DropdownMenu.Portal>
