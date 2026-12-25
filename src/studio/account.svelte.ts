@@ -25,6 +25,7 @@ import type { Picture } from "#lib/content/schema.ts";
 import { shareSources } from "#lib/content/share-picture.ts";
 import type { SharePictures } from "#lib/content/share-picture.ts";
 import type { SiteDocuments } from "#lib/content/site.ts";
+import { createAccountAction } from "./account-action.svelte";
 import {
   chooseDraft,
   localPictures,
@@ -89,6 +90,10 @@ function chooseOwn(
 const reasonOf = ({ status, message }: Trouble) =>
   status === 401 ? undefined : message;
 
+// a saved draft is valid, which leaves its address to refuse.
+const isAddressRefusal = ({ status }: Trouble) =>
+  status === 400 || status === 409;
+
 async function readGuest() {
   const guest = await readLocal(undefined);
   if (guest === undefined) {
@@ -117,6 +122,10 @@ export function createAccount() {
   let github = $state.raw<GithubIdentity>({ state: "none" });
   let saving = $state<"saved" | "saving" | "failed">("saved");
   let trouble = $state<string>();
+  let addressProblem = $state<{ address: string; message: string }>();
+  const action = createAccountAction(() => {
+    trouble = undefined;
+  });
   let spares = $state.raw<Array<Spare>>([]);
   let refused = $state(false);
   /** Documents that our server holds. */
@@ -261,6 +270,7 @@ export function createAccount() {
 
   return {
     storage,
+    action,
     get status() {
       return status;
     },
@@ -269,6 +279,11 @@ export function createAccount() {
     },
     get published() {
       return published;
+    },
+    get live() {
+      return status === "member" && published
+        ? `${pages}/${address}`
+        : undefined;
     },
     get pages() {
       return pages;
@@ -287,13 +302,19 @@ export function createAccount() {
     get trouble() {
       return trouble;
     },
-    async signIn() {
-      const res = await startSignIn();
-      trouble = res.isErr() ? res.error.message : undefined;
-      if (res.isOk()) {
-        location.assign(res.value.url);
-      }
+    get addressProblem() {
+      return addressProblem;
     },
+    signIn: () =>
+      action.run("Opening GitHub…", async () => {
+        const res = await startSignIn();
+        if (res.isErr()) {
+          trouble = res.error.message;
+          return false;
+        }
+        location.assign(res.value.url);
+        return true;
+      }),
     // another draft to decide about, if any.
     get spare() {
       return spares[0];
@@ -316,44 +337,56 @@ export function createAccount() {
       return refused;
     },
     // a second try leaves unsaved work in this browser for its owner.
-    async signOut() {
-      if (owner === undefined) {
-        return;
-      }
-      const safe = await settle(owner);
-      if (!safe && !refused) {
-        refused = true;
-        return;
-      }
-      const res = await endSession();
-      trouble = res.isErr() ? res.error.message : undefined;
-      if (res.isOk()) {
+    signOut: () =>
+      action.run("Signing out…", async () => {
+        if (owner === undefined) {
+          return false;
+        }
+        const safe = await settle(owner);
+        if (!safe && !refused) {
+          refused = true;
+          return false;
+        }
+        const res = await endSession();
+        if (res.isErr()) {
+          trouble = res.error.message;
+          return false;
+        }
         if (safe) {
           await forgetAccountDraft(owner);
         }
         location.reload();
-      }
-    },
-    async publish(wanted: string, docs: SiteDocuments) {
-      latest = docs;
-      if (owner === undefined || !(await store(owner, docs, true))) {
-        return;
-      }
-      const res = await publishSite(owner, wanted);
-      trouble = res.isErr() ? res.error.message : undefined;
-      if (res.isOk()) {
-        address = wanted.trim().toLowerCase();
-        published = true;
-      }
-    },
-    async takeDown() {
-      if (owner === undefined) {
-        return;
-      }
-      const res = await takeDownSite(owner);
-      trouble = res.isErr() ? res.error.message : undefined;
-      published = res.isErr() && published;
-    },
+        return true;
+      }),
+    publish: (wanted: string, docs: SiteDocuments) =>
+      action.run("Publishing…", async () => {
+        addressProblem = undefined;
+        latest = docs;
+        if (owner === undefined || !(await store(owner, docs, true))) {
+          return;
+        }
+        const res = await publishSite(owner, wanted);
+        if (res.isOk()) {
+          address = wanted.trim().toLowerCase();
+          published = true;
+        } else if (isAddressRefusal(res.error)) {
+          addressProblem = {
+            address: wanted,
+            message: res.error.message,
+          };
+        } else {
+          trouble = res.error.message;
+        }
+      }),
+    takeDown: () =>
+      action.run("Taking it down…", async () => {
+        if (owner === undefined) {
+          return;
+        }
+        const res = await takeDownSite(owner);
+        trouble = res.isErr() ? res.error.message : undefined;
+        published = res.isErr() && published;
+      }),
   };
 }
 

@@ -12,12 +12,14 @@
     sections,
     docs,
     post,
+    values,
     onchoose,
   }: {
     tab: Tab;
     sections: Array<Section>;
     docs: SiteDocuments;
     post?: Work | undefined;
+    values?: Partial<Record<Section["id"], string>>;
     onchoose: (id: Section["id"]) => void;
   } = $props();
 
@@ -46,7 +48,9 @@
         </span>
         <span class="words">
           <strong>{name}</strong>
-          <small id={`settings-value-${id}`}>{summaries[id]}</small>
+          <small id={`settings-value-${id}`}>
+            {values?.[id] ?? summaries[id]}
+          </small>
         </span>
         <span class="go"><Glyph name="chevron" /></span>
       </button>

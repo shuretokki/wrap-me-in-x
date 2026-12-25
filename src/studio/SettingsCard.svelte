@@ -208,6 +208,16 @@
     }
   }
 
+  /* our tab bar reaches below this card until 73em. */
+  @media (56.25em <= width < 73em) {
+    .panel {
+      max-block-size: calc(
+        100% - var(--space-10) - var(--space-3) -
+          var(--space-tab-bar-height)
+      );
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .panel {
       animation: none;

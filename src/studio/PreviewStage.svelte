@@ -30,9 +30,9 @@
       return;
     }
     const tabs = element.querySelector<HTMLElement>(".tabs");
-    const cover = card ?? tabs;
+    const cover = wide.matches ? tabs : (card ?? tabs);
     let bottom = 0;
-    if (editing && !wide.matches && cover !== null) {
+    if (editing && cover !== null) {
       // offsetTop excludes card motion and safe-area translation.
       const [, y = "0"] = getComputedStyle(cover).translate.split(" ");
       bottom = Math.max(

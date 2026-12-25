@@ -50,7 +50,9 @@ export const tabs = [
     row("layout", "Page"),
   ]),
   tab("Site", "globe", [
+    row("address", "Address", ["globe"]),
     row("github", "Connections", ["github", "github"]),
+    row("account", "Account", ["user"]),
   ]),
 ];
 

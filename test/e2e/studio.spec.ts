@@ -34,6 +34,14 @@ const places = (list: Locator) =>
     return boxes.map(({ left, width }) => [left - start, width]);
   });
 
+test("shows only Connections in a folder studio", async ({ page }) => {
+  await openSection(page, "Site", "Connections");
+  await press(page, "Back to Site");
+  const rows = sectionRows(page, "Site").getByRole("button");
+  await expect(rows).toHaveCount(1);
+  await expect(rows).toHaveAccessibleName("Connections");
+});
+
 test("edits what a visitor taps and keeps a draft", async ({
   page,
 }) => {

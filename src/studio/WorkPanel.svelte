@@ -14,8 +14,8 @@
   import { isBlank } from "./blank";
   import type { Chip } from "./chip";
   import type { Draft } from "./draft.svelte";
+  import Field from "./Field.svelte";
   import Glyph from "./Glyph.svelte";
-  import SectionName from "./SectionName.svelte";
 
   const MOVE_MS = 160;
   let {
@@ -89,7 +89,11 @@
   }
 </script>
 
-<SectionName
+<Field
+  label="Section name"
+  name="work-label"
+  placeholder="Work"
+  maxlength={20}
   value={draft.docs.profile.workLabel ?? ""}
   problem={problems.get("profile.workLabel")}
   onchange={(val) =>

@@ -3,7 +3,7 @@ import type { Page } from "@playwright/test";
 import { imageDimensionsFromData } from "image-dimensions";
 import type { SiteAnswer } from "#boundary/api-contract.ts";
 import { emptySite } from "#studio/start.ts";
-import { openSection, openWork } from "./studio-settings";
+import { openSection, openWork, sectionRows } from "./studio-settings";
 
 const APP = "http://localhost:4177";
 const PAGES = "http://127.0.0.1:4177";
@@ -48,6 +48,29 @@ test("lets a guest edit and asks them to sign in", async ({ page }) => {
     page.getByRole("heading", { name: "Sign in to publish" }),
   ).toBeVisible();
   await press(page, "Close");
+  await openSection(page, "Site", "Address");
+  await expect(
+    page.getByRole("region", { name: "Address", exact: true }),
+  ).toContainText("Sign in to publish");
+  await expect(
+    page.getByRole("button", { name: "Continue with GitHub" }),
+  ).toBeVisible();
+  await press(page, "Back to Site");
+  const rows = sectionRows(page, "Site").getByRole("button");
+  await expect(rows).toHaveCount(3);
+  await expect(rows.nth(0)).toHaveAccessibleName("Address");
+  await expect(rows.nth(0)).toHaveAccessibleDescription(
+    "Not published",
+  );
+  await expect(rows.nth(1)).toHaveAccessibleName("Connections");
+  await expect(rows.nth(2)).toHaveAccessibleName("Account");
+  await expect(rows.nth(2)).toHaveAccessibleDescription(
+    "Not signed in",
+  );
+  await openSection(page, "Site", "Account");
+  await expect(
+    page.getByRole("button", { name: "Continue with GitHub" }),
+  ).toBeVisible();
   await join(page);
   await page.reload();
   // what a guest made moves into their new account.
@@ -159,20 +182,37 @@ test("publishes from our studio and takes it down", async ({
     .setInputFiles("static/media/banner.webp");
   await banner.getByRole("button", { name: "Use picture" }).click();
   await press(page, "Publish");
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toHaveAccessibleName("Publish your page");
+  await dialog.getByRole("button", { name: "Close" }).click();
+  await openSection(page, "Site", "Address");
+  const panel = page.getByRole("region", { name: "Address" });
   const address = `robin-${unique()}`;
-  await field(page, "address").fill("a");
-  await page.locator("dialog .main").click();
+  const box = panel.getByRole("textbox", { name: "Address" });
+  const btn = panel.getByRole("button", { name: "Publish" });
+  await box.fill("a");
+  await btn.click();
+  await expect(box).toHaveAttribute("aria-invalid", "true");
+  await expect(box).toHaveAccessibleDescription(
+    "Use 3 to 30 characters.",
+  );
+  await box.fill(address);
+  await btn.click();
   await expect(
-    page.locator("dialog").getByText("Use 3 to 30 characters."),
-  ).toBeVisible();
-  await field(page, "address").fill(address);
-  await page.locator("dialog .main").click();
-  await expect(
-    page.getByRole("heading", { name: "Your page is live" }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("link", { name: "Open your page" }),
+    panel.getByRole("link", { name: "Open your page" }),
   ).toHaveAttribute("href", `${PAGES}/${address}`);
+  await press(page, "Back to Site");
+  const row = sectionRows(page, "Site").getByRole("button", {
+    name: "Address",
+  });
+  await expect(row).toHaveAccessibleDescription(`${PAGES}/${address}`);
+  await press(page, "Publish");
+  await expect(dialog).toHaveAccessibleName("Your page is live");
+  await expect(dialog.getByRole("button")).toHaveText([
+    "Update page",
+    "Close",
+  ]);
+  await dialog.getByRole("button", { name: "Close" }).click();
   const live = await page.context().newPage();
   await live.goto(`${PAGES}/${address}`);
   await expect(live.locator(".bio")).toHaveText("Paints boats.");
@@ -188,11 +228,18 @@ test("publishes from our studio and takes it down", async ({
     height: 630,
   });
 
-  await press(page, "Take down");
-  await press(page, "Sure?");
+  await openSection(page, "Site", "Address");
+  await panel.getByRole("button", { name: "Take down" }).click();
   await expect(
-    page.getByRole("heading", { name: "Publish your page" }),
+    panel.getByRole("link", { name: "Open your page" }),
   ).toBeVisible();
+  await panel.getByRole("button", { name: "Sure?" }).click();
+  await expect(
+    panel.getByText("Not published", { exact: true }),
+  ).toBeVisible();
+  await expect(box).toHaveValue(address);
+  await press(page, "Back to Site");
+  await expect(row).toHaveAccessibleDescription("Not published");
   expect((await live.reload())?.status()).toBe(404);
   expect(problems).toEqual([]);
 });
@@ -226,7 +273,7 @@ test("saves before it signs out and leaves nothing behind", async ({
   await page.goto(STUDIO);
   await write(page, "bio", "Paints boats.");
   const cookies = await page.context().cookies();
-  await press(page, "Publish");
+  await openSection(page, "Site", "Account");
   const saved = page.waitForResponse(
     (res) => res.request().method() === "PUT",
   );
@@ -292,9 +339,59 @@ test("saves a last edit while an earlier save still runs", async ({
   await write(page, "bio", "First words.");
   await page.waitForRequest((req) => req.method() === "PUT");
   await field(page, "bio").fill("Last words.");
-  await press(page, "Publish");
+  await openSection(page, "Site", "Account");
   const loaded = page.waitForEvent("load");
   await press(page, "Sign out");
   await loaded;
   expect(bodies.at(-1)).toContain("Last words.");
+});
+
+test("guards both publish buttons", async ({ page }) => {
+  await join(page);
+  const gate = Promise.withResolvers<void>();
+  let calls = 0;
+  await page.route("**/api/site/publish", async (route) => {
+    calls += 1;
+    await gate.promise;
+    await route.continue();
+  });
+  await page.goto(STUDIO);
+  await write(page, "bio", "Paints boats.");
+  await openSection(page, "Site", "Address");
+  await field(page, "address").fill(`robin-${unique()}`);
+  const panel = page.getByRole("region", { name: "Address" });
+  const btn = panel.getByRole("button", { name: "Publish" });
+  const dialog = page.getByRole("dialog");
+  try {
+    await btn.click();
+    await btn.dispatchEvent("click");
+    await press(page, "Back to Site");
+    await press(page, "Publish");
+    const el = dialog.getByRole("button", { name: "Publish" });
+    await expect(el).toHaveAttribute("aria-disabled", "true");
+    await el.dispatchEvent("click");
+  } finally {
+    gate.resolve();
+  }
+  await expect(dialog).toHaveAccessibleName("Your page is live");
+  expect(calls).toBe(1);
+});
+
+test("offers to leave when a last save fails", async ({ page }) => {
+  await join(page);
+  await page.route("**/api/site", (route) =>
+    route.request().method() === "PUT"
+      ? route.fulfill({ status: 503, json: { message: "Try again." } })
+      : route.continue(),
+  );
+  await page.goto(STUDIO);
+  await write(page, "bio", "Paints boats.");
+  await openSection(page, "Site", "Account");
+  await press(page, "Sign out");
+  const load = page.waitForEvent("load");
+  await press(page, "Leave anyway");
+  await load;
+  await expect(preview(page).locator(".bio")).toHaveText(
+    "Say in one line what you do.",
+  );
 });

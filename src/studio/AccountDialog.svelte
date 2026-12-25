@@ -1,7 +1,8 @@
 <script lang="ts">
+  import { tick } from "svelte";
   import type { SiteDocuments } from "#lib/content/site.ts";
   import type { Account } from "./account.svelte";
-  import Field from "./Field.svelte";
+  import PublishForm from "./PublishForm.svelte";
 
   interface Props {
     account: Account;
@@ -13,37 +14,25 @@
   let { account, docs, problems }: Props = $props();
   const uid = $props.id();
   let dialog: HTMLDialogElement;
-  let typed = $state<string>();
-  let working = $state<string>();
-  let sure = $state(false);
-  const address = $derived(typed ?? account.address);
-  const host = $derived(
-    account.pages === "" ? "" : new URL(account.pages).host,
-  );
-  const live = $derived(
-    account.published ? `${account.pages}/${account.address}` : "",
-  );
+  let showing = $state(false);
 
-  /** Open this dialog above our studio. */
+  /**
+   * Open this dialog once its controls can receive focus.
+   *
+   * @returns A promise that resolves after this dialog opens.
+   */
   export function show() {
-    sure = false;
-    dialog.showModal();
-  }
-
-  async function run(text: string, action: () => Promise<void>) {
-    // a second press must not start it twice.
-    if (working === undefined) {
-      working = text;
-      await action();
-      working = undefined;
-      sure = false;
-    }
+    showing = true;
+    return tick().then(() => dialog.showModal());
   }
 </script>
 
 <dialog
   bind:this={dialog}
   aria-labelledby={uid}
+  onclose={() => {
+    showing = dialog.open;
+  }}
   onclick={(e) => {
     if (e.target === dialog) {
       dialog.close();
@@ -51,97 +40,20 @@
   }}
 >
   <div class="card">
-    {#if account.status === "member"}
-      <h2 id={uid}>
-        {account.published ? "Your page is live" : "Publish your page"}
-      </h2>
-      <Field
-        label="Address"
-        name="address"
-        prefix={`${host}/`}
-        placeholder="robin"
-        maxlength={30}
-        value={address}
-        problem={account.trouble}
-        hint="3 to 30 letters, digits and hyphens."
-        onchange={(val) => {
-          typed = val;
-        }}
-      />
-      <p role="status">
-        {#if working !== undefined}
-          {working}
-        {:else if problems > 0}
-          {problems === 1
-            ? "One thing needs a fix first."
-            : `${problems} things need a fix first.`}
-        {:else if account.published}
-          <a
-            href={live}
-            target="_blank"
-            rel="external noopener noreferrer"
-          >
-            Open your page
-          </a>
-        {:else}
-          Everybody with this address can see it.
-        {/if}
-      </p>
-      <button
-        class="main slim"
-        type="button"
-        aria-disabled={problems > 0 || working !== undefined}
-        onclick={() => {
-          if (problems === 0) {
-            void run("Publishing…", () =>
-              account.publish(address, docs),
-            );
-          }
-        }}>{account.published ? "Update page" : "Publish"}</button
+    <h2 id={uid}>
+      {#if account.status !== "member"}
+        Sign in to publish
+      {:else if account.published}
+        Your page is live
+      {:else}
+        Publish your page
+      {/if}
+    </h2>
+    {#if showing}
+      <PublishForm {account} {docs} {problems} inDialog />
+      <button class="slim" type="button" onclick={() => dialog.close()}
+        >Close</button
       >
-      <div class="quiet">
-        {#if account.published}
-          <button
-            class="slim"
-            type="button"
-            onclick={() => {
-              if (sure) {
-                void run("Taking it down…", account.takeDown);
-              } else {
-                sure = true;
-              }
-            }}>{sure ? "Sure?" : "Take down"}</button
-          >
-        {/if}
-        <button
-          class="slim"
-          type="button"
-          onclick={() => void run("Signing out…", account.signOut)}
-          >{account.refused ? "Leave anyway" : "Sign out"}</button
-        >
-        <button
-          class="slim"
-          type="button"
-          onclick={() => dialog.close()}>Close</button
-        >
-      </div>
-    {:else}
-      <h2 id={uid}>Sign in to publish</h2>
-      <p>Your draft stays in this browser while you sign in.</p>
-      <p role="status">{working ?? account.trouble ?? ""}</p>
-      <button
-        class="main slim"
-        type="button"
-        onclick={() => void run("Opening GitHub…", account.signIn)}
-        >Continue with GitHub</button
-      >
-      <div class="quiet">
-        <button
-          class="slim"
-          type="button"
-          onclick={() => dialog.close()}>Close</button
-        >
-      </div>
     {/if}
   </div>
 </dialog>
@@ -171,35 +83,8 @@
     font: 600 var(--font-group) / 1.2 var(--font-heading);
   }
 
-  p {
-    min-block-size: 1lh;
-    color: var(--color-soft);
-  }
-
-  a {
-    color: var(--color-ink);
-    text-decoration: underline;
-  }
-
-  .quiet {
-    display: grid;
-    grid-auto-columns: minmax(0, 1fr);
-    grid-auto-flow: column;
-    gap: var(--space-2);
-  }
-
   button {
     --fill: var(--color-line);
-  }
-
-  .main {
-    --fill: var(--color-ink);
-
-    color: var(--color-page);
-  }
-
-  .main[aria-disabled="true"] {
-    opacity: 0.35;
   }
 
   @media (width < 56.25em) {

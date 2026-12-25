@@ -7,7 +7,6 @@
   import type { Account } from "./account.svelte";
   import { checkDraft } from "./check";
   import { createDraft } from "./draft.svelte";
-  import GithubPanel from "./GithubPanel.svelte";
   import { fieldOf, groupOf, tabs } from "./groups";
   import type { Section, SettingsLevel } from "./groups";
   import LookPanel from "./LookPanel.svelte";
@@ -26,6 +25,7 @@
   } from "./settings-history.svelte";
   import SettingsCard from "./SettingsCard.svelte";
   import SettingsTabs from "./SettingsTabs.svelte";
+  import SitePanel from "./SitePanel.svelte";
   import SpareDraft from "./SpareDraft.svelte";
   import type { Spot } from "./spots";
   import Toolbar from "./Toolbar.svelte";
@@ -331,6 +331,16 @@
               onopen={(id) => void openPost(id)}
             />
           {/if}
+        {:else if tab.id === "Site"}
+          <SitePanel
+            {account}
+            {draft}
+            {login}
+            problems={check.problems}
+            section={section?.id}
+            sections={tab.sections}
+            onchoose={(id) => void openRow(id)}
+          />
         {:else if section === undefined}
           <SectionList
             tab={tab.id}
@@ -344,18 +354,6 @@
             problems={check.problems}
             group={section.id}
             onmark={(part) => void mark(part)}
-          />
-        {:else if tab.id === "Site"}
-          <GithubPanel
-            hosted={account !== undefined}
-            {draft}
-            {login}
-            unavailable={account?.githubUnavailable === true}
-            signIn={account?.status === "guest"
-              ? account.signIn
-              : undefined}
-            problems={check.problems}
-            group={section.id}
           />
         {:else}
           <LookPanel
