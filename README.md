@@ -68,7 +68,7 @@ followers and stars. Numbers in your files show first, and stay when
 GitHub does not answer. Leave `github` out to contact nobody.
 
 Set `githubTab.shown` to `true` to add a GitHub tab beside Work and
-Pictures. It shows public project and follower counts, plus
+Media. It shows public project and follower counts, plus
 projects and 30 days of public activity. List up to six repository
 names in `githubTab.projects` to set their order. Leave this list
 empty to show projects with most stars. Forks and archived projects
@@ -109,6 +109,15 @@ A post needs a `title` and one of `text`, `pictures` or `links`.
 `date` takes a year, a month or a day. `links` name themselves unless
 you give a `label`, and `credits` hold facts such as a client or a
 role. Set `workLabel` in your profile to rename this tab.
+
+Set `pinned` to `true` to move a post above ordinary posts. Work shows
+up to four pinned posts in your order. Media lists pictures in Work
+order.
+Use `role` and `result` to say what you did and what changed, up to 80
+characters each after trimming. Both appear on posts and in their
+picture viewer. In Studio, open **Work** → **Text** to find
+**Pin to top**, **My role** and **Result**. Unpinning keeps both
+fields' text.
 
 Edit `content/look.json` or open **Look** in Sveltia CMS.
 

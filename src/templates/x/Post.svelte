@@ -6,6 +6,7 @@
   import Icon from "./Icon.svelte";
   import MiniAvatar from "./MiniAvatar.svelte";
   import { playOnEnter } from "./play";
+  import PostFacts from "./PostFacts.svelte";
   import RollText from "./RollText.svelte";
   import Tile from "./Tile.svelte";
 
@@ -14,12 +15,19 @@
     author: Profile;
     onopen: (picture: number) => void;
     first?: boolean;
+    pinned?: boolean;
   }
 
   const SHOWN = 4;
   const TALL_RATIO = 0.9;
   const WIDE_RATIO = 1.2;
-  let { entry, author, onopen, first = false }: Props = $props();
+  let {
+    entry,
+    author,
+    onopen,
+    first = false,
+    pinned = false,
+  }: Props = $props();
   const shown = $derived(entry.pictures.slice(0, SHOWN));
   /** Shape of a single picture, close to its own. */
   const shape = $derived.by(() => {
@@ -57,7 +65,10 @@
   }
 </script>
 
-<article>
+<article data-work-id={entry.id}>
+  {#if pinned}
+    <p class="pinned"><Icon name="pinned" /> Pinned</p>
+  {/if}
   <MiniAvatar src={author.avatar.src} />
   <div>
     <p class="by">
@@ -75,6 +86,7 @@
     {#if entry.text !== undefined}
       <p class="text">{entry.text}</p>
     {/if}
+    <PostFacts {entry} />
     {#if shown.length > 0}
       <div class={["art shaped large", shape, { first }]}>
         <div class={["tiles", { several: shown.length > 1 }]}>
@@ -141,8 +153,22 @@
     border-block-end: var(--line-width) solid var(--color-line);
   }
 
+  article:not(:has(.actions)) {
+    padding-block-end: var(--space-4);
+  }
+
   .by {
     line-height: 1.35;
+  }
+
+  .pinned {
+    display: flex;
+    grid-column: 2;
+    align-items: center;
+    gap: var(--space-1);
+    margin-block-end: calc(-1 * var(--space-2));
+    color: var(--color-soft);
+    font-size: var(--font-note);
   }
 
   .by span,
@@ -205,7 +231,9 @@
   }
 
   .plain {
-    font: 600 var(--font-name-bar)/1.4 var(--font-heading);
+    margin-block: var(--space-2) var(--space-1);
+    font: 600 var(--font-plain-title)/1.25 var(--font-heading);
+    text-wrap: balance;
     overflow-wrap: anywhere;
   }
 

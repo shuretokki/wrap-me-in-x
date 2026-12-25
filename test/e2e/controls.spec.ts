@@ -64,7 +64,7 @@ test("ends both tabs with a way to get in touch", async ({ page }) => {
   const hello = page.getByRole("link", {
     name: "Say hi on example.com",
   });
-  for (const name of ["Work", "Pictures"]) {
+  for (const name of ["Work", "Media"]) {
     await openTab(page, name);
     await hello.scrollIntoViewIfNeeded();
     await expect(hello).toBeInViewport();
@@ -77,24 +77,24 @@ test("marks each selected tab after a visitor disables motion", async ({
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
   const projects = page.getByRole("tab", { name: "Work" });
-  const media = page.getByRole("tab", { name: "Pictures" });
+  const media = page.getByRole("tab", { name: "Media" });
   const underlined = async () => {
     const mark = await page.locator(".indicator").evaluate((el) => {
       const { left, width } = el.getBoundingClientRect();
       return left + width / 2;
     });
     const box = await media.boundingBox();
-    return mark > (box?.x ?? 0) ? "Pictures" : "Work";
+    return mark > (box?.x ?? 0) ? "Media" : "Work";
   };
-  await openTab(page, "Pictures");
-  await expect.poll(underlined).toBe("Pictures");
+  await openTab(page, "Media");
+  await expect.poll(underlined).toBe("Media");
   await page.getByRole("button", { name: "Settings" }).click();
   await page.getByRole("button", { name: "Disable Motion" }).click();
   await page.keyboard.press("Escape");
   await projects.click();
   expect(await underlined()).toBe("Work");
   await media.click();
-  expect(await underlined()).toBe("Pictures");
+  expect(await underlined()).toBe("Media");
   await projects.click();
   expect(await underlined()).toBe("Work");
 });

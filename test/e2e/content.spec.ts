@@ -385,7 +385,7 @@ test("shows posts from people who write no code", async ({ page }) => {
       .evaluate((el) => el.clientWidth / el.clientHeight);
     expect(shape).toBeCloseTo(1, 1);
     await page.keyboard.press("Escape");
-    await openTab(page, "Pictures");
+    await openTab(page, "Media");
     await expect(page.locator(".grid button")).toHaveCount(6);
   });
 });

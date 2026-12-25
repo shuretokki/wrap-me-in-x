@@ -33,6 +33,18 @@ Changing a page means editing JSON files. Most people cannot do that, and phones
 - **Theme:** our studio is black in every colour scheme, with our hollow W in its top bar. A preview keeps its own colours.
 - **Phones:** every control is at least 44 px high, counting a field together with its label, and typing never zooms a page.
 
+### Pinned posts
+
+In Work, open Text and use **Pin to top** to move a post above ordinary
+posts in your preview. You can pin up to four posts. At this limit,
+Studio disables this switch for unpinned posts and shows a hint.
+Pinning keeps your saved post order. Clicking a pinned post in your
+preview opens its own fields.
+
+**My role** and **Result** appear when you pin a post or when either
+field holds text. Each takes up to 80 characters. Unpinning keeps
+both fields' text, and Problems leads to any field that needs a fix.
+
 ### Integrations and layout
 
 Integrations holds one group per outside service, and GitHub comes

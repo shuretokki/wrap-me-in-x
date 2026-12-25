@@ -3,6 +3,7 @@
     "pack": "pixelarticons",
     "icons": {
       "pin": "map-pin",
+      "pinned": "bookmark",
       "external": "external-link",
       "more": "more-horizontal",
       "left": "arrow-left",
@@ -17,6 +18,7 @@
     "pack": "lucide",
     "icons": {
       "pin": "map-pin",
+      "pinned": "pin",
       "external": "external-link",
       "more": "ellipsis",
       "close": "x",
@@ -34,6 +36,7 @@
     "pack": "ph",
     "icons": {
       "pin": "map-pin",
+      "pinned": "push-pin",
       "calendar": "calendar-blank",
       "external": "arrow-square-out",
       "download": "download-simple",
@@ -63,6 +66,7 @@
     "pack": "hugeicons",
     "icons": {
       "pin": "location-01",
+      "pinned": "pin",
       "calendar": "calendar-03",
       "link": "link-01",
       "external": "link-square-01",

@@ -12,7 +12,7 @@ import type {
 export interface SiteDocuments {
   look: Look;
   profile: Profile;
-  /** Work in display order. */
+  /** Keep posts in owner order. */
   work: Array<Work>;
 }
 

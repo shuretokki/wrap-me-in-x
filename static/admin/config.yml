@@ -177,6 +177,21 @@ collections:
     fields:
       - {name: title, label: Title, widget: string}
       - {name: text, label: About it, widget: text, required: false}
+      - name: pinned
+        label: Pin to top
+        widget: boolean
+        required: false
+        hint: Up to four posts show as pinned, in owner order.
+      - name: role
+        label: My role
+        widget: string
+        required: false
+        pattern: &work-fact ['^\s*.{0,80}?\s*$', 'Use up to 80 characters.']
+      - name: result
+        label: Result
+        widget: string
+        required: false
+        pattern: *work-fact
       - {name: date, label: When, widget: string, required: false, hint: 'A year, a month such as 2026-05, or a day.'}
       - {name: pictures, label: Pictures, widget: list, required: false, max: 12, fields: *picture}
       - *shows

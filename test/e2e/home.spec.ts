@@ -52,16 +52,14 @@ test("moves tab selection and focus with arrows, Home and End", async ({
   const projects = page.getByRole("tab", {
     name: "Work",
   });
-  const media = page.getByRole("tab", { name: "Pictures" });
+  const media = page.getByRole("tab", { name: "Media" });
   await projects.focus();
   await page.keyboard.press("ArrowRight");
   await expect(media).toBeFocused();
   await expect(media).toHaveAttribute("aria-selected", "true");
   await expect(projects).toHaveAttribute("tabindex", "-1");
   await expect(
-    page
-      .getByRole("tabpanel", { name: "Pictures" })
-      .getByRole("button"),
+    page.getByRole("tabpanel", { name: "Media" }).getByRole("button"),
   ).toHaveCount(3);
   await page.keyboard.press("Home");
   await expect(projects).toBeFocused();

@@ -98,9 +98,9 @@ test("publishes a saved page and takes it down", async ({ page }) => {
   );
   await expect(page).toHaveTitle("Robin Example · Portfolio");
   // tabs answer only when scripts of a stored page run.
-  await page.getByRole("tab", { name: "Pictures" }).click();
+  await page.getByRole("tab", { name: "Media" }).click();
   await expect(
-    page.getByRole("tab", { name: "Pictures" }),
+    page.getByRole("tab", { name: "Media" }),
   ).toHaveAttribute("aria-selected", "true");
   const accent = await page.evaluate(() =>
     getComputedStyle(document.documentElement).getPropertyValue(
@@ -125,6 +125,70 @@ test("keeps a live page until its owner publishes again", async () => {
   expect(await visit()).toContain("First words.");
   await publish(person, address);
   expect(await visit()).toContain("Second words.");
+});
+
+test("uses pin order in hosted Work, Media and viewer", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const owner = await join();
+  const slug = `robin-${unique()}`;
+  const docs = await draft(owner, "Designs and builds boats.");
+  const work = docs.work.flatMap((entry) => [
+    { ...entry, role: "Illustration" },
+    { ...entry, id: "second", title: "Second post" },
+    {
+      ...entry,
+      id: "third",
+      title: "Third post",
+      pinned: true,
+      role: "Design and code",
+      result: "Used by 2,000 people",
+      credits: [{ label: "Client", value: "Robin" }],
+    },
+  ]);
+  expect((await save(owner, { ...docs, work }, 0)).status()).toBe(200);
+  expect((await publish(owner, slug)).ok()).toBe(true);
+  await page.goto(`${PAGES}/${slug}`);
+
+  const posts = page.getByRole("article");
+  await expect(posts.getByRole("heading")).toHaveText([
+    "Third post",
+    "First post",
+    "Second post",
+  ]);
+  const pin = posts.getByText("Pinned", { exact: true });
+  await expect(pin).toHaveCount(1);
+  await expect(posts.first().getByText("Pinned")).toBeVisible();
+  await expect(pin.locator("svg")).toBeAttached();
+  await expect(posts.first().locator("dl dt")).toHaveText([
+    "Role",
+    "Result",
+  ]);
+  await expect(posts.first().locator("dl dd")).toHaveText([
+    "Design and code",
+    "Used by 2,000 people",
+  ]);
+  await expect(posts.nth(1).locator("dt")).toHaveText("Role");
+  await expect(posts.nth(1).locator("dd")).toHaveText("Illustration");
+  await expect(posts.last().locator("dl")).toHaveCount(0);
+
+  await page.getByRole("tab", { name: "Media" }).click();
+  const media = page.getByRole("tabpanel", { name: "Media" });
+  const tiles = media.getByRole("button", { name: /^Open / });
+  await expect(tiles).toHaveCount(3);
+  await expect(tiles.first()).toHaveAccessibleName("Open Third post");
+  await expect(tiles.nth(1)).toHaveAccessibleName("Open First post");
+  await expect(tiles.last()).toHaveAccessibleName("Open Second post");
+  await tiles.first().click();
+  const view = page.getByRole("dialog", { name: "Third post" });
+  await expect(view.getByText("Design and code")).toBeVisible();
+  await expect(view.getByText("Used by 2,000 people")).toBeVisible();
+  await expect(view.getByText("Client: Robin")).toBeVisible();
+  await expect(view).toHaveCSS("opacity", "1");
+  await page.keyboard.press("ArrowDown");
+  const next = page.getByRole("dialog", { name: "First post" });
+  await expect(next).toBeVisible();
 });
 
 test("refuses a save from a window that is behind", async () => {

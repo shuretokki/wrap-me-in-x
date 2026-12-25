@@ -146,3 +146,30 @@ test("frames a chosen post below our tabs", async ({ page }) => {
   ]);
   expect(top).toBeGreaterThanOrEqual(tabs - 1);
 });
+
+test("opens a pinned post's fields from preview", async ({ page }) => {
+  const [first, second, third] = await titles(page);
+  const title = page.getByLabel("Title", { exact: true });
+  await posts(page).nth(2).getByRole("button").first().click();
+  await page.getByLabel("Pin to top").check();
+  await page.getByLabel("My role").fill("Design and code");
+  await page.getByLabel("Result", { exact: true }).fill("Back in use");
+  await expect.poll(() => titles(page)).toEqual([third, first, second]);
+  await expect(posts(page).nth(2)).toHaveAttribute(
+    "aria-label",
+    third ?? "",
+  );
+  await posts(page).first().getByRole("button").first().click();
+  await expect(title).toHaveValue(first ?? "");
+
+  const top = preview(page).getByRole("article").first();
+  await top.getByText("Pinned", { exact: true }).click();
+  await expect(title).toHaveValue(third ?? "");
+  await page.getByLabel("Pin to top").uncheck();
+  const role = page.getByLabel("My role");
+  await expect(role).toHaveValue("Design and code");
+  await expect(page.getByLabel("Result", { exact: true })).toHaveValue(
+    "Back in use",
+  );
+  await expect.poll(() => titles(page)).toEqual([first, second, third]);
+});

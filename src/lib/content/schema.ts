@@ -39,6 +39,11 @@ const partialDate = z.union([
 /** Most posts in one account. */
 export const MAX_POSTS = 100;
 
+export const MAX_PINNED = 4;
+
+export const WORK_ROLE_LIMIT_CHARS = 80;
+export const WORK_RESULT_LIMIT_CHARS = 80;
+
 /** Most ways to reach somebody. */
 export const MAX_CONTACTS = 4;
 
@@ -161,6 +166,9 @@ const shows = optionalField(z.enum(["shader", "original"]));
 export const workSchema = z.strictObject({
   title: text,
   text: optionalField(text),
+  pinned: z.boolean().optional(),
+  role: optionalField(text.max(WORK_ROLE_LIMIT_CHARS)),
+  result: optionalField(text.max(WORK_RESULT_LIMIT_CHARS)),
   date: optionalField(partialDate),
   pictures: z.array(pictureSchema).max(12).default([]),
   /** Replaces how a look shows pictures, for this post only. */
@@ -327,6 +335,6 @@ export interface Site {
   topBar: "name" | "tabs";
   icons: IconSet;
   profile: Profile;
-  /** Work in display order, with stars where GitHub gave some. */
+  /** Keep posts in owner order and include available GitHub stars. */
   work: Array<Work & { stars?: number }>;
 }

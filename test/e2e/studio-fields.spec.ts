@@ -16,6 +16,35 @@ const open = (page: Page, name: string) =>
 const group = (page: Page, name: string) =>
   page.getByRole("region", { name, exact: true });
 
+test("allows four pins and opens a slot when one is removed", async ({
+  page,
+}) => {
+  await open(page, "Work");
+  const pin = page.getByLabel("Pin to top");
+  const posts = page.locator('ul[aria-label="Posts"] > li');
+  const pick = (i: number) =>
+    posts.nth(i).getByRole("button").first().click();
+  for (const i of [0, 1, 2]) {
+    await pick(i);
+    await pin.check();
+  }
+  const add = page.locator(".chips").first().getByRole("button", {
+    name: "Add",
+    exact: true,
+  });
+  await add.click();
+  await pin.check();
+  await add.click();
+  await expect(pin).toBeDisabled();
+  await expect(pin).toHaveAccessibleDescription(
+    "Four posts are pinned already.",
+  );
+  await pick(1);
+  await pin.uncheck();
+  await pick(0);
+  await expect(pin).toBeEnabled();
+});
+
 test("picks a colour by typing or with arrow keys", async ({
   page,
 }) => {

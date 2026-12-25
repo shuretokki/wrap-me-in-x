@@ -1,6 +1,8 @@
 import {
   lookSchema,
   profileSchema,
+  WORK_RESULT_LIMIT_CHARS,
+  WORK_ROLE_LIMIT_CHARS,
   workSchema,
 } from "../lib/content/schema";
 import type { Look, Work } from "../lib/content/schema";
@@ -46,6 +48,11 @@ const hints = new Map([
   ],
   ["value", "Fill this in, or remove this row with its bin."],
 ]);
+const workHints = new Map([
+  ["pinned", "Choose whether to pin this post."],
+  ["role", `Use up to ${WORK_ROLE_LIMIT_CHARS} characters here.`],
+  ["result", `Use up to ${WORK_RESULT_LIMIT_CHARS} characters here.`],
+]);
 const UNKNOWN = "Something here does not fit. Undo your last change.";
 
 interface Issue {
@@ -63,9 +70,12 @@ function collect(
       .join(".")
       .replace(/^githubTab\.projects\..+/, "githubTab.projects");
     const name = field.split(".").at(-1) ?? field;
+    const hint = prefix.startsWith("work.")
+      ? workHints.get(field)
+      : undefined;
     problems.set(
       `${prefix}${field}`,
-      hints.get(field) ?? hints.get(name) ?? UNKNOWN,
+      hint ?? hints.get(field) ?? hints.get(name) ?? UNKNOWN,
     );
   }
 }
