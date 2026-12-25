@@ -8,11 +8,13 @@
   } from "../../lib/components/effect";
   import InkPicture from "../../lib/components/InkPicture.svelte";
   import Footer from "./Footer.svelte";
+  import GithubTab from "./GithubTab.svelte";
   import Post from "./Post.svelte";
   import Tile from "./Tile.svelte";
   import { linkLabel } from "../../lib/content/links";
   import ProfileHeader from "./ProfileHeader.svelte";
   import Tabs from "./Tabs.svelte";
+  import type { Tab, View } from "./Tabs.svelte";
   import Viewer from "./Viewer.svelte";
   import { calm, watchMovementPreference } from "../../lib/motion";
   import { smoothWheel } from "../../lib/scroll";
@@ -21,8 +23,35 @@
   import type { Site } from "../../lib/content/schema";
   import { setIconSet } from "../../lib/icons/style";
 
-  let { site }: { site: Site } = $props();
-  let media = $state(false);
+  interface Props {
+    site: Site;
+    view?: View;
+    preview?: boolean;
+  }
+
+  let {
+    site,
+    view = $bindable("work"),
+    preview = false,
+  }: Props = $props();
+  const github = $derived(
+    site.profile.githubTab?.shown === true
+      ? site.profile.github
+      : undefined,
+  );
+  const views = $derived.by(() => {
+    const list: Array<Tab> = [
+      { id: "work", label: site.profile.workLabel ?? "Work" },
+      { id: "pictures", label: "Pictures" },
+    ];
+    if (github !== undefined && github !== "") {
+      list.push({ id: "github", label: "GitHub" });
+    }
+    return list;
+  });
+  const active = $derived(
+    views.some(({ id }) => id === view) ? view : "work",
+  );
   let arrived = $state(false);
   let fits = $state(true);
   let follows = $state(false);
@@ -38,8 +67,11 @@
     ),
   );
   const count = $derived.by(() => {
-    const total = media ? pictures.length : site.work.length;
-    return `${total} ${media ? "picture" : "post"}${total === 1 ? "" : "s"}`;
+    if (active === "github") return "GitHub";
+    const total =
+      active === "pictures" ? pictures.length : site.work.length;
+    const word = active === "pictures" ? "picture" : "post";
+    return `${total} ${word}${total === 1 ? "" : "s"}`;
   });
   const travels = $derived(
     site.topBar === "name" && !$calm && follows && fits,
@@ -58,14 +90,16 @@
 
   function thumbnail(idx: number) {
     const el = pictures[idx];
-    return media
+    return active === "pictures"
       ? tiles[idx]?.button()
       : el && posts[el.post]?.pictureButton(el.idx);
   }
 
   function title(idx: number) {
     const el = pictures[idx];
-    return media || el?.idx !== 0 ? undefined : posts[el.post]?.title();
+    return active === "work" && el?.idx === 0
+      ? posts[el.post]?.title()
+      : undefined;
   }
 
   onMount(() => watchMovementPreference(site.startsPaused));
@@ -108,22 +142,34 @@
     topBar={site.topBar}
     avatar={site.profile.avatar.src}
     bind:this={tabs}
-    {media}
-    label={site.profile.workLabel ?? "Work"}
-    onselect={(view) => {
-      media = view;
+    tabs={views}
+    view={active}
+    onselect={(next) => {
+      view = next;
     }}
   >
-    {#if (media ? pictures : site.work).length === 0}
+    {#if active === "github" && github !== undefined}
+      {#key github}
+        <GithubTab
+          user={github}
+          names={site.profile.githubTab?.projects}
+          {preview}
+        />
+      {/key}
+    {:else if (active === "pictures" ? pictures : site.work).length === 0}
       <div class="empty">
-        <h2>{media ? "No pictures yet" : "Nothing here yet"}</h2>
+        <h2>
+          {active === "pictures"
+            ? "No pictures yet"
+            : "Nothing here yet"}
+        </h2>
         <p>
-          {media
+          {active === "pictures"
             ? "Pictures from posts will show here."
             : "New posts will show here."}
         </p>
       </div>
-    {:else if media}
+    {:else if active === "pictures"}
       <div class="grid">
         {#each pictures as { entry, picture, idx }, i (`${entry.id}${idx}`)}
           <div class="art shaped large">

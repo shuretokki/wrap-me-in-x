@@ -24,7 +24,33 @@ const fixed = new Map([
   ["handle", profile("text", "handle", "Handle")],
   ["bio", profile("text", "bio", "Bio")],
   ["cv", profile("details", "cv", "CV")],
-  ["github", profile("details", "github", "GitHub")],
+  [
+    "github",
+    {
+      tab: "GitHub",
+      group: "account",
+      field: "github",
+      label: "GitHub user name",
+    } satisfies Spot,
+  ],
+  [
+    "githubTab.shown",
+    {
+      tab: "GitHub",
+      group: "account",
+      field: "github-shown",
+      label: "Show a GitHub tab",
+    } satisfies Spot,
+  ],
+  [
+    "githubTab.projects",
+    {
+      tab: "GitHub",
+      group: "projects",
+      field: "github-projects",
+      label: "Projects",
+    } satisfies Spot,
+  ],
   ["action.url", profile("action", "action-url", "Button link")],
   ["action.text", profile("action", "action-text", "Button text")],
   ["footer.title", profile("footer", "footer-title", "Footer title")],
@@ -114,6 +140,14 @@ export function spotOf(key: string, docs: SiteDocuments): Spot {
   }
   if (root === "work") {
     return inWork(path, docs);
+  }
+  if (path === "topBar") {
+    return {
+      tab: "Look",
+      group: "layout",
+      field: "top-bar",
+      label: "Top bar",
+    };
   }
   const [theme = "light", name = "text"] = path.split(".");
   return {

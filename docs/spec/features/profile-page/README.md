@@ -160,15 +160,32 @@ against page colour. Derived soft text meets that same threshold.
 
 ### Live GitHub numbers
 
-A profile may name a GitHub account in `github`. After our page
-loads, a visitor's browser sends GitHub two public requests: one for
-followers and following, one for up to 100 recently pushed
-repositories. Answers replace stored numbers, and stars join posts
-that link a listed repository. Stored numbers stay when GitHub refuses, sends an
-unexpected answer or leaves out a repository. GitHub allows 60 such
-requests per hour for each network address. Without `github`, our page
-contacts nobody. Live numbers reach every template through its `Site`
-value.
+A profile may name a GitHub account in `github`. On load, each
+visitor's browser asks GitHub for account numbers and up to 100
+recently pushed repositories. Stars appear on posts that link a listed
+repository.
+Stored numbers stay when GitHub refuses or sends an unexpected
+answer. Stored stars stay when a repository is absent. Without
+`github`, our page contacts nobody.
+
+### GitHub tab
+
+With a `github` name and `githubTab.shown: true`, a GitHub tab
+appears beside Work and Pictures. It shows public projects and
+followers, with a link to that account. Total stars appear when
+GitHub returns fewer than 100 repositories. Use `githubTab.projects`
+to list up to six repository names in display order. With an empty or
+absent list, most stars come first, with latest push breaking ties.
+Forks and archived repositories stay out of Projects.
+
+Live numbers and this tab share one repository load per account.
+Opening this tab fetches one page of up to 100 public events. It
+shows at most 15 rows from 30 days, newest first. Releases get
+space first and link to their release pages. Other rows group pushes,
+pull requests, issues and comments by UTC day and repository. Each
+GitHub link leads to `https://github.com/`. If projects fail to load,
+this tab shows a message and an account link. If activity fails to
+load, its section shows a message and projects stay visible.
 
 ### Profile numbers
 

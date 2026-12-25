@@ -14,6 +14,7 @@ const partSchema = z.enum([
   "numbers",
   "experience",
   "work",
+  "github",
   "action",
   "footer",
 ]);
@@ -29,6 +30,7 @@ export type ToPreview =
       css: string;
       dark: boolean;
       editing: boolean;
+      github: boolean;
     }
   | { type: "mark"; part: Part; idx: number }
   | { type: "clear" };

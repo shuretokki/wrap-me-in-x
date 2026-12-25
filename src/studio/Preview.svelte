@@ -4,6 +4,7 @@
   import type { SiteDocuments } from "../lib/content/site";
   import { parts } from "../templates/x/parts";
   import Timeline from "../templates/x/Timeline.svelte";
+  import type { View } from "../templates/x/Tabs.svelte";
   import PickedFrame from "./PickedFrame.svelte";
   import type { FromPreview, Part, ToPreview } from "./messages";
 
@@ -11,6 +12,8 @@
   const sheet = new CSSStyleSheet();
   let docs = $state.raw<SiteDocuments>();
   let editing = $state(true);
+  let view = $state<View>("work");
+  let github = false;
   let picked = $state.raw<Element>();
   /** Theme our studio knows about. */
   let dark: boolean | undefined;
@@ -49,6 +52,12 @@
       picked = el;
       reveal(el);
       return;
+    }
+    if (github !== msg.github) {
+      github = msg.github;
+      if (github || view === "github") {
+        view = github ? "github" : "work";
+      }
     }
     sheet.replaceSync(msg.css);
     editing = msg.editing;
@@ -107,6 +116,9 @@
     }
     const works = target instanceof Element && target.closest(WORKING);
     if (works) {
+      if (works.id === "tab-github") {
+        send({ type: "pick", part: "github", idx: 0 });
+      }
       return;
     }
     e.preventDefault();
@@ -149,7 +161,7 @@
 <div>
   {#if docs !== undefined}
     {#key `${docs.look.motion}${docs.look.topBar}`}
-      <Timeline site={toSite(docs)} />
+      <Timeline site={toSite(docs)} bind:view preview />
     {/key}
   {/if}
 </div>

@@ -3,12 +3,15 @@
   import { pushState } from "$app/navigation";
   import { page } from "$app/state";
   import type { SiteDocuments } from "../lib/content/site";
+  import Icon from "../templates/x/Icon.svelte";
   import type { Account } from "./account.svelte";
   import { checkDraft } from "./check";
   import { createDraft } from "./draft.svelte";
+  import GithubPanel from "./GithubPanel.svelte";
   import Glyph from "./Glyph.svelte";
-  import { fieldOf, groupOf, groups } from "./groups";
+  import { fieldOf, groupOf, groups, tabs } from "./groups";
   import type { Tab } from "./groups";
+  import GroupsBar from "./GroupsBar.svelte";
   import LookPanel from "./LookPanel.svelte";
   import { readFromPreview } from "./messages";
   import type { Part, ToPreview } from "./messages";
@@ -19,12 +22,6 @@
   import type { Spot } from "./spots";
   import Toolbar from "./Toolbar.svelte";
   import WorkPanel from "./WorkPanel.svelte";
-
-  const tabs: Array<[Tab, "user" | "briefcase" | "swatch"]> = [
-    ["Profile", "user"],
-    ["Work", "briefcase"],
-    ["Look", "swatch"],
-  ];
   // a studio starts from one site and never switches to another.
   let {
     start,
@@ -68,7 +65,13 @@
 
   $effect(() => {
     if (loads > 0) {
-      send({ type: "show", ...good, dark, editing: !trying });
+      send({
+        type: "show",
+        ...good,
+        dark,
+        editing: !trying,
+        github: tab === "GitHub",
+      });
     }
   });
 
@@ -109,7 +112,8 @@
       return;
     }
     const isWork = msg.part === "work";
-    tab = isWork ? "Work" : "Profile";
+    tab =
+      msg.part === "github" ? "GitHub" : isWork ? "Work" : "Profile";
     post = isWork ? msg.idx : post;
     openSheet();
     await show(groupOf[msg.part]);
@@ -156,33 +160,24 @@
           aria-pressed={tab === name}
           onclick={() => choose(name)}
         >
-          <Glyph name={icon} />
+          {#if icon === "github"}<Icon name={icon} />
+          {:else}<Glyph name={icon} />{/if}
           {name}
         </button>
       {/each}
     </nav>
-    <div class="groups">
-      <div class="strip">
-        {#each groups[tab] as [id, label] (id)}
-          <button
-            type="button"
-            aria-pressed={group === id}
-            onclick={() => {
-              void show(id);
-              if (id === "footer" || id === "action") {
-                void mark(id);
-              }
-            }}>{label}</button
-          >
-        {/each}
-      </div>
-      <button
-        class="done"
-        type="button"
-        aria-label="Close settings"
-        onclick={() => history.back()}><Glyph name="check" /></button
-      >
-    </div>
+    <GroupsBar
+      groups={groups[tab]}
+      {group}
+      {open}
+      onchoose={(id) => {
+        void show(id);
+        if (id === "footer" || id === "action") {
+          void mark(id);
+        }
+      }}
+      onclose={() => history.back()}
+    />
     <div class="content" bind:this={content}>
       {#if tab === "Profile"}
         <ProfilePanel
@@ -198,6 +193,15 @@
           {group}
           bind:idx={post}
           onmark={(idx) => void mark("work", idx)}
+        />
+      {:else if tab === "GitHub"}
+        <GithubPanel
+          {draft}
+          problems={check.problems}
+          {group}
+          onimport={() => {
+            post = 0;
+          }}
         />
       {:else}
         <LookPanel {draft} problems={check.problems} {group} />
@@ -262,7 +266,7 @@
 
   .tabs {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     border-block-end: var(--line-width) solid var(--color-line);
   }
 
@@ -284,10 +288,6 @@
   .panel :global(:is(button, summary, li):focus-visible) {
     outline: var(--focus-width) solid var(--color-accent);
     outline-offset: calc(-1 * var(--focus-width));
-  }
-
-  .groups {
-    display: none;
   }
 
   .content {
@@ -337,10 +337,6 @@
       box-shadow: none;
     }
 
-    .strip [aria-pressed="true"] {
-      color: var(--color-accent);
-    }
-
     .open .tabs [aria-pressed="true"] {
       box-shadow: var(--shadow-active);
       color: var(--color-ink);
@@ -359,39 +355,6 @@
 
     .studio:not(.open) .content {
       display: none;
-    }
-
-    .open .groups {
-      display: flex;
-      grid-area: groups;
-      border-block: var(--line-width) solid var(--color-line);
-    }
-
-    .strip {
-      display: flex;
-      flex: 1;
-      overflow: auto hidden;
-      padding-inline: var(--space-2);
-      overscroll-behavior: contain;
-      scrollbar-width: none;
-      touch-action: pan-x;
-    }
-
-    .strip button {
-      flex: none;
-      min-block-size: var(--touch-size);
-      padding-inline: var(--space-3);
-      color: var(--color-soft);
-      white-space: nowrap;
-    }
-
-    .done {
-      display: grid;
-      flex: none;
-      place-items: center;
-      inline-size: var(--tab-height);
-      background: var(--color-ink);
-      color: var(--color-page);
     }
   }
 </style>

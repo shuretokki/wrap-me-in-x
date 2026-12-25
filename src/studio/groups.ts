@@ -1,7 +1,12 @@
 import type { Part } from "./messages";
 
+type Group = readonly [id: string, label: string];
+
 /** Settings of each tab, in small groups that fit a phone. */
-export const groups = {
+export const groups: Record<
+  "Profile" | "Work" | "GitHub" | "Look",
+  readonly [Group, ...Array<Group>]
+> = {
   Profile: [
     ["text", "Text"],
     ["pictures", "Pictures"],
@@ -16,6 +21,11 @@ export const groups = {
     ["links", "Links"],
     ["credits", "Credits"],
   ],
+  GitHub: [
+    ["account", "Account"],
+    ["projects", "Projects"],
+    ["import", "Import"],
+  ],
   Look: [
     ["colours", "Colours"],
     ["fonts", "Fonts"],
@@ -24,11 +34,21 @@ export const groups = {
     ["background", "Background"],
     ["effect", "Pictures"],
     ["buttons", "Buttons"],
+    ["layout", "Layout"],
     ["motion", "Motion"],
   ],
-} as const;
+};
 
 export type Tab = keyof typeof groups;
+
+export const tabs: Array<
+  [tab: Tab, icon: "user" | "briefcase" | "github" | "swatch"]
+> = [
+  ["Profile", "user"],
+  ["Work", "briefcase"],
+  ["GitHub", "github"],
+  ["Look", "swatch"],
+];
 
 /** Which group holds each piece of a page. */
 export const groupOf: Record<Part, string> = {
@@ -44,6 +64,7 @@ export const groupOf: Record<Part, string> = {
   numbers: "details",
   experience: "experience",
   work: "text",
+  github: "account",
   action: "action",
   footer: "footer",
 };

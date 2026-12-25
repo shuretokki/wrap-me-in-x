@@ -22,7 +22,7 @@ Changing a page means editing JSON files. Most people cannot do that, and phones
 `wrap-me-in-x studio <dir>` opens our studio with a site's content. Built sites never include it.
 
 - **Preview:** a frame shows a real page. Clicking a name, picture, bio or post opens its settings. A dashed frame marks this piece and stays below our tabs. `Use as a visitor` lets that page act as usual, and links open in a new tab. Our theme button and that page's own one stay in step.
-- **Panel:** Profile, Work and Look hold small groups of settings. Wide screens show each group in one column. Narrow screens show one group at a time above a fixed bar, and a back button closes them. A group title stands out from its field names. A field in use turns brighter with a white line below, and buttons show a ring for keyboards only. Choices show a small sample where looks matter, and one filled segment elsewhere. Settings scroll inside their panel, and no control changes size or place while it is active.
+- **Panel:** Profile, Work, GitHub and Look hold small groups of settings. Wide screens show each group in one column. Narrow screens show one group at a time above a fixed bar, and a back button closes them. A group title stands out from its field names. A field in use turns brighter with a white line below, and buttons show a ring for keyboards only. Choices show a small sample where looks matter, and one filled segment elsewhere. Settings scroll inside their panel, and no control changes size or place while it is active.
 - **Drafts:** each change saves in this browser at once. Undo and redo cover 100 steps, and quick changes to one field count as one step.
 - **Checks:** a bio takes 160 characters, with a count. A field explains what is wrong and how to fix it. A button counts all problems, lists them in plain words, and leads to each field. A preview keeps its last working state until each problem is gone.
 - **Pictures:** a chosen or dropped picture can move and zoom inside its frame. New posts start with an empty picture. Dragging a thumbnail with a mouse, a held finger or a keyboard changes an order of posts or pictures, and a chosen thumbnail shows a remove button. Removing a post asks first. A post needs no date. A date can be a year, a month or a day, and stays on one line. Its calendar shows a chosen date with buttons to remove it or finish, and rises from below on phones. A post picture stays whole or gets a wide, square or tall shape.
@@ -33,7 +33,34 @@ Changing a page means editing JSON files. Most people cannot do that, and phones
 - **Theme:** our studio is black in every colour scheme, with our hollow W in its top bar. A preview keeps its own colours.
 - **Phones:** every control is at least 44 px high, counting a field together with its label, and typing never zooms a page.
 
-Publishing does nothing yet.
+### GitHub and layout
+
+GitHub has Account, Projects and Import groups. Set a user name in
+Account. A first name turns on **Show a GitHub tab** if a profile
+has no GitHub tab settings yet. In Projects, pick up to six
+repositories in display order, or clear all picks to show most stars.
+Choosing GitHub in studio opens its preview when enabled. Clicking
+this tab or its content in an editable preview opens Account.
+
+In Import, choose **Find my projects**, check repositories and add
+them as new posts at top of Work. Each post uses its repository
+name, description and creation month, plus an HTTPS home page when
+available and a repository link. A language appears under Tools.
+Repositories already linked from Work show **Added**. One undo
+step removes all posts from an import.
+
+Studio reads up to 100 recently pushed repositories. A full page
+shows a note about this limit.
+
+In Look, use Layout to choose **Name** or **Tabs only** for a top
+bar.
+
+### Publishing
+
+Publishing from an account works when you run our service on your
+computer. See our [setup for accounts on one computer][setup].
+
+[setup]: ../../../../.github/CONTRIBUTING.md#accounts-on-one-computer
 
 ## Acceptance Criteria
 
@@ -51,10 +78,6 @@ Publishing does nothing yet.
 
 - **WHEN** somebody scrolls anywhere in our panel.
 - **THEN** our panel and bar keep their height and place.
-
-## Open Questions
-
-- Where does a published site live before accounts exist?
 
 ---
 

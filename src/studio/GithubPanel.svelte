@@ -1,0 +1,317 @@
+<script lang="ts">
+  import { readGithubRepos } from "../boundary/github";
+  import type { GithubRepo } from "../boundary/github";
+  import { githubAccountUrl } from "../boundary/github-request";
+  import { repositories } from "../lib/content/counts";
+  import { MAX_GITHUB_PROJECTS } from "../lib/content/projects";
+  import type { Profile, Work } from "../lib/content/schema";
+  import type { Draft } from "./draft.svelte";
+  import Field from "./Field.svelte";
+  import Group from "./Group.svelte";
+  import RepoList from "./RepoList.svelte";
+  import Switch from "./Switch.svelte";
+
+  interface Props {
+    draft: Draft;
+    problems: Map<string, string>;
+    group: string;
+    onimport: () => void;
+  }
+
+  let { draft, problems, group, onimport }: Props = $props();
+  const profile = $derived(draft.docs.profile);
+  const user = $derived(profile.github?.toLowerCase());
+  const names = $derived(profile.githubTab?.projects ?? []);
+  const chosen = $derived(names.map((name) => name.toLowerCase()));
+  const linked = $derived(
+    new Set(
+      draft.docs.work.flatMap((post) => repositories(post.links)),
+    ),
+  );
+  let selected = $state<Array<string>>([]);
+  let prompt = $state(false);
+  let importOpen = $state(false);
+  let found = $state.raw<{
+    user: string;
+    request: ReturnType<typeof readGithubRepos>;
+  }>();
+  const request = $derived(
+    found?.user === user ? found?.request : undefined,
+  );
+  const canFind = $derived(
+    user !== undefined &&
+      user !== "" &&
+      !problems.has("profile.github"),
+  );
+
+  function set(field: string, next: Partial<Profile>) {
+    draft.change(`profile.${field}`, {
+      profile: { ...profile, ...next },
+    });
+  }
+
+  function nameUser(val: string) {
+    const name = val
+      .trim()
+      .replace(/^(?:https?:\/\/)?(?:www\.)?github\.com\//i, "");
+    const github = name === "" ? undefined : name;
+    const first = profile.github === undefined && github !== undefined;
+    const githubTab =
+      profile.githubTab ?? (first ? { shown: true } : undefined);
+    if (github?.toLowerCase() !== user) {
+      found = undefined;
+      selected = [];
+      prompt = false;
+      importOpen = false;
+    }
+    set("github", { github, githubTab });
+  }
+
+  function setTab(field: string, next: Profile["githubTab"]) {
+    set(`githubTab.${field}!`, {
+      githubTab: { ...profile.githubTab, ...next },
+    });
+  }
+
+  function find() {
+    if (user === undefined || !canFind) return;
+    found = { user, request: readGithubRepos(user, true) };
+  }
+
+  function feature(name: string, on: boolean) {
+    const key = name.toLowerCase();
+    const keep = names.filter((el) => el.toLowerCase() !== key);
+    if (on && keep.length >= MAX_GITHUB_PROJECTS) return;
+    setTab("projects", { projects: on ? [...keep, name] : keep });
+  }
+
+  function projectNames(repos: Array<GithubRepo>) {
+    const live = repos
+      .filter((repo) => !repo.fork && !repo.archived)
+      .map(({ name }) => name);
+    const known = live.map((name) => name.toLowerCase());
+    // a chosen project can be older than our list reaches.
+    const older = names.filter(
+      (name) => !known.includes(name.toLowerCase()),
+    );
+    return [...live, ...older];
+  }
+
+  function pick(url: string, on: boolean) {
+    prompt = false;
+    selected = on
+      ? [...selected, url]
+      : selected.filter((el) => el !== url);
+  }
+
+  function add(projects: Array<GithubRepo>) {
+    const posts = projects
+      .filter(
+        (repo) =>
+          selected.includes(repo.html_url) &&
+          !linked.has(repo.html_url.toLowerCase()),
+      )
+      .map(postFrom);
+    if (posts.length === 0) {
+      prompt = true;
+      return;
+    }
+    draft.change("work.import!", {
+      work: [...posts, ...draft.docs.work],
+    });
+    selected = [];
+    onimport();
+  }
+
+  function notesOf({ description, stargazers_count: n }: GithubRepo) {
+    const stars = `${n.toLocaleString("en")} star${n === 1 ? "" : "s"}`;
+    return description === null || description === ""
+      ? [stars]
+      : [description, stars];
+  }
+
+  function postFrom(repo: GithubRepo): Work {
+    const home = URL.parse(repo.homepage ?? "");
+    const links = [{ url: repo.html_url }];
+    if (home?.protocol === "https:") {
+      links.unshift({ url: home.href });
+    }
+    const language = repo.language?.trim();
+    return {
+      id: crypto.randomUUID(),
+      title: repo.name,
+      text: repo.description?.trim() || undefined,
+      date: repo.created_at.slice(0, 7),
+      links,
+      credits: language ? [{ label: "Tools", value: language }] : [],
+      pictures: [],
+    };
+  }
+</script>
+
+{#snippet choices(items: Array<string>)}
+  <RepoList
+    name="projects-search"
+    empty=""
+    items={items.map((name) => {
+      const rank = chosen.indexOf(name.toLowerCase());
+      return {
+        id: name,
+        name,
+        notes: [],
+        end: rank < 0 ? "" : String(rank + 1),
+        checked: rank >= 0,
+        disabled: rank < 0 && names.length >= MAX_GITHUB_PROJECTS,
+      };
+    })}
+    onpick={feature}
+  />
+{/snippet}
+
+{#snippet failure()}
+  <p role="status">GitHub does not answer right now.</p>
+  {#if user !== undefined}
+    <a href={githubAccountUrl(user)} rel="external">See all on GitHub</a
+    >
+  {/if}
+{/snippet}
+
+<Group label="Account" active={group === "account"}>
+  <Field
+    label="GitHub user name"
+    name="github"
+    prefix="github.com/"
+    placeholder="you"
+    value={profile.github ?? ""}
+    hint="Keeps your public numbers up to date."
+    problem={problems.get("profile.github")}
+    onchange={nameUser}
+  />
+  <Switch
+    label="Show a GitHub tab"
+    name="github-shown"
+    checked={profile.githubTab?.shown === true}
+    onchange={(shown) => setTab("shown", { shown })}
+  />
+  {#if problems.has("profile.githubTab.shown")}
+    <p role="status">{problems.get("profile.githubTab.shown")}</p>
+  {/if}
+</Group>
+
+<Group label="Projects" active={group === "projects"}>
+  <p>
+    Pick up to six, in your order. Without any, your tab shows those
+    with most stars.
+  </p>
+  <button
+    type="button"
+    class="shaped"
+    data-field="github-projects"
+    disabled={!canFind}
+    onclick={find}
+  >
+    Choose projects
+  </button>
+  {#if request === undefined}
+    {@render choices(projectNames([]))}
+  {:else}
+    {#await request}
+      <p aria-live="polite">Loading GitHub…</p>
+    {:then res}
+      {#if res.isErr()}
+        {@render failure()}
+        {@render choices(projectNames([]))}
+      {:else}
+        {#if res.value.limited}
+          <p>Shows your 100 most recent projects.</p>
+        {/if}
+        {@render choices(projectNames(res.value.repos))}
+      {/if}
+    {/await}
+  {/if}
+  {#if problems.has("profile.githubTab.projects")}
+    <p role="status">{problems.get("profile.githubTab.projects")}</p>
+  {/if}
+</Group>
+
+<Group label="Import" active={group === "import"}>
+  <button
+    type="button"
+    class="shaped"
+    disabled={!canFind}
+    onclick={() => {
+      importOpen = true;
+      find();
+    }}
+  >
+    Find my projects
+  </button>
+  {#if importOpen && request !== undefined}
+    {#await request}
+      <p aria-live="polite">Loading GitHub…</p>
+    {:then res}
+      {#if res.isErr()}
+        {@render failure()}
+      {:else}
+        {#if res.value.limited}
+          <p>Shows your 100 most recent projects.</p>
+        {/if}
+        <RepoList
+          name="import-search"
+          empty="No projects to import."
+          items={res.value.repos.map((repo) => {
+            const added = linked.has(repo.html_url.toLowerCase());
+            return {
+              id: repo.html_url,
+              name: repo.name,
+              notes: notesOf(repo),
+              end: added ? "Added" : "",
+              checked: !added && selected.includes(repo.html_url),
+              disabled: added,
+            };
+          })}
+          onpick={pick}
+        />
+        <button
+          type="button"
+          class="shaped"
+          onclick={() => add(res.value.repos)}
+        >
+          {selected.length === 0
+            ? "Add posts"
+            : `Add ${selected.length} post${selected.length === 1 ? "" : "s"}`}
+        </button>
+        {#if prompt}<p role="status">Pick a few projects</p>{/if}
+      {/if}
+    {/await}
+  {/if}
+</Group>
+
+<style>
+  p {
+    color: var(--color-soft);
+    font-size: var(--font-note);
+  }
+
+  a,
+  button {
+    display: grid;
+    place-items: center;
+    min-block-size: var(--touch-size);
+  }
+
+  a {
+    justify-self: start;
+    color: var(--color-accent);
+  }
+
+  button {
+    padding-inline: var(--space-3);
+    background: var(--color-ink);
+    color: var(--color-page);
+  }
+
+  button:disabled {
+    opacity: 0.55;
+  }
+</style>

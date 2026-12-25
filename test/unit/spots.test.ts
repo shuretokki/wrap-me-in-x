@@ -26,10 +26,14 @@ test("leads each problem to its own field", () => {
       "profile.links.1.url",
       "profile.experience.1.role",
       "profile.workLabel",
+      "profile.github",
+      "profile.githubTab.shown",
+      "profile.githubTab.projects",
       "work.0.links.2.url",
       "work.0.credits.0.value",
       "work.0.date",
       "look.dark.accent",
+      "look.topBar",
     ].map(at),
   ).toEqual([
     "Profile | text | bio | Bio",
@@ -37,10 +41,14 @@ test("leads each problem to its own field", () => {
     "Profile | details | social-1 | Link 2",
     "Profile | experience | role-1 | Role 2",
     "Work | text | work-label | Section name",
+    "GitHub | account | github | GitHub user name",
+    "GitHub | account | github-shown | Show a GitHub tab",
+    "GitHub | projects | github-projects | Projects",
     "Work | links | link-2 | Kite: Link 3",
     "Work | credits | credit-value-0 | Kite: Credit 1",
     "Work | text | date | Kite: When",
     "Look | colours | dark-accent | Dark page: accent",
+    "Look | layout | top-bar | Top bar",
   ]);
   expect(spotOf("work.0.title", docs).post).toBe(0);
 });

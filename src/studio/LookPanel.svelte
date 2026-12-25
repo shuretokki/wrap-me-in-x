@@ -32,6 +32,10 @@
 
   let { draft, problems, group }: Props = $props();
   const look = $derived(draft.docs.look);
+  const bars: Array<[NonNullable<Look["topBar"]>, string]> = [
+    ["name", "Name"],
+    ["tabs", "Tabs only"],
+  ];
   const background = $derived(look.background ?? {});
   const pictures = $derived(look.pictures ?? {});
   const categories = $derived([
@@ -282,6 +286,18 @@
     onchange={(color) =>
       set("buttonColour", { buttons: { ...look.buttons, color } })}
   />
+</Group>
+<Group label="Layout" active={group === "layout"}>
+  <Choice
+    label="Top bar"
+    name="top-bar"
+    options={bars}
+    value={look.topBar ?? "name"}
+    onchange={(topBar) => set("topBar", { topBar })}
+  />
+  {#if problems.has("look.topBar")}
+    <p class="note" role="status">{problems.get("look.topBar")}</p>
+  {/if}
 </Group>
 <Group label="Motion" active={group === "motion"}>
   <Switch

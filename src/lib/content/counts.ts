@@ -8,12 +8,15 @@ const REPOSITORY =
  * Find GitHub repositories among links.
  *
  * @param links - Links of one piece of work.
- * @returns Repository addresses in lower case, in link order.
+ * @returns Lowercase repository addresses in link order, without
+ * `.git` suffixes.
  */
-function repositories(links: Work["links"]) {
+export function repositories(links: Work["links"]) {
   return links.flatMap(({ url }) => {
     const path = REPOSITORY.exec(url)?.[1];
-    return path === undefined ? [] : [`https://${path}`.toLowerCase()];
+    return path === undefined
+      ? []
+      : [`https://${path}`.toLowerCase().replace(/\.git$/, "")];
   });
 }
 

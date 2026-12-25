@@ -14,6 +14,7 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { githubRepo, publicActivity, RELEASE_URL } from "./github";
 import { openTab } from "./tabs";
 import hugeicons from "../../src/lib/icons/hugeicons.json" with { type: "json" };
 import lucide from "../../src/lib/icons/lucide.json" with { type: "json" };
@@ -232,10 +233,18 @@ test("builds a site with a look of its own", async ({ page }) => {
   });
 });
 
-test("shows live GitHub numbers over stored ones", async ({ page }) => {
+test("shares GitHub data and loads activity on open", async ({
+  page,
+}) => {
   const file = join(dir, "content/profile.json");
   const profile = await readFile(file, "utf8");
-  await writeFile(file, profile.replace("{", '{"github":"robin",'));
+  await writeFile(
+    file,
+    profile.replace(
+      "{",
+      '{"github":"robin","githubTab":{"shown":true},',
+    ),
+  );
   const post = join(dir, "content/work/lily-pond.json");
   const text = await readFile(post, "utf8");
   await writeFile(
@@ -247,6 +256,8 @@ test("shows live GitHub numbers over stored ones", async ({ page }) => {
   );
   expect(build().status).toBe(0);
   let status = 200;
+  let repoRequests = 0;
+  let eventRequests = 0;
   const refusal = { message: "API rate limit exceeded" };
   const headers = { "access-control-allow-origin": "*" };
   await page.route("https://api.github.com/users/robin", (route) =>
@@ -254,25 +265,36 @@ test("shows live GitHub numbers over stored ones", async ({ page }) => {
       status,
       headers,
       json:
-        status === 200 ? { followers: 4321, following: 5 } : refusal,
+        status === 200
+          ? { followers: 4321, following: 5, public_repos: 1 }
+          : refusal,
     }),
   );
   await page.route(
     "https://api.github.com/users/robin/repos?*",
-    (route) =>
-      route.fulfill({
+    (route) => {
+      repoRequests += 1;
+      return route.fulfill({
         status,
         headers,
         json:
           status === 200
             ? [
-                {
-                  html_url: "https://github.com/Robin/lily-pond",
+                githubRepo("lily-pond", {
                   stargazers_count: 77,
-                },
+                  description: "<b>Plain text</b>",
+                }),
               ]
             : refusal,
-      }),
+      });
+    },
+  );
+  await page.route(
+    "https://api.github.com/users/robin/events/public?*",
+    (route) => {
+      eventRequests += 1;
+      return route.fulfill({ headers, json: publicActivity() });
+    },
   );
   await withPreview(async (url) => {
     await page.goto(url);
@@ -280,6 +302,23 @@ test("shows live GitHub numbers over stored ones", async ({ page }) => {
     await expect(page.getByText("5 Following")).toBeVisible();
     const stars = page.locator("article", { hasText: "lily-pond" });
     await expect(stars.getByText("77", { exact: true })).toBeVisible();
+    expect(eventRequests).toBe(0);
+    await openTab(page, "GitHub");
+    const panel = page.getByRole("tabpanel", { name: "GitHub" });
+    await expect(panel.getByText("1 public project")).toBeVisible();
+    await expect(panel.getByText("77 total stars")).toBeVisible();
+    await expect(panel.getByText("<b>Plain text</b>")).toBeVisible();
+    await expect(panel.getByText("2 pushes")).toBeVisible();
+    await expect(
+      panel.getByRole("link", { name: /Released v1/ }),
+    ).toHaveAttribute("href", RELEASE_URL);
+    await expect(panel.getByText("unsafe")).toHaveCount(0);
+    await page.keyboard.press("ArrowRight");
+    await expect(page.getByRole("tab").first()).toBeFocused();
+    await page.keyboard.press("End");
+    await expect(panel.getByText("77 total stars")).toBeVisible();
+    expect(eventRequests).toBe(1);
+    expect(repoRequests).toBe(1);
     status = 403;
     const refused = page.waitForResponse(/api\.github\.com.*repos/);
     await page.reload();
@@ -287,6 +326,13 @@ test("shows live GitHub numbers over stored ones", async ({ page }) => {
     await expect(page.getByText("34 Followers")).toBeVisible();
     await expect(page.getByText("4321 Followers")).toHaveCount(0);
     await expect(page.getByText("GitHub stars")).toHaveCount(0);
+    await openTab(page, "GitHub");
+    await expect(
+      panel.getByText("GitHub does not answer right now."),
+    ).toBeVisible();
+    await expect(
+      panel.getByRole("link", { name: "See all on GitHub" }),
+    ).toHaveAttribute("href", "https://github.com/robin");
   });
 });
 

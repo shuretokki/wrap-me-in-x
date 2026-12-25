@@ -18,7 +18,20 @@ collections:
           - {name: handle, label: Handle, widget: string}
           - {name: bio, label: Bio, widget: text}
           - {name: location, label: Location, widget: string, required: false}
-          - {name: github, label: GitHub user name for live counts, widget: string, required: false}
+          - {name: github, label: GitHub user name, widget: string, required: false}
+          - name: githubTab
+            label: GitHub tab
+            widget: object
+            required: false
+            fields:
+              - {name: shown, label: Show a GitHub tab, widget: boolean, required: false}
+              - name: projects
+                label: Projects in display order
+                widget: list
+                required: false
+                max: 6
+                hint: Leave empty to show projects with most stars.
+                field: {name: name, label: Repository name, widget: string}
           - {name: contact, label: Contact, widget: list, required: false, max: 4, hint: "Email addresses, phone numbers that start with +, or links.", field: {name: contact, label: Contact, widget: string}}
           - {name: workLabel, label: Name of your work tab, widget: string, required: false}
           - {name: since, label: Since, widget: string, required: false}

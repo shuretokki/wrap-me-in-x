@@ -71,10 +71,6 @@
     });
   }
 
-  /** Accept a pasted address where a user name belongs. */
-  const userName = (val: string) =>
-    val.replace(/^(?:https?:\/\/)?(?:www\.)?github\.com\//i, "");
-
   function toggle(name: (typeof choices)[number][0], on: boolean) {
     const rest = numbers.filter((el) => el !== name);
     set("numbers!", { numbers: on ? [...rest, name] : rest });
@@ -182,17 +178,6 @@
       />
     {/each}
   </div>
-  <Field
-    label="GitHub"
-    name="github"
-    prefix="github.com/"
-    placeholder="you"
-    value={profile.github ?? ""}
-    hint="Keeps these numbers up to date."
-    problem={problems.get("profile.github")}
-    onchange={(val) =>
-      set("github", { github: userName(val) || undefined })}
-  />
 </Group>
 <ExperienceGroup
   roles={profile.experience ?? []}

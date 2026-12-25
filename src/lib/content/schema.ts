@@ -2,6 +2,7 @@ import { z } from "zod";
 import { ICON_SETS } from "../icons/names.ts";
 import type { IconSet } from "../icons/names.ts";
 import { PATTERNS } from "../ink/patterns.ts";
+import { MAX_GITHUB_PROJECTS } from "./projects.ts";
 
 const text = z.string().trim().min(1);
 const count = z.int().nonnegative();
@@ -63,6 +64,12 @@ export const profileSchema = z.strictObject({
   github: optionalField(
     z.string().regex(/^[a-z\d](?:-?[a-z\d]){0,38}$/i),
   ),
+  githubTab: z
+    .strictObject({
+      shown: z.boolean().optional(),
+      projects: z.array(text).max(MAX_GITHUB_PROJECTS).optional(),
+    })
+    .optional(),
   /** Such as "Here since 2020". Hidden when absent. */
   since: optionalField(text),
   following: optionalField(count),
