@@ -5,6 +5,7 @@
 
   let { src }: { src: string } = $props();
 
+  const address = $derived(src);
   const avatar = getAvatarEffect();
   const pattern = $derived(avatar().pattern);
   const SIZE_PX = 40;
@@ -23,7 +24,7 @@
     };
 
     $effect(() => {
-      const url = src;
+      const url = address;
       const img = new Image();
       img.onload = () => {
         const w = img.naturalWidth;

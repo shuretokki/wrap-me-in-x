@@ -3,6 +3,11 @@ import type { Locator } from "@playwright/test";
 
 const top = (el: Element) => el.getBoundingClientRect().top;
 
+function bounds(el: Element) {
+  const { top, right, bottom, left } = el.getBoundingClientRect();
+  return { top, right, bottom, left };
+}
+
 function countMoves(view: Locator) {
   return view.evaluate(
     (el) => el.getAnimations({ subtree: true }).length,
@@ -29,7 +34,7 @@ test("opens a picture from Media and returns to it", async ({
   await expect(trigger).toBeFocused();
 });
 
-test("puts a picture's title and text below its frame", async ({
+test("places viewer details beside or below its frame", async ({
   page,
 }) => {
   await page.goto("/");
@@ -48,14 +53,26 @@ test("puts a picture's title and text below its frame", async ({
   const view = page.getByRole("dialog", { name: "air-watch" });
   await expect(view).toHaveCSS("opacity", "1");
   await expect.poll(() => countMoves(view)).toBe(0);
-  const bottom = await view
-    .locator(".frame")
-    .evaluate((el) => el.getBoundingClientRect().bottom);
+  const frame = await view.locator(".frame").evaluate(bounds);
+  const bar = await view
+    .getByRole("region", { name: "Picture details" })
+    .evaluate(bounds);
   const heading = await view.getByRole("heading").evaluate(top);
   const description = await view
     .getByText(/^A tiny rooftop sensor/)
     .evaluate(top);
-  expect(bottom).toBeLessThanOrEqual(heading);
+  const side = await page.evaluate(
+    () =>
+      matchMedia("(orientation: landscape) and (height < 30em)")
+        .matches,
+  );
+  if (side) {
+    expect(bar.right).toBeLessThanOrEqual(frame.left);
+    expect(bar.bottom).toBeGreaterThan(frame.top);
+    expect(bar.top).toBeLessThan(frame.bottom);
+  } else {
+    expect(frame.bottom).toBeLessThanOrEqual(bar.top);
+  }
   expect(heading).toBeLessThan(description);
 });
 

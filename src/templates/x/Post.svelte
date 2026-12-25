@@ -230,6 +230,11 @@
     content: "";
   }
 
+  .continues:has(.pinned)::after {
+    grid-row-start: 2;
+    inset-block-start: var(--space-10);
+  }
+
   .thread {
     display: flex;
     align-items: center;
@@ -252,7 +257,14 @@
   }
 
   .by {
+    align-content: center;
+    min-block-size: var(--mini-avatar-size);
     line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+  .by + :is(h2, .text) {
+    margin-block-start: var(--space-1);
   }
 
   .pinned {
@@ -316,7 +328,7 @@
   }
 
   h2 {
-    margin-block: var(--space-2) var(--space-1);
+    margin-block-end: var(--space-1);
     font: 600 var(--font-post-title)/1.25 var(--font-heading);
     text-wrap: balance;
     overflow-wrap: anywhere;
