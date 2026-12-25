@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import type { Locator } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 
 async function centre(el: Locator) {
   const box = await el.boundingBox();
@@ -8,6 +8,16 @@ async function centre(el: Locator) {
     x: (box?.x ?? 0) + (box?.width ?? 0) / 2,
     y: (box?.y ?? 0) + (box?.height ?? 0) / 2,
   };
+}
+
+async function openThread(page: Page) {
+  await page.goto("http://127.0.0.1:4175/");
+  await page.getByRole("button", { name: "Work", exact: true }).click();
+  const tab = page.getByRole("button", { name: "Thread", exact: true });
+  if (await tab.isVisible()) {
+    await tab.click();
+  }
+  return page.getByRole("region", { name: "Thread", exact: true });
 }
 
 test("adds, moves and removes steps with touch", async ({
@@ -96,14 +106,8 @@ test("adds, moves and removes steps with touch", async ({
 
 test("adjusts a surviving step picture after replacing its neighbour", async ({
   page,
-}, info) => {
-  test.skip(info.project.name !== "desktop", "Uses desktop panels.");
-  await page.goto("http://127.0.0.1:4175/");
-  await page.getByRole("button", { name: "Work", exact: true }).click();
-  await page
-    .getByRole("button", { name: "Thread", exact: true })
-    .click();
-  const group = page.getByRole("region", { name: "Thread" });
+}) => {
+  const group = await openThread(page);
   await group.getByRole("button", { name: "Add step" }).click();
   await page.getByRole("menuitem", { name: "Result" }).click();
   const pick = async (label: string, file: string) => {
@@ -141,14 +145,8 @@ test("adjusts a surviving step picture after replacing its neighbour", async ({
 
 test("takes me to the step named in a draft problem", async ({
   page,
-}, info) => {
-  test.skip(info.project.name !== "desktop", "Checks keyboard focus.");
-  await page.goto("http://127.0.0.1:4175/");
-  await page.getByRole("button", { name: "Work", exact: true }).click();
-  await page
-    .getByRole("button", { name: "Thread", exact: true })
-    .click();
-  const group = page.getByRole("region", { name: "Thread" });
+}) => {
+  const group = await openThread(page);
   const add = group.getByRole("button", { name: "Add step" });
   await add.click();
   await page.getByRole("menuitem", { name: "The problem" }).click();

@@ -10,10 +10,12 @@ import {
   unique,
 } from "./service";
 
+const YOUTUBE_SHARE = "https://youtu.be/Example_-01";
+
 const providers = [
   {
     name: "YouTube",
-    share: "https://youtu.be/Example_-01",
+    share: YOUTUBE_SHARE,
     host: "www.youtube-nocookie.com",
   },
   {
@@ -60,8 +62,11 @@ async function checkPlainCover(browser: Browser, url: string) {
   const page = await browser.newPage({ javaScriptEnabled: false });
   try {
     await mockCover(page);
-    await page.route("https://youtu.be/**", (route) =>
-      route.fulfill({ body: "Shared video" }),
+    await page.route(YOUTUBE_SHARE, (route) =>
+      route.fulfill({
+        contentType: "text/plain",
+        body: "Shared video",
+      }),
     );
     await page.goto(url);
     const cover = page.getByRole("link", {
@@ -72,27 +77,35 @@ async function checkPlainCover(browser: Browser, url: string) {
       "/cover/youtube-Example_-01.jpg",
     );
     await cover.click();
-    await expect(page).toHaveURL("https://youtu.be/Example_-01");
+    await expect(page).toHaveURL(YOUTUBE_SHARE);
+    await expect(page.locator("body")).toHaveText("Shared video");
   } finally {
     await page.close();
   }
 }
 
 async function checkModifiedCover(page: Page) {
+  const url = new URL("/favicon.svg", PAGES);
+  url.searchParams.set("share", YOUTUBE_SHARE);
+  const local = url.href;
   await page
     .context()
-    .route("https://youtu.be/**", (route) =>
-      route.fulfill({ body: "Shared video" }),
-    );
+    .route(local, (route) => route.fulfill({ body: "Shared video" }));
   const link = page.getByRole("link", {
     name: "Play on YouTube: Post 1",
   });
+  await expect(link).toHaveAttribute("href", YOUTUBE_SHARE);
+  await link.evaluate((el, url) => el.setAttribute("href", url), local);
   const [tab] = await Promise.all([
     page.context().waitForEvent("page", { timeout: 5000 }),
     link.click({ modifiers: ["ControlOrMeta"] }),
   ]);
-  await expect(tab).toHaveURL("https://youtu.be/Example_-01");
+  await expect(tab).toHaveURL(local);
   await tab.close();
+  await link.evaluate(
+    (el, url) => el.setAttribute("href", url),
+    YOUTUBE_SHARE,
+  );
   await expect(page.locator("iframe")).toHaveCount(0);
 }
 
@@ -230,7 +243,7 @@ test("opens one published player at a time in its own box", async ({
   await person.dispose();
 });
 
-test("tries a new player in hosted Studio", async ({ page }, info) => {
+test("tries a new player in hosted Studio", async ({ page }) => {
   const hits = await routePlayers(page);
   await mockCover(page);
   await page.goto(`${APP}/studio`);
@@ -239,9 +252,12 @@ test("tries a new player in hosted Studio", async ({ page }, info) => {
   await page.getByRole("button", { name: "Work", exact: true }).click();
   await page.getByRole("button", { name: "Add post" }).click();
   await page.getByRole("menuitem", { name: "Project" }).click();
-  const touch = info.project.name === "narrow-touch";
-  if (touch) {
-    await page.getByRole("button", { name: "Video or sound" }).tap();
+  const tab = page.getByRole("button", {
+    name: "Video or sound",
+    exact: true,
+  });
+  if (await tab.isVisible()) {
+    await tab.click();
   }
   const group = page.getByRole("region", { name: "Video or sound" });
   const field = group.getByLabel("Address");
@@ -255,8 +271,9 @@ test("tries a new player in hosted Studio", async ({ page }, info) => {
   await expect(field).toBeFocused();
   await field.fill("https://vimeo.com/123456");
   await expect(group.getByText("Found Vimeo.")).toBeVisible();
-  if (touch) {
-    await page.getByRole("button", { name: "Close settings" }).tap();
+  const close = page.getByRole("button", { name: "Close settings" });
+  if (await close.isVisible()) {
+    await close.click();
   }
 
   const play = preview.getByRole("link", {

@@ -64,14 +64,16 @@ test("repaints a mini avatar without sampling its image again", async ({
       fill(...args);
     };
   });
+  const prior = await pixels();
   await page.locator('[data-field="bio"]').fill("Paints boats.");
   await expect(preview(page).locator(".bio")).toHaveText(
     "Paints boats.",
   );
   await expect(avatar).not.toHaveAttribute("data-painted");
-  const before = await pixels();
+  await expect(avatar).not.toHaveAttribute("data-sampled");
+  expect(await pixels()).toBe(prior);
   await open(page, "Dark theme");
-  await expect.poll(pixels).not.toBe(before);
+  await expect.poll(pixels).not.toBe(prior);
   await expect(avatar).toHaveAttribute("data-painted", "yes");
   await expect(avatar).not.toHaveAttribute("data-sampled");
 });
