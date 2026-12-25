@@ -235,7 +235,7 @@
   </div>
   <p class="note">Shows beside your page on wide screens.</p>
 </Group>
-<Group label="Pictures" active={group === "effect"}>
+<Group label="Picture effect" active={group === "effect"}>
   <Choice
     label="Shader"
     name="pictures"
@@ -287,7 +287,7 @@
       set("buttonColour", { buttons: { ...look.buttons, color } })}
   />
 </Group>
-<Group label="Layout" active={group === "layout"}>
+<Group label="Page" active={group === "layout"}>
   <Choice
     label="Top bar"
     name="top-bar"

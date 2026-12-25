@@ -1,5 +1,13 @@
 :root {
   --panel-width: 380px;
+  --frame-card-narrow-max-width: 460px;
+  --frame-card-narrow-max-height: 480px;
+  --frame-card-stage-height-share: 56%;
+  --frame-tabs-narrow-width: 344px;
+  --frame-tabs-wide-width: 360px;
+  --frame-tab-indicator-width: 36px;
+  --space-tab-bar-height: calc(var(--space-10) + var(--space-5));
+  --frame-section-row-height: 64px;
   --phone-width: 390px;
   --dialog-width: 30.294rem;
   --picker-height: 160px;
@@ -11,7 +19,7 @@
   --switch-height: 28px;
   --glyph-size: 24px;
   --small-glyph-size: 16px;
-  --field-height: 36px;
+  --field-height: var(--touch-size);
   --menu-width: 220px;
   --menu-height: 320px;
   --day-size: 40px;

@@ -1,0 +1,186 @@
+<script lang="ts">
+  import type { Snippet } from "svelte";
+  import Glyph from "./Glyph.svelte";
+  import type { Tab } from "./groups";
+
+  let {
+    name,
+    parent,
+    content = $bindable(),
+    onback,
+    onclose,
+    children,
+  }: {
+    name: string;
+    parent: Tab | undefined;
+    content: HTMLElement | undefined;
+    onback: () => void;
+    onclose: () => void;
+    children: Snippet;
+  } = $props();
+
+  const typingField = [
+    "textarea",
+    "input:not([type])",
+    'input[type="text"]',
+    'input[type="url"]',
+    'input[type="email"]',
+    'input[type="tel"]',
+    'input[type="number"]',
+  ].join(",");
+  let typing = $state(false);
+
+  function resize() {
+    const el = document.activeElement;
+    typing =
+      el !== null &&
+      el.matches(typingField) &&
+      content?.contains(el) === true;
+  }
+
+  function depart(el: HTMLElement) {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return { duration: 0 };
+    }
+    const style = getComputedStyle(el);
+    const duration = Number.parseFloat(
+      style.getPropertyValue("--motion-base"),
+    );
+    return {
+      duration,
+      css: (t: number, u: number) =>
+        `transform: translateY(calc(${u} * var(--space-4)));` +
+        `opacity: ${t}`,
+    };
+  }
+</script>
+
+<aside
+  class={["panel", { typing, editing: parent !== undefined }]}
+  aria-label="Studio settings"
+  onfocusin={resize}
+  onfocusout={() => setTimeout(resize, 0)}
+  out:depart
+>
+  <div class="head">
+    {#if parent !== undefined}
+      <button
+        class="back"
+        type="button"
+        aria-label={`Back to ${parent}`}
+        onclick={onback}><Glyph name="chevron" /></button
+      >
+    {/if}
+    <h2 tabindex="-1" data-settings-title>{name}</h2>
+    <button type="button" aria-label="Close settings" onclick={onclose}>
+      <span aria-hidden="true">×</span>
+    </button>
+  </div>
+  <div class="content" bind:this={content}>
+    {@render children()}
+  </div>
+</aside>
+
+<style>
+  .panel {
+    position: absolute;
+    z-index: 1;
+    inset-block-end: calc(var(--space-tab-bar-height) + var(--space-6));
+    inset-inline: var(--space-3);
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    overflow: clip;
+    max-inline-size: var(--frame-card-narrow-max-width);
+    max-block-size: min(
+      var(--frame-card-stage-height-share),
+      var(--frame-card-narrow-max-height)
+    );
+    margin-inline: auto;
+    border: var(--line-width) solid var(--color-line);
+    border-radius: var(--space-6);
+    background: var(--color-page);
+    translate: 0 calc(-1 * env(safe-area-inset-bottom));
+    animation: open-card var(--motion-base) var(--ease-travel);
+  }
+
+  .head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-block-size: var(--space-name-bar);
+    padding-inline: var(--space-4) var(--space-2);
+  }
+
+  h2 {
+    flex: 1;
+    overflow: hidden;
+    font: 600 var(--font-group)/1.2 var(--font-heading);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  button {
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: var(--touch-size);
+    block-size: var(--touch-size);
+    border-radius: var(--corner-control);
+    font-size: var(--font-group);
+  }
+
+  .back {
+    margin-inline-start: calc(-1 * var(--space-3));
+    rotate: 90deg;
+  }
+
+  .content {
+    position: relative;
+    display: grid;
+    grid-auto-rows: max-content;
+    align-content: start;
+    gap: var(--space-4);
+    overflow: hidden auto;
+    padding: var(--space-2) var(--space-4) var(--space-5);
+    overscroll-behavior: contain;
+  }
+
+  @keyframes open-card {
+    from {
+      transform: translateY(var(--space-4));
+      opacity: 0;
+    }
+  }
+
+  @media (width < 56.25em) {
+    .editing {
+      block-size: var(--frame-card-narrow-max-height);
+    }
+  }
+
+  @media (width < 56.25em) and (pointer: coarse) {
+    .typing {
+      inset-block-end: var(--space-3);
+      block-size: 100%;
+      max-block-size: calc(
+        100% - var(--space-6) - env(safe-area-inset-bottom)
+      );
+    }
+  }
+
+  @media (width >= 56.25em) {
+    .panel {
+      inset-block: var(--space-5) auto;
+      inset-inline: var(--space-5) auto;
+      inline-size: var(--panel-width);
+      max-block-size: calc(100% - var(--space-10));
+      translate: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .panel {
+      animation: none;
+    }
+  }
+</style>

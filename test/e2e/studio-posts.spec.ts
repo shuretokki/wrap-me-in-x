@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openSection, tapSection } from "./studio-settings";
 
 test("adds a project, note and comparison from one menu", async ({
   page,
@@ -10,7 +11,7 @@ test("adds a project, note and comparison from one menu", async ({
   await page.goto("http://127.0.0.1:4175/");
   const preview = page.frameLocator("iframe");
   await expect(preview.locator("#profile-name")).toBeVisible();
-  await page.getByRole("button", { name: "Work", exact: true }).click();
+  await openSection(page, "Work", "Text");
   const add = async (name: string) => {
     await page.getByRole("button", { name: "Add post" }).click();
     await page.getByRole("menuitem", { name, exact: true }).click();
@@ -23,6 +24,7 @@ test("adds a project, note and comparison from one menu", async ({
 
   await add("Project");
   await expect(title).toHaveValue("New post");
+  await openSection(page, "Work", "Pictures");
   await expect(count).toHaveCount(1);
   await expect(compare).toHaveCount(0);
 
@@ -36,6 +38,7 @@ test("adds a project, note and comparison from one menu", async ({
   await expect(compare).toHaveCount(0);
   await page.getByRole("button", { name: "Undo", exact: true }).click();
   await expect(compare).toBeChecked();
+  await openSection(page, "Work", "Text");
   await title.fill("Picture pair");
   await expect(
     preview.getByRole("slider", {
@@ -47,8 +50,10 @@ test("adds a project, note and comparison from one menu", async ({
   await expect(title).toHaveValue("");
   await expect(text).toHaveValue("");
   await expect(text).toBeFocused();
-  await expect(count).toHaveCount(0);
   await expect(title).toHaveAttribute("aria-invalid", "true");
+  await openSection(page, "Work", "Pictures");
+  await expect(count).toHaveCount(0);
+  await openSection(page, "Work", "Text");
   const pair = preview.getByRole("article", { name: "Picture pair" });
   await expect(pair).toBeVisible();
   await text.fill("A short studio note");
@@ -73,7 +78,7 @@ test("counts one tap on a post or its bin once", async ({
   await expect(
     page.frameLocator("iframe").locator("#profile-name"),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Work", exact: true }).tap();
+  await tapSection(page, "Work", "Text");
   const posts = page.getByRole("list", { name: "Posts" });
   const items = posts.getByRole("listitem");
   const count = await items.count();

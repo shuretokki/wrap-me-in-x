@@ -1,6 +1,7 @@
 import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
+import { openSection } from "./studio-settings";
 
 test.beforeEach(async ({ page }, info) => {
   test.skip(
@@ -9,10 +10,7 @@ test.beforeEach(async ({ page }, info) => {
   );
   await page.goto("http://127.0.0.1:4175/");
   await expect(preview(page).locator("#profile-name")).toBeVisible();
-  await page
-    .getByRole("button", { name: "Work", exact: true })
-    .first()
-    .click();
+  await openSection(page, "Work", "Text");
 });
 
 const preview = (page: Page) => page.frameLocator("iframe");
@@ -96,10 +94,11 @@ test("moves a post with a keyboard and removes a chosen one", async ({
   await expect.poll(() => titles(page)).toEqual([first, ...rest]);
 });
 
-test("carries one picture two places, then keeps its row alive", async ({
+test("moves a picture two places and keeps its row alive", async ({
   page,
 }, info) => {
   test.skip(info.project.name !== "desktop", "Phones have no keys.");
+  await openSection(page, "Work", "Pictures");
   const row = page.locator('ul[aria-label="Pictures"] > li');
   const files = page.locator("input[type=file][multiple]");
   await files.setInputFiles(
@@ -128,6 +127,7 @@ test("carries one picture two places, then keeps its row alive", async ({
 });
 
 test("frames a chosen post below our tabs", async ({ page }) => {
+  await page.getByRole("button", { name: "Close settings" }).click();
   const post = preview(page).locator("article").first();
   await post.evaluate((el) =>
     window.scrollBy({
@@ -162,6 +162,7 @@ test("opens a pinned post's fields from preview", async ({ page }) => {
   await posts(page).first().getByRole("button").first().click();
   await expect(title).toHaveValue(first ?? "");
 
+  await page.getByRole("button", { name: "Close settings" }).click();
   const top = preview(page).getByRole("article").first();
   await top.getByText("Pinned", { exact: true }).click();
   await expect(title).toHaveValue(third ?? "");

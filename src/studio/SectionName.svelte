@@ -4,7 +4,7 @@
   interface Props {
     /** Name of a tab that lists work, or nothing for our default. */
     value: string;
-    /** Whether a phone shows this now. */
+    /** Whether to show this field. */
     active: boolean;
     problem: string | undefined;
     onchange: (val: string) => void;
@@ -13,7 +13,7 @@
   let { value, active, problem, onchange }: Props = $props();
 </script>
 
-<div class={["section", { active }]}>
+<div hidden={!active}>
   <label>
     <span class="visually-hidden">Section name</span>
     <input
@@ -40,7 +40,7 @@
   }
 
   input {
-    field-sizing: content;
+    flex: 1;
     min-inline-size: 0;
     min-block-size: var(--touch-size);
     border: 0;
@@ -66,11 +66,5 @@
   p {
     color: var(--color-problem);
     font-size: var(--font-note);
-  }
-
-  @media (width < 56.25em) {
-    .section:not(.active) {
-      display: none;
-    }
   }
 </style>

@@ -1,12 +1,10 @@
 import { postName } from "#lib/content/post-name.ts";
 import { contactSchema } from "#lib/content/schema.ts";
 import type { SiteDocuments } from "#lib/content/site.ts";
-import type { Tab } from "./groups";
+import type { SettingsLevel } from "./groups";
 
 /** Where somebody fixes one problem. */
-export interface Spot {
-  tab: Tab;
-  group: string;
+export interface Spot extends Required<SettingsLevel> {
   /** Name of a field, as its data-field attribute holds it. */
   field: string;
   /** Position of a post, for problems inside one. */
@@ -17,20 +15,23 @@ export interface Spot {
 }
 
 const profile = (
-  group: string,
+  group: Spot["group"],
   field: string,
   label: string,
 ): Spot => ({ tab: "Profile", group, field, label });
 
 const fixed = new Map([
-  ["name", profile("text", "name", "Name")],
-  ["handle", profile("text", "handle", "Handle")],
-  ["bio", profile("text", "bio", "Bio")],
-  ["cv", profile("details", "cv", "CV")],
+  ["name", profile("bio", "name", "Name")],
+  ["handle", profile("bio", "handle", "Handle")],
+  ["bio", profile("bio", "bio", "Bio")],
+  ["location", profile("facts", "location", "Location")],
+  ["since", profile("facts", "since", "Since")],
+  ["numbers", profile("facts", "numbers", "Numbers")],
+  ["cv", profile("facts", "cv", "CV")],
   [
     "githubTab.shown",
     {
-      tab: "Integrations",
+      tab: "Site",
       group: "github",
       field: "github-shown",
       label: "Show a GitHub tab",
@@ -39,7 +40,7 @@ const fixed = new Map([
   [
     "githubTab.projects",
     {
-      tab: "Integrations",
+      tab: "Site",
       group: "github",
       field: "github-projects",
       label: "GitHub projects",
@@ -66,22 +67,24 @@ function inProfile(path: string, docs: SiteDocuments): Spot {
     const at = all.findIndex(
       (el) => !contactSchema.safeParse(el).success,
     );
-    return profile("details", `contact-${Math.max(0, at)}`, "Contact");
+    return profile("action", `contact-${Math.max(0, at)}`, "Contact");
   }
   const [, link] = /^links\.(\d+)/.exec(path) ?? [];
   if (link !== undefined) {
     const label = `Link ${Number(link) + 1}`;
-    return profile("details", `social-${link}`, label);
+    return profile("action", `social-${link}`, label);
   }
   const [, role] = /^experience\.(\d+)/.exec(path) ?? [];
   if (role !== undefined) {
     const label = `Role ${Number(role) + 1}`;
     return profile("experience", `role-${role}`, label);
   }
-  return fixed.get(path) ?? profile("text", "name", "Profile");
+  return fixed.get(path) ?? profile("bio", "name", "Profile");
 }
 
-const inText = (field: string, label: string) => ({
+type WorkSpot = Pick<Spot, "group" | "field" | "label">;
+
+const inText = (field: string, label: string): WorkSpot => ({
   group: "text",
   field,
   label,
@@ -130,7 +133,7 @@ function inWork(path: string, docs: SiteDocuments): Spot {
   const place = postName(docs.work[post]);
   const row = pos ?? "0";
   const nth = Number(row) + 1;
-  const spots = new Map([
+  const spots = new Map<string, WorkSpot>([
     [
       "links",
       {

@@ -22,6 +22,7 @@
   import Field from "./Field.svelte";
   import { filled } from "./filled";
   import Group from "./Group.svelte";
+  import type { Section } from "./groups";
   import LinkList from "./LinkList.svelte";
   import { pictureKeys } from "./picture-keys";
   import PicturePicker from "./PicturePicker.svelte";
@@ -30,11 +31,10 @@
   import Switch from "./Switch.svelte";
   import ThreadGroup from "./ThreadGroup.svelte";
   import WorkCredits from "./WorkCredits.svelte";
-
   interface Props {
     draft: Draft;
     problems: Map<string, string>;
-    group: string;
+    section: Section["id"];
     /** Position of a post in this panel. */
     idx: number;
     stepToFix: number | undefined;
@@ -58,7 +58,7 @@
   let {
     draft,
     problems,
-    group = $bindable(),
+    section = $bindable(),
     idx = $bindable(),
     stepToFix,
     onmark,
@@ -171,7 +171,7 @@
 
 <SectionName
   value={draft.docs.profile.workLabel ?? ""}
-  active={group === "text"}
+  active={section === "text"}
   problem={problems.get("profile.workLabel")}
   onchange={(val) =>
     draft.change("profile.workLabel", {
@@ -212,7 +212,7 @@
 {#if post === undefined}
   <p>Add your first piece of work.</p>
 {:else}
-  <Group label="Text" active={group === "text"}>
+  <Group label="Text" active={section === "text"}>
     <Field
       label="Title"
       name="title"
@@ -269,15 +269,15 @@
   {#key post.id}<ThreadGroup
       {post}
       {work}
-      {group}
+      group={section}
       {stepToFix}
       {problem}
       {set}
       onedit={() => {
-        group = "thread";
+        section = "thread";
       }}
     />{/key}
-  <Group label="Video or sound" active={group === "player"}>
+  <Group label="Video or sound" active={section === "player"}>
     <Field
       label="Address"
       name="player"
@@ -299,7 +299,7 @@
     {/if}
     {#if player !== undefined}<p>Found {player.service}.</p>{/if}
   </Group>
-  <Group label="Pictures" active={group === "pictures"}>
+  <Group label="Pictures" active={section === "pictures"}>
     {#if post.pictures.length === 2}
       <Switch
         label="Before and after"
@@ -369,7 +369,7 @@
         set("shows", { shows: id === "site" ? undefined : id })}
     />
   </Group>
-  <Group label="Links" active={group === "links"}>
+  <Group label="Links" active={section === "links"}>
     <LinkList
       links={post.links}
       max={MAX.links}
@@ -382,7 +382,7 @@
         })}
     />
   </Group>
-  <Group label="Credits" active={group === "credits"}>
+  <Group label="Credits" active={section === "credits"}>
     <WorkCredits
       credits={post.credits}
       {problem}

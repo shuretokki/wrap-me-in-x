@@ -1,82 +1,97 @@
+import type glyphs from "./glyphs.json";
 import type { Part } from "./messages";
 
-type Group = readonly [id: string, label: string];
+type Glyph = keyof typeof glyphs;
 
-/** Settings of each tab, in small groups that fit a phone. */
-export const groups: Record<
-  "Profile" | "Work" | "Integrations" | "Look",
-  readonly [Group, ...Array<Group>]
-> = {
-  Profile: [
-    ["text", "Text"],
-    ["pictures", "Pictures"],
-    ["details", "Details"],
-    ["experience", "Experience"],
-    ["action", "Button"],
-    ["footer", "Footer"],
-  ],
-  Work: [
-    ["text", "Text"],
-    ["thread", "Thread"],
-    ["player", "Video or sound"],
-    ["pictures", "Pictures"],
-    ["links", "Links"],
-    ["credits", "Credits"],
-  ],
-  Integrations: [["github", "GitHub"]],
-  Look: [
-    ["colours", "Colours"],
-    ["fonts", "Fonts"],
-    ["shape", "Shape"],
-    ["icons", "Icons"],
-    ["background", "Background"],
-    ["effect", "Pictures"],
-    ["buttons", "Buttons"],
-    ["layout", "Layout"],
-    ["motion", "Motion"],
-  ],
-};
+function row<Id extends string>(
+  id: Id,
+  name: string,
+  [icon, ...parts]: [Glyph, ...Array<Part>],
+) {
+  return { id, name, icon, parts };
+}
 
-export type Tab = keyof typeof groups;
+function tab<Id extends string, Row extends ReturnType<typeof row>>(
+  id: Id,
+  icon: Glyph,
+  sections: Array<Row>,
+) {
+  return { id, icon, sections };
+}
 
-export const tabs: Array<
-  [tab: Tab, icon: "user" | "briefcase" | "plug" | "swatch"]
-> = [
-  ["Profile", "user"],
-  ["Work", "briefcase"],
-  ["Integrations", "plug"],
-  ["Look", "swatch"],
+export const tabs = [
+  tab("Profile", "user", [
+    row("pictures", "Pictures", ["image", "avatar", "banner"]),
+    row("bio", "Name and bio", ["user", "name", "handle", "bio"]),
+    row("facts", "Facts", [
+      "calendar",
+      "location",
+      "since",
+      "numbers",
+      "cv",
+    ]),
+    row("action", "Links and button", ["link", "action", "links"]),
+    row("experience", "Experience", ["briefcase", "experience"]),
+    row("footer", "Footer", ["file", "footer"]),
+  ]),
+  tab("Work", "briefcase", [
+    row("text", "Text", ["file", "work"]),
+    row("pictures", "Pictures", ["image"]),
+    row("player", "Video or sound", ["phone"]),
+    row("thread", "Thread", ["mail"]),
+    row("links", "Links", ["link"]),
+    row("credits", "Credits", ["user"]),
+  ]),
+  tab("Look", "swatch", [
+    row("colours", "Colours", ["swatch"]),
+    row("buttons", "Buttons", ["adjust"]),
+    row("fonts", "Fonts", ["pencil"]),
+    row("shape", "Shape", ["image"]),
+    row("icons", "Icons", ["eye"]),
+    row("background", "Background", ["image"]),
+    row("effect", "Picture effect", ["image"]),
+    row("layout", "Page", ["file"]),
+    row("motion", "Motion", ["adjust"]),
+  ]),
+  tab("Site", "plug", [
+    row("github", "Connections", ["github", "github"]),
+  ]),
 ];
 
-/** Which group holds each piece of a page. */
-export const groupOf: Record<Part, string> = {
-  banner: "pictures",
-  avatar: "pictures",
-  name: "text",
-  handle: "text",
-  bio: "text",
-  location: "details",
-  since: "details",
-  links: "details",
-  cv: "details",
-  numbers: "details",
-  experience: "experience",
-  work: "text",
-  github: "github",
-  action: "action",
-  footer: "footer",
-};
+export type Tab = (typeof tabs)[number]["id"];
+export type Section = (typeof tabs)[number]["sections"][number];
+
+export interface SettingsLevel {
+  tab: Tab;
+  group?: Section["id"];
+}
 
 /**
- * Name a field that changes one piece of a page.
+ * Find which section edits a piece of a page.
  *
- * @param part - Piece of a page.
- * @param idx - Position among pieces of this kind.
- * @returns Name as a data-field attribute holds it.
+ * @param part - Piece selected in a preview.
+ * @returns Tab and section ID, or undefined if no section matches.
  */
-export function fieldOf(part: Part, idx: number) {
+export function groupOf(part: Part) {
+  for (const { id, sections } of tabs) {
+    const match = sections.find(({ parts }) => parts.includes(part));
+    if (match !== undefined) {
+      return { tab: id, group: match.id };
+    }
+  }
+  return undefined;
+}
+
+/**
+ * Find which field receives focus for a preview selection.
+ *
+ * @param part - Piece selected in a preview.
+ * @param index - Zero-based position, used only for links.
+ * @returns `data-field` attribute value for focus.
+ */
+export function fieldOf(part: Part, index: number) {
   if (part === "links") {
-    return `social-${idx}`;
+    return `social-${index}`;
   }
   return part === "work" ? "title" : part;
 }

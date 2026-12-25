@@ -91,7 +91,7 @@
   {/each}
 {/snippet}
 
-<Group label="Text" active={group === "text"}>
+<Group label="Name and bio" active={group === "bio"}>
   {@render fields()}
 </Group>
 <Group label="Pictures" active={group === "pictures"}>
@@ -130,7 +130,7 @@
     </div>
   </div>
 </Group>
-<Group label="Details" active={group === "details"}>
+<Group label="Facts" active={group === "facts"}>
   <LocationField
     value={profile.location ?? ""}
     onfocus={() => onmark("location")}
@@ -145,27 +145,10 @@
     onfocus={() => onmark("since")}
     onchange={(val) => set("since", { since: filled(val) })}
   />
-  <div role="group" aria-label="Links">
-    <h3>Links</h3>
-    <LinkList
-      links={profile.links ?? []}
-      max={MAX_LINKS}
-      name="social"
-      guess={siteName}
-      asksText={({ url, label }) =>
-        label !== undefined || !isKnownSite(url)}
-      problem={(name) => problems.get(`profile.${name}`)}
-      onchange={(name, links) => set(name, { links })}
-    />
-  </div>
   <CvField
     cv={profile.cv}
     {problems}
     onchange={(name, cv) => set(name, { cv })}
-  />
-  <ContactList
-    {profile}
-    onchange={(name, contact) => set(name, { contact })}
   />
   <div role="group" aria-label="Numbers">
     <h3>Numbers</h3>
@@ -186,7 +169,24 @@
   onmark={() => onmark("experience")}
   onchange={(name, experience) => set(name, { experience })}
 />
-<Group label="Button" active={group === "action"}>
+<Group label="Links and button" active={group === "action"}>
+  <div role="group" aria-label="Links">
+    <h3>Links</h3>
+    <LinkList
+      links={profile.links ?? []}
+      max={MAX_LINKS}
+      name="social"
+      guess={siteName}
+      asksText={({ url, label }) =>
+        label !== undefined || !isKnownSite(url)}
+      problem={(name) => problems.get(`profile.${name}`)}
+      onchange={(name, links) => set(name, { links })}
+    />
+  </div>
+  <ContactList
+    {profile}
+    onchange={(name, contact) => set(name, { contact })}
+  />
   <Switch
     label="Show button"
     name="action"
@@ -203,7 +203,7 @@
   />
   {#if action.hidden !== true}
     <Field
-      label="Text"
+      label="Button text"
       name="action-text"
       maxlength={16}
       placeholder="Follow"
@@ -212,7 +212,7 @@
       onchange={(val) => setAction("text", { text: filled(val) })}
     />
     <Field
-      label="Link"
+      label="Button opens"
       name="action-url"
       type="url"
       placeholder={profile.links?.[0]?.url ?? "https://"}

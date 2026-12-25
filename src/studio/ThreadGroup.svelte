@@ -47,7 +47,9 @@
 
   let selected = $state(0);
   $effect.pre(() => {
-    if (stepToFix !== undefined) selected = stepToFix;
+    if (stepToFix !== undefined) {
+      selected = stepToFix;
+    }
   });
   const steps = $derived(post.steps ?? []);
   const idx = $derived(
@@ -70,7 +72,9 @@
   }
 
   async function addStep(title: string) {
-    if (threadLimitReached || steps.length >= MAX_STEPS) return;
+    if (threadLimitReached || steps.length >= MAX_STEPS) {
+      return;
+    }
     selected = steps.length;
     write([
       ...steps,
@@ -79,8 +83,8 @@
   }
 </script>
 
-<Group label="Thread" active={group === "thread"}>
-  {#if group === "thread"}
+{#if group === "thread"}
+  <Group label="Thread" active>
     {#if threadLimitReached}
       <p>{THREAD_LIMIT}</p>
     {:else if steps.length >= MAX_STEPS}
@@ -162,12 +166,12 @@
           </p>{/if}
       {/key}
     {/if}
-  {:else}
-    <button class="edit slim" type="button" onclick={onedit}>
-      {steps.length === 0 ? "Start a thread" : "Edit thread"}
-    </button>
-  {/if}
-</Group>
+  </Group>
+{:else if group === "text"}
+  <button class="edit slim" type="button" onclick={onedit}>
+    {steps.length === 0 ? "Start a thread" : "Edit thread"}
+  </button>
+{/if}
 
 <style>
   .edit {

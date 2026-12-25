@@ -2,6 +2,11 @@ import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import type { GithubAnswer } from "#boundary/api-contract.ts";
 import { githubRepo } from "./github";
+import {
+  openSection,
+  sectionRows,
+  settingsTab,
+} from "./studio-settings";
 
 const APP = "http://localhost:4177";
 const STUDIO_URL = `${APP}/studio`;
@@ -27,10 +32,6 @@ const part = (page: Page, name: string) =>
   page.locator("details").filter({
     has: page.locator("summary").filter({ hasText: name }),
   });
-const settings = (page: Page, name: string) =>
-  page
-    .getByRole("navigation", { name: "Settings" })
-    .getByRole("button", { name, exact: true });
 
 test.beforeEach(async ({ page }, info) => {
   test.skip(
@@ -78,7 +79,7 @@ test("chooses projects and imports three posts in one undo", async ({
   await expect(frame.getByRole("tab", { name: "GitHub" })).toHaveCount(
     0,
   );
-  await settings(page, "Integrations").click();
+  await openSection(page, "Site", "Connections");
   const bar = page.getByRole("navigation", { name: "Settings" });
   expect(
     await bar
@@ -87,7 +88,7 @@ test("chooses projects and imports three posts in one undo", async ({
         all.every((el) => el.scrollWidth <= el.clientWidth),
       ),
   ).toBe(true);
-  const account = group(page, "GitHub");
+  const account = group(page, "Connections");
   await account.getByRole("button", { name: "Connect GitHub" }).click();
   await expect(account.getByLabel("Show a GitHub tab")).toBeChecked();
   const panel = frame.getByRole("tabpanel", { name: "GitHub" });
@@ -127,7 +128,8 @@ test("chooses projects and imports three posts in one undo", async ({
     imports.getByRole("checkbox", { name: /finch.*Added/ }),
   ).toBeDisabled();
 
-  await settings(page, "Work").click();
+  await settingsTab(page, "Work").click();
+  await expect(sectionRows(page, "Work")).toBeVisible();
   const posts = frame.locator("article");
   const titles = posts.locator("h2");
   await expect(titles.first()).toHaveText("finch");
@@ -158,15 +160,15 @@ test("chooses projects and imports three posts in one undo", async ({
   ).toHaveCount(0);
 
   await frame.getByRole("tab", { name: "GitHub" }).click();
-  await expect(settings(page, "Integrations")).toHaveAttribute(
+  await expect(settingsTab(page, "Site")).toHaveAttribute(
     "aria-pressed",
     "true",
   );
 });
 
 test("disconnects GitHub in one undo step", async ({ page }) => {
-  await settings(page, "Integrations").click();
-  const account = group(page, "GitHub");
+  await openSection(page, "Site", "Connections");
+  const account = group(page, "Connections");
   await account.getByRole("button", { name: "Connect GitHub" }).click();
   const projects = part(page, "Projects on your tab");
   await projects.locator("summary").click();
@@ -197,8 +199,8 @@ test("shows an outage without a connect button", async ({ page }) => {
     });
   });
   await page.reload();
-  await settings(page, "Integrations").click();
-  const panel = group(page, "GitHub");
+  await openSection(page, "Site", "Connections");
+  const panel = group(page, "Connections");
   await expect(panel.getByRole("status")).toHaveText(
     "GitHub does not answer right now.",
   );
@@ -234,9 +236,9 @@ test("shows project results from a full response", async ({ page }) => {
       json: { ...snapshot, projects: { repos, limited: true } },
     }),
   );
-  await settings(page, "Integrations").click();
+  await openSection(page, "Site", "Connections");
   const reply = page.waitForResponse(CALENDAR_URL);
-  await group(page, "GitHub")
+  await group(page, "Connections")
     .getByRole("button", { name: "Connect GitHub" })
     .click();
   expect((await reply).status()).toBe(200);
@@ -275,19 +277,18 @@ test("fits three visitor tabs at 320 pixels in both top bars", async ({
     el.style.inlineSize = "320px";
   });
   const frame = preview(page);
-  await settings(page, "Integrations").click();
-  await group(page, "GitHub")
+  await openSection(page, "Site", "Connections");
+  await group(page, "Connections")
     .getByRole("button", { name: "Connect GitHub" })
     .click();
 
   for (const mode of ["Name", "Tabs only"]) {
-    await settings(page, "Look").click();
-    await group(page, "Layout")
-      .getByText(mode, { exact: true })
-      .click();
+    await openSection(page, "Look", "Page");
+    await group(page, "Page").getByText(mode, { exact: true }).click();
     await expect(
-      group(page, "Layout").getByRole("radio", { name: mode }),
+      group(page, "Page").getByRole("radio", { name: mode }),
     ).toBeChecked();
+    await page.getByRole("button", { name: "Close settings" }).click();
     const bar = frame.getByRole("tablist");
     await expect(bar.getByRole("tab")).toHaveCount(3);
     const cls = mode === "Name" ? "name" : "tabs-only";
@@ -295,6 +296,7 @@ test("fits three visitor tabs at 320 pixels in both top bars", async ({
       new RegExp(`\\b${cls}\\b`),
     );
     await bar.getByRole("tab", { name: "GitHub" }).click();
+    await expect(group(page, "Connections")).toBeVisible();
     await expect(
       frame.getByRole("tabpanel", { name: "GitHub" }),
     ).toBeVisible();

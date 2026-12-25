@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
+import { openSection, tapSection } from "./studio-settings";
 
 async function centre(el: Locator) {
   const box = await el.boundingBox();
@@ -12,20 +13,12 @@ async function centre(el: Locator) {
 
 async function openThread(page: Page) {
   await page.goto("http://127.0.0.1:4175/");
-  await page.getByRole("button", { name: "Work", exact: true }).click();
-  const tab = page.getByRole("button", { name: "Thread", exact: true });
-  if (await tab.isVisible()) {
-    await tab.click();
-  }
+  await openSection(page, "Work", "Thread");
   const group = page.getByRole("region", {
     name: "Thread",
     exact: true,
   });
   await expect(group).toBeVisible();
-  const start = group.getByRole("button", { name: "Start a thread" });
-  if (await start.isVisible()) {
-    await start.click();
-  }
   return group;
 }
 
@@ -34,8 +27,7 @@ test("adds, moves and removes steps with touch", async ({
 }, info) => {
   test.skip(info.project.name !== "narrow-touch", "Uses touch events.");
   await page.goto("http://127.0.0.1:4175/");
-  await page.getByRole("button", { name: "Work", exact: true }).tap();
-  await page.getByRole("button", { name: "Thread", exact: true }).tap();
+  await tapSection(page, "Work", "Thread");
   const group = page.getByRole("region", { name: "Thread" });
   const add = group.getByRole("button", { name: "Add step" });
   for (const label of ["The problem", "Result"]) {
@@ -74,18 +66,19 @@ test("adds, moves and removes steps with touch", async ({
   await group.getByRole("button", { name: "Remove Result" }).tap();
   await expect(steps).toHaveCount(1);
   await expect(preview.getByText("Notes for Result")).toHaveCount(0);
-  await page.getByRole("button", { name: "Text", exact: true }).tap();
+  await tapSection(page, "Work", "Text");
   const more = preview.getByRole("link", { name: "Show 1 more" });
   await expect(more).toHaveCount(0);
+  await page.getByRole("button", { name: "Close settings" }).tap();
   await preview.getByText("Notes for The problem").tap();
   await expect(
     page.getByRole("region", { name: "Text" }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Thread", exact: true }).tap();
+  await tapSection(page, "Work", "Thread");
   await add.tap();
   await page.getByRole("menuitem", { name: "Result" }).tap();
   await group.getByLabel("Step text").fill("A new result");
-  await page.getByRole("button", { name: "Text", exact: true }).tap();
+  await tapSection(page, "Work", "Text");
   await expect(more).toBeAttached();
   const theme = page.getByRole("button", { name: "Dark theme" });
   const heading = preview.getByRole("heading", {
@@ -113,7 +106,7 @@ test("adds, moves and removes steps with touch", async ({
   await expect(heading).toHaveCount(0);
 });
 
-test("adjusts a surviving step picture after replacing its neighbour", async ({
+test("adjusts a step picture after replacing its neighbour", async ({
   page,
 }) => {
   const group = await openThread(page);

@@ -3,6 +3,7 @@ import type { Page } from "@playwright/test";
 import { imageDimensionsFromData } from "image-dimensions";
 import type { SiteAnswer } from "#boundary/api-contract.ts";
 import { emptySite } from "#studio/start.ts";
+import { openSection } from "./studio-settings";
 
 const APP = "http://localhost:4177";
 const PAGES = "http://127.0.0.1:4177";
@@ -55,9 +56,7 @@ test("lets a guest edit and asks them to sign in", async ({ page }) => {
   );
 });
 
-test("clears a malformed saved player in Work", async ({
-  page,
-}, info) => {
+test("clears a malformed saved player in Work", async ({ page }) => {
   const docs = {
     ...emptySite("Robin"),
     work: [
@@ -86,10 +85,7 @@ test("clears a malformed saved player in Work", async ({
     }),
   );
   await page.goto(STUDIO);
-  await press(page, "Work");
-  if (info.project.name === "narrow-touch") {
-    await press(page, "Video or sound");
-  }
+  await openSection(page, "Work", "Video or sound");
   const el = field(page, "player");
   await expect(el).toHaveValue("");
   await expect(el).toHaveAttribute("aria-invalid", "true");
@@ -105,15 +101,13 @@ test("clears a malformed saved player in Work", async ({
 
 test("publishes from our studio and takes it down", async ({
   page,
-}, info) => {
+}) => {
   const problems: Array<string> = [];
   page.on("pageerror", (err) => problems.push(err.message));
   await join(page);
   await page.goto(STUDIO);
   await write(page, "bio", "Paints boats.");
-  if (info.project.name === "narrow-touch") {
-    await press(page, "Pictures");
-  }
+  await openSection(page, "Profile", "Pictures");
   const banner = page.getByRole("group", {
     name: "Banner",
     exact: true,

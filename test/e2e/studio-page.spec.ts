@@ -1,6 +1,11 @@
 import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
+import {
+  openSection,
+  sectionRows,
+  settingsTab,
+} from "./studio-settings";
 
 const PICTURE = fileURLToPath(
   new URL("../../static/media/banner.webp", import.meta.url),
@@ -9,7 +14,7 @@ const PICTURE = fileURLToPath(
 test.beforeEach(async ({ page }, info) => {
   test.skip(
     info.project.name !== "desktop",
-    "A wide screen shows every group at once.",
+    "Uses wide preview fixtures.",
   );
   await page.goto("http://127.0.0.1:4175/");
   await expect(preview(page).locator("#profile-name")).toBeVisible();
@@ -65,6 +70,7 @@ test("repaints a mini avatar without sampling its image again", async ({
     };
   });
   const prior = await pixels();
+  await openSection(page, "Profile", "Name and bio");
   await page.locator('[data-field="bio"]').fill("Paints boats.");
   await expect(preview(page).locator(".bio")).toHaveText(
     "Paints boats.",
@@ -78,10 +84,9 @@ test("repaints a mini avatar without sampling its image again", async ({
   await expect(avatar).not.toHaveAttribute("data-sampled");
 });
 
-test("releases the picture viewer when a preview layout changes", async ({
+test("releases a picture viewer when preview layout changes", async ({
   page,
 }) => {
-  await open(page, "Look");
   const view = preview(page);
   await expect(view.locator("html")).toHaveClass(/lenis/);
   await open(page, "Use as a visitor");
@@ -89,7 +94,10 @@ test("releases the picture viewer when a preview layout changes", async ({
   const modal = view.getByRole("dialog", { name: "air-watch" });
   await expect(modal).toHaveCSS("opacity", "1");
   await expect(view.locator("html")).toHaveClass(/lenis-stopped/);
-  await pick(page, "Layout", "Tabs only");
+  await open(page, "Use as a visitor");
+  await openSection(page, "Look", "Page");
+  await expect(modal).toBeVisible();
+  await pick(page, "Page", "Tabs only");
   await expect(modal).toHaveCount(0);
   await expect(view.locator("html")).not.toHaveClass(/lenis-stopped/);
   await expect(
@@ -115,7 +123,7 @@ test("shows a background image, alone or under a shader", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1600, height: 900 });
-  await open(page, "Look");
+  await openSection(page, "Look", "Background");
   const box = group(page, "Background");
   await box.locator("input[type=file]").setInputFiles(PICTURE);
   await box.getByRole("button", { name: "Use picture" }).click();
@@ -134,25 +142,25 @@ test("shows a background image, alone or under a shader", async ({
 test("starts pictures as originals and stops taps", async ({
   page,
 }) => {
-  await open(page, "Look");
+  await openSection(page, "Look", "Picture effect");
   const banner = preview(page).locator(".banner");
   await expect(banner.getByRole("button")).toHaveAttribute(
     "aria-pressed",
     "false",
   );
-  await pick(page, "Pictures", "Original");
+  await pick(page, "Picture effect", "Original");
   await expect(banner.getByRole("button")).toHaveAttribute(
     "aria-pressed",
     "true",
   );
   await expect(preview(page).locator("article canvas")).toHaveCount(0);
-  await group(page, "Pictures").getByRole("checkbox").uncheck();
+  await group(page, "Picture effect").getByRole("checkbox").uncheck();
   await expect(banner.getByRole("button")).toHaveCount(0);
   await expect(banner.locator("img")).toBeVisible();
 });
 
 test("names fonts and picks a pair or each one", async ({ page }) => {
-  await open(page, "Look");
+  await openSection(page, "Look", "Fonts");
   await pick(page, "Fonts", "Geist Pixel");
   const name = preview(page).locator("#profile-name");
   await expect(name).toHaveCSS("font-family", /Geist Pixel/);
@@ -170,12 +178,13 @@ test("names fonts and picks a pair or each one", async ({ page }) => {
 
 test("changes, renames and hides a main button", async ({ page }) => {
   const button = preview(page).locator(".action a");
+  await openSection(page, "Profile", "Links and button");
   await page.locator('[data-field="action-text"]').fill("Hire me");
   await expect(button).toHaveAccessibleName(/Hire me/);
-  await open(page, "Look");
+  await openSection(page, "Look", "Shape");
   await pick(page, "Shape", "Round");
   await expect(button.locator(".face")).toHaveCSS("clip-path", /round/);
-  await open(page, "Profile");
+  await openSection(page, "Profile", "Links and button");
   await page.locator('[data-field="action"]').uncheck();
   await expect(button).toHaveCount(0);
 });
@@ -183,7 +192,7 @@ test("changes, renames and hides a main button", async ({ page }) => {
 test("shapes buttons, menus and pictures together", async ({
   page,
 }) => {
-  await open(page, "Look");
+  await openSection(page, "Look", "Shape");
   await pick(page, "Shape", "Round");
   const site = preview(page);
   await site.getByRole("button", { name: "Settings" }).click();
@@ -216,6 +225,7 @@ test("gives every footer picture one box", async ({ page }) => {
   const size = () =>
     scene.evaluate((el) => [el.clientWidth, el.clientHeight]);
   const before = await size();
+  await openSection(page, "Profile", "Footer");
   await pick(page, "Footer", "Custom");
   const box = group(page, "Footer");
   const tall = await page.evaluate(() => {
@@ -239,7 +249,7 @@ test("gives every footer picture one box", async ({ page }) => {
 });
 
 test("says when a page has no work", async ({ page }) => {
-  await open(page, "Work");
+  await openSection(page, "Work", "Text");
   const remove = page
     .locator('ul[aria-label="Posts"]')
     .getByTitle("Remove");
@@ -253,7 +263,8 @@ test("says when a page has no work", async ({ page }) => {
   }
   const note = preview(page).getByText("Nothing here yet");
   await expect(note).toBeVisible();
-  await open(page, "Profile");
+  await settingsTab(page, "Profile").click();
+  await expect(sectionRows(page, "Profile")).toBeVisible();
   await note.click();
   await expect(
     page.getByText("Add your first piece of work."),
@@ -263,12 +274,13 @@ test("says when a page has no work", async ({ page }) => {
 test("steps through one project, then to another in place", async ({
   page,
 }) => {
-  await open(page, "Work");
+  await openSection(page, "Work", "Pictures");
   const files = page.locator("input[type=file][multiple]");
   await files.setInputFiles([PICTURE, PICTURE]);
   await expect(
     page.locator('ul[aria-label="Pictures"] > li'),
   ).toHaveCount(3);
+  await openSection(page, "Work", "Text");
   await page
     .locator('[data-field="text"]')
     .fill("One long line about this project. ".repeat(12));
@@ -303,6 +315,7 @@ test("steps through one project, then to another in place", async ({
 test("draws one picture in its own way", async ({ page }) => {
   const banner = preview(page).locator(".banner");
   await expect(banner.locator("canvas")).toHaveCount(1);
+  await openSection(page, "Profile", "Pictures");
   await group(page, "Pictures")
     .getByRole("group", { name: "Shader" })
     .last()
@@ -315,13 +328,13 @@ test("draws one picture in its own way", async ({ page }) => {
 });
 
 test("draws small remove icons", async ({ page }) => {
-  await open(page, "Work");
+  await openSection(page, "Work", "Text");
   const icon = page.locator('button[title="Remove"] svg').first();
   expect((await icon.boundingBox())?.width).toBe(16);
 });
 
 test("asks before removing a post", async ({ page }) => {
-  await open(page, "Work");
+  await openSection(page, "Work", "Text");
   const posts = page.locator('ul[aria-label="Posts"] > li');
   const count = await posts.count();
   await posts.getByTitle("Remove").click();
@@ -341,7 +354,8 @@ test("asks before removing a post", async ({ page }) => {
 test("never freezes on a mistake that a switch hides", async ({
   page,
 }) => {
-  const box = group(page, "Button");
+  await openSection(page, "Profile", "Links and button");
+  const box = group(page, "Links and button");
   await page.locator('[data-field="action-url"]').fill("https://");
   await expect(page.getByText("1 to fix")).toBeVisible();
   await box.getByRole("checkbox").uncheck();
@@ -352,6 +366,7 @@ test("never freezes on a mistake that a switch hides", async ({
 test("keeps picture boxes one size and opens Look at once", async ({
   page,
 }) => {
+  await openSection(page, "Profile", "Footer");
   await pick(page, "Footer", "Custom");
   const box = group(page, "Footer").locator(".tile");
   const before = await box.boundingBox();
@@ -363,6 +378,7 @@ test("keeps picture boxes one size and opens Look at once", async ({
   const after = await box.boundingBox();
   expect(after?.height).toBe(before?.height);
   expect(after?.width).toBe(before?.width);
-  await open(page, "Look");
+  await settingsTab(page, "Look").click();
+  await expect(sectionRows(page, "Look")).toBeVisible();
   await expect(page.locator(".panel canvas")).toHaveCount(0);
 });

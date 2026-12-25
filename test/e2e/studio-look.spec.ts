@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
+import { openSection } from "./studio-settings";
 
 test.beforeEach(async ({ page }, info) => {
   test.skip(
@@ -11,8 +12,6 @@ test.beforeEach(async ({ page }, info) => {
 });
 
 const preview = (page: Page) => page.frameLocator("iframe");
-const open = (page: Page, name: string) =>
-  page.getByRole("button", { name, exact: true }).first().click();
 const group = (page: Page, name: string) =>
   page.getByRole("region", { name, exact: true });
 
@@ -20,7 +19,7 @@ test("draws every background and keeps pictures drawn", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1600, height: 900 });
-  await open(page, "Look");
+  await openSection(page, "Look", "Background");
   const names = ["Noise", "Warp", "Dots", "Waves", "Ripple", "Swirl"];
   const drawn = preview(page).locator("canvas.background[data-drawn]");
   await expect(drawn).toHaveCount(1);
@@ -52,6 +51,7 @@ test("draws every background and keeps pictures drawn", async ({
 });
 
 test("changes a footer and hides it", async ({ page }) => {
+  await openSection(page, "Profile", "Footer");
   const footer = preview(page).locator("footer");
   await page.locator('[data-field="footer-title"]').fill("Say hi");
   await expect(footer.locator(".title")).toHaveText("Say hi");
@@ -78,6 +78,7 @@ test("keeps a background running while somebody types", async ({
       return null;
     };
   });
+  await openSection(page, "Profile", "Name and bio");
   await page.locator('[data-field="bio"]').fill("Paints boats.");
   await expect(preview(page).locator(".bio")).toHaveText(
     "Paints boats.",
@@ -88,8 +89,8 @@ test("keeps a background running while somebody types", async ({
 test("shows plain pictures, footer included, without a shader", async ({
   page,
 }) => {
-  await open(page, "Look");
-  await group(page, "Pictures")
+  await openSection(page, "Look", "Picture effect");
+  await group(page, "Picture effect")
     .getByText("None", { exact: true })
     .click();
   await expect(preview(page).locator("footer .scene img")).toHaveCSS(
@@ -99,7 +100,7 @@ test("shows plain pictures, footer included, without a shader", async ({
 });
 
 test("changes every icon of a page at once", async ({ page }) => {
-  await open(page, "Look");
+  await openSection(page, "Look", "Icons");
   const pin = preview(page).locator(".place svg");
   await expect(pin.locator("circle")).toHaveCount(0);
   const box = group(page, "Icons");

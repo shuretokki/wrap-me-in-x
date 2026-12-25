@@ -1,6 +1,11 @@
 import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
+import {
+  openSection,
+  sectionRows,
+  settingsTab,
+} from "./studio-settings";
 
 const PICTURE = fileURLToPath(
   new URL("../../static/media/banner.webp", import.meta.url),
@@ -83,7 +88,7 @@ test("edits what a visitor taps and keeps a draft", async ({
 test("starts a post with an empty picture and checks it", async ({
   page,
 }) => {
-  await press(page, "Work");
+  await openSection(page, "Work", "Text");
   await press(page, "Add post");
   await page.getByRole("menuitem", { name: "Project" }).click();
   const post = preview(page).locator("article").first();
@@ -104,35 +109,54 @@ test("starts a post with an empty picture and checks it", async ({
 test("keeps every control in place while it is active", async ({
   page,
 }) => {
-  await press(page, "Look");
-  const dock = page.locator(".tabs button");
-  const strip = page.locator(".strip button");
-  const before = [await places(dock), await places(strip)];
-  for (const el of await strip.all()) {
-    if (await el.isVisible()) {
-      await el.click();
-      expect([await places(dock), await places(strip)]).toEqual(before);
-    }
+  await settingsTab(page, "Look").click();
+  const tabs = page
+    .getByRole("navigation", { name: "Settings" })
+    .getByRole("button");
+  const rows = sectionRows(page, "Look").getByRole("button");
+  await expect(rows.first()).toBeVisible();
+  const before = [await places(tabs), await places(rows)];
+  const names = await rows.evaluateAll((els) =>
+    els.map((el) => el.getAttribute("aria-label") ?? ""),
+  );
+  for (const name of names) {
+    await openSection(page, "Look", name);
+    expect(await places(tabs)).toEqual(before[0]);
+    await page.getByRole("button", { name: "Back to Look" }).click();
+    await expect(sectionRows(page, "Look")).toBeVisible();
+    expect([await places(tabs), await places(rows)]).toEqual(before);
   }
   await page.evaluate(() => window.scrollTo(0, 500));
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
 });
 
-test("changes colours and closes with a back button", async ({
+test("changes colours and goes up one level with browser Back", async ({
   page,
-}, info) => {
-  await press(page, "Look");
+}) => {
+  const tab = settingsTab(page, "Look");
+  const row = sectionRows(page, "Look").getByRole("button", {
+    name: "Colours",
+  });
+  await openSection(page, "Look", "Colours");
+  const card = page.getByRole("complementary", {
+    name: "Studio settings",
+  });
+  await expect(
+    card.getByRole("heading", { name: "Colours" }),
+  ).toBeFocused();
+  await expect(
+    page.getByRole("region", { name: "Fonts" }),
+  ).toBeHidden();
   await page.getByText("Green", { exact: true }).click();
   await expect(preview(page).locator(".bio + .facts a")).toHaveCSS(
     "color",
     "rgb(35, 113, 63)",
   );
-  if (info.project.name === "narrow-touch") {
-    const panel = page.locator(".content");
-    await expect(panel).toBeVisible();
-    await page.goBack();
-    await expect(panel).toBeHidden();
-  }
+  await page.goBack();
+  await expect(row).toBeFocused();
+  await page.goBack();
+  await expect(card).toBeHidden();
+  await expect(tab).toBeFocused();
 });
 
 test("keeps an edit when a page closes right away", async ({
@@ -146,12 +170,10 @@ test("keeps an edit when a page closes right away", async ({
 
 test("cuts a background picture and keeps chosen colours", async ({
   page,
-}, info) => {
-  await press(page, "Look");
+}) => {
+  await openSection(page, "Look", "Colours");
   await page.getByText("Pink", { exact: true }).click();
-  if (info.project.name === "narrow-touch") {
-    await press(page, "Background");
-  }
+  await openSection(page, "Look", "Background");
   const group = page.getByRole("region", { name: "Background" });
   await group.locator("input[type=file]").setInputFiles(PICTURE);
   const crop = group.getByRole("group", { name: /^Position/ });
@@ -173,11 +195,8 @@ test("cuts a background picture and keeps chosen colours", async ({
 
 test("adds pictures to a post chosen before they load", async ({
   page,
-}, info) => {
-  await press(page, "Work");
-  if (info.project.name === "narrow-touch") {
-    await press(page, "Pictures");
-  }
+}) => {
+  await openSection(page, "Work", "Pictures");
   const files = page.locator("input[type=file][multiple]");
   await files.setInputFiles([PICTURE, PICTURE]);
   await page.locator('ul[aria-label="Posts"] li').last().click();
@@ -185,4 +204,73 @@ test("adds pictures to a post chosen before they load", async ({
   const tiles = { name: /^Open/ };
   await expect(posts.first().getByRole("button", tiles)).toHaveCount(3);
   await expect(posts.last().getByRole("button", tiles)).toHaveCount(1);
+});
+
+test("dismisses settings and hides their tabs in visitor mode", async ({
+  page,
+}, info) => {
+  const tab = settingsTab(page, "Profile");
+  const card = page.getByRole("complementary", {
+    name: "Studio settings",
+  });
+  const mode = page.getByRole("button", { name: "Use as a visitor" });
+  const row = sectionRows(page, "Profile").getByRole("button", {
+    name: "Facts",
+  });
+  await tab.press("Enter");
+  await expect(
+    card.getByRole("heading", { name: "Profile" }),
+  ).toBeFocused();
+  await row.press("Enter");
+  await card.getByRole("button", { name: "Back to Profile" }).click();
+  await expect(row).toBeFocused();
+  if (info.project.name === "narrow-touch") {
+    await tab.tap();
+  } else {
+    await tab.click();
+  }
+  await expect(card).toBeHidden();
+  await openSection(page, "Profile", "Facts");
+  await page.keyboard.press("Escape");
+  await expect(card).toBeHidden();
+  await expect(tab).toBeFocused();
+  await openSection(page, "Profile", "Facts");
+  await mode.click();
+  await expect(card).toBeHidden();
+  await expect(tab).toBeHidden();
+  await expect(mode).toBeFocused();
+  await mode.click();
+  await expect(tab).toBeVisible();
+  await expect(card).toBeHidden();
+  await settingsTab(page, "Site").click();
+  const rows = sectionRows(page, "Site").getByRole("button");
+  await expect(rows).toHaveCount(1);
+  await expect(rows).toHaveAccessibleName("Connections");
+  await card.getByRole("button", { name: "Close settings" }).click();
+  await expect(card).toBeHidden();
+});
+
+test("opens directly from preview and returns to its tab list", async ({
+  page,
+}) => {
+  const bio = preview(page).locator(".bio");
+  const close = page.getByRole("button", { name: "Close settings" });
+  await bio.click();
+  await expect(field(page, "bio")).toBeVisible();
+  await page.goBack();
+  await expect(close).toBeHidden();
+
+  await bio.click();
+  await page.getByRole("button", { name: "Back to Profile" }).click();
+  const rows = sectionRows(page, "Profile");
+  await expect(
+    rows.getByRole("button", { name: "Name and bio" }),
+  ).toBeFocused();
+  await openSection(page, "Profile", "Facts");
+  await settingsTab(page, "Look").click();
+  await expect(sectionRows(page, "Look")).toBeVisible();
+  await page.goBack();
+  await expect(rows).toBeVisible();
+  await close.click();
+  await expect(close).toBeHidden();
 });

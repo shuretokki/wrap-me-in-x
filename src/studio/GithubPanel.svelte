@@ -328,7 +328,7 @@
   </button>
 {/snippet}
 
-<Group label="GitHub" active={group === "github"}>
+<Group label="Connections" active={group === "github"}>
   {#if unavailable}
     <p role="status">GitHub does not answer right now.</p>
   {:else if user !== undefined}
