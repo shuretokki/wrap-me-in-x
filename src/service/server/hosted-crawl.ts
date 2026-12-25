@@ -1,15 +1,12 @@
 import { env } from "cloudflare:workers";
 import { isNotNull } from "drizzle-orm";
 import { Effect } from "effect";
-import {
-  crawlRules,
-  sitemap,
-  trainingUsage,
-} from "#lib/content/crawl.ts";
+import { ABOUT_FILE, crawlRules, sitemap } from "#lib/content/crawl.ts";
 import { database } from "#service/server/database.ts";
 import { ask } from "#service/server/failures.ts";
 import { site } from "#service/server/schema.ts";
 import { changingFile } from "#service/server/visitors.ts";
+import { keyFromSlug } from "#service/thread-address.ts";
 
 const CRAWL_READS_AT_ONCE = 6;
 
@@ -32,37 +29,44 @@ async function legacyThreads(name: string, prefix: string) {
   return paths;
 }
 
-async function readRelease(address: string, name: string, url: URL) {
+async function releasePaths(
+  origin: string,
+  address: string,
+  name: string,
+) {
   const file = await env.FILES.get(`${name}/crawl.txt`);
   const path = `/${address}`;
-  if (file === null) {
-    const threads =
-      url.pathname === "/sitemap.xml"
-        ? await legacyThreads(name, `${url.origin}${path}/`)
-        : [];
-    return { address, training: false, path, threads };
+  const slugs =
+    file === null
+      ? await legacyThreads(name, `${origin}${path}/`)
+      : (await file.text()).split("\n");
+  const paths = [path];
+  if ((await env.FILES.head(`${name}/${ABOUT_FILE}`)) !== null) {
+    paths.push(`${path}/${ABOUT_FILE}`);
   }
-  const [usage, ...slugs] = (await file.text()).trimEnd().split("\n");
-  return {
-    address,
-    training: usage === trainingUsage(true),
-    path,
-    threads: slugs,
-  };
+  return paths.concat(
+    slugs
+      .filter((slug) => keyFromSlug(slug) !== undefined)
+      .map((slug) => `${path}/${slug}`),
+  );
 }
 
 export function hostedCrawl(url: URL, method: string) {
-  const robots = url.pathname === "/robots.txt";
-  if (!robots && url.pathname !== "/sitemap.xml") {
-    return undefined;
-  }
   if (method !== "GET" && method !== "HEAD") {
     return undefined;
   }
-  const type = robots ? "text/plain" : "application/xml";
-  const contentType = `${type}; charset=utf-8`;
+  if (url.pathname === "/robots.txt") {
+    return changingFile(
+      method === "HEAD" ? null : crawlRules(url.origin, "hosted"),
+      "text/plain; charset=utf-8",
+    );
+  }
+  if (url.pathname !== "/sitemap.xml") {
+    return undefined;
+  }
+  const type = "application/xml; charset=utf-8";
   if (method === "HEAD") {
-    return changingFile(null, contentType);
+    return changingFile(null, type);
   }
   return Effect.runPromise(
     Effect.gen(function* () {
@@ -73,30 +77,15 @@ export function hostedCrawl(url: URL, method: string) {
           .where(isNotNull(site.published))
           .orderBy(site.address),
       );
-      const releases = yield* Effect.forEach(
+      const paths = yield* Effect.forEach(
         rows,
         ({ address, name }) =>
           address === null || name === null
-            ? Effect.succeed(undefined)
-            : ask(() => readRelease(address, name, url)),
+            ? Effect.succeed([])
+            : ask(() => releasePaths(url.origin, address, name)),
         { concurrency: CRAWL_READS_AT_ONCE },
       );
-      const live = releases.filter((row) => row !== undefined);
-      const body = robots
-        ? crawlRules(
-            url.origin,
-            live
-              .filter(({ training }) => training)
-              .map((row) => row.address),
-          )
-        : sitemap(
-            url.origin,
-            live.flatMap(({ path, threads }) => [
-              path,
-              ...threads.map((slug) => `${path}/${slug}`),
-            ]),
-          );
-      return changingFile(body, contentType);
+      return changingFile(sitemap(url.origin, paths.flat()), type);
     }),
   );
 }

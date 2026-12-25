@@ -91,7 +91,7 @@ test("keeps a live page until its owner publishes again", async () => {
   expect(await visit()).toContain("Second words.");
 });
 
-test("crawl files describe hosted pages and threads", async () => {
+test("crawl files list hosted pages, threads and summaries", async () => {
   const ctx = await join();
   const addr = `robin-${unique()}`;
   const docs = await draft(ctx, "First words.");
@@ -100,39 +100,39 @@ test("crawl files describe hosted pages and threads", async () => {
     steps: [{ text: "A step", pictures: [] }],
   }));
   const page = `${PAGES}/${addr}`;
-  const rules = async () => {
-    const res = await ctx.get(`${PAGES}/robots.txt`);
-    expect(res.headers()["cache-control"]).toBe("public, max-age=3600");
-    return res.text();
-  };
+  const about = `${page}/about.txt`;
   const map = async () =>
     (await ctx.get(`${PAGES}/sitemap.xml`)).text();
-  const rule = `Allow: /${addr}$\nAllow: /${addr}/`;
+  expect((await ctx.get(about)).status()).toBe(404);
   expect((await save(ctx, { ...docs, work }, 0)).ok()).toBe(true);
   expect((await publish(ctx, addr)).ok()).toBe(true);
-  expect(await map()).toContain(`<loc>${page}</loc>`);
+  const rules = await ctx.get(`${PAGES}/robots.txt`);
+  expect(rules.headers()["cache-control"]).toBe("public, max-age=3600");
+  expect(await rules.text()).toContain(
+    "Disallow: /\nAllow: /*/about.txt$\n",
+  );
+  const urls = await map();
   const link = `${page}/first-post-first`;
-  expect(await map()).toContain(`<loc>${link}</loc>`);
-  expect((await ctx.get(link)).headers()["content-usage"]).toBe(
-    "train-ai=n",
+  for (const url of [page, link]) {
+    expect(urls).toContain(`<loc>${url}</loc>`);
+    const res = await ctx.get(url);
+    expect(res.ok()).toBe(true);
+    expect(res.headers()["content-usage"]).toBe("train-ai=n");
+  }
+  expect(urls).toContain(`<loc>${about}</loc>`);
+  const res = await ctx.get(about);
+  expect(res.ok()).toBe(true);
+  expect(res.headers()["content-usage"]).toBe("train-ai=y");
+  expect(await res.text()).toBe(
+    `Robin Example\n\nFirst words.\n\n${page}\n`,
   );
-  const edit = {
-    ...docs,
-    work,
-    profile: { ...docs.profile, aiTraining: true },
-  };
-  expect((await save(ctx, edit, 1)).ok()).toBe(true);
-  expect(await rules()).not.toContain(rule);
-  expect((await ctx.get(page)).headers()["content-usage"]).toBe(
-    "train-ai=n",
-  );
-  expect((await publish(ctx, addr)).ok()).toBe(true);
-  expect(await rules()).toContain(rule);
-  expect((await ctx.get(page)).headers()["content-usage"]).toBe(
-    "train-ai=y",
-  );
+  const head = await ctx.head(about);
+  expect(head.ok()).toBe(true);
+  expect(head.headers()["content-usage"]).toBe("train-ai=y");
+  expect(await head.text()).toBe("");
   expect((await ctx.delete("/api/site/publish")).ok()).toBe(true);
-  expect(await rules()).not.toContain(rule);
+  expect((await ctx.get(about)).status()).toBe(404);
+  expect((await ctx.head(about)).status()).toBe(404);
   expect(await map()).not.toContain(`<loc>${page}`);
   await ctx.dispose();
 });

@@ -17,11 +17,11 @@ import {
 import { pointAdmin, removeBuildAdmin } from "#boundary/site-output.ts";
 import { isCoverPath } from "#boundary/video-cover.ts";
 import { CALENDAR_FILE } from "#lib/content/calendar.ts";
-import { trainingUsage } from "#lib/content/crawl.ts";
+import { ABOUT_FILE } from "#lib/content/crawl.ts";
 import { mediaPathPattern } from "#lib/content/schema.ts";
 import type { buildCalendar } from "./calendar.ts";
 import { writeCovers } from "./covers.ts";
-import { loadSite, MEDIA_DIR, readProfile } from "./load.ts";
+import { loadSite, MEDIA_DIR } from "./load.ts";
 import { writeFolderShares } from "./share.ts";
 
 const packageSchema = z.object({
@@ -36,15 +36,18 @@ function prepareAdmin(siteRoot: string, pages: string) {
     : removeBuildAdmin(pages);
 }
 
-async function writeTrainingHeader(siteRoot: string, pages: string) {
-  const profile = readProfile(siteRoot);
-  const on = "value" in profile && profile.value.aiTraining;
+async function writeTrainingHeaders(pages: string) {
   const path = join(pages, "_headers");
   const src = await readFile(path, "utf8");
-  await writeFile(
-    path,
-    src.replace(/^\/\*$/m, `/*\n  Content-Usage: ${trainingUsage(on)}`),
-  );
+  const rules = [
+    src.trimEnd().replace(/^\/\*$/m, "/*\n  Content-Usage: train-ai=n"),
+    "",
+    `/${ABOUT_FILE}`,
+    "  ! Content-Usage",
+    "  Content-Usage: train-ai=y",
+    "",
+  ];
+  await writeFile(path, rules.join("\n"));
 }
 
 /**
@@ -91,7 +94,7 @@ export function siteAdapter(
           throw new Error(removed.error);
         }
       } else {
-        await writeTrainingHeader(siteRoot, pages);
+        await writeTrainingHeaders(pages);
       }
       if (app !== "product") {
         const site = loadSite(siteRoot);

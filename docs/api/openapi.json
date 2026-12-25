@@ -250,9 +250,6 @@
                             "type": "string",
                             "minLength": 1
                           },
-                          "aiTraining": {
-                            "type": "boolean"
-                          },
                           "location": {
                             "type": "string",
                             "minLength": 1

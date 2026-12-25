@@ -178,14 +178,6 @@
       />
     {/each}
   </div>
-  <Switch
-    label="Allow AI training"
-    hint={"Search engines can always find your page. " +
-      "Changes can take a day. " +
-      "Google may still use your page for its AI."}
-    checked={profile.aiTraining === true}
-    onchange={(aiTraining) => set("aiTraining!", { aiTraining })}
-  />
 </Group>
 <ExperienceGroup
   roles={profile.experience ?? []}

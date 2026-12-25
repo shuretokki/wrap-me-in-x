@@ -77,10 +77,6 @@ export function readLook(root: string) {
   return read(root, LOOK_FILE, lookSchema);
 }
 
-export function readProfile(root: string) {
-  return read(root, PROFILE_FILE, profileFileSchema);
-}
-
 function readWork(root: string) {
   const dir = listDirectory(join(root, WORK_DIR));
   if (dir.isErr()) {
@@ -122,7 +118,7 @@ function readWork(root: string) {
 export function loadContent(root: string) {
   return {
     look: readLook(root),
-    profile: readProfile(root),
+    profile: read(root, PROFILE_FILE, profileFileSchema),
     work: readWork(root),
   };
 }

@@ -23,7 +23,10 @@ function source(files: Record<string, string>, usage?: string) {
               },
         );
       },
-      head: () => Promise.resolve(null),
+      head: (key: string) =>
+        Promise.resolve(
+          files[key] === undefined ? null : { customMetadata: {} },
+        ),
     },
     findPage: (address: string) =>
       Promise.resolve(
@@ -59,18 +62,50 @@ test("sends a published page that cannot ask GitHub", async () => {
   );
 });
 
-test.each(["train-ai=n", "train-ai=y"])(
-  "sends published training choice %s on pages and threads",
-  async (usage) => {
-    const files = { "page.html": "Profile", "page/Ab.html": "Thread" };
-    for (const path of ["/robin", "/robin/print-Ab"]) {
-      const res = await serveVisitor(
-        new Request(`${ORIGIN}${path}`),
-        source(files, usage),
-      );
-      expect(res.status).toBe(200);
-      expect(res.headers.get("content-usage")).toBe(usage);
-    }
+test("ignores old training metadata on pages and threads", async () => {
+  const files = { "page.html": "Profile", "page/Ab.html": "Thread" };
+  for (const path of ["/robin", "/robin/print-Ab"]) {
+    const res = await serveVisitor(
+      new Request(`${ORIGIN}${path}`),
+      source(files, "train-ai=y"),
+    );
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-usage")).toBe("train-ai=n");
+  }
+});
+
+test.each(["GET", "HEAD"])(
+  "serves a public summary by %s",
+  async (verb) => {
+    const text = "Robin\n\nMakes boats.\n";
+    const files = { "page/about.txt": text };
+    const res = await visit("/robin/about.txt", files, verb);
+    expect(res.status).toBe(200);
+    expect(res.headers.get("cache-control")).toBe(
+      "public, max-age=3600",
+    );
+    expect(res.headers.get("content-type")).toBe(
+      "text/plain; charset=utf-8",
+    );
+    expect(res.headers.get("content-usage")).toBe("train-ai=y");
+    expect(await res.text()).toBe(verb === "HEAD" ? "" : text);
+  },
+);
+
+test.each(["/hidden/about.txt", "/nobody/about.txt"])(
+  "hides a summary at %s without a published page",
+  async (path) => {
+    const res = await visit(path, { "page/about.txt": "Robin" });
+    expect(res.status).toBe(404);
+  },
+);
+
+test.each(["GET", "HEAD"])(
+  "answers 404 by %s for an older release without a summary",
+  async (verb) => {
+    const files = { "page.html": "Robin" };
+    const res = await visit("/robin/about.txt", files, verb);
+    expect(res.status).toBe(404);
   },
 );
 

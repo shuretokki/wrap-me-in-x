@@ -60,6 +60,11 @@
       >.
     </p>
   {/if}
+  <p>
+    This site asks AI companies to avoid training on its content except
+    for a short summary with a name, bio and page address, and companies
+    may ignore that request.
+  </p>
   <h2>GitHub in hosted studio</h2>
   <p>
     If you sign in with GitHub in our hosted studio, we use your

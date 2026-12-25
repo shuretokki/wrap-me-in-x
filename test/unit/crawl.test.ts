@@ -1,11 +1,11 @@
 import { expect, test } from "bun:test";
 import profile from "#content/profile.json";
 import {
+  aboutText,
   agentNotes,
   crawlRules,
   profileJsonLd,
   sitemap,
-  trainingUsage,
 } from "#lib/content/crawl.ts";
 import { profileSchema } from "#lib/content/schema.ts";
 import { isKnownSite } from "#lib/content/site-name.ts";
@@ -17,34 +17,16 @@ test("leaves addresses out until a build knows them", () => {
   expect(sitemap("https://a.example")).toContain(
     "<loc>https://a.example/privacy</loc>",
   );
+  expect(sitemap("https://a.example")).toContain(
+    "<loc>https://a.example/about.txt</loc>",
+  );
   expect(crawlRules("https://a.example")).toContain(
     "Sitemap: https://a.example/sitemap.xml",
   );
 });
 
-test("folder training stays off until its owner opts in", () => {
-  const { aiTraining } = profileSchema.parse(profile);
-  expect(trainingUsage(aiTraining)).toBe("train-ai=n");
-  const rules = crawlRules(undefined, aiTraining);
-  expect(rules).toContain("Content-Signal: search=yes, ai-train=no");
-  expect(rules).toContain("User-agent: __usage_ai-training");
-  expect(rules).toContain("User-agent: GPTBot");
-  expect(rules).toContain("\nDisallow: /\n");
-  expect(rules).not.toContain("OAI-SearchBot");
-
-  const on = profileSchema.parse({ ...profile, aiTraining: true });
-  expect(trainingUsage(on.aiTraining)).toBe("train-ai=y");
-  const allowed = crawlRules(undefined, on.aiTraining);
-  expect(allowed).toContain("Content-Signal: search=yes, ai-train=yes");
-  expect(allowed).not.toContain("\nDisallow: /\n");
-});
-
-test("an explicit training opt-out keeps search open", () => {
-  expect(trainingUsage(false)).toBe("train-ai=n");
-  expect(crawlRules(undefined, false)).toBe(crawlRules(undefined));
-});
-
-test("allows training on opted-in pages and their threads", () => {
+test("allows training only on public summaries", () => {
+  const base = "User-agent: *\nDisallow: /admin/";
   const group = [
     "User-agent: __usage_ai-training",
     "User-agent: GPTBot",
@@ -52,21 +34,27 @@ test("allows training on opted-in pages and their threads", () => {
     "User-agent: Applebot-Extended",
     "Disallow: /",
   ];
-  const rules = crawlRules(undefined, ["alex", "robin"]);
+  expect(crawlRules(undefined).trimEnd().split("\n\n")).toEqual([
+    `${base}\nContent-Signal: search=yes, ai-train=no`,
+    [...group, "Allow: /about.txt$"].join("\n"),
+  ]);
+  const rules = crawlRules(undefined, "hosted");
   expect(rules.trimEnd().split("\n\n")).toEqual([
-    "User-agent: *\nDisallow: /admin/",
-    [
-      ...group,
-      "Allow: /alex$",
-      "Allow: /alex/",
-      "Allow: /robin$",
-      "Allow: /robin/",
-    ].join("\n"),
+    base,
+    [...group, "Allow: /*/about.txt$"].join("\n"),
   ]);
-  expect(crawlRules(undefined, []).trimEnd().split("\n\n")).toEqual([
-    "User-agent: *\nDisallow: /admin/",
-    group.join("\n"),
-  ]);
+});
+
+test("writes only a name, one-line bio and optional address", () => {
+  const owner = {
+    name: "Robin Example",
+    bio: "Makes\r\nsmall\nboats.",
+  };
+  const text = "Robin Example\n\nMakes small boats.\n";
+  expect(aboutText(owner, undefined)).toBe(text);
+  expect(aboutText(owner, "https://a.example/")).toBe(
+    `${text}\nhttps://a.example/\n`,
+  );
 });
 
 test("escapes profile text and preserves person data", () => {
@@ -117,6 +105,7 @@ test("describes work for agents on one line each", () => {
   expect(agentNotes(site)).toContain(
     "- Kite: Flies. High.\n- [Boat](https://a.example)\n",
   );
+  expect(aboutText(site.profile, undefined)).not.toMatch(/Kite|Boat/);
 });
 
 test("knows common sites, even from a half typed address", () => {

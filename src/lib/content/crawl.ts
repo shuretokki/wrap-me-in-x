@@ -2,16 +2,15 @@ import { postName } from "./post-name.ts";
 import type { Profile, Site } from "./schema.ts";
 import { siteName } from "./site-name.ts";
 
-const PAGES = ["/", "/privacy"];
+export const ABOUT_FILE = "about.txt";
+
+const PAGES = ["/", "/privacy", `/${ABOUT_FILE}`];
 const TRAINING_AGENTS = [
   "__usage_ai-training",
   "GPTBot",
   "ClaudeBot",
   "Applebot-Extended",
 ];
-
-export const trainingUsage = (allowed: boolean | undefined) =>
-  `train-ai=${allowed === true ? "y" : "n"}`;
 
 export function profileJsonLd(
   profile: Profile,
@@ -34,6 +33,24 @@ export function profileJsonLd(
 }
 
 const oneLine = (text: string) => text.replaceAll(/\s+/g, " ");
+
+/**
+ * Give training crawlers a short public summary.
+ *
+ * @param profile - Published name and bio.
+ * @param page - Full page address, when known.
+ * @returns Plain text with a final newline.
+ */
+export function aboutText(
+  profile: Pick<Profile, "name" | "bio">,
+  page: string | undefined,
+) {
+  const rows = [oneLine(profile.name), "", oneLine(profile.bio)];
+  if (page !== undefined) {
+    rows.push("", page);
+  }
+  return `${rows.join("\n")}\n`;
+}
 
 /**
  * Describe a site for agents, as https://llmstxt.org/ proposes.
@@ -95,30 +112,24 @@ export function sitemap(
  * Tell crawlers where to look.
  *
  * @param origin - Live address without a path, when it is known.
- * @param training - Folder choice or opted-in hosted addresses.
+ * @param kind - Folder site or host for published pages.
  * @returns Rules as robots.txt holds them.
  */
 export function crawlRules(
   origin: string | undefined,
-  training: boolean | Array<string> = false,
+  kind: "folder" | "hosted" = "folder",
 ) {
   const rows = ["User-agent: *", "Disallow: /admin/"];
-  if (typeof training === "boolean") {
-    const signal = `search=yes, ai-train=${training ? "yes" : "no"}`;
-    rows.push(`Content-Signal: ${signal}`);
+  if (kind === "folder") {
+    rows.push("Content-Signal: search=yes, ai-train=no");
   }
-  if (training !== true) {
-    rows.push(
-      "",
-      ...TRAINING_AGENTS.map((agent) => `User-agent: ${agent}`),
-      "Disallow: /",
-    );
-  }
-  if (Array.isArray(training)) {
-    for (const addr of training) {
-      rows.push(`Allow: /${addr}$`, `Allow: /${addr}/`);
-    }
-  }
+  const path = kind === "hosted" ? "/*/" : "/";
+  rows.push(
+    "",
+    ...TRAINING_AGENTS.map((agent) => `User-agent: ${agent}`),
+    "Disallow: /",
+    `Allow: ${path}${ABOUT_FILE}$`,
+  );
   if (origin !== undefined) {
     rows.push("", `Sitemap: ${origin}/sitemap.xml`);
   }

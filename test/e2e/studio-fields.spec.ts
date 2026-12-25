@@ -16,17 +16,6 @@ const open = (page: Page, name: string) =>
 const group = (page: Page, name: string) =>
   page.getByRole("region", { name, exact: true });
 
-test("allows AI training only after an owner turns it on", async ({
-  page,
-}) => {
-  const training = page.getByLabel("Allow AI training");
-  await expect(training).not.toBeChecked();
-  await training.check();
-  await expect(training).toBeChecked();
-  await open(page, "Undo");
-  await expect(training).not.toBeChecked();
-});
-
 test("allows four pins and opens a slot when one is removed", async ({
   page,
 }) => {

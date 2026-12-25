@@ -71,10 +71,6 @@ test.describe("Folder site", () => {
         links: [{ label: "Map", url: "https://example.com/map" }],
       }),
     );
-    await writeFile(
-      resolve(directory, "content/profile.json"),
-      JSON.stringify({ ...profile, aiTraining: true }),
-    );
     const env = {
       ...recordedBuild(),
       WRAP_SITE_ORIGIN: SITE_ORIGIN,
@@ -100,14 +96,20 @@ test.describe("Folder site", () => {
       resolve(directory, "build/_headers"),
       "utf8",
     );
-    expect(rules).toContain("Content-Usage: train-ai=y");
+    expect(rules).toContain("/*\n  Content-Usage: train-ai=n\n");
+    expect(rules).toContain(
+      "/about.txt\n  ! Content-Usage\n  Content-Usage: train-ai=y\n",
+    );
     await withPreview(async (url) => {
       const plain = await browser.newPage({ javaScriptEnabled: false });
       await plain.goto(url);
       await expect(plain.getByText(text)).toBeVisible();
       await expect(plain.getByText(last)).toHaveCount(0);
-      const res = await plain.request.get(`${url}robots.txt`);
-      expect(await res.text()).toContain("search=yes, ai-train=yes");
+      const about = await plain.request.get(`${url}about.txt`);
+      expect(about.ok()).toBe(true);
+      expect(await about.text()).toBe(
+        `${profile.name}\n\n${profile.bio}\n\n${SITE_ORIGIN}/\n`,
+      );
       const share = plain.locator('meta[property="og:image"]');
       const home = await share.getAttribute("content");
       const link = plain.getByRole("link", {

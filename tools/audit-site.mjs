@@ -9,8 +9,7 @@ const HOSTED_ORIGIN = "http://127.0.0.1:4178";
 const AUDIT_DATABASE_ID = "00000000-0000-4000-8000-000000000002";
 const SANDBOX_MODE = ["--mode", "sandbox"];
 const VITE_ENTRY = "node_modules/vite/bin/vite.js";
-// a local server sends none of our headers. test/unit/headers.test.ts
-// covers those.
+// folder previews skip _headers, which Cloudflare applies.
 const RULES = [
   "a11y",
   "core/canonical",
@@ -24,7 +23,6 @@ const RULES = [
   "crawl/noindex-in-sitemap",
   "crawl/robots-txt",
   "crawl/sitemap-4xx",
-  "crawl/sitemap-coverage",
   "crawl/sitemap-domain",
   "crawl/sitemap-exists",
   "crawl/sitemap-valid",
@@ -63,6 +61,38 @@ const checked = async (res) => {
   }
   return res;
 };
+
+async function checkSummary(page, rule) {
+  const { origin } = new URL(page);
+  const about = `${page.replace(/\/$/, "")}/about.txt`;
+  const rules = await fetch(`${origin}/robots.txt`);
+  if (!rules.ok || !(await rules.text()).includes(rule)) {
+    throw new Error(`${origin}/robots.txt lacks its summary rule.`);
+  }
+  const map = await fetch(`${origin}/sitemap.xml`);
+  if (!map.ok || !(await map.text()).includes(`<loc>${about}</loc>`)) {
+    throw new Error(`${origin}/sitemap.xml lacks ${about}.`);
+  }
+  const res = await fetch(about);
+  if (!res.ok || !(await res.text()).endsWith(`\n\n${page}\n`)) {
+    throw new Error(`${about} lacks its page address.`);
+  }
+  return res.headers;
+}
+
+async function auditFolder() {
+  await checkSummary(`${FOLDER_ORIGIN}/`, "Allow: /about.txt$\n");
+  const rules = await readFile("build/_headers", "utf8");
+  const rule =
+    "/about.txt\n  ! Content-Usage\n  Content-Usage: train-ai=y\n";
+  if (
+    !rules.includes("/*\n  Content-Usage: train-ai=n\n") ||
+    !rules.includes(rule)
+  ) {
+    throw new Error("Folder build lacks summary header rules.");
+  }
+  return audit(FOLDER_ORIGIN);
+}
 
 async function publishFixture(ctx, id) {
   const media = "build/media";
@@ -132,7 +162,14 @@ async function auditHosted() {
       await checked(await ctx.delete("/api/site/publish"));
     },
   };
-  return await audit(`${HOSTED_ORIGIN}/robin-${id}`);
+  const page = `${HOSTED_ORIGIN}/robin-${id}`;
+  const usage = (
+    await checkSummary(page, "Allow: /*/about.txt$\n")
+  ).get("content-usage");
+  if (usage !== "train-ai=y") {
+    throw new Error(`${page}/about.txt lacks its training header.`);
+  }
+  return await audit(page);
 }
 
 const folderBuild = await run(process.execPath, [VITE_ENTRY, "build"], {
@@ -141,9 +178,7 @@ const folderBuild = await run(process.execPath, [VITE_ENTRY, "build"], {
 if (folderBuild !== 0) {
   process.exit(folderBuild);
 }
-const folderAudit = await withPreview(FOLDER_ORIGIN, {}, () =>
-  audit(FOLDER_ORIGIN),
-);
+const folderAudit = await withPreview(FOLDER_ORIGIN, {}, auditFolder);
 const env = {
   WRAP_APP: "service",
   WRAP_WORK_DIR: "node_modules/.cache/site-audit",

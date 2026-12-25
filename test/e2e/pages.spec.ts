@@ -80,11 +80,22 @@ test("opquast 112: home leads to a contact, privacy leads home", async ({
 test("opquast 220: a sitemap lists every page", async ({ request }) => {
   const robots = await (await request.get("/robots.txt")).text();
   expect(robots).toContain(`Sitemap: ${LIVE}/sitemap.xml`);
+  expect(robots).toContain("Content-Signal: search=yes, ai-train=no");
+  expect(robots).toContain("Disallow: /\nAllow: /about.txt$\n");
   const map = await (await request.get("/sitemap.xml")).text();
   const listed = [...map.matchAll(/<loc>([^<]+)</g)].map(
     ([, url]) => url,
   );
-  expect(listed).toEqual([`${LIVE}/`, `${LIVE}/privacy`]);
+  expect(listed).toEqual([
+    `${LIVE}/`,
+    `${LIVE}/privacy`,
+    `${LIVE}/about.txt`,
+  ]);
+  const about = await request.get("/about.txt");
+  expect(about.ok()).toBe(true);
+  const words = await about.text();
+  expect(words).toMatch(/^Robin Example\n\n[^\n]+\n\n/);
+  expect(words).toContain(`\n\n${LIVE}/\n`);
   const notes = await (await request.get("/llms.txt")).text();
   expect(notes).toMatch(/^# Robin Example\n/);
 });

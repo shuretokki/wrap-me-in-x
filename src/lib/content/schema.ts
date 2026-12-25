@@ -70,7 +70,6 @@ export const profileSchema = z.strictObject({
   name: text,
   handle: text,
   bio: text,
-  aiTraining: z.boolean().optional(),
   /** Hidden when absent. */
   location: optionalField(text),
   github: optionalField(z.string().regex(GITHUB_LOGIN_PATTERN)),
