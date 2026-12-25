@@ -58,7 +58,9 @@ const policy = {
 const appDir =
   own === "service" ? `_app/${Date.now().toString(36)}` : "_app";
 const calendar =
-  own === undefined ? buildCalendar(siteRoot) : undefined;
+  own === undefined || own === "studio"
+    ? buildCalendar(siteRoot)
+    : undefined;
 
 const viteConfig: UserConfig = {
   plugins: [

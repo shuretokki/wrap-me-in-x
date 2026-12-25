@@ -99,6 +99,7 @@ test("opens one published player at a time in its own box", async ({
       el.clientHeight,
     ]);
     expect(size[0]).toBeGreaterThanOrEqual(280);
+    expect(size[0]).toBeLessThanOrEqual(288);
     if (name === "YouTube") {
       expect(size[1]).toBeGreaterThanOrEqual(200);
     }
@@ -129,7 +130,7 @@ test("opens one published player at a time in its own box", async ({
     const plays = page.getByRole("button", { name: /^Play on / });
     await expect(plays).toHaveCount(count - 1);
   }
-  await page.getByRole("tab", { name: "Pictures" }).click();
+  await page.getByRole("tab", { name: "Media" }).click();
   await expect(page.getByText("No pictures yet")).toBeVisible();
   await expect(page.locator("iframe")).toHaveCount(0);
 });

@@ -69,8 +69,10 @@
       aria-describedby={notice}
       onclick={play}
     >
-      <Icon name="play" />
-      Play on {player.service}
+      <span class="play shaped">
+        <Icon name="play" />
+        Play on {player.service}
+      </span>
     </button>
   {/if}
 </div>
@@ -90,6 +92,7 @@
 <style>
   .player {
     position: relative;
+    inline-size: 100%;
     margin-block-start: var(--space-3);
     background: var(--color-line);
   }
@@ -133,11 +136,25 @@
   }
 
   button {
+    display: grid;
+    place-items: center;
+  }
+
+  .play {
     display: flex;
     align-items: center;
-    justify-content: center;
     gap: var(--space-2);
     min-block-size: var(--touch-size);
+    padding-inline: var(--space-4);
+    background: var(--color-ink);
+    color: var(--color-page);
+    font-weight: 600;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    button:hover .play {
+      background: var(--color-accent);
+    }
   }
 
   .notice {
