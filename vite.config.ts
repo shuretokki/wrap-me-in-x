@@ -46,8 +46,9 @@ const policy = {
 
 // each release has its own folder. A page of an older release then asks
 // our server for a file, which finds what it kept.
-const release = process.env["WRAP_RELEASE"] || Date.now().toString(36);
-const appDir = own === "service" ? `_app/${release}` : "_app";
+// no name may start with another one, so all have eight characters.
+const appDir =
+  own === "service" ? `_app/${Date.now().toString(36)}` : "_app";
 
 const viteConfig: UserConfig = {
   plugins: [

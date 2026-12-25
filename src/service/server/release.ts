@@ -1,5 +1,5 @@
 import { env } from "cloudflare:workers";
-import { Effect } from "effect";
+import { Effect, Schedule } from "effect";
 import { z } from "zod";
 import { ask, StoreError } from "./failures";
 
@@ -21,6 +21,13 @@ function readAsset(path: string) {
   });
 }
 
+// two people can copy one file at once, and our store takes one write
+// a second.
+const again = {
+  times: 3,
+  schedule: Schedule.spaced("1 second"),
+};
+
 function keepFile(path: string) {
   return Effect.gen(function* () {
     const res = yield* readAsset(path);
@@ -31,7 +38,7 @@ function keepFile(path: string) {
         httpMetadata: { contentType },
       }),
     );
-  });
+  }).pipe(Effect.retry(again));
 }
 
 /**
@@ -56,6 +63,11 @@ export function keepRelease(html: string) {
       return yield* new StoreError({ cause: doc.error });
     }
     const { id, files } = doc.data;
+    if (!html.includes(`/${id}/`)) {
+      return yield* new StoreError({
+        cause: `page and ${id} belong to different releases`,
+      });
+    }
     const marker = `releases/${id}`;
     if ((yield* ask(() => env.FILES.head(marker))) !== null) {
       return;
@@ -64,6 +76,8 @@ export function keepRelease(html: string) {
       concurrency: COPIES_AT_ONCE,
     });
     // this comes last, because it says that every file is here.
-    yield* ask(() => env.FILES.put(marker, ""));
+    yield* ask(() => env.FILES.put(marker, "")).pipe(
+      Effect.retry(again),
+    );
   });
 }

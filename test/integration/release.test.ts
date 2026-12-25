@@ -28,11 +28,11 @@ const settings = {
 const vite = ["node_modules/vite/bin/vite.js"];
 const sandbox = ["--mode", "sandbox"];
 
-function build(release: string) {
+function build() {
   const res = spawnSync("node", [...vite, "build", ...sandbox], {
     cwd: root,
     encoding: "utf8",
-    env: { ...settings, WRAP_RELEASE: release },
+    env: settings,
   });
   expect(res.status, res.stderr).toBe(0);
 }
@@ -111,24 +111,21 @@ async function publish(address: string) {
   expect(answer).toEqual({ url: `${PAGES}/${address}` });
 }
 
-async function readFiles(release: string) {
+async function readRelease() {
   const res = await fetch(`${PAGES}/release.json`);
   const shape = z.object({
     id: z.string(),
     files: z.array(z.string()),
   });
-  const { id, files } = shape.parse(await res.json());
-  expect(id).toBe(`_app/${release}`);
-  return files;
+  return shape.parse(await res.json());
 }
 
 test(
   "keeps a published page working after a next release",
   async () => {
     const address = `robin-${randomUUID().slice(0, 8)}`;
-    const mark = Date.now().toString(36);
-    let files: Array<string> = [];
-    build(`${mark}a`);
+    let old = { id: "", files: [""] };
+    build();
     const migrate = ["cf", "d1", "migrations", "apply", DATABASE];
     const res = spawnSync(
       "bunx",
@@ -143,15 +140,18 @@ test(
     );
     expect(res.status, res.stderr).toBe(0);
     await serve(async () => {
-      files = await readFiles(`${mark}a`);
-      await publish(address);
+      old = await readRelease();
+      expect(old.id).toMatch(/^_app\/\w{8}$/);
+      // two first publishers copy the same files.
+      await Promise.all([publish(address), publish(`${address}-b`)]);
     });
 
-    build(`${mark}b`);
+    build();
     await serve(async () => {
-      expect(await readFiles(`${mark}b`)).not.toEqual(files);
+      const { id, files } = old;
+      expect((await readRelease()).id).not.toBe(id);
       const page = await fetch(`${PAGES}/${address}`);
-      expect(await page.text()).toContain(`/_app/${mark}a/immutable/`);
+      expect(await page.text()).toContain(`/${id}/immutable/`);
       const kinds = {
         js: "javascript",
         css: "text/css",
@@ -168,9 +168,7 @@ test(
           }
         }
       }
-      const lost = await fetch(
-        `${PAGES}/_app/${mark}a/immutable/none.js`,
-      );
+      const lost = await fetch(`${PAGES}/${id}/immutable/none.js`);
       expect(lost.status).toBe(404);
     });
   },
