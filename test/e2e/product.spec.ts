@@ -138,28 +138,38 @@ test("turns with a keyboard and stops on request", async ({ page }) => {
   expect(await ground(page)).toBe(before);
 });
 
+const watchFrames = `
+  window.lastFrame = 0;
+  const ask = window.requestAnimationFrame;
+  window.requestAnimationFrame = (run) => {
+    window.lastFrame = performance.now();
+    return ask.call(window, run);
+  };
+`;
+
 test("moves a flat strip by scrolling alone", async ({ page }) => {
+  await page.addInitScript({ content: watchFrames });
   await open(page);
   await page.evaluate(() => {
     const { clientHeight = 0 } = document.querySelector("canvas") ?? {};
     scrollTo(0, clientHeight * 2.6);
   });
-  const strip = async () =>
-    (await page.screenshot()).toString("base64");
-  let before = "";
-  await expect
-    .poll(async () => {
-      const last = before;
-      before = await strip();
-      return before === last;
-    })
-    .toBe(true);
+  // our scene asks for no more frames once it rests.
+  const rest = () =>
+    expect
+      .poll(
+        () => page.evaluate("performance.now() - window.lastFrame"),
+        { timeout: 15_000 },
+      )
+      .toBeGreaterThan(500);
+  await rest();
+  const before = await page.screenshot();
   await page.mouse.move(280, 260);
   await page.mouse.down();
   await page.mouse.move(60, 260, { steps: 6 });
   await page.mouse.up();
-  await page.waitForTimeout(400);
-  expect((await strip()) === before).toBe(true);
+  await rest();
+  expect((await page.screenshot()).equals(before)).toBe(true);
 });
 
 test("starts still for less motion", async ({ page }) => {
