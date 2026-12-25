@@ -1,4 +1,5 @@
-import { MAX_PINNED } from "./schema.ts";
+// a page loads this file, which must stay free of our schemas.
+export const MAX_PINNED = 4;
 
 /**
  * Place up to four pins first and keep owner order in each group.

@@ -6,11 +6,11 @@
   } from "../boundary/picture-file";
   import { linkLabel } from "../lib/content/links";
   import {
-    MAX_PINNED,
     WORK_RESULT_LIMIT_CHARS,
     WORK_ROLE_LIMIT_CHARS,
   } from "../lib/content/schema";
   import type { Picture, Work } from "../lib/content/schema";
+  import { MAX_PINNED } from "../lib/content/work-order";
   import AddRow from "./AddRow.svelte";
   import { blank, isBlank } from "./blank";
   import Chips from "./Chips.svelte";

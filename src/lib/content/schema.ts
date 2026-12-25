@@ -39,8 +39,6 @@ const partialDate = z.union([
 /** Most posts in one account. */
 export const MAX_POSTS = 100;
 
-export const MAX_PINNED = 4;
-
 export const WORK_ROLE_LIMIT_CHARS = 80;
 export const WORK_RESULT_LIMIT_CHARS = 80;
 

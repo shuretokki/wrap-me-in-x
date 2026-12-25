@@ -24,7 +24,8 @@ test("allows four pins and opens a slot when one is removed", async ({
   const posts = page.locator('ul[aria-label="Posts"] > li');
   const pick = (i: number) =>
     posts.nth(i).getByRole("button").first().click();
-  for (const i of [0, 1, 2]) {
+  await pin.check();
+  for (const i of [1, 2]) {
     await pick(i);
     await pin.check();
   }
