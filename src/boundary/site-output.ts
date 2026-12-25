@@ -17,6 +17,25 @@ import type { Look, Profile, WorkFile } from "../lib/content/schema.ts";
 
 type StarterFiles = Record<string, Look | Profile | WorkFile>;
 
+const RENAME_TRIES = 10;
+const RENAME_WAIT_MS = 20;
+const LOCKED = /^Error: (?:EPERM|EACCES|EBUSY)\b/;
+const clock = new Int32Array(new SharedArrayBuffer(4));
+const rename = Result.fromThrowable(renameSync, String);
+
+function move(src: string, dst: string) {
+  let res = rename(src, dst);
+  // antivirus locks new folders on Windows, see https://www.npmjs.com/package/graceful-fs
+  for (let n = 1; n < RENAME_TRIES; n++) {
+    if (res.isOk() || !LOCKED.test(res.error)) {
+      return res;
+    }
+    Atomics.wait(clock, 0, 0, n * RENAME_WAIT_MS);
+    res = rename(src, dst);
+  }
+  return res;
+}
+
 export function makeWorkspace(parent = tmpdir()) {
   mkdirSync(parent, { recursive: true });
   return mkdtempSync(join(parent, ".wrap-site-"));
@@ -57,8 +76,7 @@ const stageStarter = Result.fromThrowable(
         }
         rmdirSync(dir);
       }
-      renameSync(stage, dir);
-      return ok(undefined);
+      return move(stage, dir);
     } finally {
       removeWorkspace(stage);
     }
@@ -82,7 +100,6 @@ export function writeStarter(
   return stageStarter(dir, files, pictures).andThen((val) => val);
 }
 
-const move = Result.fromThrowable(renameSync, String);
 const inspect = Result.fromThrowable((dir: string) => {
   const dst = lstatSync(dir, { throwIfNoEntry: false });
   if (dst === undefined) {

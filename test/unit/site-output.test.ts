@@ -47,6 +47,20 @@ test("moves a finished build to a new folder", () => {
   expect(readFileSync(join(out, "index.html"), "utf8")).toBe("new");
 });
 
+test("waits while another program holds a new folder", async () => {
+  put("stage/build/index.html", "new");
+  const code = `console.log("ready"); setTimeout(() => {}, 200)`;
+  // Windows refuses to move a folder that a program runs in.
+  await using busy = Bun.spawn([process.execPath, "-e", code], {
+    cwd: join(dir, "stage/build"),
+    stdout: "pipe",
+  });
+  await busy.stdout.getReader().read();
+  const out = join(dir, "out");
+  expect(installBuild(join(dir, "stage"), out).isOk()).toBe(true);
+  expect(readdirSync(out)).toEqual(["index.html"]);
+});
+
 test("replaces an earlier build", () => {
   put("stage/build/index.html", "new");
   put("out/_app/version.json", "{}");
