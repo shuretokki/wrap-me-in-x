@@ -15,6 +15,7 @@ const HEIGHT_PX = 800;
 const viewport = { width: WIDTH_PX, height: HEIGHT_PX };
 const note = "A note from our workshop";
 const pair = "A coat of paint";
+const caption = "From our workshop.";
 
 async function publishPosts() {
   const person = await join();
@@ -37,15 +38,18 @@ async function publishPosts() {
       {
         id: "pair",
         title: pair,
+        text: caption,
         compare: true,
         pictures: [before, after],
       },
       {
         id: "single",
         title: "One picture",
+        text: caption,
         compare: true,
         pictures: [after],
       },
+      { id: "news", title: "Workshop news", text: caption },
     ];
     const address = `robin-${unique()}`;
     const saved = await save(person, { ...docs, work }, 0);
@@ -57,10 +61,22 @@ async function publishPosts() {
   }
 }
 
-test.beforeEach(({ browserName: _ }, info) => {
-  test.skip(info.project.name !== "desktop", "Uses hosted fixtures.");
+test("places titles above text across post types", async ({ page }) => {
+  await page.goto(await publishPosts());
+  for (const title of [pair, "One picture", "Workshop news"]) {
+    const post = page.getByRole("article", { name: title });
+    const heading = post.getByRole("heading", { name: title });
+    await expect(heading).toHaveCSS("font-size", "24px");
+    const pos = await heading.evaluate(
+      (el) => el.getBoundingClientRect().top,
+    );
+    const text = await post
+      .getByText(caption)
+      .evaluate((el) => el.getBoundingClientRect().top);
+    expect(pos).toBeLessThan(text);
+    await expect(post.locator(".art h2")).toHaveCount(0);
+  }
 });
-
 test("opens an untitled post in Work, Media and its viewer", async ({
   page,
 }) => {

@@ -26,6 +26,14 @@ Our server is one Cloudflare Worker with a database (D1) and a file store (R2). 
 - **Saving:** a change is saved three seconds after a last edit, and before signing out. Each save carries a revision. A window that is behind gets a message instead of replacing newer work. A window that still shows another account is refused.
 - **Drafts in a browser:** each account has its own, and a guest never sees one. When a browser and an account hold different drafts, our studio asks which one to use. Nobody can edit before their saved site has loaded.
 - **Pictures:** a browser makes them small and uploads each one. Our server reads their content, takes WebP, PNG and JPEG up to 5 MB, and keeps up to 100 MB for one account. A site can only use pictures of its owner.
+- **Video covers** use `/cover/youtube-<id>.jpg` or
+  `/cover/vimeo-<id>.jpg` on Studio and Pages. An unlisted Vimeo name
+  adds `-<hash>` before `.jpg`. Our server tries YouTube's
+  `maxresdefault.jpg`, then `hqdefault.jpg` after a 404. Vimeo oEmbed
+  supplies a cover URL on `i.vimeocdn.com`. Our server accepts JPEG,
+  PNG and WebP up to 5 MB with a five-second fetch deadline. A valid
+  cover stays in cache for up to one hour without a D1 or R2 write.
+  Missing covers and unsupported names return 404.
 - **Addresses:** 3 to 30 letters, digits and single hyphens. Names that our own pages need are reserved. Two people can never hold one address.
 - **Publishing:** our server checks a saved draft again, draws its page once, and stores this result. Later edits stay private until somebody publishes again. Address and page change together in one last step, and a failure before it leaves an earlier page in place. Hidden words stay out of a published page.
 - **Releases:** a stored page names scripts, styles and fonts of one release. Each release has its own folder. Its first publishing copies these files into our file store, and a page asks our server for them once a newer release has replaced them.

@@ -15,10 +15,12 @@ import {
   readText,
 } from "#boundary/site-files.ts";
 import { pointAdmin, removeBuildAdmin } from "#boundary/site-output.ts";
+import { isCoverPath } from "#boundary/video-cover.ts";
 import { CALENDAR_FILE } from "#lib/content/calendar.ts";
 import { mediaPathPattern } from "#lib/content/schema.ts";
 import type { buildCalendar } from "./calendar.ts";
-import { MEDIA_DIR } from "./load.ts";
+import { writeCovers } from "./covers.ts";
+import { loadSite, MEDIA_DIR } from "./load.ts";
 
 const packageSchema = z.object({
   repository: z.string().regex(/^github:[\w.-]+\/[\w.-]+$/),
@@ -33,7 +35,7 @@ function prepareAdmin(siteRoot: string, pages: string) {
 }
 
 /**
- * Add external pictures and an optional calendar to a static build.
+ * Add site assets after SvelteKit writes static pages.
  *
  * @param appRoot - App directory with default assets.
  * @param siteRoot - Site directory with picture files.
@@ -74,6 +76,12 @@ export function siteAdapter(
           throw new Error(removed.error);
         }
       }
+      if (app !== "product") {
+        const site = loadSite(siteRoot);
+        if (!("error" in site)) {
+          await writeCovers(pages, site.site.work);
+        }
+      }
       if (siteRoot !== appRoot) {
         const src = join(siteRoot, MEDIA_DIR);
         const copy = copyPictures(src, join(pages, "media")).andThen(
@@ -88,10 +96,11 @@ export function siteAdapter(
 }
 
 /**
- * Accept links to pictures that a build copies after prerendering.
+ * Allow prerendering to reference pictures and covers added later.
  *
  * @param siteRoot - Site directory with picture files.
- * @returns Handler that throws for every other broken link.
+ * @returns Handler that accepts valid cover paths before downloads run
+ * and throws for other unresolved paths.
  */
 export function allowSitePictures(siteRoot: string) {
   const dir = join(siteRoot, MEDIA_DIR);
@@ -99,7 +108,7 @@ export function allowSitePictures(siteRoot: string) {
     const found =
       mediaPathPattern.test(path) &&
       hasPictureFile(dir, basename(path)).unwrapOr(false);
-    if (!found) {
+    if (!found && !isCoverPath(path)) {
       throw new Error(message);
     }
   };

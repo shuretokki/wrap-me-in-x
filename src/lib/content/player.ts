@@ -13,6 +13,7 @@ interface Player {
   src: string;
   box: Box;
   title: string;
+  cover?: string;
 }
 
 export const PLAYER_PROBLEM =
@@ -58,7 +59,10 @@ function youtube(url: URL) {
     src.searchParams.set("start", String(n));
   }
   const box = kind === "shorts" ? "shorts" : "video";
-  return player("YouTube", src, box);
+  return {
+    ...player("YouTube", src, box),
+    cover: `/cover/youtube-${id}.jpg`,
+  };
 }
 
 function vimeo(url: URL) {
@@ -80,7 +84,10 @@ function vimeo(url: URL) {
   }
   src.searchParams.set("dnt", "1");
   src.searchParams.set("autoplay", "1");
-  return player("Vimeo", src, "video");
+  return {
+    ...player("Vimeo", src, "video"),
+    cover: `/cover/vimeo-${id}${hash === null ? "" : `-${hash}`}.jpg`,
+  };
 }
 
 function spotify(url: URL) {

@@ -7,84 +7,35 @@
     children: Snippet;
   }
 
-  const LONG_NAME = 32;
   let { name, children }: Props = $props();
-  let heading: HTMLDivElement;
-  let about: HTMLDivElement;
+  let textBar: HTMLDivElement;
 
-  /**
-   * Find both parts that move while a picture opens.
-   *
-   * @returns Box around a title, and a box around its description.
-   */
-  export function parts() {
-    return { heading, about };
+  export function bar() {
+    return textBar;
   }
 </script>
 
-<div class="text">
-  <div
-    bind:this={heading}
-    class={["title", { long: (name?.length ?? 0) > LONG_NAME }]}
-  >
-    {#if name !== undefined}<h2>{name}</h2>{/if}
-  </div>
-  <div bind:this={about} class="about">{@render children()}</div>
+<div bind:this={textBar} class="text">
+  {#if name !== undefined}<h2>{name}</h2>{/if}
+  {@render children()}
 </div>
 
 <style>
   /* one height for every project keeps our buttons in place. */
   .text {
-    display: grid;
-    grid-template-rows: auto minmax(0, 1fr);
     block-size: var(--view-text-height);
     min-inline-size: 0;
-    max-inline-size: 100%;
-  }
-
-  .text > * {
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding-block: var(--space-2) var(--space-4);
+    padding-inline: var(--space-4) var(--space-6);
+    background: var(--color-page);
+    touch-action: pan-y pinch-zoom;
     pointer-events: auto;
   }
 
-  .title {
-    overflow: clip;
-    inline-size: fit-content;
-    max-inline-size: 100%;
-    max-block-size: 2.8em;
-    padding-inline: var(--space-4);
-    background: var(--color-page);
-    font: 600 var(--font-view-title)/1.4 var(--font-heading);
-    font-variant-ligatures: none;
-    overflow-wrap: anywhere;
-    transform-origin: 0 0;
-  }
-
-  .long {
-    max-block-size: 4.2em;
-    font-size: var(--font-profile);
-  }
-
   h2 {
-    font: inherit;
-  }
-
-  .about {
-    overflow: auto;
-    overscroll-behavior: contain;
-    padding: 0 var(--space-6) var(--space-4) var(--space-4);
-    background: var(--color-page);
-    touch-action: pan-y pinch-zoom;
-  }
-
-  @media (orientation: landscape) and (height < 30em) {
-    .text {
-      grid-area: text;
-      align-content: end;
-      block-size: auto;
-    }
-
-    .title {
-      font-size: var(--font-profile);
-    }
+    font: 600 var(--font-post-title)/1.25 var(--font-heading);
+    overflow-wrap: anywhere;
   }
 </style>

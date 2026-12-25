@@ -3,6 +3,7 @@
   import { toSite } from "#lib/content/site.ts";
   import type { SiteDocuments } from "#lib/content/site.ts";
   import { parts } from "#templates/x/parts.ts";
+  import { plainClick } from "#templates/x/play.ts";
   import type { View } from "#templates/x/Tabs.svelte";
   import Timeline from "#templates/x/Timeline.svelte";
   import type { FromPreview, Part, ToPreview } from "./messages";
@@ -115,7 +116,12 @@
     const link =
       e.target instanceof Element &&
       e.target.closest<HTMLAnchorElement>("a[href]");
-    if (!link || link.protocol === "mailto:") {
+    if (
+      !link ||
+      e.defaultPrevented ||
+      !plainClick(e) ||
+      link.protocol === "mailto:"
+    ) {
       return;
     }
     e.preventDefault();
@@ -135,7 +141,6 @@
   function pick(e: MouseEvent) {
     const { target } = e;
     if (!editing || thread !== undefined) {
-      follow(e);
       return;
     }
     const works = target instanceof Element && target.closest(WORKING);
@@ -182,6 +187,7 @@
 <svelte:window
   onmessage={receive}
   onclickcapture={pick}
+  onclick={follow}
   onpointerover={hover}
 />
 
@@ -229,7 +235,7 @@
     cursor: pointer;
   }
 
-  div :global(:is(article, footer, .empty)) {
+  div :global(:is([data-work-id], footer, .empty)) {
     scroll-margin-block-start: var(--space-below-tabs);
   }
 </style>

@@ -3,6 +3,7 @@ import { err, ok } from "neverthrow";
 import type { Result } from "neverthrow";
 
 export const MAX_UPLOAD_MB = 5;
+export const MAX_IMAGE_BYTES = MAX_UPLOAD_MB * 1_000_000;
 const MAX_SIDE_PX = 8192;
 const INVALID_UPLOAD = "Choose a readable WebP, PNG or JPEG picture.";
 
@@ -22,11 +23,11 @@ const UPLOAD_FORMATS = new Map<string, Pick<Upload, "type" | "ext">>([
 /**
  * Check a picture's format and pixel dimensions from its header.
  *
- * @param bytes - Picture bytes received from a browser.
- * @returns Format and dimensions, or a message about an invalid upload.
+ * @param bytes - Picture bytes from a browser or video service.
+ * @returns Image format and dimensions, or an error message.
  */
 export function checkUpload(bytes: Uint8Array): Result<Upload, string> {
-  if (bytes.byteLength > MAX_UPLOAD_MB * 1_000_000) {
+  if (bytes.byteLength > MAX_IMAGE_BYTES) {
     return err(`Choose a picture of ${MAX_UPLOAD_MB} MB or less.`);
   }
   const img = imageDimensionsFromData(bytes);

@@ -7,6 +7,7 @@
   import type { Snippet } from "svelte";
   import type { readPlayer } from "#lib/content/player.ts";
   import Icon from "./Icon.svelte";
+  import { plainClick } from "./play.ts";
 
   interface Props {
     address: string;
@@ -28,18 +29,25 @@
   };
 
   let { address, title, player, playable, pictures }: Props = $props();
-  const notice = $props.id();
   let active = $state(false);
+  let missing = $state(false);
+  const cover = $derived(missing ? undefined : player.cover);
   let frame = $state<HTMLIFrameElement>();
 
   function stop() {
     active = false;
   }
 
-  function play() {
-    if (!playable) {
+  function checkCover(img: HTMLImageElement) {
+    if (img.complete && img.naturalWidth === 0) missing = true;
+  }
+
+  function play(e: MouseEvent) {
+    if (!plainClick(e)) {
       return;
     }
+    e.preventDefault();
+    if (!playable) return;
     flushSync(() => {
       stopPlaying?.();
       stopPlaying = stop;
@@ -67,33 +75,29 @@
         referrerpolicy="strict-origin-when-cross-origin"
       ></iframe>
     {:else}
-      <button
-        type="button"
+      <a
+        href={address}
+        rel="external"
         aria-label={`Play on ${player.service}: ${title}`}
-        aria-describedby={notice}
         onclick={play}
       >
+        {#if cover !== undefined}
+          <img
+            src={cover}
+            alt=""
+            {@attach checkCover}
+            onerror={() => (missing = true)}
+          />
+        {/if}
         <span class="play shaped">
           <Icon name="play" />
-          Play on {player.service}
+          {#if cover === undefined}{player.service}{/if}
         </span>
-      </button>
+      </a>
     {/if}
   </div>
   {@render pictures?.()}
 </div>
-<p id={notice} class={["notice", { active }]}>
-  Press Play to connect to {player.service}.
-  {#if player.service === "Spotify"}It may set cookies.{/if}
-</p>
-<a
-  class="open"
-  href={address}
-  rel="external"
-  aria-label={`Open on ${player.service}: ${title}`}
->
-  Open on {player.service}
-</a>
 
 <style>
   .frame {
@@ -146,7 +150,8 @@
     block-size: var(--soundcloud-set-height);
   }
 
-  .player > :is(iframe, button) {
+  .player > :is(iframe, a),
+  img {
     position: absolute;
     inset: 0;
     inline-size: 100%;
@@ -154,12 +159,18 @@
     border: 0;
   }
 
-  button {
+  a {
     display: grid;
     place-items: center;
+    text-decoration: none;
+  }
+
+  img {
+    object-fit: cover;
   }
 
   .play {
+    position: relative;
     display: flex;
     align-items: center;
     gap: var(--space-2);
@@ -171,26 +182,8 @@
   }
 
   @media (hover: hover) and (pointer: fine) {
-    button:hover .play {
+    a:hover .play {
       background: var(--color-accent);
     }
-  }
-
-  .notice {
-    margin-block-start: var(--space-1);
-    color: var(--color-soft);
-    font-size: var(--font-note);
-  }
-
-  .notice.active {
-    visibility: hidden;
-  }
-
-  .open {
-    display: inline-flex;
-    align-items: center;
-    min-inline-size: var(--touch-size);
-    min-block-size: var(--touch-size);
-    color: var(--color-soft);
   }
 </style>

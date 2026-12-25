@@ -20,9 +20,10 @@ const SOURCES = [
 export let directory = "";
 const vite = () => join(directory, "node_modules/vite/bin/vite.js");
 
-export function build() {
+export function build(env = process.env) {
   const run = spawnSync(process.execPath, [vite(), "build"], {
     cwd: directory,
+    env,
     encoding: "utf8",
     timeout: 60_000,
   });

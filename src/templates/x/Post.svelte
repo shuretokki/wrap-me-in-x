@@ -22,7 +22,7 @@
     first?: boolean;
     pinned?: boolean;
     playable?: boolean;
-    threadHref?: string | undefined;
+    more?: { id: string; count: number; href: string } | undefined;
     continues?: boolean;
     linkEntry?: Site["work"][number];
   }
@@ -37,7 +37,7 @@
     first = false,
     pinned = false,
     playable = true,
-    threadHref,
+    more,
     continues = false,
     linkEntry = entry,
   }: Props = $props();
@@ -51,7 +51,6 @@
   const joined = $derived(
     player !== undefined && shown.length > 0 && !comparison,
   );
-  const plain = $derived(shown.length === 0 || comparison || joined);
   const headingText = $derived(entry.title?.trim() || undefined);
   const name = $derived(postName(entry));
   const linkName = $derived(postName(linkEntry));
@@ -70,7 +69,6 @@
   });
   let tiles = $state<ReturnType<typeof Tiles>>();
   let compare = $state<ReturnType<typeof Compare>>();
-  let heading = $state<HTMLElement>();
 
   /**
    * Find a button for one of this post's pictures.
@@ -85,15 +83,6 @@
     }
     return tiles?.button(picture);
   }
-
-  /**
-   * Find this post's title on its pictures.
-   *
-   * @returns Heading element over a thumbnail, when present.
-   */
-  export function title() {
-    return plain ? undefined : heading;
-  }
 </script>
 
 {#snippet joinedPictures()}
@@ -107,7 +96,6 @@
 
 <article
   class={{ continues }}
-  data-work-id={entry.id}
   aria-labelledby={headingText === undefined ? undefined : headingId}
   aria-label={headingText === undefined ? name : undefined}
 >
@@ -126,8 +114,8 @@
           {/if}
         </span>
       </p>
-      {#if headingText !== undefined && plain}
-        <h2 class="plain" id={headingId}>{headingText}</h2>
+      {#if headingText !== undefined}
+        <h2 id={headingId}>{headingText}</h2>
       {/if}
       {#if entry.text !== undefined}
         <p class="text">{entry.text}</p>
@@ -161,9 +149,6 @@
     {:else if shown.length > 0 && !joined}
       <div class={["art shaped large", shape, { first }]}>
         <Tiles bind:this={tiles} {entry} {name} {joined} {onopen} />
-        {#if headingText !== undefined}
-          <h2 id={headingId} bind:this={heading}>{headingText}</h2>
-        {/if}
       </div>
     {/if}
     {#if linkEntry.links.length > 0}
@@ -199,19 +184,19 @@
         />
       </div>
     {/if}
-    {#if threadHref !== undefined && entry.steps?.length}
-      {#if threadHref === ""}
+    {#if more !== undefined}
+      {#if more.href === ""}
         <a
           class="thread"
           href={resolve("/post/[id]", {
-            id: encodeURIComponent(entry.id),
+            id: encodeURIComponent(more.id),
           })}
         >
-          Show thread, {entry.steps.length} more
+          Show {more.count} more
         </a>
       {:else}
-        <a class="thread" href={threadHref} rel="external">
-          Show thread, {entry.steps.length} more
+        <a class="thread" href={more.href} rel="external">
+          Show {more.count} more
         </a>
       {/if}
     {/if}
@@ -322,23 +307,9 @@
     margin: 0;
   }
 
-  .art h2 {
-    position: absolute;
-    background: var(--color-page);
-    pointer-events: none;
-    inset-inline-start: 0;
-    inset-block-end: 0;
-    max-inline-size: 100%;
-    padding-inline: var(--space-3);
-    box-shadow: var(--shadow-paper);
-    font: 600 var(--font-post-title)/1.4 var(--font-heading);
-    font-variant-ligatures: none;
-    overflow-wrap: anywhere;
-  }
-
-  .plain {
+  h2 {
     margin-block: var(--space-2) var(--space-1);
-    font: 600 var(--font-plain-title)/1.25 var(--font-heading);
+    font: 600 var(--font-post-title)/1.25 var(--font-heading);
     text-wrap: balance;
     overflow-wrap: anywhere;
   }
@@ -366,8 +337,7 @@
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .actions :is(a, :global(button)):hover,
-    .art:hover h2 {
+    .actions :is(a, :global(button)):hover {
       color: var(--color-accent);
     }
   }

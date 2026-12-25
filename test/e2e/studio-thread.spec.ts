@@ -56,16 +56,25 @@ test("adds, moves and removes steps with touch", async ({
   await expect(steps).toHaveCount(1);
   await expect(preview.getByText("Notes for Result")).toHaveCount(0);
   await page.getByRole("button", { name: "Text", exact: true }).tap();
+  const more = preview.getByRole("link", { name: "Show 1 more" });
+  await expect(more).toHaveCount(0);
+  await preview.getByText("Notes for The problem").tap();
   await expect(
-    preview.getByRole("link", { name: "Show thread, 1 more" }),
-  ).toBeAttached();
+    page.getByRole("region", { name: "Text" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Thread", exact: true }).tap();
+  await add.tap();
+  await page.getByRole("menuitem", { name: "Result" }).tap();
+  await group.getByLabel("Step text").fill("A new result");
+  await page.getByRole("button", { name: "Text", exact: true }).tap();
+  await expect(more).toBeAttached();
   const theme = page.getByRole("button", { name: "Dark theme" });
   const heading = preview.getByRole("heading", {
     name: "Post",
     exact: true,
   });
   await page.getByRole("button", { name: "Use as a visitor" }).tap();
-  await preview.getByRole("link", { name: /^Show thread/ }).tap();
+  await more.tap();
   await expect(heading).toBeVisible();
   await theme.tap();
   await expect(preview.locator("html")).toHaveAttribute(

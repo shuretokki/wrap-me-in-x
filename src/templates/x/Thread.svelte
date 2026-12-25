@@ -3,6 +3,7 @@
   import PageHead from "#lib/components/PageHead.svelte";
   import { postName } from "#lib/content/post-name.ts";
   import type { toSite } from "#lib/content/site.ts";
+  import { stepPost } from "#lib/content/work-order.ts";
   import Settings from "./Settings.svelte";
   import Timeline from "./Timeline.svelte";
 
@@ -26,13 +27,7 @@
   } = $props();
   const work: Array<Entry> = $derived([
     { ...post, pinned: false, links: [] },
-    ...(post.steps ?? []).map((step, i) => ({
-      ...step,
-      id: `${post.id}-step-${i + 1}`,
-      shows: post.shows,
-      links: [],
-      credits: [],
-    })),
+    ...(post.steps ?? []).map((step, i) => stepPost(post, step, i)),
   ]);
   const name = $derived(postName(post));
 </script>
