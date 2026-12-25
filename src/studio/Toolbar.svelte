@@ -28,10 +28,11 @@
     onpublish,
   }: Props = $props();
   const saving = {
-    saved: "Saved",
-    saving: "Saving…",
-    failed: "Not saved",
-  };
+    saved: { text: "Saved", glyph: "check" },
+    saving: { text: "Saving…", glyph: "loading" },
+    failed: { text: "Not saved", glyph: "alert" },
+  } as const;
+  const state = $derived(accountSaving ?? draft.saving);
 
   function keys(e: KeyboardEvent) {
     if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== "z") {
@@ -72,7 +73,10 @@
     {#if problems.size > 0}
       <FixList {problems} {onfix} docs={draft.docs} />
     {:else}
-      {saving[accountSaving ?? draft.saving]}
+      <span class={["sign", state]} title={saving[state].text}>
+        <Glyph name={saving[state].glyph} />
+      </span>
+      <span class="word">{saving[state].text}</span>
     {/if}
   </div>
   <div class="set slim">
@@ -165,6 +169,14 @@
     white-space: nowrap;
   }
 
+  .sign {
+    display: none;
+  }
+
+  .failed {
+    color: var(--color-problem);
+  }
+
   .publish {
     --fill: var(--color-ink);
 
@@ -190,6 +202,19 @@
   @media (width < 56.25em) {
     header {
       padding-inline: var(--space-2);
+    }
+
+    /* words of different lengths would push every button here. */
+    .sign {
+      display: grid;
+      place-items: center;
+    }
+
+    .word {
+      position: absolute;
+      overflow: clip;
+      inline-size: var(--line-width);
+      block-size: var(--line-width);
     }
 
     .wide,
