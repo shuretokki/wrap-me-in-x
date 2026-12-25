@@ -1,6 +1,7 @@
 import { env } from "cloudflare:workers";
 import { and, eq, sql } from "drizzle-orm";
 import { Effect } from "effect";
+import { ABOUT_FILE, aboutText } from "#lib/content/crawl.ts";
 import { lookStyles } from "#lib/look/css.ts";
 import { checkAddress } from "#service/address.ts";
 import { database } from "./database";
@@ -16,8 +17,8 @@ import theme from "#styles/theme.css?raw";
  * Prepare a saved draft for publication.
  *
  * @param draft - Stored draft.
- * @returns Posts and CSS without font imports, or a refusal if
- * draft content or colours fail validation.
+ * @returns Profile, posts and CSS without font imports, or a refusal
+ * if draft content or colours fail validation.
  */
 function prepareDraft(draft: string) {
   return Effect.gen(function* () {
@@ -35,6 +36,7 @@ function prepareDraft(draft: string) {
     return {
       css: css.replaceAll(/@import [^;]+;\n?/g, ""),
       work: docs.work,
+      profile: docs.profile,
     };
   });
 }
@@ -107,12 +109,22 @@ export function publish(
       });
     }
     yield* checkFree(own.id, address);
-    const { css, work } = yield* prepareDraft(own.draft);
+    const { css, work, profile } = yield* prepareDraft(own.draft);
     const pages = yield* drawPages(address, work, draw);
+    const prefix = `/${address}/`;
+    const threads = pages
+      .slice(1)
+      .map(({ path }) => path.slice(prefix.length))
+      .join("\n");
     yield* keepRelease(pages[0]?.html ?? "");
     const name = `pages/${own.id}/${crypto.randomUUID()}`;
+    const url = `${env.PAGES_ORIGIN}/${address}`;
     yield* Effect.gen(function* () {
       yield* ask(() => env.FILES.put(`${name}.css`, css));
+      yield* ask(() => env.FILES.put(`${name}/crawl.txt`, threads));
+      yield* ask(() =>
+        env.FILES.put(`${name}/${ABOUT_FILE}`, aboutText(profile, url)),
+      );
       for (const page of pages) {
         yield* storePage(`${name}${page.suffix}`, name, page);
       }
@@ -144,7 +156,7 @@ export function publish(
       });
     }
     yield* drop(own.published).pipe(Effect.ignore);
-    return { url: `${env.PAGES_ORIGIN}/${address}` };
+    return { url };
   });
 }
 

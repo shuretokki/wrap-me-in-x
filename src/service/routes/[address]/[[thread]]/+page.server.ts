@@ -3,6 +3,11 @@ import type { RequestEvent } from "@sveltejs/kit";
 import { env } from "cloudflare:workers";
 import { Effect } from "effect";
 import { GITHUB_LOGIN_HEADER } from "#lib/content/calendar.ts";
+import { profileJsonLd } from "#lib/content/crawl.ts";
+import {
+  profileShare,
+  threadShare,
+} from "#lib/content/share-picture.ts";
 import { toSite } from "#lib/content/site.ts";
 import { hasSteps } from "#lib/content/work-fields.ts";
 import { readGithub } from "#service/server/github-source.ts";
@@ -47,6 +52,7 @@ export const load = async ({
     setHeaders({ [GITHUB_LOGIN_HEADER]: profile.github });
   }
   const site = toSite(res.success);
+  const { shares } = res.success;
   const path = `/${params.address}`;
   const page = {
     site,
@@ -54,7 +60,11 @@ export const load = async ({
     path,
   };
   if (params.thread === undefined) {
-    return page;
+    return {
+      ...page,
+      picture: profileShare(site.profile, shares),
+      json: profileJsonLd(site.profile, page.origin),
+    };
   }
   const key = keyFromSlug(url.pathname.split("/").at(-1) ?? "");
   const post = site.work.find(
@@ -63,5 +73,6 @@ export const load = async ({
   if (post === undefined) {
     error(404, "This post has no thread.");
   }
-  return { ...page, post };
+  const picture = threadShare(post, site.profile.avatar, shares);
+  return { ...page, post, picture };
 };

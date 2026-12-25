@@ -1,10 +1,56 @@
-import { postName } from "./post-name";
-import type { Site } from "./schema";
-import { siteName } from "./site-name";
+import { postName } from "./post-name.ts";
+import type { Profile, Site } from "./schema.ts";
+import { siteName } from "./site-name.ts";
 
-const PAGES = ["/", "/privacy"];
+export const ABOUT_FILE = "about.txt";
+
+const PAGES = ["/", "/privacy", `/${ABOUT_FILE}`];
+const TRAINING_AGENTS = [
+  "__usage_ai-training",
+  "GPTBot",
+  "ClaudeBot",
+  "Applebot-Extended",
+];
+
+export function profileJsonLd(
+  profile: Profile,
+  origin: string | undefined,
+) {
+  const { name, bio, avatar, links } = profile;
+  return JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "ProfilePage",
+    mainEntity: {
+      "@type": "Person",
+      name,
+      description: bio,
+      image: `${origin ?? ""}${avatar.src}`,
+      sameAs: links?.map(({ url }) => url) ?? [],
+    },
+  })
+    .replaceAll("<", String.raw`\u003c`)
+    .replaceAll("&", String.raw`\u0026`);
+}
 
 const oneLine = (text: string) => text.replaceAll(/\s+/g, " ");
+
+/**
+ * Give training crawlers a short public summary.
+ *
+ * @param profile - Published name and bio.
+ * @param page - Full page address, when known.
+ * @returns Plain text with a final newline.
+ */
+export function aboutText(
+  profile: Pick<Profile, "name" | "bio">,
+  page: string | undefined,
+) {
+  const rows = [oneLine(profile.name), "", oneLine(profile.bio)];
+  if (page !== undefined) {
+    rows.push("", page);
+  }
+  return `${rows.join("\n")}\n`;
+}
 
 /**
  * Describe a site for agents, as https://llmstxt.org/ proposes.
@@ -44,17 +90,15 @@ export function agentNotes(site: Site) {
  *
  * @param origin - Live address without a path. Without one, this list
  * stays empty, because a sitemap needs full addresses.
- * @param threadPaths - Encoded paths that start with a slash.
+ * @param paths - Encoded paths that start with a slash.
  * @returns Sitemap XML with no entries when origin is absent.
  */
 export function sitemap(
   origin: string | undefined,
-  threadPaths: Array<string> = [],
+  paths: Array<string> = PAGES,
 ) {
   const pages =
-    origin === undefined
-      ? []
-      : [...PAGES, ...threadPaths].map((path) => origin + path);
+    origin === undefined ? [] : paths.map((path) => origin + path);
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
@@ -68,10 +112,24 @@ export function sitemap(
  * Tell crawlers where to look.
  *
  * @param origin - Live address without a path, when it is known.
+ * @param kind - Folder site or host for published pages.
  * @returns Rules as robots.txt holds them.
  */
-export function crawlRules(origin: string | undefined) {
-  const rows = ["User-agent: *", "Allow: /", "Disallow: /admin/"];
+export function crawlRules(
+  origin: string | undefined,
+  kind: "folder" | "hosted" = "folder",
+) {
+  const rows = ["User-agent: *", "Disallow: /admin/"];
+  if (kind === "folder") {
+    rows.push("Content-Signal: search=yes, ai-train=no");
+  }
+  const path = kind === "hosted" ? "/*/" : "/";
+  rows.push(
+    "",
+    ...TRAINING_AGENTS.map((agent) => `User-agent: ${agent}`),
+    "Disallow: /",
+    `Allow: ${path}${ABOUT_FILE}$`,
+  );
   if (origin !== undefined) {
     rows.push("", `Sitemap: ${origin}/sitemap.xml`);
   }

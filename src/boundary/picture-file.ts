@@ -1,4 +1,8 @@
 import { err, errAsync, ok, ResultAsync } from "neverthrow";
+import {
+  SHARE_HEIGHT_PX,
+  SHARE_WIDTH_PX,
+} from "#lib/content/share-picture.ts";
 
 const QUALITY = 0.86;
 const MAX_SIDE_PX = 4096;
@@ -118,3 +122,30 @@ export function cropPicture(
  */
 export const wholePicture = (src: string, maxWidth: number) =>
   cropPicture(src, { x: 0, y: 0, width: 100, height: 100 }, maxWidth);
+
+export function makeSharePicture(src: string) {
+  return ResultAsync.fromPromise(
+    load(src).then((img) => {
+      const el = document.createElement("canvas");
+      el.width = SHARE_WIDTH_PX;
+      el.height = SHARE_HEIGHT_PX;
+      const scale = Math.max(
+        el.width / img.naturalWidth,
+        el.height / img.naturalHeight,
+      );
+      const w = img.naturalWidth * scale;
+      const h = img.naturalHeight * scale;
+      el.getContext("2d")?.drawImage(
+        img,
+        (el.width - w) / 2,
+        (el.height - h) / 2,
+        w,
+        h,
+      );
+      return el.toDataURL("image/jpeg", QUALITY);
+    }),
+    () => UNREADABLE,
+  ).andThen((data) =>
+    data.startsWith("data:image/jpeg;") ? ok(data) : err(UNREADABLE),
+  );
+}

@@ -36,17 +36,34 @@ test("edits what a visitor taps and keeps a draft", async ({
     "Paints boats.",
   );
   await expect(page.getByRole("status").first()).toHaveText("Saved");
-  const left = () =>
-    page
-      .getByRole("button", { name: "Dark theme" })
-      .evaluate((el) => el.getBoundingClientRect().left);
-  const before = await left();
+  const button = page.getByRole("button", { name: "Dark theme" });
+  const log = await button.evaluateHandle((el) => {
+    const seen: Array<[string, number]> = [];
+    const state = document.querySelector('[role="status"]');
+    const note = () => {
+      const { left } = el.getBoundingClientRect();
+      seen.push([state?.textContent.trim() ?? "", left]);
+    };
+    note();
+    if (state !== null) {
+      new MutationObserver(note).observe(state, {
+        characterData: true,
+        childList: true,
+        subtree: true,
+      });
+    }
+    return seen;
+  });
   await page.getByLabel("Name", { exact: true }).press("End");
   await page.keyboard.type("!");
-  await expect(page.getByRole("status").first()).toHaveText("Saving…");
-  expect(await left()).toBe(before);
-  await expect(page.getByRole("status").first()).toHaveText("Saved");
-  expect(await left()).toBe(before);
+  await expect
+    .poll(async () => {
+      const seen = await log.jsonValue();
+      return seen.map(([text]) => text).join(" ");
+    })
+    .toMatch(/Saving….*Saved$/);
+  const spots = (await log.jsonValue()).map(([, left]) => left);
+  expect(new Set(spots).size).toBe(1);
   await page.reload();
   await expect(preview(page).locator(".bio")).toHaveText(
     "Paints boats.",

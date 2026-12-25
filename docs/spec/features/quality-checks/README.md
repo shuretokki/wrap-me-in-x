@@ -32,6 +32,13 @@ Browser tests and build audits run separately from `just check`, which can run w
   Median accessibility and best practices scores below 0.95 fail. A median performance score below 0.70 warns.
   Lighthouse saves reports under `reports/lighthouse/`.
 - `just audit-site` builds, starts a local server and runs a fixed list of SquirrelScan rules offline. Any warning or error fails. Rules for a linked privacy page and for pages without inner links stay out, because a portfolio is one page and links to no other page of its own. Its total score does not count.
+  Run this audit on a folder build and a page published in a local
+  sandbox. Check sitemap domain, response status, and
+  indexing directives. We leave out
+  `crawl/sitemap-coverage`, because it counts only web pages and
+  reports each `about.txt` as missing. `pages.spec.ts` checks our
+  exact sitemap list, and `service.spec.ts` checks hosted entries. Check unique titles, share images and addresses,
+  JSON-LD, content signals, and AI crawler rules on both builds.
 - `test/e2e/pages.spec.ts` and `test/unit/headers.test.ts` name each [Opquast](https://checklists.opquast.com/en/web-quality-assurance/) rule they check, under CC BY-SA 4.0. They cover a title, a language, a description, an icon, headings, a way home, a contact, a privacy page, a sitemap, a 404 page, zoom, caching and response headers.
 - `docs/api/openapi.json` describes our API in OpenAPI 3.1. `just describe-api` writes it from schemas in `src/boundary/api-contract.ts`, which our server and studio share. A unit test fails when that file is out of date or misses a route. Sign-in routes stay out, because Better Auth owns them.
 - `just lint-api` checks that file with Redocly, and `just check` includes it. `just compare-api` finds changes that break it since `origin/main`.

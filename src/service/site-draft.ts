@@ -7,6 +7,10 @@ import {
   profileFileSchema,
   workSchema,
 } from "#lib/content/schema.ts";
+import {
+  SHARE_HEIGHT_PX,
+  SHARE_WIDTH_PX,
+} from "#lib/content/share-picture.ts";
 import type { SiteDocuments } from "#lib/content/site.ts";
 import {
   hasSteps,
@@ -63,6 +67,17 @@ export const siteSchema = z.strictObject({
   profile: profileFileSchema,
   look: lookSchema,
   work: z.array(z.unknown()).max(MAX_POSTS).pipe(workEntriesSchema),
+  shares: z
+    .record(
+      z.string().regex(mediaPathPattern),
+      z.strictObject({
+        src: z.string().regex(/^\/media\/[a-f\d]{64}\.jpg$/),
+        width: z.literal(SHARE_WIDTH_PX),
+        height: z.literal(SHARE_HEIGHT_PX),
+      }),
+    )
+    .refine((shares) => Object.keys(shares).length <= MAX_THREADS + 1)
+    .optional(),
 });
 
 /**
@@ -111,6 +126,7 @@ export function picturesOf(docs: SiteDocuments): Array<string> {
     profile.footer?.image?.src,
     look.background?.image?.src,
     profile.cv,
+    ...Object.values(docs.shares ?? {}).map(({ src }) => src),
   ];
   const local = paths.filter(
     (src): src is string =>

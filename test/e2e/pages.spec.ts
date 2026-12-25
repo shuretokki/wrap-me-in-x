@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { imageDimensionsFromData } from "image-dimensions";
 
 // rule numbers come from https://checklists.opquast.com/en/web-quality-assurance/
 const PAGES = ["/", "/privacy", "/404"];
@@ -79,11 +80,22 @@ test("opquast 112: home leads to a contact, privacy leads home", async ({
 test("opquast 220: a sitemap lists every page", async ({ request }) => {
   const robots = await (await request.get("/robots.txt")).text();
   expect(robots).toContain(`Sitemap: ${LIVE}/sitemap.xml`);
+  expect(robots).toContain("Content-Signal: search=yes, ai-train=no");
+  expect(robots).toContain("Disallow: /\nAllow: /about.txt$\n");
   const map = await (await request.get("/sitemap.xml")).text();
   const listed = [...map.matchAll(/<loc>([^<]+)</g)].map(
     ([, url]) => url,
   );
-  expect(listed).toEqual([`${LIVE}/`, `${LIVE}/privacy`]);
+  expect(listed).toEqual([
+    `${LIVE}/`,
+    `${LIVE}/privacy`,
+    `${LIVE}/about.txt`,
+  ]);
+  const about = await request.get("/about.txt");
+  expect(about.ok()).toBe(true);
+  const words = await about.text();
+  expect(words).toMatch(/^Robin Example\n\n[^\n]+\n\n/);
+  expect(words).toContain(`\n\n${LIVE}/\n`);
   const notes = await (await request.get("/llms.txt")).text();
   expect(notes).toMatch(/^# Robin Example\n/);
 });
@@ -97,13 +109,39 @@ test("shares a picture and one main address", async ({
     "href",
     `${LIVE}/`,
   );
+  const tag = page.locator('head script[type="application/ld+json"]');
+  const json = await tag.textContent();
+  expect(JSON.parse(json ?? "null")).toMatchObject({
+    "@type": "ProfilePage",
+    mainEntity: {
+      "@type": "Person",
+      name: "Robin Example",
+      sameAs: ["https://example.com/robin"],
+    },
+  });
   const image = await page
     .locator('meta[property="og:image"]')
     .getAttribute("content");
   expect(image).toMatch(/^https:\/\/robin\.example\/media\//);
   const file = await request.get((image ?? "").replace(LIVE, ""));
   expect(file.ok()).toBe(true);
+  expect(file.headers()["content-type"]).toBe("image/jpeg");
+  expect(imageDimensionsFromData(await file.body())).toMatchObject({
+    type: "jpeg",
+    width: 1200,
+    height: 630,
+  });
+  for (const [prop, val] of Object.entries({
+    type: "image/jpeg",
+    width: "1200",
+    height: "630",
+  })) {
+    await expect(
+      page.locator(`meta[property="og:image:${prop}"]`),
+    ).toHaveAttribute("content", val);
+  }
   await page.goto("/404");
+  await expect(tag).toHaveCount(0);
   await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
     "content",

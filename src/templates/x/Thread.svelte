@@ -16,6 +16,7 @@
     origin,
     path,
     back,
+    picture,
     playable = true,
   }: {
     site: Site;
@@ -23,6 +24,7 @@
     origin?: string | undefined;
     path?: string;
     back: string;
+    picture?: Site["profile"]["banner"] | undefined;
     playable?: boolean;
   } = $props();
   const work: Array<Entry> = $derived([
@@ -38,17 +40,20 @@
   {path}
   title={`${name} · ${site.profile.name}`}
   description={work.find(({ text }) => text?.trim())?.text ?? name}
-  picture={work.find((el) => el.pictures.length)?.pictures[0] ??
-    site.profile.avatar}
+  {picture}
 />
 
 <Timeline site={{ ...site, work }} thread={post} {playable}>
   {#snippet threadHeader()}
     <header>
       {#if back === ""}
-        <a href={resolve("/")}>Back</a>
+        <a href={resolve("/")}
+          >Back<span class="visually-hidden"> to profile</span></a
+        >
       {:else}
-        <a href={back} rel="external">Back</a>
+        <a href={back} rel="external"
+          >Back<span class="visually-hidden"> to profile</span></a
+        >
       {/if}
       <h1>Post</h1>
       <Settings />

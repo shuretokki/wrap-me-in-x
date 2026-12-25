@@ -1,3 +1,4 @@
+import { ABOUT_FILE } from "#lib/content/crawl.ts";
 import { keyFromSlug } from "#service/thread-address.ts";
 import { calendarAddress } from "#service/visitor-github.ts";
 import type { GithubConnection } from "./github";
@@ -21,6 +22,7 @@ interface VisitorSource {
 }
 
 const FOREVER = "public, max-age=31556952, immutable";
+const HOUR = "public, max-age=3600";
 const safe = {
   "x-content-type-options": "nosniff",
   "referrer-policy": "strict-origin-when-cross-origin",
@@ -28,6 +30,11 @@ const safe = {
   "permissions-policy":
     "camera=(), geolocation=(), microphone=(), payment=()",
 };
+
+export const changingFile = (body: BodyInit | null, type: string) =>
+  new Response(body, {
+    headers: { ...safe, "content-type": type, "cache-control": HOUR },
+  });
 
 const missing = () =>
   new Response("Nobody has a page here.", {
@@ -56,11 +63,18 @@ async function sendFile(
       });
 }
 
-function sendPageAt(pathname: string, source: VisitorSource) {
+function sendPageAt(
+  pathname: string,
+  method: string,
+  source: VisitorSource,
+) {
   const [, address, slug] =
     /^\/([a-z\d-]+)(?:\/([^/]+))?$/.exec(pathname) ?? [];
   if (address === undefined) {
     return undefined;
+  }
+  if (slug === ABOUT_FILE) {
+    return sendAbout(address, method, source);
   }
   const key = slug === undefined ? undefined : keyFromSlug(slug);
   if (slug !== undefined && key === undefined) {
@@ -81,22 +95,45 @@ async function sendPage(
   }
   const path = key === undefined ? name : `${name}/${key}`;
   const file = await source.files.get(`${path}.html`);
-  return file === null
-    ? undefined
-    : new Response(file.body, {
-        headers: {
-          ...safe,
-          "content-type": "text/html; charset=utf-8",
-          // an owner can take a page down, which must show at once.
-          "cache-control": "no-cache",
-          "content-security-policy":
-            file.customMetadata?.["policy"]?.replace(
-              " https://api.github.com",
-              "",
-            ) ?? "",
-          "x-frame-options": "DENY",
-        },
-      });
+  if (file === null) {
+    return undefined;
+  }
+  const { policy = "" } = file.customMetadata ?? {};
+  return new Response(file.body, {
+    headers: {
+      ...safe,
+      "content-type": "text/html; charset=utf-8",
+      "content-usage": "train-ai=n",
+      // an owner can take a page down, which must show at once.
+      "cache-control": "no-cache",
+      "content-security-policy": policy.replace(
+        " https://api.github.com",
+        "",
+      ),
+      "x-frame-options": "DENY",
+    },
+  });
+}
+
+async function sendAbout(
+  address: string,
+  method: string,
+  source: VisitorSource,
+) {
+  const row = await source.findPage(address);
+  if (row === undefined || row.published === null) {
+    return missing();
+  }
+  const file = await source.files.get(`${row.published}/${ABOUT_FILE}`);
+  if (file === null) {
+    return missing();
+  }
+  const res = changingFile(
+    method === "HEAD" ? null : file.body,
+    "text/plain; charset=utf-8",
+  );
+  res.headers.set("content-usage", "train-ai=y");
+  return res;
 }
 
 async function sendCalendar(
@@ -127,7 +164,7 @@ async function sendCalendar(
     fork: repo.fork,
     archived: repo.archived,
   }));
-  return new Response(
+  return changingFile(
     method === "HEAD"
       ? null
       : JSON.stringify({
@@ -137,13 +174,7 @@ async function sendCalendar(
           projects: { repos, limited: projects.limited },
           events,
         }),
-    {
-      headers: {
-        ...safe,
-        "content-type": "application/json",
-        "cache-control": "public, max-age=3600",
-      },
-    },
+    "application/json",
   );
 }
 
@@ -178,7 +209,7 @@ export async function sendAsset(path: string, files: Files) {
  *
  * @param request - Request of a visitor.
  * @param source - Published pages, assets and owner calendars.
- * @returns A published page, asset, calendar, or HTTP error response.
+ * @returns A page, summary, asset, calendar, or HTTP error response.
  */
 export async function serveVisitor(
   request: Request,
@@ -196,5 +227,6 @@ export async function serveVisitor(
   if (asset !== undefined) {
     return asset;
   }
-  return (await sendPageAt(pathname, source)) ?? missing();
+  const page = await sendPageAt(pathname, request.method, source);
+  return page ?? missing();
 }

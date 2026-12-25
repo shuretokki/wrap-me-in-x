@@ -8,17 +8,16 @@
   }
 
   let { name, children }: Props = $props();
-  let textBar: HTMLDivElement;
+  let textBar: HTMLElement;
 
   export function bar() {
     return textBar;
   }
 </script>
 
-<div
+<section
   bind:this={textBar}
   class="text"
-  role="region"
   aria-label="Picture details"
   {@attach (el) => {
     el.tabIndex = 0;
@@ -26,7 +25,7 @@
 >
   {#if name !== undefined}<h2>{name}</h2>{/if}
   {@render children()}
-</div>
+</section>
 
 <style>
   /* one height for every project keeps our buttons in place. */

@@ -1077,6 +1077,35 @@
                           "additionalProperties": false
                         },
                         "description": "Up to 20 posts with steps."
+                      },
+                      "shares": {
+                        "type": "object",
+                        "propertyNames": {
+                          "type": "string"
+                        },
+                        "additionalProperties": {
+                          "type": "object",
+                          "properties": {
+                            "src": {
+                              "type": "string",
+                              "pattern": "^\\/media\\/[a-f\\d]{64}\\.jpg$"
+                            },
+                            "width": {
+                              "type": "number",
+                              "const": 1200
+                            },
+                            "height": {
+                              "type": "number",
+                              "const": 630
+                            }
+                          },
+                          "required": [
+                            "src",
+                            "width",
+                            "height"
+                          ],
+                          "additionalProperties": false
+                        }
                       }
                     },
                     "required": [

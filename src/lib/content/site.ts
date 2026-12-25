@@ -1,3 +1,4 @@
+import type { SharePictures } from "#lib/content/share-picture.ts";
 import { DEFAULT_ICONS } from "#lib/icons/names.ts";
 import { postName } from "./post-name.ts";
 import type {
@@ -15,6 +16,7 @@ export interface SiteDocuments {
   profile: Profile;
   /** Keep posts in owner order. */
   work: Array<Work>;
+  shares?: SharePictures | undefined;
 }
 
 type FooterFile = NonNullable<Profile["footer"]>;

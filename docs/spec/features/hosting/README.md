@@ -33,7 +33,7 @@ After switching, request our home page and its referenced hashed files repeatedl
 
 `--dry-run` prints both file lists without uploading. `--preview <name>` uploads a build with its own URL and leaves live traffic on its current version.
 
-Every build holds a page for wrong addresses, a privacy page, `robots.txt`, `llms.txt` and `sitemap.xml`. `--origin` puts full addresses into our sitemap, main address tags and share previews. `not_found_handling` in `wrangler.jsonc` makes Cloudflare answer 404 with our page. After publishing, a wrong address is tried once, and a hint appears when no page of ours comes back.
+Every build holds a page for wrong addresses, a privacy page, `robots.txt`, `llms.txt`, `sitemap.xml` and `about.txt`. `robots.txt` asks AI companies to train only on `about.txt`, which holds a name, a bio and a page address. `--origin` puts full addresses into our sitemap, main address tags and share previews. `not_found_handling` in `wrangler.jsonc` makes Cloudflare answer 404 with our page. After publishing, a wrong address is tried once, and a hint appears when no page of ours comes back.
 
 Each page carries a content security policy with fingerprints of its scripts. It allows our own files and GitHub's API.
 

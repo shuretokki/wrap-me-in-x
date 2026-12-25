@@ -46,6 +46,21 @@ test("publishes a saved page and takes it down", async ({ page }) => {
     "Paints </script><b>boats</b>.",
   );
   await expect(page).toHaveTitle("Robin Example · Portfolio");
+  await expect(
+    page.locator('meta[property="og:image:type"]'),
+  ).toHaveAttribute("content", "image/webp");
+  const tag = page.locator('head script[type="application/ld+json"]');
+  const json = await tag.textContent();
+  expect(json).not.toContain("<");
+  expect(JSON.parse(json ?? "null")).toMatchObject({
+    "@type": "ProfilePage",
+    mainEntity: {
+      "@type": "Person",
+      name: "Robin Example",
+      description: "Paints </script><b>boats</b>.",
+      image: expect.stringMatching(/\/media\//),
+    },
+  });
   // tabs answer only when scripts of a stored page run.
   await page.getByRole("tab", { name: "Media" }).click();
   await expect(
@@ -74,6 +89,52 @@ test("keeps a live page until its owner publishes again", async () => {
   expect(await visit()).toContain("First words.");
   await publish(person, address);
   expect(await visit()).toContain("Second words.");
+});
+
+test("crawl files list hosted pages, threads and summaries", async () => {
+  const ctx = await join();
+  const addr = `robin-${unique()}`;
+  const docs = await draft(ctx, "First words.");
+  const work = docs.work.map((post) => ({
+    ...post,
+    steps: [{ text: "A step", pictures: [] }],
+  }));
+  const page = `${PAGES}/${addr}`;
+  const about = `${page}/about.txt`;
+  const map = async () =>
+    (await ctx.get(`${PAGES}/sitemap.xml`)).text();
+  expect((await ctx.get(about)).status()).toBe(404);
+  expect((await save(ctx, { ...docs, work }, 0)).ok()).toBe(true);
+  expect((await publish(ctx, addr)).ok()).toBe(true);
+  const rules = await ctx.get(`${PAGES}/robots.txt`);
+  expect(rules.headers()["cache-control"]).toBe("public, max-age=3600");
+  expect(await rules.text()).toContain(
+    "Disallow: /\nAllow: /*/about.txt$\n",
+  );
+  const urls = await map();
+  const link = `${page}/first-post-first`;
+  for (const url of [page, link]) {
+    expect(urls).toContain(`<loc>${url}</loc>`);
+    const res = await ctx.get(url);
+    expect(res.ok()).toBe(true);
+    expect(res.headers()["content-usage"]).toBe("train-ai=n");
+  }
+  expect(urls).toContain(`<loc>${about}</loc>`);
+  const res = await ctx.get(about);
+  expect(res.ok()).toBe(true);
+  expect(res.headers()["content-usage"]).toBe("train-ai=y");
+  expect(await res.text()).toBe(
+    `Robin Example\n\nFirst words.\n\n${page}\n`,
+  );
+  const head = await ctx.head(about);
+  expect(head.ok()).toBe(true);
+  expect(head.headers()["content-usage"]).toBe("train-ai=y");
+  expect(await head.text()).toBe("");
+  expect((await ctx.delete("/api/site/publish")).ok()).toBe(true);
+  expect((await ctx.get(about)).status()).toBe(404);
+  expect((await ctx.head(about)).status()).toBe(404);
+  expect(await map()).not.toContain(`<loc>${page}`);
+  await ctx.dispose();
 });
 
 test("uses pin order in hosted Work, Media and viewer", async ({
