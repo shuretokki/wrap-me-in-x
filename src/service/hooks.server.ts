@@ -6,6 +6,7 @@ import { auth } from "./server/auth";
 import { database } from "./server/database";
 import { readGithub } from "./server/github-source";
 import { site } from "./server/schema";
+import { serveCover } from "./server/video-cover.ts";
 import { sendAsset, serveVisitor } from "./server/visitors";
 
 const POLICY = "content-security-policy";
@@ -41,6 +42,12 @@ function fromElsewhere(request: Request) {
 
 // answers that need nobody to be signed in.
 async function answerEarly(request: Request, url: URL) {
+  if (
+    url.pathname.startsWith("/cover/") &&
+    (url.origin === env.APP_ORIGIN || url.origin === env.PAGES_ORIGIN)
+  ) {
+    return serveCover(request, () => caches.open("video-covers"));
+  }
   if (url.origin === env.PAGES_ORIGIN) {
     return serveVisitor(request, {
       files: env.FILES,

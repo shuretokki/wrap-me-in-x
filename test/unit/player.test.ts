@@ -30,6 +30,7 @@ test("reads shared YouTube addresses and start times", () => {
     const embed = readPlayer(url);
     expect(embed?.service).toBe("YouTube");
     expect<string | undefined>(embed?.box).toBe(box);
+    expect(embed?.cover).toBe(`/cover/youtube-${YOUTUBE_ID}.jpg`);
     const src = new URL(embed?.src ?? "");
     expect(src.origin).toBe("https://www.youtube-nocookie.com");
     expect(src.pathname).toBe(`/embed/${YOUTUBE_ID}`);
@@ -47,6 +48,7 @@ test("keeps Vimeo privacy hashes and sets do not track", () => {
     const embed = readPlayer(url);
     expect(embed?.box).toBe("video");
     expect(embed?.title).toBe("Vimeo player");
+    expect(embed?.cover).toBe(`/cover/vimeo-123456-${hash}.jpg`);
     const src = new URL(embed?.src ?? "");
     expect(src.origin).toBe("https://player.vimeo.com");
     expect(src.pathname).toBe("/video/123456");
@@ -56,6 +58,9 @@ test("keeps Vimeo privacy hashes and sets do not track", () => {
   }
   expect(readPlayer("https://vimeo.com/123456")?.src).toBe(
     "https://player.vimeo.com/video/123456?dnt=1&autoplay=1",
+  );
+  expect(readPlayer("https://vimeo.com/123456")?.cover).toBe(
+    "/cover/vimeo-123456.jpg",
   );
 });
 
@@ -80,6 +85,7 @@ test("sizes Spotify players and drops locale and share options", () => {
     expect(embed?.src).toBe(
       `https://open.spotify.com/embed/${kind}/${SPOTIFY_ID}`,
     );
+    expect(embed?.cover).toBeUndefined();
   }
 });
 
@@ -96,6 +102,7 @@ test("uses checked tracks and sets in SoundCloud", () => {
       ? "soundcloud-set"
       : "soundcloud-track";
     expect(embed?.box).toBe(box);
+    expect(embed?.cover).toBeUndefined();
   }
 });
 

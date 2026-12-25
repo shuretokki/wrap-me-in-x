@@ -12,7 +12,7 @@
   import { linkLabel } from "#lib/content/links.ts";
   import { postName } from "#lib/content/post-name.ts";
   import type { Site } from "#lib/content/schema.ts";
-  import { orderWork } from "#lib/content/work-order.ts";
+  import { orderWork, stepPost } from "#lib/content/work-order.ts";
   import { setIconSet } from "#lib/icons/style.ts";
   import { calm, watchMovementPreference } from "#lib/motion.ts";
   import { smoothWheel } from "#lib/scroll.ts";
@@ -75,18 +75,31 @@
   let arrived = $state(false);
   let fits = $state(true);
   let follows = $state(false);
-  const work = $derived(orderWork(site.work));
+  const work = $derived(
+    orderWork(site.work).map((row) => {
+      const step = thread ? undefined : row.entry.steps?.[0];
+      return { ...row, step: step && stepPost(row.entry, step, 0) };
+    }),
+  );
   // one list for our viewer, whichever tab opens it.
   const pictures = $derived(
-    work.flatMap(({ entry }, post) =>
-      entry.pictures.map((picture, idx) => ({
-        entry,
-        post,
-        picture,
-        idx,
-        key: `${entry.id}:${idx}`,
-      })),
-    ),
+    work
+      .flatMap(({ entry, step }, i) => {
+        const row = [{ entry, post: i * 2 }];
+        if (active === "work" && step !== undefined) {
+          row.push({ entry: step, post: i * 2 + 1 });
+        }
+        return row;
+      })
+      .flatMap(({ entry, post }) =>
+        entry.pictures.map((picture, idx) => ({
+          entry,
+          post,
+          picture,
+          idx,
+          key: `${entry.id}:${idx}`,
+        })),
+      ),
   );
   const count = $derived.by(() => {
     if (active === "github") return "GitHub";
@@ -97,7 +110,6 @@
   const travels = $derived(
     site.topBar === "name" && !$calm && follows && fits,
   );
-  let viewed = $state<number>();
   let tabs = $state<ReturnType<typeof Tabs>>();
   let viewer: ReturnType<typeof Viewer>;
   const posts: Array<ReturnType<typeof Post>> = [];
@@ -114,13 +126,6 @@
     return active === "media"
       ? tiles[idx]?.button()
       : el && posts[el.post]?.pictureButton(el.idx);
-  }
-
-  function title(idx: number) {
-    const el = pictures[idx];
-    return active === "work" && el?.idx === 0
-      ? posts[el.post]?.title()
-      : undefined;
   }
 
   onMount(() => watchMovementPreference(site.startsPaused));
@@ -236,22 +241,40 @@
 </main>
 
 {#snippet postsAndLinks()}
-  {#each work as { entry, pinned }, i (entry.id)}
+  {#each work as { entry, pinned, step }, i (entry.id)}
+    {const post = $derived(i * 2)}
     {const continues = $derived(
-      thread !== undefined && i < work.length - 1,
+      step !== undefined ||
+        (thread !== undefined && i < work.length - 1),
     )}
-    <Post
-      bind:this={posts[i]}
-      {entry}
-      {pinned}
-      {continues}
-      author={site.profile}
-      first={thread === undefined && i === 0}
-      {playable}
-      linkEntry={continues ? entry : (thread ?? entry)}
-      threadHref={entry.steps?.length ? threadHref?.(entry) : undefined}
-      onopen={(idx) => open(i, idx)}
-    />
+    <div data-work-id={entry.id}>
+      <Post
+        bind:this={posts[post]}
+        {entry}
+        {pinned}
+        {continues}
+        author={site.profile}
+        first={thread === undefined && i === 0}
+        {playable}
+        linkEntry={continues ? entry : (thread ?? entry)}
+        onopen={(idx) => open(post, idx)}
+      />
+      {#if step !== undefined}
+        {const count = $derived((entry.steps?.length ?? 0) - 1)}
+        {const href = $derived(
+          count > 0 ? threadHref?.(entry) : undefined,
+        )}
+        <Post
+          bind:this={posts[post + 1]}
+          entry={step}
+          author={site.profile}
+          more={href === undefined
+            ? undefined
+            : { id: entry.id, count, href }}
+          onopen={(idx) => open(post + 1, idx)}
+        />
+      {/if}
+    </div>
   {/each}
 {/snippet}
 
@@ -263,7 +286,6 @@
 
 <Viewer
   bind:this={viewer}
-  bind:idx={viewed}
   length={pictures.length}
   project={(idx) => pictures[idx]?.post ?? 0}
   name={(idx) => postName(pictures[idx]?.entry)}
@@ -276,7 +298,6 @@
     return width / height;
   }}
   {thumbnail}
-  {title}
   ceiling={() => tabs?.bottom() ?? 0}
 >
   {#snippet picture(idx, onready)}

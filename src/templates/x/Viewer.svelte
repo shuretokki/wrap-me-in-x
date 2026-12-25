@@ -16,7 +16,7 @@
   import ViewerText from "./ViewerText.svelte";
 
   interface Props {
-    idx: number | undefined;
+    idx?: number | undefined;
     length: number;
     /** Which project holds a picture. */
     project: (idx: number) => number;
@@ -25,7 +25,6 @@
     /** Width divided by height of a picture. */
     ratio: (idx: number) => number;
     thumbnail: (idx: number) => HTMLElement | undefined;
-    title: (idx: number) => HTMLElement | undefined;
     ceiling: () => number;
     picture: Snippet<[number, () => void]>;
     details: Snippet<[number]>;
@@ -42,7 +41,6 @@
     titled = () => true,
     ratio,
     thumbnail,
-    title,
     ceiling,
     picture,
     details,
@@ -78,13 +76,12 @@
   const shownPart = (el: HTMLElement) =>
     visibleBox(el, ceiling(), dialog.clientHeight);
 
-  function plan(project: number, source: HTMLElement) {
+  function plan(source: HTMLElement) {
     return planOpening(
-      { paper, outer, middle, inner, ...text.parts() },
+      { paper, outer, middle, inner, textBar: text.bar() },
       {
         frame: outer.getBoundingClientRect(),
         box: shownPart(source),
-        title: title(project),
       },
     );
   }
@@ -118,7 +115,7 @@
     }
     if (!$calm) {
       limitCanvases(() => false);
-      travel = playTogether(plan(project, source), "grow");
+      travel = playTogether(plan(source), "grow");
       void travel.finished.then(settle);
     }
     phase = "open";
@@ -132,12 +129,11 @@
     }
   }
 
-  async function shrink(project: number, target: HTMLElement) {
+  async function shrink(target: HTMLElement) {
     const early = travel !== undefined;
     travel?.hold();
-    const { heading, about } = text.parts();
-    const moves = measureAtRest([outer, middle, inner, heading], () =>
-      planClosing(plan(project, target), [about, paper], early),
+    const moves = measureAtRest([outer, middle, inner], () =>
+      planClosing(plan(target), [text.bar(), paper], early),
     );
     limitCanvases(() => false);
     travel = playTogether(moves, "shrink");
@@ -175,7 +171,7 @@
     if (visible && $calm) {
       await fade();
     } else if (visible && target !== undefined) {
-      await shrink(idx, target);
+      await shrink(target);
     }
     dialog.close();
     travel?.clear();
@@ -219,14 +215,14 @@
   function stepProject(by: number) {
     if (phase === "open" && covers.length > 1) {
       show(neighbour(by));
-      text.parts().about.scrollTop = 0;
+      text.bar().scrollTop = 0;
     }
   }
 
   function holdPage(e: Event) {
-    const { about } = text.parts();
-    const scrolls = about.scrollHeight > about.clientHeight;
-    if (!scrolls || !e.composedPath().includes(about)) {
+    const bar = text.bar();
+    const scrolls = bar.scrollHeight > bar.clientHeight;
+    if (!scrolls || !e.composedPath().includes(bar)) {
       e.preventDefault();
     }
   }
@@ -241,7 +237,7 @@
     if (e.key === "ArrowRight") {
       step(1);
     }
-    const reading = e.composedPath().includes(text.parts().about);
+    const reading = e.composedPath().includes(text.bar());
     if (e.key === "ArrowUp" && !reading) {
       stepProject(-1);
     }
@@ -380,21 +376,5 @@
 
   .controls > :global(nav) {
     pointer-events: auto;
-  }
-
-  @media (orientation: landscape) and (height < 30em) {
-    .controls {
-      grid-template:
-        "text stage" minmax(0, 1fr) "nav nav" auto / minmax(0, 1fr)
-        minmax(0, 2fr);
-    }
-
-    .stage {
-      grid-area: stage;
-    }
-
-    .controls > :global(nav) {
-      grid-area: nav;
-    }
   }
 </style>

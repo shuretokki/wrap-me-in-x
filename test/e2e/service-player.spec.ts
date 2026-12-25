@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import type { Page } from "@playwright/test";
+import type { Browser, Page } from "@playwright/test";
 import {
   APP,
   draft,
@@ -9,13 +9,6 @@ import {
   save,
   unique,
 } from "./service";
-
-test.beforeEach(({ browserName: _ }, info) => {
-  test.skip(
-    info.project.name !== "desktop",
-    "Our server answers every browser alike.",
-  );
-});
 
 const providers = [
   {
@@ -54,11 +47,84 @@ async function routePlayers(page: Page) {
   return hits;
 }
 
-test("opens one published player at a time in its own box", async ({
-  page,
+async function mockCover(page: Page) {
+  await page.route("**/cover/vimeo-*.jpg", (route) =>
+    route.fulfill({ status: 404 }),
+  );
+  await page.route("**/cover/youtube-*.jpg", (route) =>
+    route.fulfill({ path: "static/media/avatar.webp" }),
+  );
+}
+
+async function checkPlainCover(browser: Browser, url: string) {
+  const page = await browser.newPage({ javaScriptEnabled: false });
+  try {
+    await mockCover(page);
+    await page.route("https://youtu.be/**", (route) =>
+      route.fulfill({ body: "Shared video" }),
+    );
+    await page.goto(url);
+    const cover = page.getByRole("link", {
+      name: "Play on YouTube: Post 1",
+    });
+    await expect(cover.locator("img")).toHaveAttribute(
+      "src",
+      "/cover/youtube-Example_-01.jpg",
+    );
+    await cover.click();
+    await expect(page).toHaveURL("https://youtu.be/Example_-01");
+  } finally {
+    await page.close();
+  }
+}
+
+async function checkModifiedCover(page: Page) {
+  await page
+    .context()
+    .route("https://youtu.be/**", (route) =>
+      route.fulfill({ body: "Shared video" }),
+    );
+  const link = page.getByRole("link", {
+    name: "Play on YouTube: Post 1",
+  });
+  const [tab] = await Promise.all([
+    page.context().waitForEvent("page", { timeout: 5000 }),
+    link.click({ modifiers: ["ControlOrMeta"] }),
+  ]);
+  await expect(tab).toHaveURL("https://youtu.be/Example_-01");
+  await tab.close();
+  await expect(page.locator("iframe")).toHaveCount(0);
+}
+
+test("rejects invalid cover paths on Studio and Pages", async ({
+  request,
 }) => {
+  for (const origin of [APP, PAGES]) {
+    const res = await request.get(`${origin}/cover/spotify-song.jpg`);
+    expect(res.status()).toBe(404);
+    expect(res.headers()["cache-control"]).toBe("no-store");
+    const unsupported = await request.post(
+      `${origin}/cover/vimeo-123456.jpg`,
+      { headers: { origin } },
+    );
+    expect(unsupported.status()).toBe(404);
+  }
+});
+
+test("opens one published player at a time in its own box", async ({
+  browser,
+  page,
+}, info) => {
   await page.setViewportSize({ width: 320, height: 800 });
   const hits = await routePlayers(page);
+  await mockCover(page);
+  const external: Array<string> = [];
+  page.on("request", (req) => {
+    const origin = new URL(req.url()).origin;
+    if (origin !== PAGES) {
+      external.push(origin);
+    }
+  });
   const person = await join();
   const address = `robin-${unique()}`;
   const docs = await draft(person, "Video and sound.");
@@ -68,31 +134,64 @@ test("opens one published player at a time in its own box", async ({
   const count = entries.length;
   const work = entries.map(({ title, share }, i) => ({
     id: `post-${i + 1}`,
-    ...(i === 0 ? { text: title } : { title }),
+    ...(i === 0 ? { text: title } : { title, text: `About ${title}` }),
     player: share,
   }));
   expect((await save(person, { ...docs, work }, 0)).status()).toBe(200);
   expect((await publish(person, address)).status()).toBe(200);
-  const live = await page.goto(`${PAGES}/${address}`);
+  const url = `${PAGES}/${address}`;
+  const live = await page.goto(url);
   const csp = live?.headers()["content-security-policy"];
   const allow = providers.map(({ host }) => `https://${host}`);
   const match = csp?.match(/frame-src ([^;]+)/)?.[1];
   expect(match).toBe(allow.join(" "));
   const html = await live?.text();
-  expect(html).toContain("Press Play to connect to ");
+  expect(html).not.toContain("Press Play to connect to ");
+  expect(html).not.toContain("Open on ");
   expect(html).not.toContain("<iframe");
-  await expect(page.locator("article h2.plain")).toHaveCount(count - 1);
+  await expect(page.locator("article .words h2")).toHaveCount(
+    count - 1,
+  );
+  const video = page.getByRole("article", {
+    name: "Post 2",
+    exact: true,
+  });
+  await expect(video.locator(".words > :is(h2, .text)")).toHaveText([
+    "Post 2",
+    "About Post 2",
+  ]);
   await expect(page.locator("iframe")).toHaveCount(0);
+  const cover = page.locator(
+    'img[src="/cover/youtube-Example_-01.jpg"]',
+  );
+  await expect(cover).toHaveCount(2);
+  await expect
+    .poll(() =>
+      cover
+        .first()
+        .evaluate((img: HTMLImageElement) => img.naturalWidth),
+    )
+    .toBeGreaterThan(0);
+  const vimeo = page.getByRole("link", {
+    name: "Play on Vimeo: Post 2",
+  });
+  await expect(vimeo).toHaveText("Vimeo");
+  expect(external).toEqual([]);
   expect(hits).toEqual([]);
+  await checkPlainCover(browser, url);
+  await checkModifiedCover(page);
 
   const played: Array<string> = [];
   for (const { name, host, share, title } of entries) {
-    const open = page.getByRole("link", {
-      name: `Open on ${name}: ${title}`,
+    const play = page.getByRole("link", {
+      name: `Play on ${name}: ${title}`,
       exact: true,
     });
-    await expect(open).toHaveAttribute("href", share);
-    const post = page.locator("article", { has: open });
+    await expect(play).toHaveAttribute("href", share);
+    const post = page.getByRole("article", {
+      name: title,
+      exact: true,
+    });
     const box = post.locator(".player");
     const size = await box.evaluate((el) => [
       el.clientWidth,
@@ -103,16 +202,11 @@ test("opens one published player at a time in its own box", async ({
     if (name === "YouTube") {
       expect(size[1]).toBeGreaterThanOrEqual(200);
     }
-    const play = page.getByRole("button", {
-      name: `Play on ${name}: ${title}`,
-      exact: true,
-    });
-    const note =
-      `Press Play to connect to ${name}.` +
-      (name === "Spotify" ? " It may set cookies." : "");
-    await expect(post.getByText(note)).toBeVisible();
-    await expect(play).toHaveAccessibleDescription(note);
-    await play.press("Enter");
+    if (info.project.name === "narrow-touch") {
+      await play.tap();
+    } else {
+      await play.press("Enter");
+    }
     const frame = page.locator("iframe");
     await expect(frame).toHaveCount(1);
     await expect(frame).toHaveAttribute(
@@ -127,22 +221,28 @@ test("opens one published player at a time in its own box", async ({
       el.clientHeight,
     ]);
     expect(after).toEqual(size);
-    const plays = page.getByRole("button", { name: /^Play on / });
+    const plays = page.getByRole("link", { name: /^Play on / });
     await expect(plays).toHaveCount(count - 1);
   }
   await page.getByRole("tab", { name: "Media" }).click();
   await expect(page.getByText("No pictures yet")).toBeVisible();
   await expect(page.locator("iframe")).toHaveCount(0);
+  await person.dispose();
 });
 
-test("tries a new player in hosted Studio", async ({ page }) => {
+test("tries a new player in hosted Studio", async ({ page }, info) => {
   const hits = await routePlayers(page);
+  await mockCover(page);
   await page.goto(`${APP}/studio`);
   const preview = page.frameLocator('iframe[title="Your page"]');
   await expect(preview.locator("#profile-name")).toBeVisible();
   await page.getByRole("button", { name: "Work", exact: true }).click();
   await page.getByRole("button", { name: "Add post" }).click();
   await page.getByRole("menuitem", { name: "Project" }).click();
+  const touch = info.project.name === "narrow-touch";
+  if (touch) {
+    await page.getByRole("button", { name: "Video or sound" }).tap();
+  }
   const group = page.getByRole("region", { name: "Video or sound" });
   const field = group.getByLabel("Address");
   await field.fill("https://example.com/video");
@@ -155,8 +255,11 @@ test("tries a new player in hosted Studio", async ({ page }) => {
   await expect(field).toBeFocused();
   await field.fill("https://vimeo.com/123456");
   await expect(group.getByText("Found Vimeo.")).toBeVisible();
+  if (touch) {
+    await page.getByRole("button", { name: "Close settings" }).tap();
+  }
 
-  const play = preview.getByRole("button", {
+  const play = preview.getByRole("link", {
     name: "Play on Vimeo: New post",
   });
   await play.click();
