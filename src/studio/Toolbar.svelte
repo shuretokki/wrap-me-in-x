@@ -155,6 +155,15 @@
     .mark {
       display: none;
     }
+
+    .state {
+      min-inline-size: 0;
+      white-space: normal;
+    }
+
+    .publish {
+      padding-inline: var(--space-3);
+    }
   }
 
   @media (width < 56.25em) {

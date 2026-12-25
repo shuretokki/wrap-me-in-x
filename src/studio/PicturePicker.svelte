@@ -311,6 +311,7 @@
     overflow: hidden;
     inline-size: 100%;
     block-size: var(--picker-height);
+    border-radius: var(--corner-large);
     background: var(--color-raised);
   }
 

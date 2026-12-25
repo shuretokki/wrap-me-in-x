@@ -259,6 +259,7 @@
     place-items: center;
     inline-size: 100%;
     block-size: var(--space-name-bar);
+    border-radius: var(--corner-large);
     object-fit: cover;
   }
 

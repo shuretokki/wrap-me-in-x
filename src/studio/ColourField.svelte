@@ -75,7 +75,7 @@
     --cp-input-color: var(--color-page);
     --cp-button-hover-color: var(--color-line);
     --focus-color: var(--color-accent);
-    --picker-radius: var(--corner);
+    --picker-radius: var(--corner-large);
   }
 
   details :global(.wrapper) {
@@ -83,11 +83,11 @@
     inline-size: var(--picker-width);
     margin: 0;
     border: 0;
-    border-radius: var(--corner);
+    border-radius: var(--corner-large);
   }
 
   details :global(.wrapper *) {
-    border-radius: var(--corner);
+    border-radius: var(--corner-large);
   }
 
   /* a finger here picks a colour, and must not scroll our panel. */
@@ -102,7 +102,9 @@
 
   details :global(.wrapper input) {
     block-size: var(--touch-size);
+    font-family: var(--font-text);
     font-size: var(--font-interface);
+    font-variant-numeric: tabular-nums;
   }
 
   summary {
@@ -116,13 +118,16 @@
   svg {
     inline-size: var(--open-button-size);
     block-size: var(--open-button-size);
+    border-radius: var(--corner);
     outline: var(--line-width) solid var(--color-line);
   }
 
   code {
     margin-inline-start: auto;
     color: var(--color-soft);
+    font-family: var(--font-text);
     font-size: var(--font-note);
+    font-variant-numeric: tabular-nums;
   }
 
   p {

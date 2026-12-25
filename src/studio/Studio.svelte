@@ -313,9 +313,10 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: var(--space-2);
+    gap: var(--space-1);
     min-block-size: var(--tab-height);
     color: var(--color-soft);
+    font-size: var(--font-tab);
     font-weight: 600;
   }
 
@@ -369,8 +370,7 @@
       justify-items: center;
       gap: 0;
       padding-block: var(--space-1);
-      color: var(--color-soft);
-      font-size: var(--font-note);
+      line-height: calc(1.5 * var(--font-note));
     }
 
     .tabs [aria-pressed="true"] {

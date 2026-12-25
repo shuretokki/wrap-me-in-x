@@ -126,7 +126,10 @@ SPDX-FileCopyrightText = "2023 Phosphor Icons"
 SPDX-License-Identifier = "MIT"
 
 [[annotations]]
-path = ["src/lib/icons/hugeicons.json"]
+path = [
+  "src/lib/icons/hugeicons.json",
+  "src/studio/glyphs.json",
+]
 precedence = "override"
 SPDX-FileCopyrightText = "Hugeicons"
 SPDX-License-Identifier = "MIT"
@@ -138,7 +141,7 @@ SPDX-FileCopyrightText = "2019 Gerrit Halfmann"
 SPDX-License-Identifier = "MIT"
 
 [[annotations]]
-path = ["tools/icons/packs.json"]
+path = ["tools/icons/packs.json", "tools/icons/studio.json"]
 precedence = "override"
 SPDX-FileCopyrightText = "Tri Rianto Utomo"
 SPDX-License-Identifier = "Apache-2.0"

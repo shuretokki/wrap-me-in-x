@@ -162,9 +162,9 @@
   .card {
     display: grid;
     gap: var(--space-4);
+    border-radius: var(--corner-large);
     padding: var(--space-5);
     background: var(--color-raised);
-    clip-path: var(--notch);
   }
 
   h2 {

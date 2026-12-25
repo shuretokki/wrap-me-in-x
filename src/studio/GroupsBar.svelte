@@ -69,7 +69,9 @@
       flex: none;
       place-items: center;
       inline-size: var(--tab-height);
-      background: var(--color-ink);
+      border: var(--space-1) solid transparent;
+      border-radius: var(--corner);
+      background: var(--color-ink) padding-box;
       color: var(--color-page);
     }
   }

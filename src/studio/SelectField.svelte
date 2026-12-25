@@ -113,12 +113,14 @@
   .box {
     display: flex;
     align-items: center;
-    border-block-end: var(--line-width) solid var(--color-line);
+    border-block-end: var(--line-width) solid transparent;
+    border-radius: var(--corner-large);
     background: var(--color-raised);
   }
 
   .box:focus-within {
-    border-block-end-color: var(--color-ink);
+    outline: var(--line-width) solid var(--color-ink);
+    outline-offset: calc(-1 * var(--line-width));
     background: var(--color-focus);
   }
 
@@ -150,6 +152,7 @@
   :global([data-list]) {
     z-index: 5;
     border: var(--line-width) solid var(--color-line);
+    border-radius: var(--corner-large);
     background: var(--color-raised);
     color: var(--color-ink);
   }
@@ -159,6 +162,7 @@
     align-items: center;
     gap: var(--space-2);
     min-block-size: var(--touch-size);
+    border-radius: var(--corner-large);
     padding-inline: var(--space-3);
     cursor: pointer;
   }

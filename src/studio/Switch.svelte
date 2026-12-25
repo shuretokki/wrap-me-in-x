@@ -58,17 +58,17 @@
     inline-size: var(--switch-width);
     block-size: var(--switch-height);
     margin: 0;
+    border-radius: var(--corner);
     background:
-      linear-gradient(var(--color-soft), var(--color-soft))
+      radial-gradient(closest-side, var(--color-soft) 90%, transparent)
         var(--space-2) 50% / var(--space-3) var(--space-3) no-repeat,
       var(--color-line);
-    clip-path: var(--notch);
     cursor: inherit;
   }
 
   input:checked {
     background:
-      linear-gradient(var(--color-page), var(--color-page))
+      radial-gradient(closest-side, var(--color-page) 90%, transparent)
         calc(100% - var(--space-2)) 50% / var(--space-3) var(--space-3)
         no-repeat,
       var(--color-ink);

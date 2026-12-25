@@ -104,7 +104,7 @@
   }
 
   .round {
-    clip-path: inset(0 round var(--touch-size));
+    border-radius: var(--corner);
   }
 
   .color.accent {

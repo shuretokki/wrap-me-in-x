@@ -14,12 +14,34 @@
   --shadow-chosen: 0 var(--space-1) 0 var(--color-accent);
   --shadow-icon: drop-shadow(0 0 2px #000) drop-shadow(0 1px 2px #000);
   --shadow-swatch: inset 0 0 0 var(--line-width) var(--color-line);
-  --corner: 0;
+  --corner-control: 999px;
   --font-interface: 1rem;
   --font-note: 0.875rem;
+  --font-tab: var(--font-note);
   --font-group: 1.5rem;
   --swatch-page: transparent;
   --swatch-ink: transparent;
 
   color-scheme: dark;
+}
+
+:root:has(.studio) {
+  --corner: var(--corner-control);
+  --corner-large: var(--space-4);
+  --shape: inset(0 round var(--corner));
+  --shape-large: inset(0 round var(--corner-large));
+  --stepped: initial;
+  --font-text: "Inter Variable", system-ui, sans-serif;
+  --font-heading: var(--font-text);
+  --font-button: var(--font-text);
+}
+
+:root:has(.studio) .shaped {
+  position: relative;
+}
+
+@media (width < 22.5em) {
+  :root {
+    --font-tab: 0.8125rem;
+  }
 }
