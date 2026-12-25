@@ -1,3 +1,4 @@
+import type { ResultAsync } from "neverthrow";
 import { readDraft, writeDraft } from "../boundary/drafts";
 import type { SiteDocuments } from "../lib/content/site";
 
@@ -5,6 +6,11 @@ const SAME_EDIT_MS = 900;
 const HISTORY_LIMIT = 100;
 
 type Saving = "saved" | "saving" | "failed";
+
+export interface DraftStorage {
+  read: () => ResultAsync<SiteDocuments | undefined, string>;
+  write: (docs: SiteDocuments) => ResultAsync<void, string>;
+}
 
 // some drafts hold a big footer, which we offered for one day.
 function keepKnownFooter(docs: SiteDocuments): SiteDocuments {
@@ -30,9 +36,13 @@ function keepKnownFooter(docs: SiteDocuments): SiteDocuments {
  * ends with "!" always makes a step of its own.
  *
  * @param start - Documents for a visitor without a stored draft.
+ * @param storage - Alternate draft reader and writer, if provided.
  * @returns Current documents and actions that change them.
  */
-export function createDraft(start: SiteDocuments) {
+export function createDraft(
+  start: SiteDocuments,
+  storage?: DraftStorage,
+) {
   let docs = $state.raw(start);
   let past = $state.raw<Array<SiteDocuments>>([]);
   let future = $state.raw<Array<SiteDocuments>>([]);
@@ -53,7 +63,8 @@ export function createDraft(start: SiteDocuments) {
     let ok: boolean;
     do {
       mine = docs;
-      const res = await writeDraft(site, mine);
+      const res = await (storage?.write(mine) ??
+        writeDraft(site, mine));
       ok = res.isOk();
     } while (docs !== mine);
     running = false;
@@ -81,7 +92,7 @@ export function createDraft(start: SiteDocuments) {
     },
     // show a stored draft, unless somebody already typed.
     restore: () =>
-      readDraft(site).map((stored) => {
+      (storage?.read() ?? readDraft(site)).map((stored) => {
         if (stored !== undefined && docs === start) {
           docs = keepKnownFooter(stored);
         }

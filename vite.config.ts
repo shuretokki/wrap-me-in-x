@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { join, resolve } from "node:path";
+import cloudflare from "@sveltejs/adapter-cloudflare";
 import { sveltekit } from "@sveltejs/kit/vite";
 import { defineConfig } from "vite";
 import type { UserConfig } from "vite";
@@ -16,7 +17,10 @@ const app = process.env["WRAP_APP"];
 // sites never ship our studio or our product pages.
 // a preview can put one app in a folder of another one.
 const folder = process.env["WRAP_BASE_DIR"];
-const own = app === "studio" || app === "product" ? app : undefined;
+const own =
+  app === "studio" || app === "product" || app === "service"
+    ? app
+    : undefined;
 
 const themeScript = createHash("sha256")
   .update(THEME_BOOTSTRAP)
@@ -43,9 +47,16 @@ const viteConfig: UserConfig = {
   plugins: [
     sitePlugin(siteRoot, appRoot),
     lookPlugin(appRoot, siteRoot),
-    iconPlugin(appRoot, siteRoot, own === "studio"),
+    iconPlugin(
+      appRoot,
+      siteRoot,
+      own === "studio" || own === "service",
+    ),
     sveltekit({
-      adapter: siteAdapter(appRoot, siteRoot),
+      adapter:
+        own === "service"
+          ? cloudflare({ persistState: true })
+          : siteAdapter(appRoot, siteRoot),
       prerender: { handleHttpError: allowSitePictures(siteRoot) },
       // a missing page can sit at any depth, where "./" would fail.
       paths: {
@@ -56,6 +67,10 @@ const viteConfig: UserConfig = {
         files: {
           routes: `src/${own}/routes`,
           appTemplate: `src/${own}/app.html`,
+          ...(own === "service" && {
+            assets: "src/service/static",
+            hooks: { server: "src/service/hooks.server" },
+          }),
         },
       }),
       ...(own !== "studio" && {
@@ -66,6 +81,10 @@ const viteConfig: UserConfig = {
     }),
   ],
 };
+if (own === "service") {
+  // our policy for people's pages allows files, and no fonts as data.
+  viteConfig.build = { assetsInlineLimit: 0 };
+}
 if (workDir !== undefined) {
   viteConfig.cacheDir = join(workDir, "vite");
 }

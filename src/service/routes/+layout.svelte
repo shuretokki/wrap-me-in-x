@@ -1,0 +1,18 @@
+<script lang="ts">
+  import "@fontsource-variable/atkinson-hyperlegible-next";
+  import "@fontsource-variable/bitcount-prop-single";
+  import "@fontsource-variable/geist-pixel";
+  import "@fontsource-variable/hanken-grotesk";
+  import "@fontsource-variable/pixelify-sans";
+  import "@fontsource/jersey-10";
+  import icon from "../../lib/components/mark.svg";
+  import "../../routes/app.css";
+
+  let { children } = $props();
+</script>
+
+<svelte:head>
+  <link rel="icon" href={icon} type="image/svg+xml" />
+</svelte:head>
+
+{@render children()}

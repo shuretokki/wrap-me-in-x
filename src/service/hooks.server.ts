@@ -1,0 +1,68 @@
+import { env } from "cloudflare:workers";
+import type { Handle } from "@sveltejs/kit/hooks";
+import { auth } from "./server/auth";
+import { sendAsset, serveVisitor } from "./server/visitors";
+
+const POLICY = "content-security-policy";
+
+function refuse(status: number, message: string) {
+  return Response.json({ message }, { status });
+}
+
+function protect(res: Response, path: string) {
+  res.headers.set("x-content-type-options", "nosniff");
+  res.headers.set("x-frame-options", "SAMEORIGIN");
+  res.headers.set("referrer-policy", "strict-origin-when-cross-origin");
+  const policy = res.headers.get(POLICY);
+  if (policy !== null && path.startsWith("/studio")) {
+    // our studio places things with styles that scripts write.
+    const loose = policy
+      .replace(/style-src [^;]*/, "style-src 'self' 'unsafe-inline'")
+      .replace(/img-src [^;]*/, "img-src 'self' data: blob:");
+    res.headers.set(POLICY, loose);
+  }
+  return res;
+}
+
+function fromElsewhere(request: Request) {
+  const reads = request.method === "GET" || request.method === "HEAD";
+  return !reads && request.headers.get("origin") !== env.APP_ORIGIN;
+}
+
+// answers that need nobody to be signed in.
+async function answerEarly(request: Request, url: URL) {
+  if (url.origin === env.PAGES_ORIGIN) {
+    return serveVisitor(request);
+  }
+  if (url.origin !== env.APP_ORIGIN) {
+    return refuse(404, "Unknown address.");
+  }
+  if (url.pathname.startsWith("/api/auth/")) {
+    return auth().handler(request);
+  }
+  return sendAsset(url.pathname);
+}
+
+export const handle: Handle = async ({ event, resolve }) => {
+  const { request, url, locals } = event;
+  const early = await answerEarly(request, url);
+  if (early !== undefined) {
+    return early;
+  }
+  if (fromElsewhere(request)) {
+    return refuse(403, "This request came from another site.");
+  }
+  const session = await auth().api.getSession({
+    headers: request.headers,
+  });
+  locals.user = session?.user;
+  if (url.pathname.startsWith("/api/") && locals.user === undefined) {
+    return refuse(401, "Sign in first.");
+  }
+  // an old tab can still show somebody who signed out.
+  const shown = request.headers.get("x-account") ?? locals.user?.id;
+  if (shown !== locals.user?.id) {
+    return refuse(409, "Another account signed in. Reload this page.");
+  }
+  return protect(await resolve(event), url.pathname);
+};

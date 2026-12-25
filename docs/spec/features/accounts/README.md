@@ -1,0 +1,63 @@
+---
+format: https://specscore.md/feature-specification
+status: Implementing
+---
+
+# Feature: Accounts
+
+> [SpecScore.**Studio**](https://specscore.studio): | [Explore](https://specscore.studio/app/github.com/shuretokki/wrap-me-in-x/spec/features/accounts?op=explore) | [Edit](https://specscore.studio/app/github.com/shuretokki/wrap-me-in-x/spec/features/accounts?op=edit) | [Ask question](https://specscore.studio/app/github.com/shuretokki/wrap-me-in-x/spec/features/accounts?op=ask) | [Request change](https://specscore.studio/app/github.com/shuretokki/wrap-me-in-x/spec/features/accounts?op=request-change) |
+**Status:** Implementing
+**Source Ideas:** —
+
+## Summary
+
+People sign in, keep one site in their account, and publish it at their own address.
+
+## Problem
+
+Drafts live in one browser, and nobody else can see them.
+
+## Behavior
+
+Our server is one Cloudflare Worker with a database (D1) and a file store (R2). It runs on one computer for now.
+
+- **Studio first:** anybody can edit without an account. Publishing asks a person to sign in with GitHub, and their draft stays.
+- **Saving:** a change is saved three seconds after a last edit, and before signing out. Each save carries a revision. A window that is behind gets a message instead of replacing newer work. A window that still shows another account is refused.
+- **Drafts in a browser:** each account has its own, and a guest never sees one. When a browser and an account hold different drafts, our studio asks which one to use. Nobody can edit before their saved site has loaded.
+- **Pictures:** a browser makes them small and uploads each one. Our server reads their content, takes WebP, PNG and JPEG up to 5 MB, and keeps up to 100 MB for one account. A site can only use pictures of its owner.
+- **Addresses:** 3 to 30 letters, digits and single hyphens. Names that our own pages need are reserved. Two people can never hold one address.
+- **Publishing:** our server checks a saved draft again, draws its page once, and stores this result. Later edits stay private until somebody publishes again. Address and page change together in one last step, and a failure before it leaves an earlier page in place. Hidden words stay out of a published page.
+- **Taking down:** a page disappears at once. Its draft and address stay.
+- **Visitors:** people's pages live at another address than our studio. That address reads no sign-in cookies and offers no account requests.
+- **Tests:** a `sandbox` build adds sign-in with a password. Other builds leave it out.
+
+## Acceptance Criteria
+
+### Person publishes
+
+- **WHEN** a signed-in person chooses a free address and publishes.
+- **THEN** everybody sees their page there, with their pictures, fonts and colours.
+
+### Person tries to use another account
+
+- **WHEN** somebody sends a picture, an address or a request that belongs to another person or another site.
+- **THEN** our server refuses it, and that other site stays as it was.
+
+### Person edits in two windows
+
+- **WHEN** an older window saves after a newer one.
+- **THEN** its save is refused with a message.
+
+## Open Questions
+
+- Pictures of a draft have long random addresses, and anybody who knows one can open it. Is that enough before publishing?
+- When do we delete pictures and page files that nothing uses?
+- Stored pages name script files of one release. How do we keep old files, before a second release goes live?
+- Which domain holds people's pages?
+- How do people delete an account and take their data with them?
+- Who reviews reports about a page, and how fast?
+- How do we keep robots from signing up, once anybody can?
+
+---
+
+This document follows the <https://specscore.md/feature-specification>

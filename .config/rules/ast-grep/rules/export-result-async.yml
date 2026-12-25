@@ -3,6 +3,9 @@ language: Tsx
 severity: error
 message: >-
   Export this function with a neverthrow ResultAsync return value.
+# our server uses Effect inside, and its framework expects promises.
+ignores:
+  - src/service/**
 rule:
   all:
     - any:

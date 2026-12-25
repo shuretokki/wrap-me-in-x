@@ -1,0 +1,94 @@
+import { err, ok } from "neverthrow";
+import type { Result } from "neverthrow";
+import { z } from "zod";
+import {
+  lookSchema,
+  mediaPathPattern,
+  profileFileSchema,
+  workSchema,
+} from "../lib/content/schema.ts";
+import type { SiteDocuments } from "../lib/content/site.ts";
+
+const MAX_WORK_ENTRIES = 100;
+const MAX_ID_CHARS = 64;
+const MAX_SITE_ERRORS = 20;
+
+const workEntrySchema = workSchema.extend({
+  id: z
+    .string()
+    .min(1)
+    .max(MAX_ID_CHARS)
+    .regex(/^[A-Za-z0-9._-]+$/u),
+});
+const workEntriesSchema = z
+  .array(workEntrySchema)
+  .superRefine((work, ctx) => {
+    const ids = new Set<string>();
+    for (const [idx, { id }] of work.entries()) {
+      if (ids.has(id)) {
+        ctx.addIssue({
+          code: "custom",
+          path: [idx, "id"],
+          message: "Give each work entry a different ID.",
+        });
+      }
+      ids.add(id);
+    }
+  });
+const siteSchema = z.strictObject({
+  profile: profileFileSchema,
+  look: lookSchema,
+  work: z
+    .array(z.unknown())
+    .max(MAX_WORK_ENTRIES)
+    .pipe(workEntriesSchema),
+});
+
+/**
+ * Check site documents after picture uploads.
+ *
+ * @param doc - Site documents received from a browser.
+ * @returns Checked documents or up to 20 messages with field paths.
+ */
+export function checkSite(
+  doc: unknown,
+): Result<SiteDocuments, Array<string>> {
+  const res = siteSchema.safeParse(doc);
+  if (res.success) {
+    return ok(res.data);
+  }
+  return err(
+    res.error.issues.slice(0, MAX_SITE_ERRORS).map((issue) => {
+      const path = issue.path.length === 0 ? ["site"] : issue.path;
+      const field = path.map(String).join(".");
+      const note =
+        issue.code === "unrecognized_keys"
+          ? "Remove fields this site does not use."
+          : issue.message;
+      return `${field}: ${note}`;
+    }),
+  );
+}
+
+/**
+ * Collect local media paths, including references in hidden sections.
+ *
+ * @param docs - Checked look, profile and work.
+ * @returns Distinct local media paths, including a local CV if present.
+ */
+export function picturesOf(docs: SiteDocuments): Array<string> {
+  const { profile, look, work } = docs;
+  const paths = [
+    profile.banner.src,
+    profile.avatar.src,
+    ...work.flatMap((entry) => entry.pictures.map(({ src }) => src)),
+    profile.footer?.image?.src,
+    look.background?.image?.src,
+    profile.cv,
+  ];
+  const local = paths.filter(
+    (src): src is string =>
+      src !== undefined && mediaPathPattern.test(src),
+  );
+  return [...new Set(local)];
+}

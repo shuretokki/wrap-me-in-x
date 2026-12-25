@@ -243,7 +243,7 @@ lint-ts: sync-svelte (format "--check")
 [arg("mode", pattern="--write|--check")]
 [group("fixes")]
 format mode="--write": (check-styles mode)
-    bunx --no-install oxfmt {{ mode }} --ignore-path tools/stylelint/format-ignore src test tools .storybook vite.config.ts .config/styles/stylelint.config.mjs package.json tsconfig.json tsconfig.svelte.json .config/text/commitlint.config.ts .config/lint/oxlint.config.ts .config/lint/oxlint-plugin.mjs .config/test/playwright.config.ts .config/lint/svelte-eslint.config.mjs .config/lint/.dependency-cruiser.cjs .config/lint/.dependency-cruiser-reporter.mjs .config/lint/knip.json
+    bunx --no-install oxfmt {{ mode }} --ignore-path tools/stylelint/format-ignore src test tools .storybook vite.config.ts cloudflare.config.ts drizzle.config.ts .config/styles/stylelint.config.mjs package.json tsconfig.json tsconfig.svelte.json .config/text/commitlint.config.ts .config/lint/oxlint.config.ts .config/lint/oxlint-plugin.mjs .config/test/playwright.config.ts .config/lint/svelte-eslint.config.mjs .config/lint/.dependency-cruiser.cjs .config/lint/.dependency-cruiser-reporter.mjs .config/lint/knip.json
 
 # Run each command of our tool on a real folder.
 [group("checks")]
@@ -383,7 +383,7 @@ check-styles *paths:
         formatted = [path for path in files if not path.endswith(".svelte")]
         commands = [(["oxfmt", format_mode], formatted)] if format_mode else [
             (["stylelint", "--config", ".config/styles/stylelint.config.mjs"], files),
-            (["html-validate", "--config", ".config/styles/htmlvalidate.config.mjs"], [path for path in files if path.endswith(".html") and path not in ("./src/app.html", "./src/studio/app.html", "./src/product/app.html")]),
+            (["html-validate", "--config", ".config/styles/htmlvalidate.config.mjs"], [path for path in files if path.endswith(".html") and path not in ("./src/app.html", "./src/studio/app.html", "./src/product/app.html", "./src/service/app.html")]),
             (["oxfmt", "--check"], formatted),
         ]
         for command, inputs in commands:
