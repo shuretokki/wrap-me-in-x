@@ -9,6 +9,7 @@ import { iconPlugin } from "./tools/icons/plugin.ts";
 import { lookPlugin } from "./tools/look/plugin.ts";
 import { allowSitePictures, siteAdapter } from "./tools/site/media.ts";
 import { releasePlugin } from "./tools/release/plugin.ts";
+import { buildCalendar } from "./tools/site/calendar.ts";
 import { sitePlugin } from "./tools/site/plugin.ts";
 
 const appRoot = import.meta.dirname;
@@ -35,7 +36,8 @@ const policy = {
     "unsafe-hashes",
     "sha256-S8qMpvofolR8Mpjy4kQvEm7m1q8clzU4dfDH0AmvZjo=",
   ],
-  "connect-src": ["self", "https://api.github.com"],
+  "connect-src":
+    own === "service" ? ["self"] : ["self", "https://api.github.com"],
   "img-src": ["self", "data:"],
   "object-src": ["none"],
   "base-uri": ["self"],
@@ -49,10 +51,12 @@ const policy = {
 // no name may start with another one, so all have eight characters.
 const appDir =
   own === "service" ? `_app/${Date.now().toString(36)}` : "_app";
+const calendar =
+  own === undefined ? buildCalendar(siteRoot) : undefined;
 
 const viteConfig: UserConfig = {
   plugins: [
-    sitePlugin(siteRoot, appRoot),
+    sitePlugin(siteRoot, appRoot, calendar),
     lookPlugin(appRoot, siteRoot),
     iconPlugin(
       appRoot,
@@ -65,7 +69,7 @@ const viteConfig: UserConfig = {
       adapter:
         own === "service"
           ? cloudflare({ persistState: true })
-          : siteAdapter(appRoot, siteRoot),
+          : siteAdapter(appRoot, siteRoot, calendar),
       prerender: { handleHttpError: allowSitePictures(siteRoot) },
       // a missing page can sit at any depth, where "./" would fail.
       paths: {

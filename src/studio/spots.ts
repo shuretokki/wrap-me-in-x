@@ -25,15 +25,6 @@ const fixed = new Map([
   ["bio", profile("text", "bio", "Bio")],
   ["cv", profile("details", "cv", "CV")],
   [
-    "github",
-    {
-      tab: "Integrations",
-      group: "github",
-      field: "github",
-      label: "GitHub user name",
-    } satisfies Spot,
-  ],
-  [
     "githubTab.shown",
     {
       tab: "Integrations",

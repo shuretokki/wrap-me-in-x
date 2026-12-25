@@ -37,11 +37,13 @@ function keepKnownFooter(docs: SiteDocuments): SiteDocuments {
  *
  * @param start - Documents for a visitor without a stored draft.
  * @param storage - Alternate draft reader and writer, if provided.
+ * @param prepare - Optional function that cleans restored documents.
  * @returns Current documents and actions that change them.
  */
 export function createDraft(
   start: SiteDocuments,
   storage?: DraftStorage,
+  prepare?: (docs: SiteDocuments) => SiteDocuments,
 ) {
   let docs = $state.raw(start);
   let past = $state.raw<Array<SiteDocuments>>([]);
@@ -94,7 +96,8 @@ export function createDraft(
     restore: () =>
       (storage?.read() ?? readDraft(site)).map((stored) => {
         if (stored !== undefined && docs === start) {
-          docs = keepKnownFooter(stored);
+          const next = keepKnownFooter(stored);
+          docs = prepare?.(next) ?? next;
         }
         return docs;
       }),

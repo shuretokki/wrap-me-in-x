@@ -48,8 +48,11 @@ both fields' text, and Problems leads to any field that needs a fix.
 ### Integrations and layout
 
 Integrations holds one group per outside service, and GitHub comes
-first. Set a user name there. A first name turns on **Show a GitHub tab** if a profile
-has no GitHub tab settings yet. In **Projects on your tab**, pick up to six
+first. A guest chooses **Connect GitHub** to sign in. A signed-in owner
+with a verified login chooses **Connect GitHub** to enable their tab.
+A folder studio uses its profile file to identify its owner's login.
+**Disconnect** removes GitHub settings in one undo step and keeps posts.
+In **Projects on your tab**, pick up to six
 repositories in display order, or clear all picks to show most stars.
 Choosing Integrations in studio opens its preview when enabled. Clicking
 this tab or its content in an editable preview opens GitHub settings.

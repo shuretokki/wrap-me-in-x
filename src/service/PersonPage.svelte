@@ -1,9 +1,11 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { readGithubCounts } from "../boundary/github";
-  import type { GithubCounts } from "../boundary/github";
+  import { githubCounts } from "../boundary/github";
+  import { readGithubSnapshot } from "../boundary/github-snapshot";
+  import type { GithubSnapshot } from "../boundary/github-snapshot";
   import { THEME_BOOTSTRAP } from "../boundary/preferences";
   import PageHead from "../lib/components/PageHead.svelte";
+  import { CALENDAR_FILE } from "../lib/content/calendar";
   import { withCounts } from "../lib/content/counts";
   import type { Site } from "../lib/content/schema";
   import Timeline from "../templates/x/Timeline.svelte";
@@ -16,16 +18,22 @@
   }
 
   let { site, origin, path }: Props = $props();
-  let counts = $state.raw<GithubCounts>();
-  const shown = $derived(
-    counts === undefined ? site : withCounts(site, counts),
-  );
+  let snapshot = $state.raw<GithubSnapshot | null>();
+  let loaded = $state(false);
+  const shown = $derived.by(() => {
+    if (snapshot === undefined || snapshot === null) {
+      return site;
+    }
+    const { counts, projects } = snapshot;
+    return withCounts(site, githubCounts(counts, projects.repos));
+  });
 
   onMount(() => {
-    const { github } = site.profile;
-    if (github !== undefined) {
-      void readGithubCounts(github).map((latest) => {
-        counts = latest;
+    if (site.profile.github !== undefined) {
+      const url = `${path}/${CALENDAR_FILE}`;
+      void readGithubSnapshot(url).then((doc) => {
+        snapshot = doc;
+        loaded = true;
       });
     }
   });
@@ -44,7 +52,7 @@
 />
 
 <a class="skip" href="#content">Skip to content</a>
-<Timeline site={shown} />
+<Timeline site={shown} {snapshot} {loaded} hosted />
 
 <style>
   .skip:not(:focus) {

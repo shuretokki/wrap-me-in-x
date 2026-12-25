@@ -16,6 +16,8 @@ import {
   writeAccountDraft,
 } from "../boundary/drafts";
 import { wholePicture } from "../boundary/picture-file";
+import { draftGithub } from "../lib/content/github";
+import type { GithubIdentity } from "../lib/content/github";
 import type { Picture } from "../lib/content/schema";
 import type { SiteDocuments } from "../lib/content/site";
 import {
@@ -34,6 +36,47 @@ const PDF =
 const readLocal = async (who: string | undefined) =>
   (await readAccountDraft(who)).unwrapOr(undefined);
 
+function cleanGithub(docs: SiteDocuments, github: GithubIdentity) {
+  const clean = draftGithub(docs.profile, github);
+  return clean === docs.profile ? docs : { ...docs, profile: clean };
+}
+
+function chooseOwn(
+  found: Parameters<typeof chooseDraft>[0],
+  github: GithubIdentity,
+) {
+  const { docs, fresh, spares } = chooseDraft(found);
+  if (github.state === "unavailable") {
+    return { docs, fresh, spares };
+  }
+  return {
+    fresh,
+    docs: docs === undefined ? undefined : cleanGithub(docs, github),
+    spares: spares.map((el) => ({
+      ...el,
+      docs: cleanGithub(el.docs, github),
+    })),
+  };
+}
+
+// a guest needs no reason, and others see what went wrong.
+const reasonOf = ({ status, message }: Trouble) =>
+  status === 401 ? undefined : message;
+
+async function readGuest() {
+  const guest = await readLocal(undefined);
+  if (guest === undefined) {
+    return undefined;
+  }
+  const docs = cleanGithub(guest.docs, { state: "none" });
+  if (docs === guest.docs) {
+    return guest;
+  }
+  const clean = { ...guest, docs };
+  await writeAccountDraft(undefined, clean);
+  return clean;
+}
+
 /**
  * Keep a studio in step with somebody's account.
  *
@@ -45,6 +88,7 @@ export function createAccount() {
   let address = $state("");
   let published = $state(false);
   let pages = $state("");
+  let github = $state.raw<GithubIdentity>({ state: "none" });
   let saving = $state<"saved" | "saving" | "failed">("saved");
   let trouble = $state<string>();
   let spares = $state.raw<Array<Spare>>([]);
@@ -130,33 +174,34 @@ export function createAccount() {
 
   async function open() {
     const [guest, res] = await Promise.all([
-      readLocal(undefined),
+      readGuest(),
       readAccount(),
     ]);
     if (res.isErr()) {
       status = "guest";
-      trouble =
-        res.error.status === 401 ? undefined : res.error.message;
+      trouble = reasonOf(res.error);
       return guest?.docs;
     }
     const { value } = res;
     ({ owner, revision, published, pages } = value);
+    github = value.github;
     address = value.address ?? "";
     const mine = await readLocal(value.owner);
     const { docs: saved } = value;
-    const next = chooseDraft({ mine, guest, saved, revision });
+    const next = chooseOwn({ mine, guest, saved, revision }, github);
+    const { docs, fresh } = next;
     ({ spares } = next);
-    latest = next.docs;
-    stored = next.fresh ? undefined : next.docs;
-    if (next.docs !== undefined && next.fresh) {
-      const kept = await keep(next.docs, true);
-      plan(value.owner, next.docs);
+    latest = docs;
+    stored = fresh ? undefined : docs;
+    if (docs !== undefined && fresh) {
+      const kept = await keep(docs, true);
+      plan(value.owner, docs);
       if (spares.length === 0 && kept.isOk()) {
         await forgetAccountDraft(undefined);
       }
     }
     status = "member";
-    return next.docs;
+    return docs;
   }
 
   // everything somebody typed is safe on our server after this.
@@ -192,6 +237,14 @@ export function createAccount() {
     },
     get pages() {
       return pages;
+    },
+    get githubLogin() {
+      return status === "member" && github.state === "known"
+        ? github.login
+        : undefined;
+    },
+    get githubUnavailable() {
+      return status === "member" && github.state === "unavailable";
     },
     get saving() {
       return saving;

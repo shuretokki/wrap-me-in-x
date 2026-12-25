@@ -1,6 +1,6 @@
 import { Result } from "neverthrow";
 
-type Preference = "theme" | "movement";
+type Preference = "theme" | "movement" | `github:${string}`;
 
 const read = Result.fromThrowable((key: Preference) =>
   localStorage.getItem(key),
@@ -25,6 +25,10 @@ export function readPreference(key: Preference) {
  */
 export const writePreference = Result.fromThrowable(
   (key: Preference, value: string) => localStorage.setItem(key, value),
+);
+
+export const removePreference = Result.fromThrowable(
+  (key: Preference) => localStorage.removeItem(key),
 );
 
 // apply stored colors before browsers render body content.

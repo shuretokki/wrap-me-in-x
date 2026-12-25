@@ -29,6 +29,11 @@
     While a tab is open, your browser also remembers how far you
     scrolled on each page. All of this stays with you.
   </p>
+  {#if profile.github !== undefined}
+    <p>
+      Your browser saves public GitHub data on this device for one hour.
+    </p>
+  {/if}
   <h2>Who else is involved</h2>
   <p>
     Cloudflare delivers this site. To do that and to block attacks, it
@@ -39,14 +44,23 @@
   </p>
   {#if profile.github !== undefined}
     <p>
-      Your browser asks GitHub for public numbers, such as stars. GitHub
-      then sees your IP address. Read
+      Your browser asks GitHub for public numbers, such as stars. When
+      you open a GitHub tab, your browser asks GitHub for projects and
+      public activity. GitHub then sees your IP address. Read
       <a
         href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement"
         rel="external">GitHub’s privacy statement</a
       >.
     </p>
   {/if}
+  <h2>GitHub in hosted studio</h2>
+  <p>
+    If you sign in with GitHub in our hosted studio, we use your
+    connection to read your login, contribution calendar, public counts,
+    repositories and public activity. We store these with your account.
+    Hosted pages serve GitHub data from our server. Visiting a hosted
+    page sends no requests to GitHub.
+  </p>
   <p>Links lead to other sites, which have rules of their own.</p>
   <h2>Questions</h2>
   <ul>

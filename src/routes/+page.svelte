@@ -1,8 +1,10 @@
 <script lang="ts">
   import { onMount } from "svelte";
+  import { resolve } from "$app/paths";
   import { readGithubCounts } from "../boundary/github";
   import type { GithubCounts } from "../boundary/github";
   import PageHead from "../lib/components/PageHead.svelte";
+  import { CALENDAR_FILE } from "../lib/content/calendar";
   import { withCounts } from "../lib/content/counts";
   import Timeline from "../templates/x/Timeline.svelte";
   import type { PageProps } from "./$types";
@@ -12,6 +14,7 @@
   const site = $derived(
     counts === undefined ? data.site : withCounts(data.site, counts),
   );
+  const calendarPath = `${resolve("/")}${CALENDAR_FILE}`;
 
   onMount(() => {
     const { github } = data.site.profile;
@@ -31,4 +34,4 @@
   path="/"
 />
 
-<Timeline {site} />
+<Timeline {site} {calendarPath} />

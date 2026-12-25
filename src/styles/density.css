@@ -59,6 +59,7 @@
   --shape-large: var(--notch);
   --corner: 0;
   --corner-large: 0;
+  --corner-cell: min(var(--corner), 50%);
 
   /* an empty value draws focus rings in steps. initial turns that off. */
   --stepped: ;

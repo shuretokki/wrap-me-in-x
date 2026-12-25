@@ -2,7 +2,23 @@ import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { githubRepo } from "./github";
 
-const STUDIO_URL = "http://127.0.0.1:4175/";
+const APP = "http://localhost:4177";
+const STUDIO_URL = `${APP}/studio`;
+const CALENDAR_URL = `${APP}/api/github`;
+const snapshot = {
+  login: "robin",
+  calendar: { total: 1, from: "2025-12-21", days: [1] },
+  counts: { followers: 5, following: 3 },
+  projects: {
+    repos: [
+      githubRepo("finch", { homepage: "https://example.com/finch" }),
+      githubRepo("wren", { homepage: "http://example.com/wren" }),
+      githubRepo("heron"),
+    ],
+    limited: false,
+  },
+  events: [],
+};
 const preview = (page: Page) => page.frameLocator("iframe");
 const group = (page: Page, name: string) =>
   page.getByRole("region", { name, exact: true });
@@ -20,33 +36,41 @@ test.beforeEach(async ({ page }, info) => {
     info.project.name !== "desktop",
     "Use a wide studio panel.",
   );
-  const headers = { "access-control-allow-origin": "*" };
-  await page.route("https://api.github.com/users/robin", (route) =>
-    route.fulfill({ headers, json: { followers: 5, following: 3 } }),
+  const signup = await page.request.post(
+    `${APP}/api/auth/sign-up/email`,
+    {
+      headers: { origin: APP },
+      data: {
+        name: "Robin",
+        email: `${crypto.randomUUID()}@robin.example`,
+        password: crypto.randomUUID(),
+      },
+    },
   );
-  await page.route(
-    "https://api.github.com/users/robin/repos?*",
-    (route) =>
-      route.fulfill({
-        headers,
-        json: [
-          githubRepo("finch", {
-            homepage: "https://example.com/finch",
-          }),
-          githubRepo("wren", { homepage: "http://example.com/wren" }),
-          githubRepo("heron"),
-        ],
-      }),
-  );
-  await page.route(
-    "https://api.github.com/users/robin/events/public?*",
-    (route) => route.fulfill({ headers, json: [] }),
+  expect(signup.ok()).toBe(true);
+  await page.route(`${APP}/api/site`, async (route) => {
+    if (route.request().method() !== "GET") {
+      await route.continue();
+      return;
+    }
+    const res = await route.fetch();
+    expect(res.ok()).toBe(true);
+    await route.fulfill({
+      response: res,
+      json: {
+        ...(await res.json()),
+        github: { state: "known", login: "robin" },
+      },
+    });
+  });
+  await page.route(CALENDAR_URL, (route) =>
+    route.fulfill({ json: snapshot }),
   );
   await page.goto(STUDIO_URL);
   await expect(preview(page).locator("#profile-name")).toBeVisible();
 });
 
-test("chooses featured projects and imports three posts in one undo", async ({
+test("chooses projects and imports three posts in one undo", async ({
   page,
 }) => {
   const frame = preview(page);
@@ -63,7 +87,7 @@ test("chooses featured projects and imports three posts in one undo", async ({
       ),
   ).toBe(true);
   const account = group(page, "GitHub");
-  await account.getByLabel("GitHub user name").fill("robin");
+  await account.getByRole("button", { name: "Connect GitHub" }).click();
   await expect(account.getByLabel("Show a GitHub tab")).toBeChecked();
   const panel = frame.getByRole("tabpanel", { name: "GitHub" });
   await expect(
@@ -137,26 +161,48 @@ test("chooses featured projects and imports three posts in one undo", async ({
     "aria-pressed",
     "true",
   );
-  await expect(account.getByLabel("GitHub user name")).toBeFocused();
 });
 
-test("forgets chosen projects of an earlier account", async ({
-  page,
-}) => {
+test("disconnects GitHub in one undo step", async ({ page }) => {
   await settings(page, "Integrations").click();
-  const account = group(page, "GitHub").getByLabel("GitHub user name");
-  await account.fill("robin");
+  const account = group(page, "GitHub");
+  await account.getByRole("button", { name: "Connect GitHub" }).click();
   const projects = part(page, "Projects on your tab");
   await projects.locator("summary").click();
   await projects
     .getByRole("button", { name: "Choose projects" })
     .click();
   await projects.getByRole("checkbox", { name: "heron" }).check();
-  await account.fill("wren");
+  await account.getByRole("button", { name: "Disconnect" }).click();
   await expect(projects.getByRole("checkbox")).toHaveCount(0);
   await expect(
-    group(page, "GitHub").getByLabel("Show a GitHub tab"),
+    preview(page).getByRole("tab", { name: "GitHub" }),
+  ).toHaveCount(0);
+  await page.getByRole("button", { name: "Undo", exact: true }).click();
+  await expect(account.getByLabel("Show a GitHub tab")).toBeChecked();
+  await expect(account.getByText("Connected as robin")).toBeVisible();
+  await projects.locator("summary").click();
+  await expect(
+    projects.getByRole("checkbox", { name: "heron" }),
   ).toBeChecked();
+});
+
+test("shows an outage without a connect button", async ({ page }) => {
+  await page.route(`${APP}/api/site`, async (route) => {
+    const res = await route.fetch();
+    await route.fulfill({
+      response: res,
+      json: { ...(await res.json()), github: { state: "unavailable" } },
+    });
+  });
+  await page.reload();
+  await settings(page, "Integrations").click();
+  const panel = group(page, "GitHub");
+  await expect(panel.getByRole("status")).toHaveText(
+    "GitHub does not answer right now.",
+  );
+  const connect = panel.getByRole("button", { name: "Connect GitHub" });
+  await expect(connect).toHaveCount(0);
 });
 
 function measureTabFit(el: Element) {
@@ -178,30 +224,22 @@ function measureTabFit(el: Element) {
   ];
 }
 
-test("keeps a full project page when activity fails", async ({
-  page,
-}) => {
-  const headers = { "access-control-allow-origin": "*" };
+test("shows project results from a full response", async ({ page }) => {
   const repos = Array.from({ length: 100 }, (_, i) =>
     githubRepo(`project-${i}`),
   );
-  await page.route(
-    "https://api.github.com/users/robin/repos?*",
-    (route) => route.fulfill({ headers, json: repos }),
-  );
-  await page.route(
-    "https://api.github.com/users/robin/events/public?*",
-    (route) => route.fulfill({ headers, status: 403, json: {} }),
+  await page.route(CALENDAR_URL, (route) =>
+    route.fulfill({
+      json: { ...snapshot, projects: { repos, limited: true } },
+    }),
   );
   await settings(page, "Integrations").click();
+  const reply = page.waitForResponse(CALENDAR_URL);
   await group(page, "GitHub")
-    .getByLabel("GitHub user name")
-    .fill("robin");
+    .getByRole("button", { name: "Connect GitHub" })
+    .click();
+  expect((await reply).status()).toBe(200);
   const panel = preview(page).getByRole("tabpanel", { name: "GitHub" });
-  const feed = panel.getByRole("region", { name: "Recent activity" });
-  await expect(feed.getByRole("status")).toHaveText(
-    "Activity does not load right now.",
-  );
   await expect(
     panel.getByRole("link", { name: /^project-/ }),
   ).toHaveCount(6);
@@ -220,14 +258,26 @@ test("keeps a full project page when activity fails", async ({
 test("fits three visitor tabs at 320 pixels in both top bars", async ({
   page,
 }) => {
+  await page.route(CALENDAR_URL, (route) =>
+    route.fulfill({
+      json: {
+        ...snapshot,
+        calendar: {
+          total: 2329,
+          from: "2025-12-21",
+          days: Array.from({ length: 365 }, (_, i) => i % 5),
+        },
+      },
+    }),
+  );
   await page.locator("iframe").evaluate((el: HTMLIFrameElement) => {
     el.style.inlineSize = "320px";
   });
   const frame = preview(page);
   await settings(page, "Integrations").click();
   await group(page, "GitHub")
-    .getByLabel("GitHub user name")
-    .fill("robin");
+    .getByRole("button", { name: "Connect GitHub" })
+    .click();
 
   for (const mode of ["Name", "Tabs only"]) {
     await settings(page, "Look").click();
@@ -250,5 +300,12 @@ test("fits three visitor tabs at 320 pixels in both top bars", async ({
     await expect
       .poll(() => bar.evaluate(measureTabFit))
       .toEqual([320, true, true, true, true]);
+    const graph = frame.getByRole("img", { name: /2,329 GitHub/ });
+    await expect(graph).toBeVisible();
+    await expect(graph.locator(".week:visible")).toHaveCount(26);
+    const fits = await graph.evaluate(
+      (el) => el.scrollWidth <= el.clientWidth,
+    );
+    expect(fits).toBe(true);
   }
 });

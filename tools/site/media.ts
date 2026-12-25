@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { basename, extname, join } from "node:path";
+import { writeFile } from "node:fs/promises";
 import adapter from "@sveltejs/adapter-static";
 import type { Adapter } from "@sveltejs/kit";
 import type { Connect } from "vite";
@@ -18,6 +19,8 @@ import {
   removeBuildAdmin,
 } from "../../src/boundary/site-output.ts";
 import { mediaPathPattern } from "../../src/lib/content/schema.ts";
+import { CALENDAR_FILE } from "../../src/lib/content/calendar.ts";
+import type { buildCalendar } from "./calendar.ts";
 import { MEDIA_DIR } from "./load.ts";
 
 const packageSchema = z.object({
@@ -33,18 +36,24 @@ function prepareAdmin(siteRoot: string, pages: string) {
 }
 
 /**
- * Use external pictures in a static build for another site.
+ * Add external pictures and an optional calendar to a static build.
  *
  * @param appRoot - App directory with default assets.
  * @param siteRoot - Site directory with picture files.
+ * @param calendar - Optional function that reads a calendar.
  * @returns Adapter that uses WRAP_BUILD_DIR when configured.
  */
 export function siteAdapter(
   appRoot: string,
   siteRoot: string,
+  calendar?: ReturnType<typeof buildCalendar>,
 ): Adapter {
   const out = process.env["WRAP_BUILD_DIR"];
-  if (siteRoot === appRoot && out === undefined) {
+  if (
+    siteRoot === appRoot &&
+    out === undefined &&
+    calendar === undefined
+  ) {
     return adapter();
   }
   const pages = out ?? join(appRoot, "build");
@@ -53,6 +62,13 @@ export function siteAdapter(
     ...base,
     async adapt(builder) {
       await base.adapt(builder);
+      const graph = await calendar?.();
+      if (graph !== undefined) {
+        await writeFile(
+          join(pages, CALENDAR_FILE),
+          JSON.stringify(graph),
+        );
+      }
       // only a site has content to edit at /admin/.
       const app = process.env["WRAP_APP"];
       if (app === "studio" || app === "product") {

@@ -168,14 +168,24 @@ function isArray(doc: unknown): doc is Array<unknown> {
  * Read one page of public events when a GitHub panel opens.
  *
  * @param user - GitHub user name.
+ * @param token - Optional server credential.
  * @returns Up to 100 supported public events, or a failure message.
  */
-export function readGithubEvents(user: string) {
+export function readGithubEvents(user: string, token?: string) {
   const login = encodeURIComponent(user.toLowerCase());
   const path = `${login}/events/public?per_page=${GITHUB_PAGE_SIZE}`;
-  return requestGithub(path, isArray).map((docs) =>
-    docs
-      .slice(0, GITHUB_PAGE_SIZE)
-      .flatMap((doc) => readEvent(doc) ?? []),
+  return requestGithub(path, isArray, token).map((docs) =>
+    docs.slice(0, GITHUB_PAGE_SIZE).flatMap((doc) => {
+      if (
+        token !== undefined &&
+        (typeof doc !== "object" ||
+          doc === null ||
+          !("public" in doc) ||
+          doc.public !== true)
+      ) {
+        return [];
+      }
+      return readEvent(doc) ?? [];
+    }),
   );
 }

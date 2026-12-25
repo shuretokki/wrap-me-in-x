@@ -22,6 +22,7 @@ const create = () =>
       schema: { account, rateLimit, session, user, verification },
     }),
     emailAndPassword: { enabled: env.LOCAL_SIGN_IN === "on" },
+    disabledPaths: ["/get-access-token", "/refresh-token"],
     socialProviders: {
       github: {
         clientId: env.GITHUB_CLIENT_ID,

@@ -76,6 +76,18 @@ export const account = sqliteTable(
   (table) => [index("account_userId_idx").on(table.userId)],
 );
 
+export const github = sqliteTable("github", {
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => user.id, { onDelete: "cascade" }),
+  accountId: text("account_id")
+    .notNull()
+    .references(() => account.id, { onDelete: "cascade" }),
+  login: text("login"),
+  snapshot: text("snapshot"),
+  readAt: integer("read_at", { mode: "timestamp_ms" }).notNull(),
+});
+
 export const verification = sqliteTable(
   "verification",
   {

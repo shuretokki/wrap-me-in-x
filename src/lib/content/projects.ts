@@ -1,8 +1,8 @@
-import type { GithubRepo } from "../../boundary/github";
+import type { GithubProject } from "../../boundary/github";
 
 export const MAX_GITHUB_PROJECTS = 6;
 
-function byStars(a: GithubRepo, b: GithubRepo) {
+function byStars(a: GithubProject, b: GithubProject) {
   const stars = b.stargazers_count - a.stargazers_count;
   const push =
     (b.pushed_at === null ? 0 : Date.parse(b.pushed_at)) -
@@ -19,7 +19,7 @@ function byStars(a: GithubRepo, b: GithubRepo) {
  * @returns Up to six projects, excluding forks and archives.
  */
 export function chooseProjects(
-  repos: Array<GithubRepo>,
+  repos: Array<GithubProject>,
   names: Array<string> = [],
 ) {
   const live = repos.filter((repo) => !repo.fork && !repo.archived);

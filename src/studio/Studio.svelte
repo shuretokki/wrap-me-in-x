@@ -2,6 +2,7 @@
   import { onMount, tick, untrack } from "svelte";
   import { pushState } from "$app/navigation";
   import { page } from "$app/state";
+  import { ownGithub } from "../lib/content/github";
   import type { SiteDocuments } from "../lib/content/site";
   import type { Account } from "./account.svelte";
   import { checkDraft } from "./check";
@@ -29,7 +30,21 @@
     start: SiteDocuments;
     account?: Account;
   } = $props();
-  const draft = untrack(() => createDraft(start, account?.storage));
+  const login = $derived(
+    account === undefined ? start.profile.github : account.githubLogin,
+  );
+  const draft = untrack(() =>
+    createDraft(
+      start,
+      account?.storage,
+      account === undefined
+        ? (docs) => ({
+            ...docs,
+            profile: ownGithub(docs.profile, login),
+          })
+        : undefined,
+    ),
+  );
   const check = $derived(checkDraft(draft.docs));
   let tab = $state<Tab>("Profile");
   let group = $state<string>("text");
@@ -58,7 +73,8 @@
 
   $effect(() => {
     if (check.problems.size === 0) {
-      good = { docs: draft.docs, css: check.css };
+      const profile = ownGithub(draft.docs.profile, login);
+      good = { docs: { ...draft.docs, profile }, css: check.css };
     }
   });
 
@@ -198,7 +214,13 @@
         />
       {:else if tab === "Integrations"}
         <GithubPanel
+          hosted={account !== undefined}
           {draft}
+          {login}
+          unavailable={account?.githubUnavailable === true}
+          signIn={account?.status === "guest"
+            ? account.signIn
+            : undefined}
           problems={check.problems}
           {group}
           onimport={() => {

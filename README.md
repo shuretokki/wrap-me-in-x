@@ -62,8 +62,8 @@ in `content/work/`. Store pictures in `static/media/` and record each
 picture’s dimensions and alternative text in its JSON file.
 Each build validates content and reports any file with invalid fields.
 
-Set `github` in `content/profile.json` to your GitHub user name for
-live numbers. Each visitor's browser then asks GitHub for your
+For a folder site, set `github` in `content/profile.json` to your GitHub
+login for live numbers. Each visitor's browser then asks GitHub for your
 followers and stars. Numbers in your files show first, and stay when
 GitHub does not answer. Leave `github` out to contact nobody.
 
@@ -75,7 +75,17 @@ empty to show projects with most stars. Forks and archived projects
 stay out of this list. This tab shows total stars when GitHub
 returns fewer than 100 repositories.
 
-In studio, open **Integrations** to set your account and pick projects.
+To include a contribution graph in a folder build, set `GITHUB_TOKEN` in
+your build environment and enable your GitHub tab. Use a token with access
+to GitHub's GraphQL API and no access to private repositories. Your build
+publishes this calendar. Keep your token in your environment or CI secrets.
+If this token is missing or GitHub fails, your build prints a note
+and continues.
+
+In hosted studio, sign in with GitHub and choose **Connect GitHub** in
+**Integrations**. This gives your page your verified login and turns on
+its GitHub tab. A folder studio uses your login from your profile file.
+Use **Disconnect** to remove GitHub settings from your draft.
 Use **Add projects as posts** there to turn selected repositories
 into Work posts. In **Look**, use **Layout** to set **Top bar** to
 **Name** or **Tabs only**.

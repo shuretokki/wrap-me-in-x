@@ -4,7 +4,7 @@ import { parseJson } from "../../boundary/json";
 
 /** Something a person can put right. */
 export class Refusal extends Data.TaggedError("Refusal")<{
-  readonly status: 400 | 401 | 403 | 404 | 409 | 413;
+  readonly status: 400 | 401 | 403 | 404 | 409 | 413 | 503;
   readonly message: string;
 }> {}
 

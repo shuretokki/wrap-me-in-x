@@ -1,11 +1,11 @@
 import { and, eq, ne } from "drizzle-orm";
 import { Effect } from "effect";
 import type { SiteDocuments } from "../../lib/content/site";
-import { parseJson } from "../../boundary/json";
+import { draftGithub } from "../../lib/content/github";
 import { checkSite, picturesOf } from "../site-draft";
-import { z } from "zod";
 import { database } from "./database";
 import { ask, Refusal } from "./failures";
+import { readGithub } from "./github-source";
 import { picture, site } from "./schema";
 
 const BEHIND =
@@ -21,26 +21,6 @@ export function findOwn(userId: string) {
   return ask(() =>
     database().select().from(site).where(eq(site.userId, userId)).get(),
   );
-}
-
-/**
- * Read documents that `saveDraft` stored.
- *
- * @param draft - Stored JSON.
- * @returns Checked documents, or a refusal when rules changed since.
- */
-export function readDocs(draft: string) {
-  const docs = parseJson(draft, z.unknown())
-    .mapErr((err) => [err])
-    .andThen(checkSite);
-  return docs.isOk()
-    ? Effect.succeed(docs.value)
-    : Effect.fail(
-        new Refusal({
-          status: 400,
-          message: `Your saved draft needs a fix: ${docs.error.join(", ")}`,
-        }),
-      );
 }
 
 function ownPictures(userId: string, docs: SiteDocuments) {
@@ -83,7 +63,12 @@ export function saveDraft(
       });
     }
     yield* ownPictures(userId, docs.value);
-    const draft = JSON.stringify(docs.value);
+    const { profile } = docs.value;
+    const clean =
+      profile.github === undefined && profile.githubTab === undefined
+        ? profile
+        : draftGithub(profile, yield* readGithub(userId));
+    const draft = JSON.stringify({ ...docs.value, profile: clean });
     const next = revision + 1;
     const res = yield* ask(() =>
       revision === 0

@@ -93,6 +93,9 @@ test("publishes a saved page and takes it down", async ({ page }) => {
   expect(live?.headers()["content-security-policy"]).toContain(
     "script-src",
   );
+  expect(live?.headers()["content-security-policy"]).not.toContain(
+    "api.github.com",
+  );
   await expect(page.locator(".bio")).toHaveText(
     "Paints </script><b>boats</b>.",
   );
@@ -220,9 +223,64 @@ test("asks who somebody is before it answers", async () => {
     extraHTTPHeaders: { origin: APP },
   });
   expect((await guest.get("/api/site")).status()).toBe(401);
+  expect((await guest.get("/api/github")).status()).toBe(401);
   expect((await save(guest, {}, 0)).status()).toBe(401);
   expect((await publish(guest, "robin")).status()).toBe(401);
   expect((await upload(guest, PICTURE)).status()).toBe(401);
+});
+
+test("drops forged GitHub settings before publishing", async ({
+  page,
+}) => {
+  const person = await join();
+  const address = `robin-${unique()}`;
+  const live = `${PAGES}/${address}`;
+  const docs = await draft(person, "Paints boats.");
+  const github = "someone-else";
+  const profile = {
+    ...docs.profile,
+    github,
+    githubTab: { shown: true },
+  };
+  const saved = await save(person, { ...docs, profile }, 0);
+  expect(saved.status()).toBe(200);
+  const own = await person.get("/api/site");
+  expect(await own.json()).toMatchObject({
+    github: { state: "none" },
+    docs,
+  });
+  expect(await own.text()).not.toContain(github);
+  expect(await own.text()).not.toContain('"githubTab"');
+  expect((await person.get("/api/github")).status()).toBe(404);
+  expect((await person.get(`${live}/github.json`)).status()).toBe(404);
+  expect((await publish(person, address)).status()).toBe(200);
+  expect((await page.goto(live))?.status()).toBe(200);
+  const tab = page.getByRole("tab", { name: "GitHub" });
+  await expect(tab).toHaveCount(0);
+  expect((await person.get(`${live}/github.json`)).status()).toBe(404);
+});
+
+test("keeps GitHub token endpoints off our HTTP routes", async () => {
+  const person = await join();
+  for (const path of ["get-access-token", "refresh-token"]) {
+    const res = await person.post(`/api/auth/${path}`, {
+      data: { accountId: "unused" },
+    });
+    expect(res.status()).toBe(404);
+  }
+});
+
+test("asks a studio guest to connect by signing in", async ({
+  page,
+}) => {
+  await page.route("**/api/auth/sign-in/social", (route) =>
+    route.fulfill({ json: { url: `${APP}/studio?signing-in` } }),
+  );
+  await page.goto(`${APP}/studio`);
+  await page.getByRole("button", { name: "Integrations" }).click();
+  await expect(page.getByLabel("Show a GitHub tab")).toHaveCount(0);
+  await page.getByRole("button", { name: "Connect GitHub" }).click();
+  await expect(page).toHaveURL(`${APP}/studio?signing-in`);
 });
 
 test("refuses requests from other sites", async () => {
