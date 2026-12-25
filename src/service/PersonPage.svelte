@@ -2,11 +2,10 @@
   import { onMount } from "svelte";
   import { readGithubSnapshot } from "#boundary/github-snapshot.ts";
   import type { GithubSnapshot } from "#boundary/github-snapshot.ts";
-  import { githubCounts } from "#boundary/github.ts";
   import { THEME_BOOTSTRAP } from "#boundary/preferences.ts";
   import PageHead from "#lib/components/PageHead.svelte";
   import { CALENDAR_FILE } from "#lib/content/calendar.ts";
-  import { withCounts } from "#lib/content/counts.ts";
+  import { withStars } from "#lib/content/counts.ts";
   import type { Site } from "#lib/content/schema.ts";
   import { threadSlug } from "#service/thread-address.ts";
   import Thread from "#templates/x/Thread.svelte";
@@ -29,8 +28,7 @@
     if (snapshot === undefined || snapshot === null) {
       return site;
     }
-    const { counts, projects } = snapshot;
-    return withCounts(site, githubCounts(counts, projects.repos));
+    return withStars(site, snapshot.projects.repos);
   });
 
   onMount(() => {

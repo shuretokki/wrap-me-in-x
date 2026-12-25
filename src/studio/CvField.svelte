@@ -74,6 +74,7 @@
   {:else}
     <EditRow
       single
+      unlabelled={!cv.startsWith(PREFIX)}
       remove="Remove CV"
       onremove={() => onchange("cv!", undefined)}
     >
@@ -117,7 +118,6 @@
     align-items: center;
     gap: var(--space-2);
     min-block-size: var(--touch-size);
-    margin-block-start: var(--space-6);
   }
 
   .trouble {

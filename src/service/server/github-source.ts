@@ -5,7 +5,7 @@ import type { CalendarFailure } from "#boundary/github-calendar.ts";
 import { readGithubEvents } from "#boundary/github-events.ts";
 import type { GithubSnapshot } from "#boundary/github-snapshot.ts";
 import { readGithubRepos, readGithubTotals } from "#boundary/github.ts";
-import type { GithubRepo, GithubTotals } from "#boundary/github.ts";
+import type { GithubRepo } from "#boundary/github.ts";
 import { auth } from "./auth";
 import { database } from "./database";
 import { githubReader } from "./github";
@@ -38,11 +38,6 @@ export const readGithub = githubReader(
       );
       return err(refused ? "refused" : "unavailable");
     }
-    const { followers, following, public_repos } = counts.value;
-    const totals: GithubTotals = { followers, following };
-    if (public_repos !== undefined) {
-      totals.public_repos = public_repos;
-    }
     const repos = projects.value.repos.map((repo) => ({
       name: repo.name,
       html_url: repo.html_url,
@@ -57,7 +52,7 @@ export const readGithub = githubReader(
     }));
     return ok({
       ...cal.value,
-      counts: totals,
+      counts: { public_repos: counts.value.public_repos },
       projects: { repos, limited: projects.value.limited },
       events: events.value,
     });

@@ -279,16 +279,6 @@
                             "type": "string",
                             "minLength": 1
                           },
-                          "following": {
-                            "type": "integer",
-                            "minimum": 0,
-                            "maximum": 9007199254740991
-                          },
-                          "followers": {
-                            "type": "integer",
-                            "minimum": 0,
-                            "maximum": 9007199254740991
-                          },
                           "contact": {
                             "anyOf": [
                               {
@@ -493,17 +483,8 @@
                             "minLength": 1,
                             "maxLength": 20
                           },
-                          "numbers": {
-                            "type": "array",
-                            "items": {
-                              "type": "string",
-                              "enum": [
-                                "following",
-                                "followers",
-                                "stars",
-                                "posts"
-                              ]
-                            }
+                          "showPosts": {
+                            "type": "boolean"
                           },
                           "banner": {
                             "type": "object",
@@ -1827,26 +1808,12 @@
                     "counts": {
                       "type": "object",
                       "properties": {
-                        "followers": {
-                          "type": "integer",
-                          "minimum": 0,
-                          "maximum": 9007199254740991
-                        },
-                        "following": {
-                          "type": "integer",
-                          "minimum": 0,
-                          "maximum": 9007199254740991
-                        },
                         "public_repos": {
                           "type": "integer",
                           "minimum": 0,
                           "maximum": 9007199254740991
                         }
                       },
-                      "required": [
-                        "followers",
-                        "following"
-                      ],
                       "additionalProperties": false
                     },
                     "projects": {

@@ -1,7 +1,7 @@
 import { createStore, del, get, promisifyRequest } from "idb-keyval";
 import { ResultAsync } from "neverthrow";
 import { z } from "zod";
-import { joinLinks } from "#lib/content/schema.ts";
+import { updateProfile } from "#lib/content/older-profile.ts";
 import type { SiteDocuments } from "#lib/content/site.ts";
 
 const VERSION = "studio-draft-4";
@@ -39,9 +39,8 @@ function isDraft(doc: unknown): doc is SiteDocuments {
   return shape.safeParse(doc).success;
 }
 
-// an older draft holds a main address apart from its links.
 const stored = z.looseObject({
-  profile: z.preprocess(joinLinks, z.unknown()),
+  profile: z.preprocess(updateProfile, z.unknown()),
 });
 
 const accountDraft = z.object({

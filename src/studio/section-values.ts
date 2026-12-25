@@ -53,7 +53,7 @@ function profileSummaries(profile: Profile): Summaries {
   return {
     pictures: labelOr(pictures, "Nothing yet"),
     bio: labelOr(profile.name, "No name yet"),
-    facts: labelOr(facts, "Place, since, numbers, CV"),
+    facts: labelOr(facts, "Place, since, post count, CV"),
     action:
       links.length > 0
         ? `${count(links.length, "link")} · ${button}`

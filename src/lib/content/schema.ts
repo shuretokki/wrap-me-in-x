@@ -3,6 +3,7 @@ import { ICON_SETS } from "#lib/icons/names.ts";
 import type { IconSet } from "#lib/icons/names.ts";
 import { PATTERNS } from "#lib/ink/patterns.ts";
 import { GITHUB_LOGIN_PATTERN } from "./calendar.ts";
+import { updateProfile } from "./older-profile.ts";
 import { PLAYER_PROBLEM, readPlayer } from "./player.ts";
 import { MAX_GITHUB_PROJECTS } from "./projects.ts";
 import {
@@ -16,7 +17,6 @@ import {
 } from "./work-fields.ts";
 
 const text = z.string().trim().min(1);
-const count = z.int().nonnegative();
 const url = z.url({ protocol: /^https$/ });
 const cvPath = /^\/media\/[\w.-]+\.pdf$/i;
 export const mediaPathPattern =
@@ -81,8 +81,6 @@ export const profileSchema = z.strictObject({
     .optional(),
   /** Such as "Here since 2020". Hidden when absent. */
   since: optionalField(text),
-  following: optionalField(count),
-  followers: optionalField(count),
   /** Email addresses, phone numbers with country code, or links. */
   contact: optionalField(
     z.union([contactSchema, z.array(contactSchema).max(MAX_CONTACTS)]),
@@ -128,37 +126,16 @@ export const profileSchema = z.strictObject({
   ),
   /** Name of a tab that lists work. */
   workLabel: optionalField(text.max(20)),
-  numbers: optionalField(
-    z.array(z.enum(["following", "followers", "stars", "posts"])),
-  ),
+  showPosts: z.boolean().optional(),
   banner: pictureSchema,
   avatar: pictureSchema,
 });
 
-const olderProfile = z.looseObject({
-  url: z.string(),
-  links: optionalField(z.array(z.unknown())),
-});
-
-/**
- * Move a main address of an older profile into its links.
- *
- * @param doc - Profile from a file or a stored draft.
- * @returns Profile with one list of links, or `doc` itself when it
- * holds no main address.
- */
-export function joinLinks(doc: unknown) {
-  const old = olderProfile.safeParse(doc);
-  if (!old.success) {
-    return doc;
-  }
-  const { url: main, links = [], ...rest } = old.data;
-  const first = main === "" ? [] : [{ url: main }];
-  return { ...rest, links: [...first, ...links] };
-}
-
 /** A profile as a file holds it. */
-export const profileFileSchema = z.preprocess(joinLinks, profileSchema);
+export const profileFileSchema = z.preprocess(
+  updateProfile,
+  profileSchema,
+);
 
 /** How a picture looks before a visitor taps it. */
 const shows = optionalField(z.enum(["shader", "original"]));

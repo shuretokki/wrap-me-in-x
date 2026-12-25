@@ -7,13 +7,6 @@ import {
   requestGithub,
 } from "./github-request";
 
-export interface GithubCounts {
-  followers: number;
-  following: number;
-  /** Stars by repository URL in lower case. */
-  stars: ReadonlyMap<string, number>;
-}
-
 export interface GithubProject {
   name: string;
   html_url: string;
@@ -28,18 +21,6 @@ export interface GithubProject {
 export interface GithubRepo extends GithubProject {
   homepage: string | null;
   created_at: string;
-}
-
-export interface GithubTotals {
-  followers: number;
-  following: number;
-  public_repos?: number;
-}
-
-interface AccountReply {
-  followers?: unknown;
-  following?: unknown;
-  public_repos?: unknown;
 }
 
 interface RepoDetails {
@@ -58,15 +39,23 @@ interface RepoReply extends RepoDetails {
   archived?: unknown;
 }
 
-export function isGithubTotals(doc: unknown): doc is GithubTotals {
-  if (typeof doc !== "object" || doc === null) {
-    return false;
-  }
-  const { followers, following, public_repos }: AccountReply = doc;
+/**
+ * Check a GitHub project totals object.
+ *
+ * @param doc - GitHub reply or totals from a stored snapshot.
+ * @returns True for an object with an absent or valid public project
+ * count. A valid count is a whole number of zero or more.
+ */
+export function isGithubProjectTotals(
+  doc: unknown,
+): doc is { public_repos?: number | undefined } {
   return (
-    isCount(followers) &&
-    isCount(following) &&
-    (public_repos === undefined || isCount(public_repos))
+    typeof doc === "object" &&
+    doc !== null &&
+    !Array.isArray(doc) &&
+    (!("public_repos" in doc) ||
+      doc.public_repos === undefined ||
+      isCount(doc.public_repos))
   );
 }
 
@@ -147,10 +136,10 @@ export function readGithubRepos(user: string, token?: string) {
 }
 
 /**
- * Read public account totals and repositories through shared requests.
+ * Read a public project count and repositories through shared requests.
  *
  * @param user - GitHub user name.
- * @returns Account totals and a repository page, or a failure message.
+ * @returns Project count and a repository page, or a failure message.
  */
 export function readGithubProjects(user: string) {
   return ResultAsync.combine([
@@ -161,33 +150,5 @@ export function readGithubProjects(user: string) {
 
 export function readGithubTotals(user: string, token?: string) {
   const path = encodeURIComponent(user.toLowerCase());
-  return requestGithub(path, isGithubTotals, token);
-}
-
-/**
- * Read public counts for one GitHub account.
- *
- * @param user - GitHub user name.
- * @returns Counts with stars by repository, or a failure message.
- */
-export function readGithubCounts(user: string) {
-  return readGithubProjects(user).map(([counts, { repos }]) =>
-    githubCounts(counts, repos),
-  );
-}
-
-export function githubCounts(
-  { followers, following }: GithubTotals,
-  repos: Array<GithubProject>,
-): GithubCounts {
-  return {
-    followers,
-    following,
-    stars: new Map(
-      repos.map((repo) => [
-        repo.html_url.toLowerCase(),
-        repo.stargazers_count,
-      ]),
-    ),
-  };
+  return requestGithub(path, isGithubProjectTotals, token);
 }

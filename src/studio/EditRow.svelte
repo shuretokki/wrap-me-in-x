@@ -8,14 +8,21 @@
     onremove: () => void;
     /** Whether one field takes this whole line. */
     single?: boolean;
+    unlabelled?: boolean;
     /** Two fields that share one line. */
     children: Snippet;
   }
 
-  let { remove, onremove, single = false, children }: Props = $props();
+  let {
+    remove,
+    onremove,
+    single = false,
+    unlabelled = false,
+    children,
+  }: Props = $props();
 </script>
 
-<div class="row">
+<div class={["row", { unlabelled }]}>
   <div class={["fields", { single }]}>{@render children()}</div>
   <button
     type="button"
@@ -52,5 +59,14 @@
     margin-block-start: var(--space-5);
     align-self: start;
     color: var(--color-remove);
+  }
+
+  .unlabelled {
+    align-items: center;
+  }
+
+  .unlabelled button {
+    align-self: center;
+    margin-block-start: 0;
   }
 </style>

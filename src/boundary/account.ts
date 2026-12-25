@@ -1,6 +1,7 @@
 import { err, errAsync, ok, ResultAsync } from "neverthrow";
 import { z } from "zod";
 import type { ZodType } from "zod";
+import { updateProfile } from "#lib/content/older-profile.ts";
 import type { SiteDocuments } from "#lib/content/site.ts";
 import {
   pictureAnswer,
@@ -22,8 +23,14 @@ export interface Trouble {
 const OFFLINE = { status: 0, message: "No connection. Try again." };
 const BROKEN = "Something broke on our side. Try again in a minute.";
 
+const storedDocs = z.looseObject({
+  profile: z.preprocess(updateProfile, z.unknown()),
+});
 const own = siteAnswer.extend({
-  docs: z.custom<SiteDocuments>().nullable(),
+  docs: z.preprocess(
+    (doc) => storedDocs.safeParse(doc).data ?? doc,
+    z.custom<SiteDocuments>().nullable(),
+  ),
 });
 const signIn = z.object({ url: z.url() });
 

@@ -63,12 +63,12 @@ picture’s dimensions and alternative text in its JSON file.
 Each build validates content and reports any file with invalid fields.
 
 For a folder site, set `github` in `content/profile.json` to your GitHub
-login for live numbers. Each visitor's browser then asks GitHub for your
-followers and stars. Numbers in your files show first, and stay when
-GitHub does not answer. Leave `github` out to contact nobody.
+login for live post stars. Each visitor's browser asks GitHub for your
+public repositories and their stars. Stars in your files show first and
+stay when GitHub does not answer. Leave `github` out to contact nobody.
 
 Set `githubTab.shown` to `true` to add a GitHub tab beside Work and
-Media. It shows public project and follower counts, plus
+Media. It shows a public project count, plus
 projects and 30 days of public activity. List up to six repository
 names in `githubTab.projects` to set their order. Leave this list
 empty to show projects with most stars. Forks and archived projects
@@ -90,9 +90,8 @@ Use **Add projects as posts** there to turn selected repositories
 into Work posts. In **Look**, use **Layout** to set **Top bar** to
 **Name** or **Tabs only**.
 
-Set `numbers` to choose what shows under your bio, in your order:
-`following`, `followers`, `stars` (GitHub stars on linked work) and
-`posts`. Use `[]` to show none.
+Set `showPosts` to `true` to show your post count under your bio.
+Omit it or set it to `false` to hide this count.
 
 Set `footer` to change how your page ends. `title` and `text` hold your
 words, and an empty one hides its line. `layout` is `standard`

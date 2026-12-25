@@ -79,7 +79,7 @@ test("opens settings for each preview piece in its tab", () => {
     group: "pictures",
   });
   expect(groupOf("links")).toEqual({ tab: "Profile", group: "action" });
-  expect(groupOf("numbers")).toEqual({
+  expect(groupOf("post-count")).toEqual({
     tab: "Profile",
     group: "facts",
   });
@@ -91,6 +91,7 @@ test("finds focus targets for preview pieces and links", () => {
   expect(fieldOf("links", 2)).toBe("social-2");
   expect(fieldOf("work", 3)).toBe("title");
   expect(fieldOf("bio", 0)).toBe("bio");
+  expect(fieldOf("post-count", 0)).toBe("showPosts");
 });
 
 test("finds a named or numbered step in a draft problem", () => {

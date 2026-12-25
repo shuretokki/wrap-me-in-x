@@ -12,7 +12,7 @@ test("summarizes a new profile and a profile with settings", () => {
   expect(sectionSummaries("Profile", docs, 0)).toEqual({
     pictures: "Nothing yet",
     bio: "Robin",
-    facts: "Place, since, numbers, CV",
+    facts: "Place, since, post count, CV",
     action: "Follow",
     experience: "Nothing yet",
     footer: "Shown",

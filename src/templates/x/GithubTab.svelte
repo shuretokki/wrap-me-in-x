@@ -153,11 +153,6 @@
     <div class="summary soft">
       <span>{format(total)} public project{total === 1 ? "" : "s"}</span
       >
-      <span>
-        {format(counts.followers)} follower{counts.followers === 1
-          ? ""
-          : "s"}
-      </span>
       {#if !limited}
         {const stars = $derived(
           repos.reduce((n, el) => n + el.stargazers_count, 0),

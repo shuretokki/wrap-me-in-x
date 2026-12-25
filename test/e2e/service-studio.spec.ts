@@ -99,6 +99,48 @@ test("clears a malformed saved player in Work", async ({ page }) => {
   );
 });
 
+test("restores a hosted draft with a legacy post count", async ({
+  page,
+}) => {
+  const start = emptySite("Robin");
+  const docs = {
+    ...start,
+    profile: {
+      ...start.profile,
+      bio: "Paints boats.",
+      numbers: ["following", "followers", "stars", "posts"],
+      following: 5,
+      followers: 8,
+    },
+  };
+  await page.route("**/api/site", (route) =>
+    route.fulfill({
+      json: {
+        owner: "robin",
+        revision: 1,
+        address: null,
+        published: false,
+        pages: PAGES,
+        docs,
+        github: { state: "none" },
+      } satisfies SiteAnswer,
+    }),
+  );
+  await page.goto(STUDIO);
+  const count = preview(page).locator(".post-count");
+  await expect(count).toHaveText("0 Posts");
+  await expect(preview(page).locator(".bio")).toHaveText(
+    "Paints boats.",
+  );
+  await count.click();
+  const box = page.getByRole("checkbox", {
+    name: "Show number of posts",
+  });
+  await expect(box).toBeChecked();
+  await box.uncheck();
+  await expect(count).toHaveCount(0);
+});
+
 test("publishes from our studio and takes it down", async ({
   page,
 }) => {

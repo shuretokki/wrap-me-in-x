@@ -217,22 +217,21 @@ and emits a stylesheet with selected fonts and token overrides.
 Each theme requires at least 4.5:1 contrast for text and accent
 against page colour. Derived soft text meets that same threshold.
 
-### Live GitHub numbers
+### Live GitHub stars
 
 A folder profile may name its owner's GitHub account in `github`.
-A hosted profile uses a verified GitHub login. On load, each
-visitor's browser asks GitHub for account numbers and up to 100
-recently pushed repositories. Stars appear on posts that link a listed
-repository.
-Stored numbers stay when GitHub refuses or sends an unexpected
-answer. Stored stars stay when a repository is absent. Without
-`github`, our page contacts nobody.
+A folder visitor's browser asks GitHub for up to 100 recently pushed
+repositories. A hosted profile uses a verified GitHub login and reads
+repositories from our server. Stars appear on posts that link a listed
+repository. Posts show no stars if GitHub refuses, sends an unexpected
+answer or leaves out a repository. Without `github`, our page contacts
+nobody.
 
 ### GitHub tab
 
 With a `github` name and `githubTab.shown: true`, a GitHub tab
-appears beside Work and Media. It shows public projects and
-followers, with a link to that account. Total stars appear when
+appears beside Work and Media. It shows a public project count and
+links to that account. Total stars appear when
 GitHub returns fewer than 100 repositories. Use `githubTab.projects`
 to list up to six repository names in display order. With an empty or
 absent list, most stars come first, with latest push breaking ties.
@@ -242,7 +241,8 @@ When a calendar is available, Contributions shows a year's total and a
 grid with seven rows and one column per week. Narrow panels show only
 recent weeks. Screen readers get one image label with its total.
 
-Live numbers and this tab share one repository load per account.
+Live post stars and this tab share one repository load per account.
+Opening this tab on a folder site also fetches a public project count.
 Opening this tab fetches one page of up to 100 public events. It
 shows at most 15 rows from 30 days, newest first, in same layout as
 posts, with an icon for each kind. Releases get space first and link
@@ -252,12 +252,11 @@ GitHub link leads to `https://github.com/`. If projects fail to load,
 this tab shows a message and an account link. If activity fails to
 load, its section shows a message and projects stay visible.
 
-### Profile numbers
+### Profile post count
 
-`numbers` in a profile lists what shows under its bio, in order:
-following, followers, total stars of linked work and post
-count. Without it, following and followers show. An empty list hides
-this row, and so does a profile without any of its chosen numbers.
+`showPosts: true` shows a post count under a profile's bio. An absent
+or false value hides this count. In studio, an owner can tap this count
+in preview to open its switch in Facts.
 
 ### Templates
 
@@ -289,12 +288,12 @@ imports a template, and templates stay independent of each other.
 - **AND** a post with four actions fits at 320 CSS pixels without horizontal scrolling.
 - **AND** an accessibility scan reports no violations at 320 CSS pixels and on desktop.
 
-### Visitor sees live GitHub numbers
+### Visitor sees live GitHub stars
 
 - **GIVEN** a profile names a GitHub account.
-- **WHEN** GitHub answers with newer numbers.
-- **THEN** followers, following and stars change to those numbers.
-- **AND** stored numbers stay when GitHub refuses.
+- **WHEN** GitHub answers with newer repository star counts.
+- **THEN** posts linked to those repositories show those counts.
+- **AND** stored stars stay when GitHub refuses.
 
 ### Visitor opens a picture
 

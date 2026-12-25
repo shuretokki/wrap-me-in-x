@@ -26,7 +26,7 @@ const fixed = new Map([
   ["bio", profile("bio", "bio", "Bio")],
   ["location", profile("facts", "location", "Location")],
   ["since", profile("facts", "since", "Since")],
-  ["numbers", profile("facts", "numbers", "Numbers")],
+  ["showPosts", profile("facts", "showPosts", "Number of posts")],
   ["cv", profile("facts", "cv", "CV")],
   [
     "githubTab.shown",

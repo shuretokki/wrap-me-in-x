@@ -27,7 +27,7 @@ export const tabs = [
       "pin",
       "location",
       "since",
-      "numbers",
+      "post-count",
       "cv",
     ]),
     row("action", "Links and button", ["link", "action", "links"]),
@@ -91,5 +91,9 @@ export function fieldOf(part: Part, index: number) {
   if (part === "links") {
     return `social-${index}`;
   }
-  return part === "work" ? "title" : part;
+  const names: Partial<Record<Part, string>> = {
+    work: "title",
+    "post-count": "showPosts",
+  };
+  return names[part] ?? part;
 }

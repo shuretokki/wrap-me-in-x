@@ -7,7 +7,6 @@
     setPictureEffect,
   } from "#lib/components/effect.ts";
   import InkPicture from "#lib/components/InkPicture.svelte";
-  import { profileNumbers } from "#lib/content/counts.ts";
   import { shortDay } from "#lib/content/day.ts";
   import { linkLabel } from "#lib/content/links.ts";
   import { postName } from "#lib/content/post-name.ts";
@@ -162,7 +161,7 @@
     <ProfileHeader
       profile={site.profile}
       effects={site}
-      numbers={profileNumbers(site)}
+      postCount={site.work.length}
       {count}
       {travels}
       onfit={(single) => {

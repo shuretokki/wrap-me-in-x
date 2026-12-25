@@ -14,7 +14,7 @@ const CALENDAR_URL = `${APP}/api/github`;
 const snapshot = {
   login: "robin",
   calendar: { total: 1, from: "2025-12-21", days: [1] },
-  counts: { followers: 5, following: 3 },
+  counts: { public_repos: 2 },
   projects: {
     repos: [
       githubRepo("finch", { homepage: "https://example.com/finch" }),

@@ -1,6 +1,5 @@
 <script lang="ts">
   import InkPicture from "#lib/components/InkPicture.svelte";
-  import type { profileNumbers } from "#lib/content/counts.ts";
   import type { Profile, Site } from "#lib/content/schema.ts";
   import { siteName } from "#lib/content/site-name.ts";
   import { scrollToTop } from "#lib/scroll.ts";
@@ -13,7 +12,7 @@
     profile: Profile;
     /** How both pictures are drawn. */
     effects: Pick<Site, "banner" | "avatar">;
-    numbers: ReturnType<typeof profileNumbers>;
+    postCount: number;
     count: string;
     travels: boolean;
     onarrive: (arrived: boolean) => void;
@@ -23,7 +22,7 @@
   let {
     profile,
     effects,
-    numbers,
+    postCount,
     count,
     travels,
     onarrive,
@@ -123,12 +122,8 @@
         <li class="since"><Icon name="calendar" />{profile.since}</li>
       {/if}
     </ul>
-    {#if numbers.length > 0}
-      <ul class="facts numbers">
-        {#each numbers as { label, val } (label)}
-          <li><b>{val}</b> {label}</li>
-        {/each}
-      </ul>
+    {#if profile.showPosts === true}
+      <p class="facts post-count"><b>{postCount}</b> Posts</p>
     {/if}
   </div>
 </section>
@@ -252,7 +247,11 @@
     overflow-wrap: anywhere;
   }
 
-  .facts b {
+  .post-count {
+    gap: var(--space-1);
+  }
+
+  .post-count b {
     color: var(--color-ink);
   }
 

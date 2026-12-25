@@ -17,7 +17,7 @@ const project = {
 const snapshot = {
   login: "Finch",
   calendar,
-  counts: { followers: 2, following: 1 },
+  counts: { public_repos: 1 },
   projects: {
     repos: [
       {

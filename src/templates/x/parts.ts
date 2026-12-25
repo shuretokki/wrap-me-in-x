@@ -9,7 +9,7 @@ export const parts = [
   ["since", ".since"],
   ["links", ".site"],
   ["cv", ".cv"],
-  ["numbers", ".numbers"],
+  ["post-count", ".post-count"],
   ["experience", ".experience"],
   ["github", ".github-panel"],
   ["work", "[data-work-id], .empty"],

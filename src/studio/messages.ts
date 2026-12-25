@@ -11,7 +11,7 @@ const partSchema = z.enum([
   "since",
   "links",
   "cv",
-  "numbers",
+  "post-count",
   "experience",
   "work",
   "github",

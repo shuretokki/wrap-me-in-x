@@ -24,17 +24,7 @@
     onmark: (part: Part) => void;
   }
 
-  const choices = [
-    ["following", "Following"],
-    ["followers", "Followers"],
-    ["stars", "GitHub stars"],
-    ["posts", "Posts"],
-  ] as const;
   const MAX_LINKS = 8;
-  const DEFAULT_NUMBERS: NonNullable<Profile["numbers"]> = [
-    "following",
-    "followers",
-  ];
   const text = [
     { name: "name", label: "Name" },
     { name: "handle", label: "Handle", prefix: "@" },
@@ -48,7 +38,6 @@
 
   let { draft, problems, group, onmark }: Props = $props();
   const profile = $derived(draft.docs.profile);
-  const numbers = $derived(profile.numbers ?? DEFAULT_NUMBERS);
 
   const action = $derived(profile.action ?? {});
 
@@ -69,11 +58,6 @@
     draft.change(`look.${name}!`, {
       look: { ...draft.docs.look, [name]: effect },
     });
-  }
-
-  function toggle(name: (typeof choices)[number][0], on: boolean) {
-    const rest = numbers.filter((el) => el !== name);
-    set("numbers!", { numbers: on ? [...rest, name] : rest });
   }
 </script>
 
@@ -150,17 +134,14 @@
     {problems}
     onchange={(name, cv) => set(name, { cv })}
   />
-  <div role="group" aria-label="Numbers">
-    <h3>Numbers</h3>
-    {#each choices as [name, label] (name)}
-      <Switch
-        {label}
-        name={name === "following" ? "numbers" : undefined}
-        checked={numbers.includes(name)}
-        onchange={(on) => toggle(name, on)}
-      />
-    {/each}
-  </div>
+  <Switch
+    label="Show number of posts"
+    name="showPosts"
+    checked={profile.showPosts === true}
+    problem={problems.get("profile.showPosts")}
+    onfocus={() => onmark("post-count")}
+    onchange={(showPosts) => set("showPosts!", { showPosts })}
+  />
 </Group>
 <ExperienceGroup
   roles={profile.experience ?? []}

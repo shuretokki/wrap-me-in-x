@@ -311,5 +311,21 @@ test("lists roles with their years, and offers a CV", async ({
   const cv = preview(page).getByRole("link", { name: "CV" });
   await expect(cv).toHaveAttribute("href", /^data:application\/pdf/);
   await expect(cv).toHaveAttribute("download", /CV\.pdf$/);
+  const editor = page.getByRole("group", { name: "CV", exact: true });
+  const label = await editor
+    .getByRole("heading", { name: "CV" })
+    .boundingBox();
+  const ready = editor.getByText("Your PDF is ready.");
+  await expect(ready).toBeVisible();
+  const file = await ready.boundingBox();
+  const bin = await editor
+    .getByRole("button", { name: "Remove CV" })
+    .boundingBox();
+  if (label === null || file === null || bin === null) {
+    throw new Error("Expected a visible CV label, file and bin.");
+  }
+  expect(file.y - label.y - label.height).toBeLessThan(12);
+  const dy = file.y + file.height / 2 - bin.y - bin.height / 2;
+  expect(Math.abs(dy)).toBeLessThan(1);
   await expect(page.getByText(/to fix/)).toHaveCount(0);
 });

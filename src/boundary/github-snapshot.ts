@@ -6,17 +6,17 @@ import {
 import type { GithubCalendar } from "#lib/content/calendar.ts";
 import {
   isGithubProject,
+  isGithubProjectTotals,
   isGithubRepo,
-  isGithubTotals,
 } from "./github";
-import type { GithubProject, GithubRepo, GithubTotals } from "./github";
+import type { GithubProject, GithubRepo } from "./github";
 import type { GithubEvent } from "./github-events";
 import { isDate, isGithubUrl } from "./github-request";
 
 export interface GithubSnapshot<
   Project = GithubProject,
 > extends GithubCalendar {
-  counts: GithubTotals;
+  counts: { public_repos?: number | undefined };
   projects: { repos: Array<Project>; limited: boolean };
   events: Array<GithubEvent>;
 }
@@ -89,7 +89,7 @@ function isGithubSnapshot(doc: unknown): doc is GithubSnapshot {
   const { counts, projects, events }: SnapshotFields = doc;
   return (
     isGithubCalendar(doc) &&
-    isGithubTotals(counts) &&
+    isGithubProjectTotals(counts) &&
     isProjectPage(projects) &&
     Array.isArray(events) &&
     events.every(isEvent)

@@ -9,8 +9,7 @@
     }
   ],
   "since": "Here since January 2026",
-  "following": 12,
-  "followers": 34,
+  "showPosts": true,
   "banner": {
     "src": "/media/banner.webp",
     "alt": "Aurora over a dark mountain range",
