@@ -188,10 +188,14 @@ test("opens accessible settings and returns focus on Escape", async ({
   await page.keyboard.press("Enter");
   await expect(theme).toBeVisible();
   await expect(movement).toBeVisible();
-  // a label that still fades in has too little contrast.
-  for (const item of [theme, movement]) {
-    await expect(item.locator(".label")).toHaveCSS("opacity", "1");
-  }
+  // words and paper that still fade in have too little contrast.
+  await expect
+    .poll(() =>
+      page
+        .locator(".panel")
+        .evaluate((el) => el.getAnimations({ subtree: true }).length),
+    )
+    .toBe(0);
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations).toEqual([]);
   await theme.focus();

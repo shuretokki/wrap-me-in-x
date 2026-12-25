@@ -17,7 +17,7 @@ export default defineConfig({
     toHaveScreenshot: { maxDiffPixelRatio: MAX_DIFF_PIXEL_RATIO },
   },
   timeout: 60_000,
-  workers: 1,
+  workers: 4,
   use: { baseURL },
   webServer: [
     {
