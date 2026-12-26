@@ -15,26 +15,21 @@ const OUTCOME_MESSAGES = {
 };
 
 /**
- * Keep one Studio panel up to date with our report queue.
+ * Keep our admin page up to date with reports and blocks.
  *
- * @param getOwner - Reads this window's setup owner ID, if present.
+ * @param owner - Account that this window shows.
  * @returns Current queue, status and actions for review.
  */
-export function createReports(getOwner: () => string | undefined) {
+export function createReports(owner: string) {
   let data = $state.raw<ReportsAnswer>();
   let status = $state("");
   let problem = $state("");
   let busy = $state(false);
   let loading = $state(false);
-  let loadId = 0;
 
-  async function load(owner: string) {
-    const id = ++loadId;
+  async function load() {
     loading = true;
     const res = await readReports(owner);
-    if (id !== loadId || owner !== getOwner()) {
-      return;
-    }
     loading = false;
     if (res.isErr()) {
       problem = res.error.message;
@@ -44,21 +39,8 @@ export function createReports(getOwner: () => string | undefined) {
     }
   }
 
-  $effect(() => {
-    const owner = getOwner();
-    data = undefined;
-    status = "";
-    problem = "";
-    busy = false;
-    loading = false;
-    if (owner !== undefined) {
-      void load(owner);
-    }
-  });
-
   async function act(task: CloseReport | { githubId: string }) {
-    const owner = getOwner();
-    if (owner === undefined || busy) {
+    if (busy) {
       return false;
     }
     busy = true;
@@ -68,14 +50,11 @@ export function createReports(getOwner: () => string | undefined) {
     const res = decision
       ? await decideReport(owner, task)
       : await unblockAccount(owner, task.githubId);
-    if (owner !== getOwner()) {
-      return false;
-    }
     if (res.isOk()) {
       status = decision
         ? OUTCOME_MESSAGES[task.outcome]
         : "Account unblocked.";
-      await load(owner);
+      await load();
     } else {
       problem = res.error.message;
     }
@@ -100,12 +79,7 @@ export function createReports(getOwner: () => string | undefined) {
       return loading;
     },
     act,
-    reload() {
-      const owner = getOwner();
-      if (owner !== undefined) {
-        void load(owner);
-      }
-    },
+    load,
   };
 }
 

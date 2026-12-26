@@ -50,7 +50,9 @@ They run on one computer for now.
   Each address can have 20 open reports. Our setup accepts at most
   200 new reports in 24 hours. Daily cleanup deletes closed reports
   after 180 days.
-- **Review:** our setup owner can dismiss a report, take down its
+- **Review:** our setup owner reviews reports at `/admin`, apart from
+  Studio. Everybody else gets a 404 there. Account in Studio links to
+  it for this owner only. This owner can dismiss a report, take down its
   original account's page, or block that account from publishing.
   Taking a page down gives its owner a reason. A successful publish
   clears that notice. Blocks survive account deletion and prevent

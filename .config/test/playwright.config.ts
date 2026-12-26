@@ -60,6 +60,7 @@ export default defineConfig({
         WRAP_WORK_DIR: "node_modules/.cache/service",
         WRAP_APP_ORIGIN: "http://localhost:4177",
         WRAP_PAGES_ORIGIN: `http://${host}:4177`,
+        WRAP_OWNER_GITHUB_ID: "42",
         BETTER_AUTH_SECRET: randomBytes(32).toString("base64"),
         GITHUB_CLIENT_ID: "none",
         GITHUB_CLIENT_SECRET: "none",

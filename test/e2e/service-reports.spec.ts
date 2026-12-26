@@ -11,6 +11,7 @@ import {
   PAGES,
   draft,
   join,
+  joinOwner,
   publish,
   save,
   unique,
@@ -120,22 +121,24 @@ test("accepts a child safety report without contact fields", async ({
   ).toHaveCount(0);
 });
 
-test("only the setup owner can use the reports API", async ({
+test("only the setup owner can open admin and its API", async ({
   request,
 }) => {
   expect((await request.get(`${APP}/api/moderation`)).status()).toBe(
     401,
   );
+  expect((await request.get(`${APP}/admin`)).status()).toBe(404);
   const auth = await join();
   try {
     expect((await auth.get("/api/moderation")).status()).toBe(404);
+    expect((await auth.get("/admin")).status()).toBe(404);
   } finally {
     await auth.dispose();
   }
 });
 
 async function stubReview(page: Page) {
-  const auth = await join();
+  const auth = await joinOwner();
   try {
     await page
       .context()
@@ -205,16 +208,15 @@ async function stubReview(page: Page) {
   return decisions;
 }
 
-test("reviews reports and unblocks an account from the Site tab", async ({
+test("an owner reviews reports and unblocks an account", async ({
   page,
 }) => {
   const decisions = await stubReview(page);
   await page.goto(`${APP}/studio`);
-  await openSection(page, "Site", "Reports");
-  const panel = page.getByRole("region", {
-    name: "Reports",
-    exact: true,
-  });
+  await openSection(page, "Site", "Account");
+  await page.getByRole("link", { name: "Admin" }).click();
+  await expect(page).toHaveURL(`${APP}/admin`);
+  const panel = page.getByRole("main");
   const button = (name: string) =>
     panel.getByRole("button", { name, exact: true });
   await button("My private information").click();
@@ -258,6 +260,18 @@ test("reviews reports and unblocks an account from the Site tab", async ({
     expect.objectContaining({ outcome: "dismissed" }),
     { githubId: "123" },
   ]);
+});
+
+test("admin is accessible", async ({ page }) => {
+  await stubReview(page);
+  await page.goto(`${APP}/admin`);
+  await expect(
+    page.getByRole("button", { name: "Something else" }),
+  ).toBeVisible();
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+    .analyze();
+  expect(violations.map(({ id }) => id)).toEqual([]);
 });
 
 for (const colorScheme of ["light", "dark"] as const) {

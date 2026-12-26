@@ -49,6 +49,17 @@
 {/if}
 
 <ul aria-label="Account actions">
+  {#if account.runs}
+    <li>
+      <ListRow
+        name="Admin"
+        note="Reports and blocked accounts"
+        icon="alert"
+        opens
+        link={{ href: "/admin", rel: "external" }}
+      />
+    </li>
+  {/if}
   <li>
     <ListRow
       name="Download my site"

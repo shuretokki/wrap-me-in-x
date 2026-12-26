@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { tick } from "svelte";
+  import { onMount, tick } from "svelte";
   import { reportKinds } from "#boundary/api-contract.ts";
   import type { CloseReport } from "#boundary/api-contract.ts";
-  import ListRow from "./ListRow.svelte";
+  import ListRow from "#studio/ListRow.svelte";
   import type { Reports } from "./reports.svelte";
 
   let { reports, pages }: { reports: Reports; pages: string } =
@@ -80,18 +80,20 @@
       void act({ id: row.id, outcome: choice, reason: text });
     }
   }
+
+  onMount(() => void reports.load());
 </script>
 
 <p role="status">{reports.busy ? "Updating…" : reports.status}</p>
 {#if reports.problem !== ""}
   <p role="alert">{reports.problem}</p>
-  <button class="slim" type="button" onclick={reports.reload}>
+  <button class="slim" type="button" onclick={reports.load}>
     Reload reports
   </button>
 {/if}
 
 {#if row === undefined}
-  <h3 tabindex="-1" bind:this={next}>Page reports</h3>
+  <h2 tabindex="-1" bind:this={next}>Page reports</h2>
   {#if reports.data === undefined}
     {#if reports.loading}<p>Loading reports…</p>{/if}
   {:else if reports.data.reports.length === 0}
@@ -115,7 +117,7 @@
       {/each}
     </ul>
   {/if}
-  <h3>Blocked accounts</h3>
+  <h2>Blocked accounts</h2>
   {#if reports.data?.blocks.length === 0}
     <p>No blocked accounts.</p>
   {:else if reports.data !== undefined}
@@ -150,7 +152,7 @@
   >
     Back to reports
   </button>
-  <h3>{reportKinds[row.kind]}</h3>
+  <h2>{reportKinds[row.kind]}</h2>
   <dl>
     <dt>Address</dt>
     <dd>{row.address} · {row.live ? "Live" : "Offline"}</dd>
@@ -275,6 +277,7 @@
     text-decoration: none;
   }
 
+  h2,
   h3,
   dl,
   dd {
@@ -289,6 +292,10 @@
 
   dd {
     margin-block-end: var(--space-2);
+  }
+
+  h2 {
+    font-size: var(--font-group);
   }
 
   .details {

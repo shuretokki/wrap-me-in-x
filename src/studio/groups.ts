@@ -53,7 +53,6 @@ export const tabs = [
     row("address", "Address", ["globe"]),
     row("github", "Connections", ["github", "github"]),
     row("account", "Account", ["user"]),
-    row("reports", "Reports", ["alert"]),
   ]),
 ];
 

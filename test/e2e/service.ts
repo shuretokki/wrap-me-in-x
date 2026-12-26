@@ -1,6 +1,13 @@
-import { readFileSync } from "node:fs";
+import { globSync, readFileSync } from "node:fs";
+import { DatabaseSync } from "node:sqlite";
+import { fileURLToPath } from "node:url";
 import { expect, request } from "@playwright/test";
 import type { APIRequestContext } from "@playwright/test";
+import { z } from "zod";
+
+const STATE = fileURLToPath(
+  new URL("../../.cloudflare/state", import.meta.url),
+);
 
 export const APP = "http://localhost:4177";
 export const PAGES = "http://127.0.0.1:4177";
@@ -23,6 +30,36 @@ export async function join(name = `Robin ${unique()}`) {
     },
   });
   expect(res.status()).toBe(200);
+  return person;
+}
+
+// matches WRAP_OWNER_GITHUB_ID in our browser test setup.
+const OWNER_GITHUB_ID = "42";
+const STORE_WAIT_MS = 5000;
+
+/**
+ * Sign up a person and connect our setup owner's GitHub account.
+ *
+ * @returns Request context with this owner's session.
+ */
+export async function joinOwner() {
+  const person = await join();
+  const res = await person.get("/api/auth/get-session");
+  const { user } = z
+    .object({ user: z.object({ id: z.string() }) })
+    .parse(await res.json());
+  const [file = ""] = globSync("**/d1/**/*.sqlite", {
+    cwd: STATE,
+    exclude: (name) => name.includes("metadata"),
+  });
+  const db = new DatabaseSync(`${STATE}/${file}`);
+  db.exec(`pragma busy_timeout = ${STORE_WAIT_MS}`);
+  db.prepare(
+    `insert into account
+      (id, account_id, provider_id, user_id, created_at, updated_at)
+      values (?, ?, 'github', ?, 0, 0)`,
+  ).run(crypto.randomUUID(), OWNER_GITHUB_ID, user.id);
+  db.close();
   return person;
 }
 

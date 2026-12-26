@@ -244,10 +244,9 @@ export function createAccount() {
     get pages() {
       return pages;
     },
-    get reportOwner() {
-      return status === "member" && review?.runs === true
-        ? owner
-        : undefined;
+    // whether this person looks after our whole service.
+    get runs() {
+      return status === "member" && review?.runs === true;
     },
     get notice() {
       return review?.notice ?? null;
