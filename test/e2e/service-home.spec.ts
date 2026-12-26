@@ -81,6 +81,23 @@ test("shows a live page and opens Account with focus", async ({
   const view = page.getByRole("link", { name: "View", exact: true });
   await expect(view).toHaveAttribute("href", url);
   await expect(view).toHaveAttribute("target", "_blank");
+  const title = page.getByRole("heading", { name: "Visits" });
+  const card = page.locator(".card").filter({ has: title });
+  await expect(
+    card.getByText("No visits yet. Share your link to get some."),
+  ).toBeVisible();
+  const tab = await page.context().newPage();
+  expect((await tab.goto(url))?.status()).toBe(200);
+  await tab.close();
+  await expect
+    .poll(async () => {
+      await page.reload();
+      await title.waitFor();
+      return card.locator("dd").allTextContents();
+    })
+    .toEqual(["1", "1"]);
+  await expect(card.getByText("Last 7 days")).toBeVisible();
+  await expect(card.getByText("Last 30 days")).toBeVisible();
   const row = page.getByRole("button", {
     name: "Account",
     exact: true,

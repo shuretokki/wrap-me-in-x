@@ -1,5 +1,5 @@
 import type { Handle } from "@sveltejs/kit/hooks";
-import { env } from "cloudflare:workers";
+import { env, waitUntil } from "cloudflare:workers";
 import { eq } from "drizzle-orm";
 import { Effect } from "effect";
 import { hostedCrawl } from "#service/server/hosted-crawl.ts";
@@ -16,6 +16,7 @@ import {
   sendOwnPicture,
   serveVisitor,
 } from "./server/visitors";
+import { countVisit } from "./server/visits";
 
 const POLICY = "content-security-policy";
 const REPORT_PATH = /^\/report\/?$/;
@@ -80,12 +81,27 @@ async function answerEarly(request: Request, url: URL) {
       files: env.FILES,
       findPage: (address) =>
         database()
-          .select({ published: site.published, userId: site.userId })
+          .select({
+            id: site.id,
+            published: site.published,
+            userId: site.userId,
+          })
           .from(site)
           .where(eq(site.address, address))
           .get(),
       isPublic,
       readGithub: (id) => Effect.runPromise(readGithub(id, true)),
+      onVisit: (id) => {
+        waitUntil(
+          Effect.runPromise(
+            Effect.suspend(() => countVisit(database(), id)),
+          ).catch(() =>
+            Effect.runPromise(
+              Effect.logWarning("Could not record a page visit."),
+            ),
+          ),
+        );
+      },
     });
   }
   if (url.origin !== env.APP_ORIGIN) {
