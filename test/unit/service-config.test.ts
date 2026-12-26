@@ -39,3 +39,8 @@ test("lets a test version for one person go without a contact", () => {
   process.env["WRAP_TESTER_GITHUB_ID"] = "robin";
   expect(() => envOf("production")).toThrow("WRAP_TESTER_GITHUB_ID");
 });
+
+test("lets our requests refuse a redirect on Cloudflare", () => {
+  const { worker } = config({ mode: "production", isPreview: false });
+  expect(worker.compatibilityFlags).toContain("fetch_redirect_error");
+});
