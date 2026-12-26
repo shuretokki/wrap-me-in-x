@@ -2,7 +2,7 @@ import { Database } from "bun:sqlite";
 import { expect, spyOn, test } from "bun:test";
 import { readFileSync, readdirSync } from "node:fs";
 import { drizzle } from "drizzle-orm/sqlite-proxy";
-import { Effect, Fiber, Latch } from "effect";
+import { Effect, Fiber, Latch, Logger } from "effect";
 import { TestClock } from "effect/testing";
 import { revokeGrant } from "#boundary/github-grant.ts";
 import {
@@ -121,6 +121,31 @@ test("asks GitHub to end access and continues on failure", async () => {
     }),
   );
   expect(seen).toEqual(["connection"]);
+});
+
+test("reports when GitHub keeps our access", async () => {
+  using sql = new Database(":memory:");
+  const db = migrate(sql);
+  await seedGithubAccount(db);
+  const lines: Array<string> = [];
+  const logger = Logger.make(({ message }) => {
+    lines.push(String(message));
+  });
+  const answers = [
+    () => Promise.resolve(new Response(null, { status: 401 })),
+    () => Promise.reject(new TypeError("Invalid redirect value")),
+    () => Promise.resolve(new Response(null, { status: 204 })),
+  ];
+  for (const answer of answers) {
+    await Effect.runPromise(
+      cleanAccount(db, answer).pipe(
+        Effect.provide(Logger.layer([logger])),
+      ),
+    );
+  }
+  expect(lines).toHaveLength(2);
+  expect(lines[0]).toContain("status 401");
+  expect(lines[1]).toContain("Invalid redirect value");
 });
 
 test("signs a request that ends our GitHub access", async () => {

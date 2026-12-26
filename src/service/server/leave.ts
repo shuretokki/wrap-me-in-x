@@ -69,6 +69,9 @@ export function pictureKey(name: string) {
   return `media/${name}`;
 }
 
+const reportKept = (why: string) =>
+  Effect.logWarning("GitHub may keep our access", why);
+
 const revokeGithub = Effect.fnUntraced(function* <T>(
   db: BaseSQLiteDatabase<"async", T>,
   userId: string,
@@ -88,6 +91,10 @@ const revokeGithub = Effect.fnUntraced(function* <T>(
   );
   for (const { id } of rows) {
     yield* Effect.tryPromise((signal) => revoke(id, signal)).pipe(
+      Effect.tap((res) =>
+        res.ok ? Effect.void : reportKept(`status ${res.status}`),
+      ),
+      Effect.tapError(({ cause }) => reportKept(String(cause))),
       Effect.ignore,
     );
   }
@@ -169,6 +176,7 @@ export const leave = Effect.fnUntraced(function* <T>(
   );
   yield* revokeGithub(db, userId, deps.revoke).pipe(
     Effect.timeout(REVOKE_TIMEOUT_MS),
+    Effect.tapError(() => reportKept("no answer in time")),
     Effect.ignore,
   );
 });

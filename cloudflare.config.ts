@@ -45,7 +45,8 @@ export default defineConfig(({ mode }) => ({
   worker: {
     name: `${SETUP_NAME}-service`,
     compatibilityDate: "2026-12-01",
-    compatibilityFlags: ["nodejs_compat"],
+    // requests that refuse a redirect fail without our second flag.
+    compatibilityFlags: ["nodejs_compat", "fetch_redirect_error"],
     env: {
       ...accountStorage(),
       ASSETS: bindings.assets(),
