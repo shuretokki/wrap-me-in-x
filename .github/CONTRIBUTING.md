@@ -183,6 +183,8 @@ One setup has three Workers that share one database and one bucket: our service,
 | `WRAP_CONTACT_EMAIL` | Contact on our privacy page. A public setup needs one. |
 | `WRAP_TESTER_GITHUB_ID` | Number of one GitHub account. It turns a setup into a test version: only this person can sign in, search engines are asked to stay away, and a contact is optional. |
 
+After each build of our service, run `just upload-release <bucket>`, then deploy. This uploads scripts, styles and fonts of a release. Without it, a first publication copies them itself and fails on a free Cloudflare plan, which allows 50 fetches for each request.
+
 Deploy our service first, because `src/forwarder` needs it.
 
 ### After rendering a new project

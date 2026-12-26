@@ -274,6 +274,11 @@ update-looks: (e2e "test/e2e/looks.spec.ts" "--update-snapshots")
 build:
     bun run build
 
+# Upload files of a built service to a bucket. Run this before each deploy.
+[group("release")]
+upload-release bucket *where:
+    node tools/release/upload.mjs {{ bucket }} {{ where }}
+
 # Validate all HTML pages in build/.
 [group("checks")]
 audit-html:

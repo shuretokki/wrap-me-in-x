@@ -4,6 +4,7 @@
     "test/**/*.{test,spec}.{ts,tsx,mts,cts}",
     "tools/publish.mjs",
     "tools/audit-site.mjs",
+    "tools/release/upload.mjs",
     "src/{studio,product,service}/routes/**/+*.{ts,svelte}",
     "src/service/hooks.server.ts",
     "src/{cleaner,forwarder}/{index,cloudflare.config,vite.config}.ts",

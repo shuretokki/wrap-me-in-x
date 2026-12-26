@@ -2,8 +2,9 @@ import { expect, test } from "bun:test";
 import { spawn, spawnSync } from "node:child_process";
 import { randomBytes, randomUUID } from "node:crypto";
 import { once } from "node:events";
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 import { z } from "zod";
 
 const root = resolve(import.meta.dirname, "../..");
@@ -60,6 +61,33 @@ async function serve(run: () => Promise<void>) {
   } finally {
     child.kill("SIGKILL");
     await closed;
+  }
+}
+
+const node = (...args: Array<string>) =>
+  spawnSync("node", args, { cwd: root, encoding: "utf8" });
+
+function checkUpload(id: string, files: Array<string>) {
+  const dir = mkdtempSync(join(tmpdir(), "upload-"));
+  const where = ["--local", "--persist-to", dir];
+  try {
+    const sent = node("tools/release/upload.mjs", "probe", ...where);
+    expect(sent.status, sent.stderr).toBe(0);
+    for (const key of [`releases/${id}`, files.at(-1) ?? ""]) {
+      const got = node(
+        "node_modules/wrangler/bin/wrangler.js",
+        "r2",
+        "object",
+        "get",
+        `probe/${key}`,
+        ...where,
+        "--file",
+        join(dir, "got"),
+      );
+      expect(got.status, got.stderr).toBe(0);
+    }
+  } finally {
+    rmSync(dir, { recursive: true });
   }
 }
 
@@ -147,9 +175,11 @@ test(
     });
 
     build();
+    let next = old;
     await serve(async () => {
       const { id, files } = old;
-      expect((await readRelease()).id).not.toBe(id);
+      next = await readRelease();
+      expect(next.id).not.toBe(id);
       const page = await fetch(`${PAGES}/${address}`);
       expect(await page.text()).toContain(`/${id}/immutable/`);
       const kinds = {
@@ -171,6 +201,7 @@ test(
       const lost = await fetch(`${PAGES}/${id}/immutable/none.js`);
       expect(lost.status).toBe(404);
     });
+    checkUpload(next.id, next.files);
   },
   TEST_TIMEOUT_MS,
 );
