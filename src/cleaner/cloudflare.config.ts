@@ -1,9 +1,12 @@
 import { defineConfig, triggers } from "cf/config";
-import { accountStorage } from "#service/cloudflare-bindings.ts";
+import {
+  accountStorage,
+  SETUP_NAME,
+} from "#service/cloudflare-bindings.ts";
 
 export default defineConfig(() => ({
   worker: {
-    name: "wrap-me-in-x-cleaner",
+    name: `${SETUP_NAME}-cleaner`,
     entrypoint: "./index.ts",
     compatibilityDate: "2026-12-26",
     compatibilityFlags: ["nodejs_compat"],

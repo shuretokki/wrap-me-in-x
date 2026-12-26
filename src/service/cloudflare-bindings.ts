@@ -1,7 +1,10 @@
 import { bindings } from "cf/config";
 
 const LOCAL_DATABASE_ID = "00000000-0000-4000-8000-000000000001";
-const ACCOUNT_STORAGE_NAME = "wrap-me-in-x";
+
+/** Name that storage and Workers of one setup share. */
+export const SETUP_NAME =
+  process.env["WRAP_SETUP_NAME"] ?? "wrap-me-in-x";
 
 /**
  * Bind both Workers to shared account storage.
@@ -13,8 +16,8 @@ export function accountStorage() {
   return {
     DB: bindings.d1({
       id: process.env["WRAP_DATABASE_ID"] ?? LOCAL_DATABASE_ID,
-      name: ACCOUNT_STORAGE_NAME,
+      name: SETUP_NAME,
     }),
-    FILES: bindings.r2({ name: ACCOUNT_STORAGE_NAME }),
+    FILES: bindings.r2({ name: SETUP_NAME }),
   };
 }

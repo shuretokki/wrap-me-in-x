@@ -20,7 +20,8 @@ Drafts live in one browser, and nobody else can see them.
 ## Behavior
 
 Our account service and its daily cleanup job run as separate
-Cloudflare Workers. Both use one database (D1) and one file store (R2).
+Cloudflare Workers. A third one gives people's pages their own address
+and forwards each request. Both use one database (D1) and one file store (R2).
 They run on one computer for now.
 
 - **Studio first:** anybody can edit without an account. Publishing asks a person to sign in with GitHub, and their draft stays.
@@ -55,6 +56,12 @@ They run on one computer for now.
   even if an earlier step fails. A failed lookup blocks deletion for
   its batch. Logs record deletion and failure counts only.
 - **Visitors:** people's pages live at another address than our studio. That address reads no sign-in cookies and offers no account requests.
+- **Failed sign-in:** a cancelled, refused or broken sign-in ends at
+  `/sign-in`, which says why and leads back to our studio.
+- **Test version:** a setup can name one GitHub account. Only this
+  person can sign in. Every page of our server asks search engines to
+  stay away. Its privacy page may lack a
+  contact.
 - **Tests:** a `sandbox` build adds sign-in with a password. Other builds leave it out.
 
 ## Acceptance Criteria
@@ -78,6 +85,12 @@ They run on one computer for now.
 
 - **WHEN** an older window saves after a newer one.
 - **THEN** its save is refused with a message.
+
+### Stranger signs in to a test version
+
+- **WHEN** somebody other than its named person signs in with GitHub.
+- **THEN** no account is created, and they read that this is a test
+  version.
 
 ### Person deletes their account
 

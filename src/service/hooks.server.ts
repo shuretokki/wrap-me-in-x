@@ -74,7 +74,7 @@ async function answerEarly(request: Request, url: URL) {
   return sendAsset(url.pathname, env.FILES);
 }
 
-export const handle: Handle = async ({ event, resolve }) => {
+const answer: Handle = async ({ event, resolve }) => {
   const { request, url, locals } = event;
   const early = await answerEarly(request, url);
   if (early !== undefined) {
@@ -96,4 +96,15 @@ export const handle: Handle = async ({ event, resolve }) => {
     return refuse(409, "Another account signed in. Reload this page.");
   }
   return protect(await resolve(event), url.pathname);
+};
+
+export const handle: Handle = async (input) => {
+  const res = await answer(input);
+  if (env.TESTER_GITHUB_ID === "") {
+    return res;
+  }
+  // answers from a cache have fixed headers.
+  const hidden = new Response(res.body, res);
+  hidden.headers.set("x-robots-tag", "noindex");
+  return hidden;
 };

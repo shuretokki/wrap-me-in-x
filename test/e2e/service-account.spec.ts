@@ -163,3 +163,21 @@ for (const mode of COLOR_SCHEMES) {
     expect(violations.map(({ id }) => id)).toEqual([]);
   });
 }
+
+test("explains a sign-in that did not finish", async ({ page }) => {
+  await page.goto(
+    `${APP}/api/auth/callback/github?error=access_denied`,
+  );
+  await expect(page).toHaveURL(/\/sign-in\?/);
+  await expect(
+    page.getByRole("heading", { name: "You’re not signed in" }),
+  ).toBeVisible();
+  await page.goto(`${APP}/sign-in?error=test_version`);
+  await expect(
+    page.getByText("Only its owner can sign in"),
+  ).toBeVisible();
+  await page.goto(`${APP}/sign-in?error=<b>words</b>`);
+  await expect(page.getByText("Sign-in did not finish")).toBeVisible();
+  await page.getByRole("link", { name: "Back to studio" }).click();
+  await expect(page).toHaveURL(`${APP}/studio`);
+});
