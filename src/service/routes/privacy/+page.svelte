@@ -1,0 +1,178 @@
+<script lang="ts">
+  import "#studio/theme.css";
+
+  let { data } = $props();
+</script>
+
+<svelte:head>
+  <title>Privacy · Wrap me in X</title>
+  <meta
+    name="description"
+    content="What Wrap me in X keeps when you use Studio or visit a page."
+  />
+</svelte:head>
+
+<main class="studio">
+  <header>
+    <a class="slim" href="/studio" rel="external">Back to studio</a>
+    <h1>Privacy</h1>
+    <p>Wrap me in X runs Studio and hosts pages made with it.</p>
+    {#if data.contact}
+      <p>
+        Contact us at
+        <a href={`mailto:${data.contact}`}>{data.contact}</a>.
+      </p>
+    {:else}
+      <p>A contact address comes before launch.</p>
+    {/if}
+  </header>
+
+  <section>
+    <h2>What we keep when you sign in</h2>
+    <ul>
+      <li>
+        Your name, email address and profile picture address from GitHub
+        identify your account.
+      </li>
+      <li>
+        An encrypted GitHub access token lets us read your GitHub data.
+      </li>
+      <li>
+        Your IP address and browser details help us secure each sign-in.
+        We also count sign-in requests by IP address to stop abuse.
+      </li>
+      <li>
+        We keep your draft and pictures for editing, and your published
+        page to show it to visitors.
+      </li>
+      <li>
+        We save a copy of your GitHub contribution calendar, public
+        projects and public activity. We use it for your GitHub tab and
+        to help you add projects as posts.
+      </li>
+    </ul>
+    <p>We send no email and sell nothing.</p>
+  </section>
+
+  <section>
+    <h2>What stays in your browser</h2>
+    <p>
+      One cookie keeps you signed in, and others last a few minutes
+      while you sign in. Your browser keeps a draft and remembers your
+      light or dark and movement choices.
+    </p>
+    <p>We run no ads and collect no visitor statistics.</p>
+  </section>
+
+  <section>
+    <h2>When you visit a published page</h2>
+    <p>We store nothing about you when you visit a published page.</p>
+    <p>
+      Players from YouTube, Vimeo, Spotify and SoundCloud only load when
+      you tap Play. That service receives your IP address and may set
+      cookies.
+    </p>
+  </section>
+
+  <section>
+    <h2>Who else handles data</h2>
+    <p>
+      Cloudflare runs our server, database and files. It handles IP
+      addresses to deliver pages and block attacks. Read
+      <a href="https://www.cloudflare.com/privacypolicy/" rel="external"
+        >Cloudflare’s privacy policy</a
+      >.
+    </p>
+    <p>
+      GitHub handles sign-in. Read
+      <a
+        href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement"
+        rel="external">GitHub’s privacy statement</a
+      >.
+    </p>
+  </section>
+
+  <section>
+    <h2>AI training</h2>
+    <p>
+      Each published page has an <code>about.txt</code> file with your name,
+      bio and page address. We allow AI training on that file only. We ask
+      AI companies to leave everything else alone. They may ignore that request.
+    </p>
+  </section>
+
+  <section>
+    <h2>Your choices</h2>
+    <p>
+      Open <strong>Site</strong> in Studio. Use <strong>Account</strong>
+      to download your site or delete your account. Use
+      <strong>Address</strong> to take your page down.
+    </p>
+    <p>
+      You can ask us for a copy of your data or ask us to correct or
+      delete it. You can also complain to your data protection
+      authority.
+    </p>
+  </section>
+
+  <section>
+    <h2>After you delete your account</h2>
+    <p>
+      Your account, page, draft and pictures go from our site as soon as
+      deletion finishes. If you had an address, we keep it and a date to
+      block new claims for 30 days. We clear expired holds when another
+      account is deleted.
+    </p>
+    <p>
+      Cloudflare keeps database backups for up to 30 days. We can’t turn
+      those backups off. Visitors’ browsers can still keep pictures they
+      already loaded.
+    </p>
+    <p>
+      We ask GitHub to revoke our access. You can also remove our access
+      in your
+      <a href="https://github.com/settings/applications" rel="external"
+        >GitHub settings</a
+      >.
+    </p>
+  </section>
+</main>
+
+<style>
+  main {
+    display: grid;
+    gap: var(--space-6);
+    max-inline-size: var(--space-profile-width);
+    margin-inline: auto;
+    padding: var(--space-6) var(--space-4) var(--space-10);
+    overflow-wrap: anywhere;
+  }
+
+  :is(header, section) {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  h1 {
+    font-size: var(--font-profile);
+  }
+
+  h2 {
+    font-size: var(--font-group);
+  }
+
+  ul {
+    display: grid;
+    gap: var(--space-2);
+    padding-inline-start: var(--space-6);
+    list-style: disc;
+  }
+
+  a {
+    color: var(--color-accent);
+  }
+
+  .slim {
+    justify-self: start;
+  }
+</style>

@@ -18,6 +18,7 @@ export interface Trouble {
   /** Response status, or 0 when no answer came. */
   status: number;
   message: string;
+  code?: string | undefined;
 }
 
 const OFFLINE = { status: 0, message: "No connection. Try again." };
@@ -33,9 +34,12 @@ const own = siteAnswer.extend({
   ),
 });
 const signIn = z.object({ url: z.url() });
+const refused = refusal.partial().extend({
+  code: z.string().optional(),
+});
 
 interface Message {
-  method: "PUT" | "POST" | "DELETE";
+  method?: "PUT" | "POST" | "DELETE";
   /** Account that a window shows, which our server compares. */
   owner?: string | undefined;
   /** Documents for JSON, or bytes of a file. */
@@ -65,8 +69,12 @@ function call<T>(path: string, answer: ZodType<T>, msg?: Message) {
   ).andThen((res) => {
     const { status } = res;
     if (!res.ok) {
-      const message = refusal.safeParse(res.doc).data?.message;
-      return err<T, Trouble>({ status, message: message ?? BROKEN });
+      const body = refused.safeParse(res.doc).data;
+      return err<T, Trouble>({
+        status,
+        message: body?.message ?? BROKEN,
+        code: body?.code,
+      });
     }
     const { data } = answer.safeParse(res.doc);
     return data === undefined
@@ -76,11 +84,14 @@ function call<T>(path: string, answer: ZodType<T>, msg?: Message) {
 }
 
 /**
- * Read what a signed-in person has saved.
+ * Read a signed-in account's site and draft.
  *
- * @returns Their site, or a trouble with status 401 for a guest.
+ * @param owner - Account ID shown in this window, if known.
+ * @returns Site details or a request error. Draft is null before
+ * a first save.
  */
-export const readAccount = () => call("/api/site", own);
+export const readAccount = (owner?: string) =>
+  call("/api/site", own, { owner });
 
 /**
  * Save documents, unless another window saved newer ones.
@@ -174,3 +185,20 @@ export const endSession = () =>
     method: "POST",
     body: "{}",
   });
+
+/**
+ * Request deletion of a signed-in account and its site.
+ *
+ * @param owner - Account ID to compare with this session.
+ * @returns True on success, or a server or connection error.
+ */
+export const deleteUser = (owner: string) =>
+  call(
+    "/api/auth/delete-user",
+    z.unknown().transform(() => true),
+    {
+      method: "POST",
+      owner,
+      body: "{}",
+    },
+  );

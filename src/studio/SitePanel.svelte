@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Account } from "./account.svelte";
   import AccountSignIn from "./AccountSignIn.svelte";
+  import DeleteAccountDialog from "./DeleteAccountDialog.svelte";
   import type { Draft } from "./draft.svelte";
   import GithubPanel from "./GithubPanel.svelte";
   import Group from "./Group.svelte";
@@ -32,6 +33,7 @@
     failed: "Not saved",
   };
   const signedIn = $derived(account?.status === "member");
+  let deletion = $state<ReturnType<typeof DeleteAccountDialog>>();
   const rows = $derived(
     account === undefined
       ? sections.filter(({ id }) => id === "github")
@@ -70,9 +72,35 @@
         type="button"
         class="slim"
         aria-disabled={account.action.working !== undefined}
+        onclick={() => void account.download(draft.docs)}
+      >
+        Download my site
+      </button>
+      <button
+        type="button"
+        class="slim"
+        aria-disabled={account.action.working !== undefined}
         onclick={() => void account.signOut()}
         >{account.refused ? "Leave anyway" : "Sign out"}</button
       >
+      <button
+        type="button"
+        class="slim delete"
+        aria-disabled={account.action.working !== undefined}
+        onclick={(e) => {
+          if (account.action.working === undefined) {
+            deletion?.show(e.currentTarget);
+          }
+        }}
+      >
+        Delete account
+      </button>
+      <a href="/privacy" rel="external">Privacy</a>
+      <DeleteAccountDialog
+        bind:this={deletion}
+        {account}
+        docs={draft.docs}
+      />
     {:else}
       <AccountSignIn {account} />
     {/if}
@@ -95,8 +123,19 @@
     color: var(--color-soft);
   }
 
-  button {
+  .delete {
+    --fill: transparent;
+
     color: var(--color-problem);
+  }
+
+  a {
+    display: grid;
+    min-block-size: var(--touch-size);
+    align-content: center;
+    justify-self: start;
+    color: var(--color-ink);
+    text-decoration: underline;
   }
 
   [aria-disabled="true"] {

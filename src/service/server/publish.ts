@@ -1,12 +1,14 @@
 import { env } from "cloudflare:workers";
-import { and, eq, sql } from "drizzle-orm";
-import { Effect } from "effect";
+import { and, eq } from "drizzle-orm";
+import { Clock, Effect } from "effect";
 import { ABOUT_FILE, aboutText } from "#lib/content/crawl.ts";
 import { lookStyles } from "#lib/look/css.ts";
 import { checkAddress } from "#service/address.ts";
 import { database } from "./database";
 import { drawPages } from "./draw-pages.ts";
 import { ask, Refusal } from "./failures";
+import { freeAddressCondition } from "./held-address";
+import { dropFiles, unpublishSite } from "./leave";
 import { keepRelease } from "./release";
 import { site } from "./schema";
 import { readDocs } from "./site-docs";
@@ -45,14 +47,11 @@ function drop(name: string | null) {
   if (name === null) {
     return Effect.void;
   }
-  return ask(async () => {
-    const { objects } = await env.FILES.list({ prefix: `${name}/` });
-    await env.FILES.delete([
-      `${name}.html`,
-      `${name}.css`,
-      ...objects.map(({ key }) => key),
-    ]);
-  });
+  return dropFiles(
+    env.FILES,
+    [`${name}.html`, `${name}.css`],
+    `${name}/`,
+  );
 }
 
 function storePage(
@@ -129,6 +128,7 @@ export function publish(
         yield* storePage(`${name}${page.suffix}`, name, page);
       }
     }).pipe(Effect.tapError(() => drop(name).pipe(Effect.ignore)));
+    const now = yield* Clock.currentTimeMillis;
     const done = yield* ask(() =>
       database()
         .update(site)
@@ -142,7 +142,7 @@ export function publish(
             eq(site.id, own.id),
             eq(site.revision, own.revision),
             eq(site.generation, own.generation),
-            sql`not exists (select 1 from site as other where other.address = ${address} and other.id <> ${own.id})`,
+            freeAddressCondition(own.id, address, now),
           ),
         )
         .returning({ id: site.id }),
@@ -168,28 +168,9 @@ export function publish(
  */
 export function unpublish(userId: string) {
   return Effect.gen(function* () {
+    const own = yield* unpublishSite(database(), userId);
+    yield* drop(own?.published ?? null).pipe(Effect.ignore);
     const published: false = false;
-    for (;;) {
-      const own = yield* findOwn(userId);
-      if (own === undefined) {
-        return { published };
-      }
-      const done = yield* ask(() =>
-        database()
-          .update(site)
-          .set({ published: null, generation: own.generation + 1 })
-          .where(
-            and(
-              eq(site.id, own.id),
-              eq(site.generation, own.generation),
-            ),
-          )
-          .returning({ id: site.id }),
-      );
-      if (done.length > 0) {
-        yield* drop(own.published).pipe(Effect.ignore);
-        return { published };
-      }
-    }
+    return { published };
   });
 }

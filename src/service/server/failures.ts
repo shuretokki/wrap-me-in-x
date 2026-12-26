@@ -78,7 +78,9 @@ export function readJson<T>(
   });
 }
 
-const BROKEN = "Something broke on our side. Try again in a minute.";
+/** Tells a person that a fault is ours. */
+export const BROKEN =
+  "Something broke on our side. Try again in a minute.";
 
 function explain(err: Refusal | StoreError) {
   if (err._tag === "Refusal") {

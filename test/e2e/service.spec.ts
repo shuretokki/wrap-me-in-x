@@ -368,3 +368,16 @@ test("takes one picture from two windows at once", async () => {
   );
   expect(all.map((res) => res.status())).toEqual([200, 200, 200, 200]);
 });
+
+test("sends a page name on our studio address to its page", async () => {
+  const guest = await request.newContext();
+  try {
+    const res = await guest.get(`${APP}/robin-example`, {
+      maxRedirects: 0,
+    });
+    expect(res.status()).toBe(302);
+    expect(res.headers()["location"]).toBe(`${PAGES}/robin-example`);
+  } finally {
+    await guest.dispose();
+  }
+});

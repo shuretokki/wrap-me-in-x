@@ -14,6 +14,7 @@
 >
   Continue with GitHub
 </button>
+<a href="/privacy" rel="external">Privacy</a>
 
 <style>
   p {
@@ -22,6 +23,15 @@
 
   p:empty {
     display: none;
+  }
+
+  a {
+    display: grid;
+    min-block-size: var(--touch-size);
+    align-content: center;
+    justify-self: start;
+    color: var(--color-ink);
+    text-decoration: underline;
   }
 
   button {

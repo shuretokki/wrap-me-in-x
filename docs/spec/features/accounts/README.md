@@ -39,6 +39,13 @@ Our server is one Cloudflare Worker with a database (D1) and a file store (R2). 
 - **Releases:** a stored page names scripts, styles and fonts of one release. Each release has its own folder. Its first publishing copies these files into our file store, and a page asks our server for them once a newer release has replaced them.
 - **Threads:** a thread lives below its owner's address, at words from its title and a key of up to 8 letters and digits. Only that key is read. A shared link therefore survives a new title.
 - **Taking down:** a page and its threads disappear at once. Its draft and address stay.
+- **Deleting an account:** a person can permanently delete their
+  account after a recent sign-in. Their site, threads, summary and
+  pictures disappear, and their address stays reserved for 30 days.
+  Deletion has no undo. Cloudflare keeps database history for 7 days
+  on free plans or 30 days on paid plans. Nobody can turn this off.
+  A request that writes a file during deletion can leave that file
+  behind. A future cleaner for unused files must catch it.
 - **Visitors:** people's pages live at another address than our studio. That address reads no sign-in cookies and offers no account requests.
 - **Tests:** a `sandbox` build adds sign-in with a password. Other builds leave it out.
 
@@ -64,12 +71,20 @@ Our server is one Cloudflare Worker with a database (D1) and a file store (R2). 
 - **WHEN** an older window saves after a newer one.
 - **THEN** its save is refused with a message.
 
+### Person deletes their account
+
+- **WHEN** a person with a recent sign-in confirms account deletion
+  from a window that shows their account.
+- **THEN** their session ends, their site and files disappear, and
+  nobody can publish at their address for 30 days. Other accounts and
+  their sites stay available.
+
 ## Open Questions
 
 - Pictures of a draft have long random addresses, and anybody who knows one can open it. Is that enough before publishing?
 - When do we delete pictures and page files that nothing uses?
+- When do we delete old sign-ins and request counts, which hold IP addresses?
 - Which domain holds people's pages?
-- How do people delete an account and take their data with them?
 - Who reviews reports about a page, and how fast?
 - How do we keep robots from signing up, once anybody can?
 

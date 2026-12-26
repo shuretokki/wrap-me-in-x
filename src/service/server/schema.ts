@@ -135,6 +135,11 @@ export const site = sqliteTable("site", {
   published: text("published"),
 });
 
+export const heldAddress = sqliteTable("held_address", {
+  address: text("address").primaryKey(),
+  until: integer("until", { mode: "timestamp_ms" }).notNull(),
+});
+
 export const picture = sqliteTable(
   "picture",
   {

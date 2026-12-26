@@ -31,7 +31,9 @@ export const load = async ({
 }) => {
   // only our own publishing step draws a page here.
   if (!isSubRequest) {
-    redirect(302, `${env.PAGES_ORIGIN}${url.pathname}`);
+    redirect(302, `${env.PAGES_ORIGIN}${url.pathname}`, {
+      external: [env.PAGES_ORIGIN],
+    });
   }
   const userId = personOf(locals);
   const own = await Effect.runPromise(findOwn(userId));

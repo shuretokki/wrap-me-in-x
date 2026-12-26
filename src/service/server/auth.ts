@@ -1,9 +1,14 @@
 import { getRequestEvent } from "$app/server";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { APIError } from "better-auth/api";
 import { betterAuth } from "better-auth/minimal";
 import { sveltekitCookies } from "better-auth/svelte-kit";
 import { env } from "cloudflare:workers";
+import { Effect } from "effect";
+import { revokeGrant } from "#boundary/github-grant.ts";
 import { database } from "./database";
+import { BROKEN } from "./failures";
+import { leave } from "./leave";
 import {
   account,
   rateLimit,
@@ -12,8 +17,55 @@ import {
   verification,
 } from "./schema";
 
-const create = () =>
-  betterAuth({
+function revoke(
+  userId: string,
+  accountId: string,
+  signal: AbortSignal,
+) {
+  return auth()
+    .api.getAccessToken({ body: { accountId, userId } })
+    .then(({ accessToken }) =>
+      revokeGrant(
+        {
+          clientId: env.GITHUB_CLIENT_ID,
+          clientSecret: env.GITHUB_CLIENT_SECRET,
+        },
+        accessToken,
+        signal,
+      ),
+    );
+}
+
+function beforeDelete(person: { id: string }, req?: Request) {
+  // hooks.server.ts makes this check for our own routes only.
+  if (req?.headers.get("x-account") !== person.id) {
+    return Promise.reject(
+      new APIError("CONFLICT", {
+        message: "Another account signed in. Reload this page.",
+      }),
+    );
+  }
+  return Effect.runPromise(
+    leave(
+      {
+        db: database(),
+        files: env.FILES,
+        revoke: (id, signal) => revoke(person.id, id, signal),
+      },
+      person.id,
+    ).pipe(
+      Effect.mapError(
+        () => new APIError("SERVICE_UNAVAILABLE", { message: BROKEN }),
+      ),
+    ),
+  );
+}
+
+const unavailable = () =>
+  Response.json({ message: BROKEN }, { status: 503 });
+
+function create() {
+  const service = betterAuth({
     appName: "Wrap Me in X",
     baseURL: env.APP_ORIGIN,
     secret: env.BETTER_AUTH_SECRET,
@@ -22,7 +74,12 @@ const create = () =>
       schema: { account, rateLimit, session, user, verification },
     }),
     emailAndPassword: { enabled: env.LOCAL_SIGN_IN === "on" },
-    disabledPaths: ["/get-access-token", "/refresh-token"],
+    disabledPaths: [
+      "/get-access-token",
+      "/refresh-token",
+      "/delete-user/callback",
+    ],
+    user: { deleteUser: { enabled: true, beforeDelete } },
     socialProviders: {
       github: {
         clientId: env.GITHUB_CLIENT_ID,
@@ -37,6 +94,21 @@ const create = () =>
       ipAddress: { ipAddressHeaders: ["cf-connecting-ip"] },
     },
   });
+  return {
+    ...service,
+    handler(req: Request) {
+      const reply = service.handler(req);
+      const path = new URL(req.url).pathname;
+      if (req.method !== "POST" || path !== "/api/auth/delete-user") {
+        return reply;
+      }
+      return reply.then(
+        (res) => (res.status === 500 ? unavailable() : res),
+        unavailable,
+      );
+    },
+  };
+}
 
 let ready: ReturnType<typeof create> | undefined;
 
