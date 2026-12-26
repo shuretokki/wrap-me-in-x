@@ -109,6 +109,7 @@ path = [
   "docs/.gitignore",
   "docs/specscore.yaml",
   "docs/spec/**",
+  "skills/**",
 ]
 precedence = "override"
 SPDX-FileCopyrightText = "Tri Rianto Utomo"
