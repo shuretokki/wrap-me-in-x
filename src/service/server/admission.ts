@@ -7,20 +7,19 @@ const MAX_NEW_PEOPLE_PER_DAY = 50;
 /**
  * Refuse everybody but one person in a test version.
  *
- * @param testerId - Number of a GitHub account, or empty text to let
- * everybody in.
+ * @param ownerId - GitHub account ID, or empty text to skip this rule.
  * @param source - How a person signs in.
  * @returns A refusal, or nothing when a person may continue.
  */
 export function refuseStranger(
-  testerId: string,
+  ownerId: string,
   source: ValidateUserInfoSource,
 ) {
   const id =
     source.method === "oauth" && source.oauth?.providerId === "github"
       ? String(source.oauth.profile?.["id"])
       : undefined;
-  return testerId === "" || id === testerId
+  return ownerId === "" || id === ownerId
     ? undefined
     : {
         error: "test_version",

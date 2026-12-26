@@ -43,6 +43,17 @@ They run on one computer for now.
 - **Releases:** a stored page names scripts, styles and fonts of one release. Each release has its own folder. We upload these files into our file store before a deploy. Without that, its first publishing copies them, which fails on a free Cloudflare plan. A page asks our server for them once a newer release has replaced them.
 - **Threads:** a thread lives below its owner's address, at words from its title and a key of up to 8 letters and digits. Only that key is read. A shared link therefore survives a new title.
 - **Taking down:** a page, its threads and its pictures disappear at once. A browser that already loaded a picture can keep it. Its draft and address stay.
+- **Reports:** every hosted profile and thread links to a public form
+  on Studio. Visitors describe a concern and confirm its accuracy.
+  Name and email are optional for reports of sexual abuse of children.
+  Each address can have 20 open reports. Our setup accepts at most
+  200 new reports in 24 hours. Daily cleanup deletes closed reports
+  after 180 days.
+- **Review:** our setup owner can dismiss a report, take down its
+  original account's page, or block that account from publishing.
+  Taking a page down gives its owner a reason. A successful publish
+  clears that notice. Blocks survive account deletion and prevent
+  publishing until our setup owner lifts them.
 - **Deleting an account:** a person can permanently delete their
   account after a recent sign-in. Their site, threads, summary and
   pictures disappear, and their address stays reserved for 30 days.
@@ -63,10 +74,9 @@ They run on one computer for now.
   already have an account.
 - **Failed sign-in:** a cancelled, refused or broken sign-in ends at
   `/sign-in`, which says why and leads back to our studio.
-- **Test version:** a setup can name one GitHub account. Only this
-  person can sign in. Every page of our server asks search engines to
-  stay away. Its privacy page may lack a
-  contact.
+- **Test version:** setting `WRAP_TEST_VERSION=on` limits sign-in to
+  our setup owner's GitHub account. Every response asks search engines
+  to stay away. A test version may omit its public contact.
 - **Tests:** a `sandbox` build adds sign-in with a password. Other builds leave it out.
 
 ## Acceptance Criteria
@@ -116,13 +126,25 @@ They run on one computer for now.
   nobody can publish at their address for 30 days. Other accounts and
   their sites stay available.
 
+### Visitor reports a hosted page
+
+- **WHEN** a visitor submits a valid report about a live page.
+- **THEN** Studio confirms receipt. A full queue asks them to try
+  again tomorrow. Our setup owner can see open reports oldest first.
+
+### Setup owner acts on a report
+
+- **WHEN** our setup owner takes down a page or blocks an account.
+- **THEN** that account's page goes offline and Studio shows its
+  owner a reason. A blocked person can still sign in, edit, download
+  and delete their account. They can publish again after an unblock.
+
 ## Open Questions
 
 - How can people free storage used by pictures that still have a
   database record? A draft in someone's browser can still use those
   pictures. Daily cleanup keeps every picture with a record.
 - Which domain holds people's pages?
-- Who reviews reports about a page, and how fast?
 
 ---
 

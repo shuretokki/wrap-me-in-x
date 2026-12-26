@@ -19,6 +19,8 @@ export const siteAnswer = z.object({
   revision: count,
   address: z.string().nullable(),
   published: z.boolean(),
+  runs: z.boolean(),
+  notice: z.string().nullable(),
   /** Address that holds people's pages, without a path. */
   pages: z.url(),
   github: z.discriminatedUnion("state", [
@@ -46,6 +48,81 @@ export const publishRequest = z.strictObject({
 });
 export const publishAnswer = z.object({ url: z.url() });
 export const takeDownAnswer = z.object({ published: z.literal(false) });
+
+export const reportKind = z.enum([
+  "illegal",
+  "copyright",
+  "privacy",
+  "harm",
+  "child",
+  "other",
+]);
+
+/** Use identical labels in our public form and review panel. */
+export const reportKinds: Record<z.infer<typeof reportKind>, string> = {
+  illegal: "Something illegal",
+  copyright: "My work, used without permission",
+  privacy: "My private information",
+  harm: "Hate, threats or harassment",
+  child: "Sexual abuse of children",
+  other: "Something else",
+};
+
+const reason = z.string().trim().max(500);
+const reportOutcome = z.enum(["dismissed", "taken-down", "blocked"]);
+
+/** Require a reason for a takedown or publishing block. */
+export const closeReportRequest = z.discriminatedUnion("outcome", [
+  z.strictObject({
+    id: z.uuid(),
+    outcome: z.literal("dismissed"),
+    reason: reason.optional(),
+  }),
+  z.strictObject({
+    id: z.uuid(),
+    outcome: z.literal("taken-down"),
+    reason: reason.min(10),
+  }),
+  z.strictObject({
+    id: z.uuid(),
+    outcome: z.literal("blocked"),
+    reason: reason.min(10),
+  }),
+]);
+
+export const unblockRequest = z.strictObject({
+  githubId: z.string().regex(/^\d+$/).max(32),
+});
+
+export const moderationAnswer = z.object({ ok: z.literal(true) });
+
+export const reportsAnswer = z.object({
+  reports: z.array(
+    z.object({
+      id: z.uuid(),
+      address: z.string(),
+      kind: reportKind,
+      details: z.string(),
+      name: z.string().nullable(),
+      email: z.string().nullable(),
+      createdAt: z.iso.datetime(),
+      closedAt: z.iso.datetime().nullable(),
+      outcome: reportOutcome.nullable(),
+      reason: z.string().nullable(),
+      live: z.boolean(),
+    }),
+  ),
+  blocks: z.array(
+    z.object({
+      githubId: z.string(),
+      reason: z.string(),
+      createdAt: z.iso.datetime(),
+    }),
+  ),
+});
+
+export type CloseReport = z.infer<typeof closeReportRequest>;
+export type ReportsAnswer = z.infer<typeof reportsAnswer>;
 
 const event = { id: z.string(), date: z.string(), repo: z.string() };
 

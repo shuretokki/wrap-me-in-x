@@ -90,6 +90,7 @@ export function createAccount() {
   let address = $state("");
   let published = $state(false);
   let pages = $state("");
+  let review = $state<{ runs: boolean; notice: string | null }>();
   let github = $state.raw<GithubIdentity>({ state: "none" });
   let saving = $state<"saved" | "saving" | "failed">("saved");
   let trouble = $state<string>();
@@ -179,6 +180,7 @@ export function createAccount() {
     }
     const { value } = res;
     ({ owner, revision, published, pages } = value);
+    review = { runs: value.runs, notice: value.notice };
     github = value.github;
     address = value.address ?? "";
     const mine = await readLocal(value.owner);
@@ -241,6 +243,14 @@ export function createAccount() {
     },
     get pages() {
       return pages;
+    },
+    get reportOwner() {
+      return status === "member" && review?.runs === true
+        ? owner
+        : undefined;
+    },
+    get notice() {
+      return review?.notice ?? null;
     },
     get githubLogin() {
       return status === "member" && github.state === "known"
@@ -381,6 +391,9 @@ export function createAccount() {
         if (res.isOk()) {
           address = wanted.trim().toLowerCase();
           published = true;
+          if (review !== undefined) {
+            review.notice = null;
+          }
         } else if (isAddressRefusal(res.error)) {
           addressProblem = {
             address: wanted,

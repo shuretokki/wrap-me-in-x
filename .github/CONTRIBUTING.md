@@ -180,8 +180,9 @@ One setup has three Workers that share one database and one bucket: our service,
 | `WRAP_DATABASE_ID` | ID of its D1 database. |
 | `WRAP_APP_ORIGIN` | Address where people sign in. |
 | `WRAP_PAGES_ORIGIN` | Address of people's pages. |
-| `WRAP_CONTACT_EMAIL` | Contact on our privacy page. A public setup needs one. |
-| `WRAP_TESTER_GITHUB_ID` | Number of one GitHub account. It turns a setup into a test version: only this person can sign in, search engines are asked to stay away, and a contact is optional. |
+| `WRAP_CONTACT_EMAIL` | Contact on our privacy page. A public setup needs one. A test version may omit it. |
+| `WRAP_OWNER_GITHUB_ID` | GitHub account number for whoever runs this setup and reviews reports. Required with either public origin or with `WRAP_TEST_VERSION=on`. |
+| `WRAP_TEST_VERSION` | Set to `on` to limit sign-in to your setup owner and send `noindex` on every response. Leave empty for normal sign-in. |
 
 After each build of our service, run `just upload-release <bucket>`, then deploy. This uploads scripts, styles and fonts of a release. Without it, a first publication copies them itself and fails on a free Cloudflare plan, which allows 50 fetches for each request.
 

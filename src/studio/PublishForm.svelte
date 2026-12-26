@@ -49,6 +49,9 @@
 </script>
 
 {#if account.status === "member"}
+  {#if account.notice !== null}
+    <p>We took your page down. Reason: {account.notice}</p>
+  {/if}
   <Field
     label="Address"
     name="address"

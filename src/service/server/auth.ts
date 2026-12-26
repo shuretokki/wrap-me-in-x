@@ -75,8 +75,10 @@ const countSince = (time: Date) =>
 const checkPerson = async (person: {
   source: ValidateUserInfoSource;
 }) =>
-  refuseStranger(env.TESTER_GITHUB_ID, person.source) ??
-  (await refuseNewcomer(person.source, countSince));
+  refuseStranger(
+    env.TEST_VERSION === "on" ? env.OWNER_GITHUB_ID : "",
+    person.source,
+  ) ?? (await refuseNewcomer(person.source, countSince));
 
 const unavailable = () =>
   Response.json({ message: BROKEN }, { status: 503 });

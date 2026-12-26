@@ -8,12 +8,14 @@ import {
   heldAddress,
   picture,
   rateLimit,
+  report,
   session,
   site,
   verification,
 } from "./schema";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+const CLOSED_REPORT_RETENTION_MS = 180 * DAY_MS;
 const PAGE_RELEASE_PATTERN =
   /^(pages\/[^/]+\/[^/]+?)(?:\.(?:html|css)$|\/)/;
 
@@ -119,6 +121,7 @@ export const clean = Effect.fnUntraced(function* <T>(
   const now = yield* Clock.currentTimeMillis;
   const at = new Date(now);
   const before = now - DAY_MS;
+  const reportCutoff = new Date(now - CLOSED_REPORT_RETENTION_MS);
   const deleted = { deleted: sql<number>`1` };
   const counts = yield* Effect.all({
     sessions: tally(
@@ -153,6 +156,15 @@ export const clean = Effect.fnUntraced(function* <T>(
         db
           .delete(heldAddress)
           .where(lte(heldAddress.until, at))
+          .returning(deleted)
+          .all(),
+      ),
+    ),
+    reports: tally(
+      ask(() =>
+        db
+          .delete(report)
+          .where(lte(report.closedAt, reportCutoff))
           .returning(deleted)
           .all(),
       ),
