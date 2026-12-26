@@ -57,6 +57,10 @@ They run on one computer for now.
   even if an earlier step fails. A failed lookup blocks deletion for
   its batch. Logs record deletion and failure counts only.
 - **Visitors:** people's pages live at another address than our studio. That address reads no sign-in cookies and offers no account requests.
+- **Joining:** everybody with a GitHub account that is at least 30 days
+  old can join. Our server admits about 50 new people in any 24 hours.
+  Both rules slow down automated sign-ups. They do not affect people who
+  already have an account.
 - **Failed sign-in:** a cancelled, refused or broken sign-in ends at
   `/sign-in`, which says why and leads back to our studio.
 - **Test version:** a setup can name one GitHub account. Only this
@@ -93,6 +97,11 @@ They run on one computer for now.
 - **WHEN** an older window saves after a newer one.
 - **THEN** its save is refused with a message.
 
+### Somebody joins with a new GitHub account
+
+- **WHEN** a GitHub account is younger than 30 days.
+- **THEN** no account is created, and this person reads why.
+
 ### Stranger signs in to a test version
 
 - **WHEN** somebody other than its named person signs in with GitHub.
@@ -114,7 +123,6 @@ They run on one computer for now.
   pictures. Daily cleanup keeps every picture with a record.
 - Which domain holds people's pages?
 - Who reviews reports about a page, and how fast?
-- How do we keep robots from signing up, once anybody can?
 
 ---
 

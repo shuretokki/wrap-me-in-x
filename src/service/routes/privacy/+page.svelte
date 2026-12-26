@@ -32,7 +32,8 @@
     <ul>
       <li>
         Your name, email address and profile picture address from GitHub
-        identify your account.
+        identify your account. When you join, we also check how old your
+        GitHub account is, and keep no record of it.
       </li>
       <li>
         An encrypted GitHub access token lets us read your GitHub data.

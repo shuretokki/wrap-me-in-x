@@ -176,6 +176,8 @@ test("explains a sign-in that did not finish", async ({ page }) => {
   await expect(
     page.getByText("Only its owner can sign in"),
   ).toBeVisible();
+  await page.goto(`${APP}/sign-in?error=young_account`);
+  await expect(page.getByText("at least 30 days old")).toBeVisible();
   await page.goto(`${APP}/sign-in?error=<b>words</b>`);
   await expect(page.getByText("Sign-in did not finish")).toBeVisible();
   await page.getByRole("link", { name: "Back to studio" }).click();

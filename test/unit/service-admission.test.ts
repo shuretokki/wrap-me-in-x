@@ -1,8 +1,12 @@
 import { afterEach, expect, spyOn, test } from "bun:test";
+import type { ValidateUserInfoSource } from "better-auth";
 import { memoryAdapter } from "better-auth/adapters/memory";
 import { betterAuth } from "better-auth/minimal";
 import { z } from "zod";
-import { refuseStranger } from "#service/server/tester.ts";
+import {
+  refuseNewcomer,
+  refuseStranger,
+} from "#service/server/admission.ts";
 
 const ORIGIN = "https://studio.example";
 const OWNER_ID = 42;
@@ -107,4 +111,44 @@ test("lets everybody into a public version", async () => {
 test("refuses a password in a test version", () => {
   const source = { method: "email", action: "create-user" } as const;
   expect(refuseStranger("42", source)?.error).toBe("test_version");
+});
+
+const DAY_MS = 86_400_000;
+
+function joining(profile: { created_at?: string }) {
+  const source: ValidateUserInfoSource = {
+    action: "create-user",
+    method: "oauth",
+    oauth: { providerId: "github", profile },
+  };
+  return source;
+}
+
+const aged = (days: number) =>
+  joining({
+    created_at: new Date(Date.now() - days * DAY_MS).toISOString(),
+  });
+const joined = (people: number) => (time: Date) => {
+  expect(Date.now() - time.getTime()).toBeCloseTo(DAY_MS, -3);
+  return Promise.resolve(people);
+};
+
+test("asks for a GitHub account of 30 days", async () => {
+  expect(await refuseNewcomer(aged(31), joined(0))).toBeUndefined();
+  for (const source of [aged(29), joining({})]) {
+    const res = await refuseNewcomer(source, joined(0));
+    expect(res?.error).toBe("young_account");
+  }
+});
+
+test("admits 50 new people in one day", async () => {
+  expect(await refuseNewcomer(aged(400), joined(49))).toBeUndefined();
+  const res = await refuseNewcomer(aged(400), joined(50));
+  expect(res?.error).toBe("full_today");
+});
+
+test("lets people with an account in on a full day", async () => {
+  const source = { ...aged(1), action: "sign-in" as const };
+  const res = await refuseNewcomer(source, joined(1000));
+  expect(res).toBeUndefined();
 });
