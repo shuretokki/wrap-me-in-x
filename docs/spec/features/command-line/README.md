@@ -25,8 +25,10 @@ Authors need an app checkout to preview changes to their content.
   names or handles produce errors naming `--name` or `--handle`.
   Set optional values with `--bio`, `--location` and `--url`.
 - `validate <dir>` reports schema issues by file and field. For
-  valid documents, report failed contrast checks, duplicate URLs
-  and missing pictures.
+  valid documents, report failed contrast checks, duplicate URLs,
+  missing pictures, unreadable pictures and recorded sizes that
+  differ from a file. JPEG and AVIF may swap width and height, because
+  a camera can store a photo sideways.
 - `dev <dir>` serves site pictures and reloads after content or
   look edits, including post additions and removals.
 - `studio <dir>` opens our editor with that site's content.

@@ -104,8 +104,9 @@ A thread that tells how something was made, with a video:
 1. Save it as WebP, AVIF, PNG or JPEG. Use letters, digits, `.`, `_`
    and `-` in its name, without spaces or subfolders.
 2. Read its size with `npx --no-install image-dimensions <file>`, which
-   prints a value such as `1536x1024`. Validation finds a missing file
-   and cannot tell when a size is wrong, which stretches a picture.
+   prints a value such as `1536x1024`. Validation names a real size
+   when yours differs. A phone may store a photo sideways, which swaps
+   both numbers. Record that photo as it looks when upright.
 3. Point to it as `/media/<file>`. Leave out `static`.
 4. Describe what it shows in `alt`.
 

@@ -2,9 +2,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { basename, join } from "node:path";
+import { imageDimensionsFromData } from "image-dimensions";
 import {
   hasPictureFile,
   listJson,
+  readPicture,
   readText,
 } from "#boundary/site-files.ts";
 import type { Picture } from "#lib/content/schema.ts";
@@ -35,6 +37,22 @@ function lookProblems(
   return problems;
 }
 
+function sizeProblem(img: Picture, bytes: Uint8Array) {
+  const real = imageDimensionsFromData(bytes);
+  if (real === undefined) {
+    return { field: "src", message: `Cannot read ${img.src}` };
+  }
+  const { width, height, type } = real;
+  const same = img.width === width && img.height === height;
+  // cameras store some photos sideways, and browsers turn them.
+  const turned =
+    (type === "jpeg" || type === "avif") &&
+    img.width === height &&
+    img.height === width;
+  const message = `${img.src} is ${width} wide and ${height} high`;
+  return same || turned ? undefined : { field: "width", message };
+}
+
 export function validateSite(
   siteRoot: string,
   appRoot: string,
@@ -51,6 +69,13 @@ export function validateSite(
         field: `${field}.src`,
         message: msg,
       });
+      return;
+    }
+    const bytes = readPicture(media, basename(img.src));
+    const wrong = bytes && sizeProblem(img, bytes);
+    if (wrong !== undefined) {
+      const { field: part, message } = wrong;
+      problems.push({ file, field: `${field}.${part}`, message });
     }
   }
   if ("problems" in profile) {
