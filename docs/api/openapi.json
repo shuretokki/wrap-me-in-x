@@ -774,6 +774,9 @@
                     "published": {
                       "type": "boolean"
                     },
+                    "changed": {
+                      "type": "boolean"
+                    },
                     "runs": {
                       "type": "boolean"
                     },
@@ -842,6 +845,7 @@
                     "revision",
                     "address",
                     "published",
+                    "changed",
                     "runs",
                     "notice",
                     "pages",

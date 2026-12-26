@@ -10,6 +10,10 @@ test("normalizes valid addresses and rejects invalid names", () => {
   }
 });
 
+test("reserves our start page address", () => {
+  expect(checkAddress(" Home ").isErr()).toBe(true);
+});
+
 test("accepts an accepted address again unchanged", () => {
   fc.assert(
     fc.property(fc.string(), (raw) => {

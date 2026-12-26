@@ -57,6 +57,7 @@ test.beforeEach(async ({ page }, info) => {
       response: res,
       json: {
         ...(await res.json()),
+        changed: false,
         github: { state: "known", login: "robin" },
       },
     });
@@ -193,7 +194,11 @@ test("shows an outage without a connect button", async ({ page }) => {
     const res = await route.fetch();
     await route.fulfill({
       response: res,
-      json: { ...(await res.json()), github: { state: "unavailable" } },
+      json: {
+        ...(await res.json()),
+        changed: false,
+        github: { state: "unavailable" },
+      },
     });
   });
   await page.reload();

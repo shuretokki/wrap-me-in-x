@@ -10,10 +10,12 @@
     account,
     docs,
     login,
+    showHome = false,
   }: {
     account: Account;
     docs: SiteDocuments;
     login: string | undefined;
+    showHome?: boolean;
   } = $props();
 
   const saving = {
@@ -49,6 +51,17 @@
 {/if}
 
 <ul aria-label="Account actions">
+  {#if showHome && account.address !== ""}
+    <li>
+      <ListRow
+        name="Your page"
+        note="See, share and publish it"
+        icon="globe"
+        opens
+        link={{ href: "/home", rel: "external" }}
+      />
+    </li>
+  {/if}
   {#if account.runs}
     <li>
       <ListRow

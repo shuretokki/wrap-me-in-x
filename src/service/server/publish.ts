@@ -154,6 +154,7 @@ export function publish(
       .set({
         address,
         published: name,
+        publishedRevision: own.revision,
         notice: null,
         generation: own.generation + 1,
       })

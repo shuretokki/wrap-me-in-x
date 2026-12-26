@@ -43,6 +43,10 @@ They run on one computer for now.
 - **Releases:** a stored page names scripts, styles and fonts of one release. Each release has its own folder. We upload these files into our file store before a deploy. Without that, its first publishing copies them, which fails on a free Cloudflare plan. A page asks our server for them once a newer release has replaced them.
 - **Threads:** a thread lives below its owner's address, at words from its title and a key of up to 8 letters and digits. Only that key is read. A shared link therefore survives a new title.
 - **Taking down:** a page, its threads and its pictures disappear at once. A browser that already loaded a picture can keep it. Its draft and address stay.
+- **Start page:** signing in opens `/home` for people who have an
+  address. They can check their page, share it, publish waiting changes,
+  take it offline or manage their account. Guests and people without
+  an address go to `/studio`.
 - **Reports:** adding `/report` to a person's address leads to a
   public form on Studio with that address filled in. Portfolios carry
   no report link. Our privacy page explains this. Visitors describe a concern and confirm its accuracy.
@@ -88,6 +92,13 @@ They run on one computer for now.
 
 - **WHEN** a signed-in person chooses a free address and publishes.
 - **THEN** everybody sees their page there, with their pictures, fonts and colours.
+
+### Person publishes waiting changes from their start page
+
+- **WHEN** a person with a live page and saved changes opens `/home`
+  and selects Publish changes.
+- **THEN** visitors see those changes at their existing address, and
+  Publish changes disappears from `/home`.
 
 ### Somebody opens a picture of a draft
 

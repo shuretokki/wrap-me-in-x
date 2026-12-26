@@ -19,6 +19,7 @@ export const siteAnswer = z.object({
   revision: count,
   address: z.string().nullable(),
   published: z.boolean(),
+  changed: z.boolean(),
   runs: z.boolean(),
   notice: z.string().nullable(),
   /** Address that holds people's pages, without a path. */

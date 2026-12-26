@@ -16,46 +16,20 @@ import {
   readAccountDraft,
   writeAccountDraft,
 } from "#boundary/drafts.ts";
-import { draftGithub } from "#lib/content/github.ts";
 import type { GithubIdentity } from "#lib/content/github.ts";
 import type { SiteDocuments } from "#lib/content/site.ts";
 import { createAccountAction } from "./account-action.svelte";
-import { chooseDraft } from "./account-docs";
+import { chooseAccountDraft } from "./account-docs";
 import type { Spare } from "./account-docs";
 import { createPictureUploads } from "./account-pictures";
 import { checkDraft } from "./check";
 import type { DraftStorage } from "./draft.svelte";
+import { readGuestDraft } from "./guest-draft";
 import { zipSite } from "./site-zip";
 
 const SAVE_DELAY_MS = 3000;
 const PDF =
   "Publishing a PDF comes later. Use a link to your CV for now.";
-
-const readLocal = async (who: string | undefined) =>
-  (await readAccountDraft(who)).unwrapOr(undefined);
-
-function cleanGithub(docs: SiteDocuments, github: GithubIdentity) {
-  const clean = draftGithub(docs.profile, github);
-  return clean === docs.profile ? docs : { ...docs, profile: clean };
-}
-
-function chooseOwn(
-  found: Parameters<typeof chooseDraft>[0],
-  github: GithubIdentity,
-) {
-  const { docs, fresh, spares } = chooseDraft(found);
-  if (github.state === "unavailable") {
-    return { docs, fresh, spares };
-  }
-  return {
-    fresh,
-    docs: docs === undefined ? undefined : cleanGithub(docs, github),
-    spares: spares.map((el) => ({
-      ...el,
-      docs: cleanGithub(el.docs, github),
-    })),
-  };
-}
 
 // a guest needs no reason, and others see what went wrong.
 const reasonOf = ({ status, message }: Trouble) =>
@@ -64,20 +38,6 @@ const reasonOf = ({ status, message }: Trouble) =>
 // a saved draft is valid, which leaves its address to refuse.
 const isAddressRefusal = ({ status }: Trouble) =>
   status === 400 || status === 409;
-
-async function readGuest() {
-  const guest = await readLocal(undefined);
-  if (guest === undefined) {
-    return undefined;
-  }
-  const docs = cleanGithub(guest.docs, { state: "none" });
-  if (docs === guest.docs) {
-    return guest;
-  }
-  const clean = { ...guest, docs };
-  await writeAccountDraft(undefined, clean);
-  return clean;
-}
 
 /**
  * Keep a studio in step with somebody's account.
@@ -89,6 +49,7 @@ export function createAccount() {
   let status = $state<"loading" | "guest" | "member">("loading");
   let address = $state("");
   let published = $state(false);
+  let savedChanges = $state(false);
   let pages = $state("");
   let review = $state<{ runs: boolean; notice: string | null }>();
   let github = $state.raw<GithubIdentity>({ state: "none" });
@@ -104,11 +65,11 @@ export function createAccount() {
   let savesPaused = false;
   let accountDeleted = false;
   /** Documents that our server holds. */
-  let stored: SiteDocuments | undefined;
+  let stored = $state.raw<SiteDocuments>();
   // stays after a session ends, or a guest could see this draft.
   let owner: string | undefined;
   let revision = 0;
-  let latest: SiteDocuments | undefined;
+  let latest = $state.raw<SiteDocuments>();
   let timer: ReturnType<typeof setTimeout> | undefined;
   // one save at a time, or our own revisions would collide.
   let turn: Promise<unknown> = Promise.resolve();
@@ -135,6 +96,7 @@ export function createAccount() {
     }
     ({ revision } = res.value);
     stored = docs;
+    savedChanges = published;
     await keep(latest ?? docs, latest !== docs);
     return ok(undefined);
   }
@@ -170,7 +132,7 @@ export function createAccount() {
 
   async function open() {
     const [guest, res] = await Promise.all([
-      readGuest(),
+      readGuestDraft().unwrapOr(undefined),
       readAccount(),
     ]);
     if (res.isErr()) {
@@ -180,12 +142,18 @@ export function createAccount() {
     }
     const { value } = res;
     ({ owner, revision, published, pages } = value);
+    savedChanges = value.changed;
     review = { runs: value.runs, notice: value.notice };
     github = value.github;
     address = value.address ?? "";
-    const mine = await readLocal(value.owner);
+    const mine = await readAccountDraft(value.owner).unwrapOr(
+      undefined,
+    );
     const { docs: saved } = value;
-    const next = chooseOwn({ mine, guest, saved, revision }, github);
+    const next = chooseAccountDraft(
+      { mine, guest, saved, revision },
+      github,
+    );
     const { docs, fresh } = next;
     ({ spares } = next);
     latest = docs;
@@ -235,6 +203,9 @@ export function createAccount() {
     },
     get published() {
       return published;
+    },
+    get changed() {
+      return published && (savedChanges || latest !== stored);
     },
     get live() {
       return status === "member" && published
@@ -390,6 +361,7 @@ export function createAccount() {
         if (res.isOk()) {
           address = wanted.trim().toLowerCase();
           published = true;
+          savedChanges = false;
           if (review !== undefined) {
             review.notice = null;
           }

@@ -6,6 +6,7 @@ export const RESERVED_ADDRESSES: ReadonlySet<string> = new Set([
   "media",
   "cover",
   "studio",
+  "home",
   "account",
   "sign-in",
   "admin",

@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import type { Picture } from "#lib/content/schema.ts";
 import type { SiteDocuments } from "#lib/content/site.ts";
 import {
+  chooseAccountDraft,
   chooseDraft,
   localPictures,
   putPicturePaths,
@@ -126,4 +127,27 @@ test("offers every other draft, one after another", () => {
     fresh: true,
     spares: [{ from: "guest", docs: guest.docs }],
   });
+});
+
+test("matches account drafts to a known GitHub identity", () => {
+  const docs = draft();
+  docs.profile.github = "someone-else";
+  const found = {
+    mine: undefined,
+    guest: { docs, revision: 0, unsaved: true },
+    saved: docs,
+    revision: 1,
+  };
+  const known = chooseAccountDraft(found, {
+    state: "known",
+    login: "robin",
+  });
+  expect(known.docs?.profile.github).not.toBe("someone-else");
+  const away = chooseAccountDraft(found, { state: "unavailable" });
+  expect(away.docs?.profile.github).toBe("someone-else");
+  const none = chooseAccountDraft(
+    { mine: undefined, guest: undefined, saved: null, revision: 0 },
+    { state: "none" },
+  );
+  expect(none.docs).toBeUndefined();
 });
