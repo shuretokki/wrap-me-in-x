@@ -72,9 +72,19 @@ test("requires confirmation and returns to a guest studio", async ({
   await trigger.click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toHaveAccessibleName("Delete your account?");
-  await expect(dialog.getByRole("button").first()).toHaveText(
-    "Download my site",
-  );
+  await expect(dialog.getByRole("listitem")).toContainText([
+    "Page, pictures and draft",
+    "Our access to GitHub",
+    address,
+  ]);
+  await expect(
+    dialog.getByRole("button", { name: "Download my site first" }),
+  ).toBeVisible();
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(trigger).toBeFocused();
+  await trigger.click();
+  await expect(dialog).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
   await expect(trigger).toBeFocused();
@@ -85,6 +95,11 @@ test("requires confirmation and returns to a guest studio", async ({
   await expect(del).toHaveAttribute("aria-disabled", "true");
   await field.fill(`  ${address.toUpperCase()}  `);
   await expect(del).toHaveAttribute("aria-disabled", "false");
+  const { violations } = await new AxeBuilder({ page })
+    .include("dialog[open]")
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+    .analyze();
+  expect(violations.map(({ id }) => id)).toEqual([]);
   await del.click();
   await expect(dialog).toHaveAccessibleName("Your account is deleted.");
   await expect(dialog.getByRole("button")).toHaveCount(1);

@@ -3,6 +3,9 @@
   import type { SiteDocuments } from "#lib/content/site.ts";
   import type { Account } from "./account.svelte";
   import { confirmsDelete } from "./delete-confirmation";
+  import Field from "./Field.svelte";
+  import Glyph from "./Glyph.svelte";
+  import ListRow from "./ListRow.svelte";
 
   let { account, docs }: { account: Account; docs: SiteDocuments } =
     $props();
@@ -14,6 +17,7 @@
   const busy = $derived(account.action.working !== undefined);
   const done = $derived(account.deletion === "deleted");
   const expired = $derived(account.deletion === "expired");
+  const word = $derived(account.address || "delete");
   const ready = $derived(
     !busy && confirmsDelete(text, account.address),
   );
@@ -64,17 +68,6 @@
   }
 </script>
 
-{#snippet cancel()}
-  <button
-    class="slim"
-    type="button"
-    aria-disabled={removing}
-    onclick={close}
-  >
-    Cancel
-  </button>
-{/snippet}
-
 <dialog
   bind:this={dialog}
   aria-labelledby={uid}
@@ -92,52 +85,81 @@
 >
   <div class="card">
     {#if done}
-      <h2 id={uid}>Your account is deleted.</h2>
-      <button class="slim" type="button" data-next onclick={close}>
-        Back to studio
-      </button>
+      <div class="head"><h2 id={uid}>Your account is deleted.</h2></div>
+      <div class="content">
+        <button class="slim" type="button" data-next onclick={close}>
+          Back to studio
+        </button>
+      </div>
     {:else}
-      <h2 id={uid}>Delete your account?</h2>
-      <p>
-        This deletes your page, pictures and draft. We ask GitHub to
-        remove our access. You can’t undo this. If you have a site
-        address, nobody can use it for 30 days, including you.
-      </p>
-      <button
-        class="slim"
-        type="button"
-        aria-disabled={busy}
-        onclick={() => void account.download(docs)}
-      >
-        Download my site
-      </button>
-      {#if expired}
-        <p role="status">Sign in again first, then delete.</p>
+      <div class="head">
+        <h2 id={uid}>Delete your account?</h2>
+        <button
+          class="close"
+          type="button"
+          aria-label="Cancel"
+          aria-disabled={removing}
+          onclick={close}
+        >
+          <Glyph name="close" />
+        </button>
+      </div>
+      <div class="content">
+        <ul aria-label="What goes">
+          <li>
+            <ListRow
+              name="Page, pictures and draft"
+              note="You can’t undo this"
+              icon="trash"
+            />
+          </li>
+          <li>
+            <ListRow
+              name="Our access to GitHub"
+              note="We ask GitHub to remove it"
+              icon="github"
+            />
+          </li>
+          {#if account.address !== ""}
+            <li>
+              <ListRow
+                name={account.address}
+                note="Nobody can use it for 30 days"
+                icon="globe"
+              />
+            </li>
+          {/if}
+        </ul>
         <button
           class="slim"
           type="button"
-          data-next
           aria-disabled={busy}
-          onclick={() => void account.signIn()}
+          onclick={() => void account.download(docs)}
         >
-          Continue with GitHub
+          Download my site first
         </button>
-        {@render cancel()}
-      {:else}
-        <form onsubmit={(e) => void submit(e)}>
-          <label for={`${uid}-confirm`}>
-            Type <strong>{account.address || "delete"}</strong> to confirm
-          </label>
-          <input
-            id={`${uid}-confirm`}
-            bind:value={text}
-            type="text"
-            autocomplete="off"
-            autocapitalize="none"
-            spellcheck={false}
-          />
-          <div class="ends">
-            {@render cancel()}
+        {#if expired}
+          <p role="status">Sign in again first, then delete.</p>
+          <button
+            class="slim"
+            type="button"
+            data-next
+            aria-disabled={busy}
+            onclick={() => void account.signIn()}
+          >
+            Continue with GitHub
+          </button>
+        {:else}
+          <form onsubmit={(e) => void submit(e)}>
+            <Field
+              label={`Type ${word} to confirm`}
+              name="confirm-delete"
+              placeholder={word}
+              value={text}
+              onchange={(val) => {
+                text = val;
+              }}
+            />
             <button
               class="slim remove"
               type="submit"
@@ -145,21 +167,21 @@
             >
               Delete account
             </button>
-          </div>
-        </form>
-      {/if}
-      <p role="status">
-        {account.action.working ?? (problem || account.trouble || "")}
-      </p>
+          </form>
+        {/if}
+        <p role="status">
+          {account.action.working ?? (problem || account.trouble || "")}
+        </p>
+      </div>
     {/if}
   </div>
 </dialog>
 
 <style>
   dialog {
-    inline-size: min(100%, var(--dialog-width));
+    inline-size: min(100%, var(--frame-card-narrow-max-width));
     border: 0;
-    padding: var(--space-4);
+    padding: var(--space-3);
     background: none;
     color: inherit;
   }
@@ -169,42 +191,50 @@
   }
 
   .card {
+    border: var(--line-width) solid var(--color-line);
+    border-radius: var(--space-6);
+    background: var(--color-page);
+  }
+
+  .head {
+    display: flex;
+    align-items: center;
+    min-block-size: var(--space-name-bar);
+    padding-inline: var(--space-4) var(--space-2);
+  }
+
+  h2 {
+    flex: 1;
+    font: 600 var(--font-group) / 1.2 var(--font-heading);
+  }
+
+  .close {
     display: grid;
-    gap: var(--space-3);
-    border-radius: var(--corner-large);
-    padding: var(--space-5);
-    background: var(--color-raised);
+    flex: none;
+    place-items: center;
+    inline-size: var(--touch-size);
+    block-size: var(--touch-size);
+    border-radius: var(--corner-control);
+  }
+
+  .content {
+    display: grid;
+    gap: var(--space-4);
+    padding: var(--space-2) var(--space-4) var(--space-5);
+  }
+
+  li + li {
+    border-block-start: var(--line-width) solid var(--color-line);
   }
 
   form {
     display: grid;
-    gap: var(--space-2);
+    gap: var(--space-4);
   }
 
-  h2 {
-    font: 600 var(--font-group) / 1.2 var(--font-heading);
-  }
-
-  input {
-    min-inline-size: 0;
-    min-block-size: var(--touch-size);
-    border: var(--line-width) solid var(--color-soft);
-    border-radius: var(--corner-control);
-    padding-inline: var(--space-4);
-    background: var(--color-page);
-    color: inherit;
-    font: inherit;
-  }
-
-  button {
-    --fill: var(--color-line);
-  }
-
-  .ends {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-3);
-    margin-block-start: var(--space-2);
+  p {
+    color: var(--color-soft);
+    font-size: var(--font-note);
   }
 
   .remove {
@@ -226,7 +256,6 @@
       inline-size: 100%;
       max-inline-size: none;
       margin-block-end: 0;
-      padding: var(--space-3);
     }
   }
 </style>

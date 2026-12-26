@@ -17,7 +17,7 @@
     opens?: boolean;
     /** Whether this row removes something for good. */
     danger?: boolean;
-    /** Attributes of a link. Without them this row is a button. */
+    /** Attributes of a link or a button. A row without them only tells. */
     link?: HTMLAnchorAttributes | undefined;
     button?: HTMLButtonAttributes | undefined;
   }
@@ -54,6 +54,8 @@
   <a class="row" aria-label={name} aria-describedby={uid} {...link}>
     {@render body()}
   </a>
+{:else if button === undefined}
+  <div class="row">{@render body()}</div>
 {:else}
   <button
     class={["row", { danger }]}
