@@ -43,8 +43,9 @@ They run on one computer for now.
 - **Releases:** a stored page names scripts, styles and fonts of one release. Each release has its own folder. We upload these files into our file store before a deploy. Without that, its first publishing copies them, which fails on a free Cloudflare plan. A page asks our server for them once a newer release has replaced them.
 - **Threads:** a thread lives below its owner's address, at words from its title and a key of up to 8 letters and digits. Only that key is read. A shared link therefore survives a new title.
 - **Taking down:** a page, its threads and its pictures disappear at once. A browser that already loaded a picture can keep it. Its draft and address stay.
-- **Reports:** every hosted profile and thread links to a public form
-  on Studio. Visitors describe a concern and confirm its accuracy.
+- **Reports:** adding `/report` to a person's address leads to a
+  public form on Studio with that address filled in. Portfolios carry
+  no report link. Our privacy page explains this. Visitors describe a concern and confirm its accuracy.
   Name and email are optional for reports of sexual abuse of children.
   Each address can have 20 open reports. Our setup accepts at most
   200 new reports in 24 hours. Daily cleanup deletes closed reports

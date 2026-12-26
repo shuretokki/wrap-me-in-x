@@ -59,7 +59,6 @@ export const load = async ({
   const page = {
     site,
     origin: env.PAGES_ORIGIN,
-    appOrigin: env.APP_ORIGIN,
     path,
   };
   if (params.thread === undefined) {

@@ -10,6 +10,7 @@ import { isOwn, isPublic } from "./server/pictures";
 import { site } from "./server/schema";
 import { serveCover } from "./server/video-cover.ts";
 import {
+  leadToReport,
   pictureName,
   sendAsset,
   sendOwnPicture,
@@ -63,9 +64,11 @@ async function answerEarly(request: Request, url: URL) {
     return serveCover(request, () => caches.open("video-covers"));
   }
   if (url.origin === env.PAGES_ORIGIN) {
-    const crawl = hostedCrawl(url, request.method);
-    if (crawl !== undefined) {
-      return crawl;
+    const other =
+      leadToReport(url.pathname, env.APP_ORIGIN) ??
+      hostedCrawl(url, request.method);
+    if (other !== undefined) {
+      return other;
     }
     return serveVisitor(request, {
       files: env.FILES,

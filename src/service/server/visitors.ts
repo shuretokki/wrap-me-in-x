@@ -240,6 +240,28 @@ export async function sendAsset(path: string, files: Files) {
  * @param source - Published pages, assets and owner calendars.
  * @returns A page, summary, asset, calendar, or HTTP error response.
  */
+/**
+ * Lead from a page's report address to our report form.
+ *
+ * @param pathname - Path on our address of all pages.
+ * @param appOrigin - Address that holds our report form.
+ * @returns Redirect to a filled form, or undefined for other paths.
+ */
+export function leadToReport(pathname: string, appOrigin: string) {
+  const address = /^\/([a-z0-9-]+)\/report\/?$/i.exec(pathname)?.[1];
+  if (address === undefined) {
+    return undefined;
+  }
+  return new Response(null, {
+    status: 302,
+    headers: {
+      ...safe,
+      location: `${appOrigin}/report?page=${address.toLowerCase()}`,
+      "x-robots-tag": "noindex",
+    },
+  });
+}
+
 export async function serveVisitor(
   request: Request,
   source: VisitorSource,

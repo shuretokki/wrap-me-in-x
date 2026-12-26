@@ -62,6 +62,10 @@
   <section>
     <h2>When you report a page</h2>
     <p>
+      To report somebody's page, add <code>/report</code> to its address.
+      This opens our report form.
+    </p>
+    <p>
       We keep its address, its owner's account reference, your report
       category and details, and any name and email you share. We use
       this to review your report and reply. We also keep dates, our

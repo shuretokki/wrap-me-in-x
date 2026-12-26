@@ -62,13 +62,14 @@ test("a guest reports a hosted page with scripts disabled", async ({
   try {
     const page = await ctx.newPage();
     await page.goto(`${PAGES}/${address}`);
-    const link = page.getByRole("link", { name: "Report this page" });
-    await expect(link).toHaveAttribute("rel", "nofollow external");
+    await expect(
+      page.getByRole("link", { name: /report/i }),
+    ).toHaveCount(0);
     await page.goto(`${PAGES}/${address}/first-post-first`);
     await expect(
       page.getByRole("heading", { name: "Post", exact: true }),
     ).toBeVisible();
-    await link.click();
+    await page.goto(`${PAGES}/${address}/report`);
     await expect(page).toHaveURL(`${APP}/report?page=${address}`);
     await expect(page.getByLabel("Address of the page")).toHaveValue(
       address,

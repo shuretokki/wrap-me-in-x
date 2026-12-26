@@ -1,5 +1,6 @@
-import { expect, test } from "bun:test";
+import { describe, expect, test } from "bun:test";
 import {
+  leadToReport,
   sendOwnPicture,
   serveVisitor,
 } from "#service/server/visitors.ts";
@@ -172,4 +173,28 @@ test("reads a thread by key within its published release", async () => {
   }
   expect((await visit("/hidden/old-Ab", files)).status).toBe(404);
   expect((await visit("/robin/old-Ab")).status).toBe(404);
+});
+
+describe("report address", () => {
+  const app = "https://studio.example";
+
+  test.each(["/robin/report", "/Robin/report/"])(
+    "%s leads to a filled form",
+    (path) => {
+      const res = leadToReport(path, app);
+      expect(res?.status).toBe(302);
+      expect(res?.headers.get("location")).toBe(
+        `${app}/report?page=robin`,
+      );
+    },
+  );
+
+  test.each([
+    "/robin",
+    "/report",
+    "/robin/my-report-a1",
+    "/a/b/report",
+  ])("%s stays a normal path", (path) => {
+    expect(leadToReport(path, app)).toBeUndefined();
+  });
 });

@@ -15,22 +15,15 @@
     site: Site;
     /** Address of all pages, without a path. */
     origin: string;
-    appOrigin?: string;
     path: string;
     post?: Site["work"][number];
     picture?: Site["profile"]["banner"] | undefined;
     json?: string;
   }
 
-  let { site, origin, appOrigin, path, post, picture, json }: Props =
-    $props();
+  let { site, origin, path, post, picture, json }: Props = $props();
   let snapshot = $state.raw<GithubSnapshot | null>();
   let loaded = $state(false);
-  const reportLink = $derived(
-    appOrigin === undefined
-      ? undefined
-      : `${appOrigin}/report?page=${encodeURIComponent(path.slice(1))}`,
-  );
   const shown = $derived.by(() => {
     if (snapshot === undefined || snapshot === null) {
       return site;
@@ -81,34 +74,11 @@
     back={`${origin}${path}`}
   />
 {/if}
-{#if reportLink !== undefined}
-  <div class="report">
-    <a href={reportLink} rel="nofollow external">Report this page</a>
-  </div>
-{/if}
 
 <style>
   .skip:not(:focus) {
     position: fixed;
     clip-path: inset(50%);
     pointer-events: none;
-  }
-
-  .report {
-    display: grid;
-    justify-items: center;
-    max-inline-size: var(--space-profile-width);
-    margin-inline: auto;
-    padding-block-end: var(--space-10);
-    background: var(--color-page);
-  }
-
-  .report a {
-    display: grid;
-    min-block-size: var(--touch-size);
-    align-content: center;
-    padding-inline: var(--space-3);
-    color: var(--color-ink);
-    font-size: var(--font-note);
   }
 </style>
