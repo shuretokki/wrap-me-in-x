@@ -86,12 +86,18 @@
       while you sign in. Your browser keeps a draft and remembers your
       light or dark and movement choices.
     </p>
-    <p>We run no ads and collect no visitor statistics.</p>
+    <p>We run no ads.</p>
   </section>
 
   <section>
     <h2>When you visit a published page</h2>
-    <p>We store nothing about you when you visit a published page.</p>
+    <p>
+      We count how often each page is opened per day, and show its owner
+      that number. We look at your browser's name and which page led you
+      here to skip bots and repeat clicks, and store neither. Counts
+      hold nothing about you. Daily cleanup removes counts within a day
+      after they leave our 30-day window.
+    </p>
     <p>
       Players from YouTube, Vimeo, Spotify and SoundCloud only load when
       you tap Play. That service receives your IP address and may set
@@ -143,10 +149,10 @@
   <section>
     <h2>After you delete your account</h2>
     <p>
-      Your account, page, draft and pictures go from our site as soon as
-      deletion finishes. If you had an address, we keep it and a date to
-      block new claims for 30 days. Daily cleanup removes this hold
-      within a day after it expires.
+      Your account, page, draft, pictures and visit counts go from our
+      site as soon as deletion finishes. If you had an address, we keep
+      it and a date to block new claims for 30 days. Daily cleanup
+      removes this hold within a day after it expires.
     </p>
     <p>
       Cloudflare keeps database backups for up to 30 days. We can’t turn

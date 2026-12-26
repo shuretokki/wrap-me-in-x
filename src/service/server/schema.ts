@@ -4,6 +4,7 @@ import {
   text,
   integer,
   index,
+  primaryKey,
 } from "drizzle-orm/sqlite-core";
 
 export const user = sqliteTable("user", {
@@ -136,6 +137,19 @@ export const site = sqliteTable("site", {
   publishedRevision: integer("published_revision"),
   notice: text("notice"),
 });
+
+export const visit = sqliteTable(
+  "visit",
+  {
+    siteId: text("site_id")
+      .notNull()
+      .references(() => site.id, { onDelete: "cascade" }),
+    /** Use YYYY-MM-DD in UTC for date range queries. */
+    day: text("day").notNull(),
+    visits: integer("visits").notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.siteId, table.day] })],
+);
 
 export const report = sqliteTable(
   "report",

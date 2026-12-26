@@ -2,6 +2,8 @@
   import "#studio/density.css";
   import StartPage from "#studio/StartPage.svelte";
   import "#studio/theme.css";
+
+  let { data } = $props();
 </script>
 
 <svelte:head>
@@ -9,4 +11,4 @@
   <meta name="robots" content="noindex" />
 </svelte:head>
 
-<StartPage />
+<StartPage visits={data.visits} />

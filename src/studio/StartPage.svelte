@@ -7,6 +7,11 @@
   import Glyph from "./Glyph.svelte";
   import ListRow from "./ListRow.svelte";
 
+  let {
+    visits,
+  }: { visits?: { week: number; month: number } | undefined } =
+    $props();
+  const number = new Intl.NumberFormat("en");
   const account = createAccount();
   const busy = $derived(account.action.working !== undefined);
   const canPublish = $derived(account.spare === undefined);
@@ -180,6 +185,29 @@
         </div>
       {/if}
 
+      {#if account.published && visits !== undefined}
+        <div class="card">
+          <h2>Visits</h2>
+          {#if visits.month === 0}
+            <p>No visits yet. Share your link to get some.</p>
+          {:else}
+            <dl>
+              <div>
+                <dt>Last 7 days</dt>
+                <dd>{number.format(visits.week)}</dd>
+              </div>
+              <div>
+                <dt>Last 30 days</dt>
+                <dd>{number.format(visits.month)}</dd>
+              </div>
+            </dl>
+          {/if}
+          <p class="visit-note">
+            Your own visits count too. Known bots don't.
+          </p>
+        </div>
+      {/if}
+
       <div class="edit">
         {#if !canPublish}
           <p>You have two drafts. Choose one in our editor.</p>
@@ -337,6 +365,20 @@
     color: var(--color-page);
   }
 
+  dl {
+    display: flex;
+    gap: var(--space-6);
+    margin: 0;
+  }
+
+  dd {
+    margin: 0;
+    font-size: var(--font-profile);
+    overflow-wrap: anywhere;
+  }
+
+  dt,
+  .visit-note,
   .feedback {
     color: var(--color-soft);
     font-size: var(--font-note);

@@ -42,6 +42,13 @@ GitHub answers a request with `GITHUB_TOKEN`. Hosted pages serve
 `/{address}/github.json` only for an enabled, published GitHub tab. This
 route reads its owner's calendar and allows public caches for one hour.
 
+Hosted profiles and threads count successful HTML opens. Our server
+skips prefetches, known bots, requests without browser details and
+navigation from a page at that same address. A background write records
+only a site, a UTC date and a daily total in D1. Counting uses no cookies,
+scripts, IP addresses or visitor IDs. A failed write leaves a page
+available.
+
 `static/_headers` sets response headers. Browsers use HTTPS only for a year after one visit, and keep pictures for an hour, because a new picture can use an old name. Files with a hash in their name stay cached for a year. Other sites cannot frame our pages, and search engines skip `/admin/`.
 
 ## Acceptance Criteria

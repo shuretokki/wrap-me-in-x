@@ -108,13 +108,17 @@ test("cleans expired rows at their retention boundaries", async () => {
     );
   }
   sql.run(`INSERT INTO report (id, address, kind, details, created_at)
-    VALUES ('open', 'robin', 'other', 'details', 0)`);
+     VALUES ('open', 'robin', 'other', 'details', 0)`);
+  sql.run(`INSERT INTO visit (site_id, day, visits) VALUES
+    ('one', '1969-12-04', 1), ('one', '1969-12-05', 2),
+    ('one', '1970-01-03', 3)`);
   expect(await run(clean(db, bucket().files))).toEqual({
     sessions: { deleted: 1, failed: 0 },
     verifications: { deleted: 1, failed: 0 },
     rateLimits: { deleted: 1, failed: 0 },
     addressHolds: { deleted: 2, failed: 0 },
     reports: { deleted: 2, failed: 0 },
+    visits: { deleted: 1, failed: 0 },
     pages: { deleted: 0, failed: 0 },
     pictures: { deleted: 0, failed: 0 },
   });
@@ -133,6 +137,9 @@ test("cleans expired rows at their retention boundaries", async () => {
   expect(
     sql.query("SELECT id FROM report ORDER BY id").values(),
   ).toEqual([["1"], ["open"]]);
+  expect(
+    sql.query("SELECT day FROM visit ORDER BY day").values(),
+  ).toEqual([["1969-12-05"], ["1970-01-03"]]);
 });
 
 test("keeps all live objects and gives new orphans a day", async () => {

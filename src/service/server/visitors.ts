@@ -2,6 +2,7 @@ import { ABOUT_FILE } from "#lib/content/crawl.ts";
 import { keyFromSlug } from "#service/thread-address.ts";
 import { calendarAddress } from "#service/visitor-github.ts";
 import type { GithubConnection } from "./github";
+import { isVisit } from "./visits";
 
 type StoredFile = Pick<
   R2ObjectBody,
@@ -17,9 +18,12 @@ interface VisitorSource {
   files: Files;
   findPage(
     address: string,
-  ): Promise<{ published: string | null; userId: string } | undefined>;
+  ): Promise<
+    { id: string; published: string | null; userId: string } | undefined
+  >;
   isPublic(name: string): Promise<boolean>;
   readGithub(userId: string): Promise<GithubConnection>;
+  onVisit(siteId: string): void;
 }
 
 const FOREVER = "public, max-age=31556952, immutable";
@@ -65,43 +69,39 @@ async function sendFile(
       });
 }
 
-function sendPageAt(
-  pathname: string,
-  method: string,
-  source: VisitorSource,
-) {
+function sendPageAt(req: Request, path: string, src: VisitorSource) {
   const [, address, slug] =
-    /^\/([a-z\d-]+)(?:\/([^/]+))?$/.exec(pathname) ?? [];
+    /^\/([a-z\d-]+)(?:\/([^/]+))?$/.exec(path) ?? [];
   if (address === undefined) {
     return undefined;
   }
   if (slug === ABOUT_FILE) {
-    return sendAbout(address, method, source);
+    return sendAbout(address, req.method, src);
   }
   const key = slug === undefined ? undefined : keyFromSlug(slug);
   if (slug !== undefined && key === undefined) {
     return undefined;
   }
-  return sendPage(address, source, key);
+  return sendPage(req, src, { address, key });
 }
 
 async function sendPage(
-  address: string,
-  source: VisitorSource,
-  key?: string,
+  req: Request,
+  src: VisitorSource,
+  { address, key }: { address: string; key: string | undefined },
 ) {
-  const row = await source.findPage(address);
-  const name = row?.published ?? undefined;
-  if (name === undefined) {
+  const row = await src.findPage(address);
+  if (row === undefined || row.published === null) {
     return undefined;
   }
+  const name = row.published;
   const path = key === undefined ? name : `${name}/${key}`;
-  const file = await source.files.get(`${path}.html`);
+  const file = await src.files.get(`${path}.html`);
   if (file === null) {
     return undefined;
   }
   const { policy = "" } = file.customMetadata ?? {};
-  return new Response(file.body, {
+  const res = new Response(file.body, {
     headers: {
       ...safe,
       "content-type": "text/html; charset=utf-8",
@@ -115,6 +115,10 @@ async function sendPage(
       "x-frame-options": "DENY",
     },
   });
+  if (isVisit(req, address)) {
+    src.onVisit(row.id);
+  }
+  return res;
 }
 
 async function sendAbout(
@@ -232,15 +236,6 @@ export async function sendAsset(path: string, files: Files) {
 }
 
 /**
- * Answer a visitor of our address for people's pages.
- *
- * This address never reads who is signed in.
- *
- * @param request - Request of a visitor.
- * @param source - Published pages, assets and owner calendars.
- * @returns A page, summary, asset, calendar, or HTTP error response.
- */
-/**
  * Lead from a page's report address to our report form.
  *
  * @param pathname - Path on our address of all pages.
@@ -262,6 +257,15 @@ export function leadToReport(pathname: string, appOrigin: string) {
   });
 }
 
+/**
+ * Answer a visitor of our address for people's pages.
+ *
+ * This address never reads who is signed in.
+ *
+ * @param request - Request of a visitor.
+ * @param source - Published files, owner calendars and visit callback.
+ * @returns A page, summary, asset, calendar, or HTTP error response.
+ */
 export async function serveVisitor(
   request: Request,
   source: VisitorSource,
@@ -285,6 +289,6 @@ export async function serveVisitor(
   if (asset !== undefined) {
     return asset;
   }
-  const page = await sendPageAt(pathname, request.method, source);
+  const page = await sendPageAt(request, pathname, source);
   return page ?? missing();
 }

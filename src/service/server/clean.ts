@@ -12,7 +12,9 @@ import {
   session,
   site,
   verification,
+  visit,
 } from "./schema";
+import { VISIT_RETENTION_DAYS, visitDay } from "./visits";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const CLOSED_REPORT_RETENTION_MS = 180 * DAY_MS;
@@ -165,6 +167,15 @@ export const clean = Effect.fnUntraced(function* <T>(
         db
           .delete(report)
           .where(lte(report.closedAt, reportCutoff))
+          .returning(deleted)
+          .all(),
+      ),
+    ),
+    visits: tally(
+      ask(() =>
+        db
+          .delete(visit)
+          .where(lt(visit.day, visitDay(now, VISIT_RETENTION_DAYS - 1)))
           .returning(deleted)
           .all(),
       ),

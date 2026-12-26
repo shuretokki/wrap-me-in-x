@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, mock, test } from "bun:test";
 import {
   leadToReport,
   sendOwnPicture,
@@ -35,13 +35,14 @@ function source(files: Record<string, string>, usage?: string) {
     findPage: (address: string) =>
       Promise.resolve(
         address === "robin"
-          ? { published: "page", userId: "owner" }
+          ? { id: "site", published: "page", userId: "owner" }
           : address === "hidden"
-            ? { published: null, userId: "other" }
+            ? { id: "other", published: null, userId: "other" }
             : undefined,
       ),
     isPublic: (name: string) => Promise.resolve(name !== "draft.webp"),
     readGithub: () => Promise.resolve({ state: "none" } as const),
+    onVisit: mock<(id: string) => void>(),
   };
 }
 
@@ -68,14 +69,37 @@ test("sends a published page that cannot ask GitHub", async () => {
 });
 
 test("ignores old training metadata on pages and threads", async () => {
-  const files = { "page.html": "Profile", "page/Ab.html": "Thread" };
-  for (const path of ["/robin", "/robin/print-Ab"]) {
+  const src = source(
+    {
+      "page.html": "Profile",
+      "page/Ab.html": "Thread",
+      "page/about.txt": "Summary",
+    },
+    "train-ai=y",
+  );
+  const headers = {
+    "user-agent":
+      "Mozilla/5.0 (Windows NT 6.1) AppleWebKit/537.36 " +
+      "(KHTML, like Gecko) Chrome/41.0.2228.0 Safari/537.36",
+  };
+  const cases: Array<[string, string, number, string | null]> = [
+    ["/robin", "GET", 200, "train-ai=n"],
+    ["/robin/print-Ab", "GET", 200, "train-ai=n"],
+    ["/robin", "HEAD", 200, "train-ai=n"],
+    ["/robin/about.txt", "GET", 200, "train-ai=y"],
+    ["/robin/missing-XY", "GET", 404, null],
+  ];
+  for (const [path, method, status, usage] of cases) {
     const res = await serveVisitor(
-      new Request(`${ORIGIN}${path}`),
-      source(files, "train-ai=y"),
+      new Request(`${ORIGIN}${path}`, { method, headers }),
+      src,
     );
-    expect(res.status).toBe(200);
-    expect(res.headers.get("content-usage")).toBe("train-ai=n");
+    expect(res.status).toBe(status);
+    expect(res.headers.get("content-usage")).toBe(usage);
+    expect(src.onVisit.mock.calls).toEqual(
+      method === "GET" && usage === "train-ai=n" ? [["site"]] : [],
+    );
+    src.onVisit.mockClear();
   }
 });
 

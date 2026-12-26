@@ -45,8 +45,10 @@ They run on one computer for now.
 - **Taking down:** a page, its threads and its pictures disappear at once. A browser that already loaded a picture can keep it. Its draft and address stay.
 - **Start page:** signing in opens `/home` for people who have an
   address. They can check their page, share it, publish waiting changes,
-  take it offline or manage their account. Guests and people without
-  an address go to `/studio`.
+  take it offline or manage their account. Owners of live pages see
+  visit totals for 7 and 30 UTC days, including today. Visits by owners
+  count too. If totals cannot load, `/home` still opens. Guests and
+  people without an address go to `/studio`.
 - **Reports:** adding `/report` to a person's address leads to a
   public form on Studio with that address filled in. Portfolios carry
   no report link. Our privacy page explains this. Visitors describe a concern and confirm its accuracy.
@@ -62,13 +64,14 @@ They run on one computer for now.
   clears that notice. Blocks survive account deletion and prevent
   publishing until our setup owner lifts them.
 - **Deleting an account:** a person can permanently delete their
-  account after a recent sign-in. Their site, threads, summary and
-  pictures disappear, and their address stays reserved for 30 days.
+  account after a recent sign-in. Their site, threads, summary, pictures
+  and visit counts disappear. Their address stays reserved for 30 days.
   Deletion has no undo. Cloudflare keeps database history for 7 days
   on free plans or 30 days on paid plans. Nobody can turn this off.
 - **Daily cleanup:** at 03:17 UTC, a scheduled Worker removes expired
   sign-ins, verification records and address holds. It removes request
-  counts one day after their last request. It also removes page files
+  counts one day after their last request. It removes visit counts
+  outside our latest 30 UTC days. It also removes page files
   outside each site's published release and pictures without a database
   record once those files are more than a day old. This gives ongoing
   uploads and publications time to save their records. Each step runs

@@ -50,7 +50,9 @@ function visitorSource(
         ),
     },
     isPublic: () => Promise.resolve(false),
-    findPage: () => Promise.resolve({ published, userId: "owner" }),
+    findPage: () =>
+      Promise.resolve({ id: "site", published, userId: "owner" }),
+    onVisit: () => undefined,
     readGithub: mock(() => Promise.resolve(state)),
   };
 }
