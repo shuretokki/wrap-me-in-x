@@ -29,6 +29,7 @@ They run on one computer for now.
 - **Saving:** a change is saved three seconds after a last edit, and before signing out. Each save carries a revision. A window that is behind gets a message instead of replacing newer work. A window that still shows another account is refused.
 - **Drafts in a browser:** each account has its own, and a guest never sees one. When a browser and an account hold different drafts, our studio asks which one to use. Nobody can edit before their saved site has loaded.
 - **Pictures:** a browser makes them small and uploads each one. Our server reads their content, takes WebP, PNG and JPEG up to 5 MB, and keeps up to 100 MB for one account. A site can only use pictures of its owner.
+- **Private pictures:** our studio address sends a picture only to its owner, and browsers keep no copy. Our address for people's pages sends a picture only while a live page shows it. Publishing changes page and pictures in one step.
 - **Video covers** use `/cover/youtube-<id>.jpg` or
   `/cover/vimeo-<id>.jpg` on Studio and Pages. An unlisted Vimeo name
   adds `-<hash>` before `.jpg`. Our server tries YouTube's
@@ -41,7 +42,7 @@ They run on one computer for now.
 - **Publishing:** our server checks a saved draft again, draws its page once, and stores this result. Later edits stay private until somebody publishes again. Address and page change together in one last step, and a failure before it leaves an earlier page in place. Hidden words stay out of a published page.
 - **Releases:** a stored page names scripts, styles and fonts of one release. Each release has its own folder. We upload these files into our file store before a deploy. Without that, its first publishing copies them, which fails on a free Cloudflare plan. A page asks our server for them once a newer release has replaced them.
 - **Threads:** a thread lives below its owner's address, at words from its title and a key of up to 8 letters and digits. Only that key is read. A shared link therefore survives a new title.
-- **Taking down:** a page and its threads disappear at once. Its draft and address stay.
+- **Taking down:** a page, its threads and its pictures disappear at once. A browser that already loaded a picture can keep it. Its draft and address stay.
 - **Deleting an account:** a person can permanently delete their
   account after a recent sign-in. Their site, threads, summary and
   pictures disappear, and their address stays reserved for 30 days.
@@ -70,6 +71,12 @@ They run on one computer for now.
 
 - **WHEN** a signed-in person chooses a free address and publishes.
 - **THEN** everybody sees their page there, with their pictures, fonts and colours.
+
+### Somebody opens a picture of a draft
+
+- **WHEN** anybody but its owner opens a picture that no live page
+  shows.
+- **THEN** they get a 404 answer, on both of our addresses.
 
 ### Person tries to use another account
 
@@ -102,7 +109,6 @@ They run on one computer for now.
 
 ## Open Questions
 
-- Pictures of a draft have long random addresses, and anybody who knows one can open it. Is that enough before publishing?
 - How can people free storage used by pictures that still have a
   database record? A draft in someone's browser can still use those
   pictures. Daily cleanup keeps every picture with a record.

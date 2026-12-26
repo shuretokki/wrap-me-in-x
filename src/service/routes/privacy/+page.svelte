@@ -46,7 +46,8 @@
       </li>
       <li>
         We keep your draft and pictures for editing, and your published
-        page to show it to visitors.
+        page to show it to visitors. Only you can open a picture until
+        your published page shows it.
       </li>
       <li>
         We save a copy of your GitHub contribution calendar, public

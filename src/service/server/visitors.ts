@@ -18,11 +18,13 @@ interface VisitorSource {
   findPage(
     address: string,
   ): Promise<{ published: string | null; userId: string } | undefined>;
+  isPublic(name: string): Promise<boolean>;
   readGithub(userId: string): Promise<GithubConnection>;
 }
 
 const FOREVER = "public, max-age=31556952, immutable";
 const HOUR = "public, max-age=3600";
+const NEVER = "private, no-store";
 const safe = {
   "x-content-type-options": "nosniff",
   "referrer-policy": "strict-origin-when-cross-origin",
@@ -44,8 +46,8 @@ const missing = () =>
 
 async function sendFile(
   key: string,
-  type: string | undefined,
   files: Files,
+  { type, cache = FOREVER }: { type?: string; cache?: string } = {},
 ) {
   const file = await files.get(key);
   return file === null
@@ -57,7 +59,7 @@ async function sendFile(
             type ??
             file.httpMetadata?.contentType ??
             "application/octet-stream",
-          "cache-control": FOREVER,
+          "cache-control": cache,
           "content-security-policy": "default-src 'none'; sandbox",
         },
       });
@@ -179,7 +181,35 @@ async function sendCalendar(
 }
 
 /**
- * Send a picture, a stylesheet or a script of somebody's page.
+ * Read which uploaded picture a path names.
+ *
+ * @param path - Path of a request.
+ * @returns Name of a picture, or undefined for any other path.
+ */
+export const pictureName = (path: string) =>
+  /^\/media\/([\w.-]+)$/.exec(path)?.[1];
+
+/**
+ * Send a picture to its owner, and leave no copy in a browser.
+ *
+ * @param name - Name of a picture.
+ * @param files - Store that holds pictures.
+ * @param own - Whether this picture belongs to who asks.
+ * @returns Picture, or a 404 answer that says nothing about it.
+ */
+export async function sendOwnPicture(
+  name: string,
+  files: Files,
+  own: boolean,
+) {
+  const res = own
+    ? await sendFile(`media/${name}`, files, { cache: NEVER })
+    : undefined;
+  return res ?? missing();
+}
+
+/**
+ * Send a stylesheet or a script of somebody's page.
  *
  * @param path - Path of a request.
  * @param files - Store that holds published assets.
@@ -187,18 +217,17 @@ async function sendCalendar(
  */
 export async function sendAsset(path: string, files: Files) {
   // scripts reach this point only when they belong to an older release.
-  const file =
-    /^\/(media\/[\w.-]+|_app\/\w+\/immutable\/[\w./-]+)$/.exec(
-      path,
-    )?.[1];
+  const file = /^\/(_app\/\w+\/immutable\/[\w./-]+)$/.exec(path)?.[1];
   if (file !== undefined) {
-    return (await sendFile(file, undefined, files)) ?? missing();
+    return (await sendFile(file, files)) ?? missing();
   }
   const look = /^\/look\/(pages\/[\w-]+\/[\w-]+\.css)$/.exec(path)?.[1];
   if (look === undefined) {
     return undefined;
   }
-  const css = await sendFile(look, "text/css; charset=utf-8", files);
+  const css = await sendFile(look, files, {
+    type: "text/css; charset=utf-8",
+  });
   return css ?? missing();
 }
 
@@ -222,6 +251,13 @@ export async function serveVisitor(
   const addr = calendarAddress(pathname);
   if (addr !== undefined) {
     return sendCalendar(addr, request.method, source);
+  }
+  const pic = pictureName(pathname);
+  if (pic !== undefined) {
+    const res = (await source.isPublic(pic))
+      ? await sendFile(`media/${pic}`, source.files)
+      : undefined;
+    return res ?? missing();
   }
   const asset = await sendAsset(pathname, source.files);
   if (asset !== undefined) {

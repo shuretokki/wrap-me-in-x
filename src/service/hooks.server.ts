@@ -6,9 +6,15 @@ import { hostedCrawl } from "#service/server/hosted-crawl.ts";
 import { auth } from "./server/auth";
 import { database } from "./server/database";
 import { readGithub } from "./server/github-source";
+import { isOwn, isPublic } from "./server/pictures";
 import { site } from "./server/schema";
 import { serveCover } from "./server/video-cover.ts";
-import { sendAsset, serveVisitor } from "./server/visitors";
+import {
+  pictureName,
+  sendAsset,
+  sendOwnPicture,
+  serveVisitor,
+} from "./server/visitors";
 
 const POLICY = "content-security-policy";
 
@@ -62,6 +68,7 @@ async function answerEarly(request: Request, url: URL) {
           .from(site)
           .where(eq(site.address, address))
           .get(),
+      isPublic,
       readGithub: (id) => Effect.runPromise(readGithub(id, true)),
     });
   }
@@ -72,6 +79,28 @@ async function answerEarly(request: Request, url: URL) {
     return auth().handler(request);
   }
   return sendAsset(url.pathname, env.FILES);
+}
+
+// a picture for its owner, or a refusal.
+async function answerPerson(
+  request: Request,
+  path: string,
+  user: App.Locals["user"],
+) {
+  const pic = pictureName(path);
+  if (pic !== undefined) {
+    const own = user !== undefined && (await isOwn(pic, user.id));
+    return sendOwnPicture(pic, env.FILES, own);
+  }
+  if (path.startsWith("/api/") && user === undefined) {
+    return refuse(401, "Sign in first.");
+  }
+  // an old tab can still show somebody who signed out.
+  const shown = request.headers.get("x-account") ?? user?.id;
+  if (shown !== user?.id) {
+    return refuse(409, "Another account signed in. Reload this page.");
+  }
+  return undefined;
 }
 
 const answer: Handle = async ({ event, resolve }) => {
@@ -87,13 +116,9 @@ const answer: Handle = async ({ event, resolve }) => {
     headers: request.headers,
   });
   locals.user = session?.user;
-  if (url.pathname.startsWith("/api/") && locals.user === undefined) {
-    return refuse(401, "Sign in first.");
-  }
-  // an old tab can still show somebody who signed out.
-  const shown = request.headers.get("x-account") ?? locals.user?.id;
-  if (shown !== locals.user?.id) {
-    return refuse(409, "Another account signed in. Reload this page.");
+  const reply = await answerPerson(request, url.pathname, locals.user);
+  if (reply !== undefined) {
+    return reply;
   }
   return protect(await resolve(event), url.pathname);
 };
