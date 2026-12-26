@@ -149,6 +149,10 @@ export const picture = sqliteTable(
       .references(() => user.id, { onDelete: "cascade" }),
     /** Size in bytes. */
     size: integer("size").notNull(),
+    /** Whether a last published page shows it. */
+    published: integer("published", { mode: "boolean" })
+      .notNull()
+      .default(false),
   },
   (table) => [index("picture_user_idx").on(table.userId)],
 );

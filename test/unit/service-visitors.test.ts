@@ -1,5 +1,8 @@
 import { expect, test } from "bun:test";
-import { serveVisitor } from "#service/server/visitors.ts";
+import {
+  sendOwnPicture,
+  serveVisitor,
+} from "#service/server/visitors.ts";
 
 const ORIGIN = "https://pages.example";
 const POLICY = "connect-src 'self' https://api.github.com";
@@ -36,6 +39,7 @@ function source(files: Record<string, string>, usage?: string) {
             ? { published: null, userId: "other" }
             : undefined,
       ),
+    isPublic: (name: string) => Promise.resolve(name !== "draft.webp"),
     readGithub: () => Promise.resolve({ state: "none" } as const),
   };
 }
@@ -137,6 +141,20 @@ test("sends pictures and styles that browsers keep", async () => {
       "sandbox",
     );
   }
+});
+
+test("hides a picture that no live page shows", async () => {
+  const files = { "media/draft.webp": "file" };
+  expect((await visit("/media/draft.webp", files)).status).toBe(404);
+});
+
+test("sends a draft picture to its owner only", async () => {
+  const { files } = source({ "media/draft.webp": "file" });
+  const res = await sendOwnPicture("draft.webp", files, true);
+  expect(await res.text()).toBe("file");
+  expect(res.headers.get("cache-control")).toBe("private, no-store");
+  const other = await sendOwnPicture("draft.webp", files, false);
+  expect(other.status).toBe(404);
 });
 
 test("refuses to change anything for a visitor", async () => {

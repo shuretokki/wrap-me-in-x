@@ -1,11 +1,11 @@
 import { env } from "cloudflare:workers";
-import { eq, sql } from "drizzle-orm";
+import { and, eq, isNotNull, sql } from "drizzle-orm";
 import { Effect } from "effect";
 import { checkUpload } from "#boundary/upload.ts";
 import { database } from "./database";
 import { ask, Refusal } from "./failures";
 import { pictureKey } from "./leave";
-import { picture } from "./schema";
+import { picture, site } from "./schema";
 
 const MAX_ACCOUNT_MB = 100;
 const BYTES_PER_MB = 1_000_000;
@@ -78,3 +78,39 @@ export function keepPicture(
     return { src: `/${key}`, width, height };
   });
 }
+
+/**
+ * Look whether a live page shows a picture.
+ *
+ * @param name - Name of a picture.
+ * @returns False for a draft, and after a page was taken down.
+ */
+export const isPublic = (name: string) =>
+  database()
+    .select({ name: picture.name })
+    .from(picture)
+    .innerJoin(site, eq(site.userId, picture.userId))
+    .where(
+      and(
+        eq(picture.name, name),
+        eq(picture.published, true),
+        isNotNull(site.published),
+      ),
+    )
+    .get()
+    .then((row) => row !== undefined);
+
+/**
+ * Look whether a picture belongs to a person.
+ *
+ * @param name - Name of a picture.
+ * @param userId - Person who signed in.
+ * @returns Whether this person uploaded it.
+ */
+export const isOwn = (name: string, userId: string) =>
+  database()
+    .select({ name: picture.name })
+    .from(picture)
+    .where(and(eq(picture.name, name), eq(picture.userId, userId)))
+    .get()
+    .then((row) => row !== undefined);

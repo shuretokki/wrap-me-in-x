@@ -49,6 +49,7 @@ function visitorSource(
           tab ? { customMetadata: { github: "Robin" } } : {},
         ),
     },
+    isPublic: () => Promise.resolve(false),
     findPage: () => Promise.resolve({ published, userId: "owner" }),
     readGithub: mock(() => Promise.resolve(state)),
   };

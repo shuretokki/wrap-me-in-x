@@ -1,5 +1,5 @@
 import { env } from "cloudflare:workers";
-import { and, eq } from "drizzle-orm";
+import { and, eq, exists, sql } from "drizzle-orm";
 import { Clock, Effect } from "effect";
 import { ABOUT_FILE, aboutText } from "#lib/content/crawl.ts";
 import { lookStyles } from "#lib/look/css.ts";
@@ -10,7 +10,7 @@ import { ask, Refusal } from "./failures";
 import { freeAddressCondition } from "./held-address";
 import { dropFiles, unpublishSite } from "./leave";
 import { keepRelease } from "./release";
-import { site } from "./schema";
+import { picture, site } from "./schema";
 import { readDocs } from "./site-docs";
 import { checkFree, findOwn } from "./sites";
 import theme from "#styles/theme.css?raw";
@@ -75,6 +75,18 @@ function storePage(
   );
 }
 
+// a page names each picture that it shows, and hidden ones stay private.
+const shownPictures = (texts: ReadonlyArray<string>) => [
+  ...new Set(
+    texts.flatMap((text) =>
+      Array.from(
+        text.matchAll(/\/media\/([\da-f]{64}\.\w+)/g),
+        ([, name]) => name,
+      ),
+    ),
+  ),
+];
+
 /**
  * Make a page from a saved draft and show it to everybody.
  *
@@ -129,24 +141,38 @@ export function publish(
       }
     }).pipe(Effect.tapError(() => drop(name).pipe(Effect.ignore)));
     const now = yield* Clock.currentTimeMillis;
-    const done = yield* ask(() =>
-      database()
-        .update(site)
-        .set({
-          address,
-          published: name,
-          generation: own.generation + 1,
-        })
-        .where(
-          and(
-            eq(site.id, own.id),
-            eq(site.revision, own.revision),
-            eq(site.generation, own.generation),
-            freeAddressCondition(own.id, address, now),
-          ),
-        )
-        .returning({ id: site.id }),
+    const shown = JSON.stringify(
+      shownPictures([css, ...pages.map(({ html }) => html)]),
     );
+    const db = database();
+    const live = db
+      .select({ id: site.id })
+      .from(site)
+      .where(and(eq(site.id, own.id), eq(site.published, name)));
+    const goLive = db
+      .update(site)
+      .set({
+        address,
+        published: name,
+        generation: own.generation + 1,
+      })
+      .where(
+        and(
+          eq(site.id, own.id),
+          eq(site.revision, own.revision),
+          eq(site.generation, own.generation),
+          freeAddressCondition(own.id, address, now),
+        ),
+      )
+      .returning({ id: site.id });
+    // one long list of names would pass our database's limit of values.
+    const openPictures = db
+      .update(picture)
+      .set({
+        published: sql`${picture.name} in (select value from json_each(${shown}))`,
+      })
+      .where(and(eq(picture.userId, userId), exists(live)));
+    const [done] = yield* ask(() => db.batch([goLive, openPictures]));
     if (done.length === 0) {
       yield* drop(name);
       yield* checkFree(own.id, address);
