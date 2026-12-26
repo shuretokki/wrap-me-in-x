@@ -40,7 +40,9 @@
     typing =
       el !== null &&
       el.matches(typingField) &&
-      content?.contains(el) === true;
+      content?.contains(el) === true &&
+      // a dialog brings its own room for a keyboard.
+      el.closest("dialog") === null;
   }
 
   function release() {

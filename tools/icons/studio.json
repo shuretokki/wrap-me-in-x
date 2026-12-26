@@ -30,5 +30,8 @@
   "thread": "comment-01",
   "info": "information-circle",
   "globe": "globe-02",
-  "close": "cancel-01"
+  "close": "cancel-01",
+  "download": "download-04",
+  "lock": "square-lock-02",
+  "leave": "logout-03"
 }

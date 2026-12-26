@@ -64,6 +64,17 @@
   }
 </script>
 
+{#snippet cancel()}
+  <button
+    class="slim"
+    type="button"
+    aria-disabled={removing}
+    onclick={close}
+  >
+    Cancel
+  </button>
+{/snippet}
+
 <dialog
   bind:this={dialog}
   aria-labelledby={uid}
@@ -111,6 +122,7 @@
         >
           Continue with GitHub
         </button>
+        {@render cancel()}
       {:else}
         <form onsubmit={(e) => void submit(e)}>
           <label for={`${uid}-confirm`}>
@@ -124,26 +136,21 @@
             autocapitalize="none"
             spellcheck={false}
           />
-          <button
-            class="slim remove"
-            type="submit"
-            aria-disabled={!ready}
-          >
-            Delete account
-          </button>
+          <div class="ends">
+            {@render cancel()}
+            <button
+              class="slim remove"
+              type="submit"
+              aria-disabled={!ready}
+            >
+              Delete account
+            </button>
+          </div>
         </form>
       {/if}
       <p role="status">
         {account.action.working ?? (problem || account.trouble || "")}
       </p>
-      <button
-        class="slim"
-        type="button"
-        aria-disabled={removing}
-        onclick={close}
-      >
-        Cancel
-      </button>
     {/if}
   </div>
 </dialog>
@@ -193,8 +200,17 @@
     --fill: var(--color-line);
   }
 
+  .ends {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+    margin-block-start: var(--space-2);
+  }
+
   .remove {
-    color: var(--color-problem);
+    --fill: var(--color-problem);
+
+    color: var(--color-page);
   }
 
   [aria-disabled="true"] {
