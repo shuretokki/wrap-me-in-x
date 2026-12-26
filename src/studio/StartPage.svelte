@@ -4,7 +4,9 @@
   import { createAccount } from "./account.svelte";
   import AccountPanel from "./AccountPanel.svelte";
   import { isBlank } from "./blank";
+  import Button from "./Button.svelte";
   import Glyph from "./Glyph.svelte";
+  import LinkActions from "./LinkActions.svelte";
   import ListRow from "./ListRow.svelte";
 
   let {
@@ -17,17 +19,14 @@
   const canPublish = $derived(account.spare === undefined);
   const waiting = $derived(canPublish && account.changed);
   const url = $derived(account.live);
-  let canShare = $state(false);
   let docs = $state.raw<SiteDocuments>();
   let loadFailed = $state(false);
   let inAccount = $state(false);
   let sure = $state(false);
-  let feedback = $state("");
-  let back: HTMLButtonElement | undefined = $state();
+  let back = $state<HTMLElement>();
   let accountRow: HTMLLIElement | undefined = $state();
 
   onMount(() => {
-    canShare = typeof navigator.share === "function";
     void account.storage.read().match(
       (val) => {
         docs = val;
@@ -69,36 +68,9 @@
     }
     if (sure) {
       sure = false;
-      feedback = "";
       void account.takeDown();
     } else {
       sure = true;
-    }
-  }
-
-  async function copyLink(url: string) {
-    feedback = "";
-    try {
-      await navigator.clipboard.writeText(url);
-      feedback = "Link copied.";
-    } catch {
-      feedback = "Could not copy the link. Try again.";
-    }
-  }
-
-  async function shareLink(url: string) {
-    feedback = "";
-    try {
-      await navigator.share({ url });
-    } catch (err) {
-      const cancelled =
-        typeof err === "object" &&
-        err !== null &&
-        "name" in err &&
-        err.name === "AbortError";
-      if (!cancelled) {
-        feedback = "Could not share the link. Try again.";
-      }
     }
   }
 </script>
@@ -106,16 +78,15 @@
 <main class="studio">
   {#if loadFailed}
     <p role="alert">Could not load your draft.</p>
-    <a class="slim main" href="/studio" rel="external">Edit page</a>
+    <Button kind="main" href="/studio" rel="external">Edit page</Button>
   {:else if account.status === "member" && docs !== undefined}
     {#if inAccount}
       <header class="account-head">
         <h1>Account</h1>
-        <button
-          class="slim"
-          type="button"
-          bind:this={back}
-          onclick={() => void showAccount(false)}>Back</button
+        <Button
+          kind="quiet"
+          bind:el={back}
+          onclick={() => void showAccount(false)}>Back</Button
         >
       </header>
       <AccountPanel {account} {docs} login={account.githubLogin} />
@@ -149,39 +120,16 @@
       {#if waiting}
         <div class="card">
           <p>You have changes that visitors can't see yet.</p>
-          <button
-            class="slim main"
-            type="button"
-            aria-disabled={busy}
-            onclick={publish}>Publish changes</button
-          >
+          <Button kind="main" {busy} onclick={publish}>
+            Publish changes
+          </Button>
         </div>
       {/if}
 
       {#if url !== undefined}
         <div class="card">
           <p class="address">{url.replace(/^https?:\/\//, "")}</p>
-          <div class="links">
-            <a
-              class="slim"
-              href={url}
-              target="_blank"
-              rel="external noopener noreferrer">View</a
-            >
-            <button
-              class="slim"
-              type="button"
-              onclick={() => void copyLink(url)}>Copy link</button
-            >
-            {#if canShare}
-              <button
-                class="slim"
-                type="button"
-                onclick={() => void shareLink(url)}>Share</button
-              >
-            {/if}
-          </div>
-          <p class="feedback" role="status">{feedback}</p>
+          {#key url}<LinkActions {url} />{/key}
         </div>
       {/if}
 
@@ -212,18 +160,13 @@
         {#if !canPublish}
           <p>You have two drafts. Choose one in our editor.</p>
         {/if}
-        <a
-          class={["slim", { main: !waiting }]}
+        <Button
+          kind={waiting ? "normal" : "main"}
           href="/studio"
-          rel="external">Edit page</a
+          rel="external">Edit page</Button
         >
         {#if !account.published && account.notice === null && canPublish}
-          <button
-            class="slim"
-            type="button"
-            aria-disabled={busy}
-            onclick={publish}>Publish again</button
-          >
+          <Button {busy} onclick={publish}>Publish again</Button>
         {/if}
       </div>
 
@@ -235,6 +178,7 @@
               note="Your draft and address stay"
               icon="eye"
               danger
+              final={sure}
               button={{ "aria-disabled": busy, onclick: takeDown }}
             />
           </li>
@@ -348,23 +292,6 @@
     overflow-wrap: anywhere;
   }
 
-  .links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-  }
-
-  a {
-    color: var(--color-ink);
-    text-decoration: none;
-  }
-
-  .main {
-    --fill: var(--color-ink);
-
-    color: var(--color-page);
-  }
-
   dl {
     display: flex;
     gap: var(--space-6);
@@ -386,10 +313,6 @@
 
   .feedback:empty {
     position: absolute;
-  }
-
-  [aria-disabled="true"] {
-    opacity: 0.35;
   }
 
   li + li {

@@ -262,7 +262,7 @@ test("tries a new player in hosted Studio", async ({ page }) => {
   await expect(group).toBeHidden();
   await page.getByRole("button", { name: "1 to fix" }).click();
   const fix = page.getByRole("button", {
-    name: /Video or sound.*Take me there/,
+    name: /Video or sound$/,
   });
   await fix.click();
   await expect(field).toBeFocused();

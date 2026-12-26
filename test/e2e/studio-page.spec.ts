@@ -344,10 +344,13 @@ test("asks before removing a post", async ({ page }) => {
   await openWork(page);
   const remove = page.getByRole("button", { name: "Remove post" });
   await remove.click();
-  await page
-    .getByRole("dialog")
-    .getByRole("button", { name: "Keep", exact: true })
-    .click();
+  const keep = page.getByRole("dialog").getByRole("button", {
+    name: "Keep",
+    exact: true,
+  });
+  await expect(keep).toBeFocused();
+  await keep.click();
+  await expect(remove).toBeFocused();
   await openWorkList(page);
   await expect(posts).toHaveCount(count);
   await openWork(page);

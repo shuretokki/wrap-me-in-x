@@ -1,19 +1,7 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
-
-  interface Props {
-    title: string;
-    children: Snippet;
-    /** Picture of what this dialog is about. */
-    picture?: string | undefined;
-    /** Text of a button that changes something. */
-    action: string;
-    /** Text of a button that only closes this dialog. */
-    stay: string;
-    onaction: () => void;
-    /** Runs when somebody presses that second button. */
-    onstay?: () => void;
-  }
+  import Button from "./Button.svelte";
+  import Sheet from "./Sheet.svelte";
 
   let {
     title,
@@ -22,78 +10,44 @@
     action,
     stay,
     onaction,
-    onstay,
-  }: Props = $props();
-  const uid = $props.id();
-  let dialog: HTMLDialogElement;
-  let quiet: HTMLButtonElement;
+  }: {
+    title: string;
+    children: Snippet;
+    picture?: string | undefined;
+    action: string;
+    stay: string;
+    onaction: () => void;
+  } = $props();
+  let sheet: ReturnType<typeof Sheet>;
+  let quiet = $state<HTMLElement>();
 
-  /** Open this dialog above our studio. */
-  export function show() {
-    dialog.showModal();
+  /**
+   * Open confirmation with focus on its quiet button.
+   *
+   * @param from - Control that opened this dialog, if known.
+   * @returns Nothing.
+   */
+  export function show(from?: HTMLElement) {
+    sheet.show(from);
     // a second press of Enter must not remove anything.
-    quiet.focus();
+    quiet?.focus();
   }
 </script>
 
-<dialog
-  bind:this={dialog}
-  aria-labelledby={uid}
-  onclick={(e) => {
-    if (e.target === dialog) {
-      dialog.close();
-    }
-  }}
->
-  <div class="card">
-    {#if picture !== undefined}<img src={picture} alt="" />{/if}
-    <div class="words">
-      <h2 id={uid}>{title}</h2>
-      <p>{@render children()}</p>
-    </div>
-    <div class="answers">
-      <button
-        bind:this={quiet}
-        class="slim"
-        type="button"
-        onclick={() => {
-          dialog.close();
-          onstay?.();
-        }}>{stay}</button
-      >
-      <button
-        class="action slim"
-        type="button"
-        onclick={() => {
-          dialog.close();
-          onaction();
-        }}>{action}</button
-      >
-    </div>
-  </div>
-</dialog>
+<Sheet bind:this={sheet} {title}>
+  {#if picture !== undefined}<img src={picture} alt="" />{/if}
+  <p>{@render children()}</p>
+  <Button
+    kind="final"
+    onclick={() => {
+      sheet.close();
+      onaction();
+    }}>{action}</Button
+  >
+  <Button bind:el={quiet} onclick={() => sheet.close()}>{stay}</Button>
+</Sheet>
 
 <style>
-  dialog {
-    inline-size: min(100%, var(--dialog-width));
-    border: 0;
-    padding: var(--space-4);
-    background: none;
-    color: inherit;
-  }
-
-  dialog::backdrop {
-    background: var(--color-veil);
-  }
-
-  .card {
-    display: grid;
-    gap: var(--space-5);
-    border-radius: var(--corner-large);
-    padding: var(--space-5);
-    background: var(--color-raised);
-  }
-
   img {
     display: block;
     inline-size: 100%;
@@ -102,42 +56,7 @@
     object-fit: cover;
   }
 
-  .words {
-    display: grid;
-    gap: var(--space-2);
-  }
-
-  h2 {
-    overflow-wrap: anywhere;
-    font: 600 var(--font-group)/1.2 var(--font-heading);
-  }
-
   p {
     color: var(--color-soft);
-  }
-
-  .answers {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-2);
-  }
-
-  button {
-    --fill: var(--color-line);
-  }
-
-  .action {
-    --fill: var(--color-problem);
-
-    color: var(--color-page);
-  }
-
-  @media (width < 56.25em) {
-    dialog {
-      inline-size: 100%;
-      max-inline-size: none;
-      margin-block-end: 0;
-      padding: var(--space-3);
-    }
   }
 </style>

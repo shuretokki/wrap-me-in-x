@@ -70,9 +70,6 @@
 <style>
   .list {
     display: grid;
-    overflow: hidden auto;
-    max-block-size: var(--menu-height);
-    overscroll-behavior: contain;
   }
 
   label {
@@ -112,12 +109,5 @@
 
   .end {
     padding-inline-end: var(--space-2);
-  }
-
-  /* a phone shows one group at a time, which scrolls already. */
-  @media (width < 56.25em) {
-    .list {
-      max-block-size: none;
-    }
   }
 </style>

@@ -1,5 +1,6 @@
 <script lang="ts">
   import Wordmark from "#lib/components/Wordmark.svelte";
+  import Button from "./Button.svelte";
   import type { Draft } from "./draft.svelte";
   import FixList from "./FixList.svelte";
   import Glyph from "./Glyph.svelte";
@@ -14,7 +15,7 @@
     dark: boolean;
     trying: boolean;
     narrow: boolean;
-    onpublish: () => void;
+    onpublish: (from: HTMLElement) => void;
   }
 
   let {
@@ -52,8 +53,9 @@
 <header>
   <h1 class="visually-hidden">Studio</h1>
   <div class="mark"><Wordmark part="mark" /></div>
-  <div class="set slim">
+  <div class="set">
     <button
+      class="studio-feedback"
       type="button"
       aria-label="Undo"
       title="Undo"
@@ -61,7 +63,7 @@
       onclick={draft.undo}><Glyph name="undo" /></button
     >
     <button
-      class="redo"
+      class="redo studio-feedback"
       type="button"
       aria-label="Redo"
       title="Redo"
@@ -79,8 +81,9 @@
       <span class="word">{saving[state].text}</span>
     {/if}
   </div>
-  <div class="set slim">
+  <div class="set">
     <button
+      class="studio-feedback"
       type="button"
       aria-label="Dark theme"
       title="Dark theme"
@@ -90,7 +93,7 @@
       }}><Glyph name="moon" /></button
     >
     <button
-      class="wide"
+      class="wide studio-feedback"
       type="button"
       aria-label="Phone size"
       title="Phone size"
@@ -100,6 +103,7 @@
       }}><Glyph name="phone" /></button
     >
     <button
+      class="studio-feedback"
       type="button"
       aria-label="Use as a visitor"
       title="Use as a visitor"
@@ -109,9 +113,11 @@
       }}><Glyph name="eye" /></button
     >
   </div>
-  <button class="publish slim" type="button" onclick={onpublish}>
-    Publish
-  </button>
+  <div class="publish">
+    <Button kind="main" onclick={(e) => onpublish(e.currentTarget)}>
+      Publish
+    </Button>
+  </div>
 </header>
 
 <style>
@@ -136,12 +142,31 @@
   }
 
   .set {
-    gap: 0;
-    padding: 0;
+    position: relative;
+    isolation: isolate;
+    display: flex;
+  }
+
+  .set::before {
+    position: absolute;
+    z-index: -1;
+    inset: var(--space-1) 0;
+    border-radius: var(--corner-control);
+    background: var(--color-raised);
+    content: "";
   }
 
   .set button {
     position: relative;
+  }
+
+  .set button::before {
+    position: absolute;
+    z-index: -1;
+    inset: var(--space-1) 0;
+    border-radius: var(--corner-control);
+    background: var(--interaction-color, transparent);
+    content: "";
   }
 
   .set [aria-pressed="true"] {
@@ -149,12 +174,11 @@
   }
 
   .set [aria-pressed="true"]::before {
-    position: absolute;
-    z-index: -1;
-    inset: var(--space-1) 0;
-    border-radius: var(--corner-control);
-    background: var(--color-ink);
-    content: "";
+    background: color-mix(
+      in srgb,
+      var(--color-ink) 84%,
+      var(--interaction-color, var(--color-ink))
+    );
   }
 
   .mark {
@@ -177,13 +201,6 @@
     color: var(--color-problem);
   }
 
-  .publish {
-    --fill: var(--color-ink);
-
-    padding-inline: var(--space-4);
-    color: var(--color-page);
-  }
-
   @media (width < 22.5em) {
     .mark {
       display: none;
@@ -195,7 +212,7 @@
     }
 
     .publish {
-      padding-inline: var(--space-3);
+      --button-padding: var(--space-3);
     }
   }
 

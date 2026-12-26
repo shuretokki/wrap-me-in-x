@@ -45,8 +45,19 @@ export declare const Combobox: {
 };
 
 export declare const DropdownMenu: {
-  Root: Component<Holder>;
-  Trigger: Component<HTMLButtonAttributes>;
+  Root: Component<Holder & { open?: boolean }, object, "open">;
+  Trigger: Component<
+    HTMLButtonAttributes & {
+      child?: Snippet<
+        [
+          {
+            props: HTMLAttributes<HTMLElement> &
+              Pick<HTMLButtonAttributes, "disabled" | "type">;
+          },
+        ]
+      >;
+    }
+  >;
   Portal: Component<Holder>;
   Content: Component<
     Popup & {

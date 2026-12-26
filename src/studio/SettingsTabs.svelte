@@ -15,6 +15,7 @@
 <nav class="tabs" aria-label="Settings">
   {#each tabs as { id, icon } (id)}
     <button
+      class="studio-feedback"
       type="button"
       data-settings-tab={id}
       aria-pressed={active === id}
@@ -54,6 +55,7 @@
     justify-items: center;
     min-block-size: var(--touch-size);
     border-radius: var(--corner-control);
+    background: var(--interaction-color, transparent);
     color: var(--color-soft);
     font-size: var(--font-tab);
     font-weight: 600;

@@ -1,6 +1,10 @@
 <script lang="ts">
   import type { SiteDocuments } from "#lib/content/site.ts";
+  import Button from "./Button.svelte";
   import Glyph from "./Glyph.svelte";
+  import { tabs } from "./groups";
+  import ListRow from "./ListRow.svelte";
+  import Sheet from "./Sheet.svelte";
   import { spotOf } from "./spots";
   import type { Spot } from "./spots";
 
@@ -12,139 +16,81 @@
   }
 
   let { problems, docs, onfix }: Props = $props();
-  const uid = $props.id();
-  let list: HTMLElement;
+  let sheet: ReturnType<typeof Sheet>;
   const rows = $derived(
-    [...problems].map(([key, text]) => ({
-      key,
-      text,
-      spot: spotOf(key, docs),
-    })),
+    [...problems].map(([key, text]) => {
+      const spot = spotOf(key, docs);
+      const tab = tabs.find(({ id }) => id === spot.tab);
+      const section = tab?.sections.find(({ id }) => id === spot.group);
+      return { key, text, spot, icon: section?.icon ?? tab?.icon };
+    }),
   );
 </script>
 
-<button class="open slim" type="button" popovertarget={uid}>
-  {problems.size} to fix <Glyph name="chevron" />
-</button>
-<div bind:this={list} id={uid} popover="auto">
-  <h2>
-    {problems.size === 1 ? "One thing" : `${problems.size} things`} to fix
-  </h2>
-  <p>Your page shows its last good version until then.</p>
+<div class="trigger">
+  <Button onclick={(e) => sheet.show(e.currentTarget)}>
+    <span class="count">{problems.size} to fix</span>
+    <span class="arrow"><Glyph name="chevron" /></span>
+  </Button>
+</div>
+<Sheet
+  bind:this={sheet}
+  title={problems.size === 1
+    ? "One thing to fix"
+    : `${problems.size} things to fix`}
+>
   <ul>
-    {#each rows as { key, text, spot } (key)}
+    {#each rows as { key, text, spot, icon } (key)}
       <li>
-        <button
-          type="button"
-          onclick={() => {
-            list.hidePopover();
-            onfix(spot);
+        <ListRow
+          name={spot.label}
+          note={text}
+          icon={icon ?? "alert"}
+          opens
+          button={{
+            onclick: () => {
+              sheet.close();
+              onfix(spot);
+            },
           }}
-        >
-          <b>{spot.label}</b>
-          <span>{text}</span>
-          <u>Take me there</u>
-        </button>
+        />
       </li>
     {/each}
   </ul>
-</div>
+  <p>Visitors keep seeing your last published page.</p>
+</Sheet>
 
 <style>
-  .open {
-    --fill: var(--color-problem);
-
-    gap: var(--space-1);
-    padding-inline: var(--space-3) var(--space-2);
-    color: var(--color-page);
-    white-space: nowrap;
+  .trigger {
+    --button-padding: var(--space-2);
   }
 
-  [popover] {
-    inset: auto;
-    position-area: block-end span-inline-end;
-    position-try-fallbacks: flip-inline;
-    overflow: auto;
-    inline-size: min(100vi - 2 * var(--space-3), var(--panel-width));
-    max-block-size: 70dvh;
-    margin: var(--space-2) 0;
-    border: var(--line-width) solid var(--color-line);
-    border-radius: var(--corner-large);
-    padding: var(--space-4) 0 0;
-    background: var(--color-raised);
-    color: var(--color-ink);
-    white-space: normal;
-    overscroll-behavior: contain;
+  .count {
+    color: var(--color-problem);
+  }
+
+  .arrow {
+    display: flex;
   }
 
   @media (width < 22.5em) {
-    .open {
-      --glyph-size: var(--small-glyph-size);
-
-      padding-inline: var(--space-1);
-      white-space: normal;
+    .trigger {
+      --button-padding: var(--space-1);
     }
   }
 
-  h2 {
-    font: 600 var(--font-group)/1.2 var(--font-heading);
-  }
-
-  h2,
   p {
-    padding-inline: var(--space-4);
-  }
-
-  p {
-    padding-block: var(--space-1) var(--space-3);
     color: var(--color-soft);
     font-size: var(--font-note);
   }
 
-  li {
+  li + li {
     border-block-start: var(--line-width) solid var(--color-line);
   }
 
-  li button {
-    display: grid;
-    gap: var(--space-1);
-    inline-size: 100%;
-    padding: var(--space-3) var(--space-4);
-    text-align: start;
-  }
-
-  b {
-    overflow-wrap: anywhere;
-  }
-
-  span {
-    color: var(--color-problem);
-    font-size: var(--font-note);
-  }
-
-  u {
-    color: var(--color-soft);
-    font-size: var(--font-note);
-    text-underline-offset: var(--space-1);
-  }
-
-  li button:focus-visible {
-    background: var(--color-focus);
-  }
-
   @media (width < 56.25em) {
-    .open {
-      padding-inline: var(--space-3);
-    }
-
-    .open :global(svg) {
+    .arrow {
       display: none;
-    }
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    li button:hover {
-      background: var(--color-focus);
     }
   }
 </style>

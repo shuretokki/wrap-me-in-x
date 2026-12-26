@@ -8,6 +8,7 @@
   } from "#boundary/picture-file.ts";
   import type { CropArea } from "#boundary/picture-file.ts";
   import type { Picture } from "#lib/content/schema.ts";
+  import Button from "./Button.svelte";
   import Choice from "./Choice.svelte";
   import Glyph from "./Glyph.svelte";
   import RangeField from "./RangeField.svelte";
@@ -235,19 +236,20 @@
       }}
     />
     <div class="answers">
-      <button type="button" onclick={() => void leave(source)}
-        >Cancel</button
+      <Button kind="quiet" onclick={() => void leave(source)}
+        >Cancel</Button
       >
-      <button class="main slim" type="button" onclick={finish}>
-        Use picture
-      </button>
+      <Button kind="main" onclick={finish}>Use picture</Button>
     </div>
   {:else}
     <div class="row">
       <button
         bind:this={tile}
         data-field={name}
-        class={["tile", { dropping, empty: picture === undefined }]}
+        class={[
+          "tile studio-feedback",
+          { dropping, empty: picture === undefined },
+        ]}
         type="button"
         aria-label={`${picture === undefined ? "Add" : "Change"} ${label.toLowerCase()}`}
         {onfocus}
@@ -268,21 +270,20 @@
         {/if}
       </button>
       <div class="actions">
-        <button type="button" onclick={() => input.click()}>
-          <Glyph name="image" />
+        <Button icon="image" onclick={() => input.click()}>
           {picture === undefined ? "Add" : "Change"}
-        </button>
+        </Button>
         {#if picture !== undefined}
-          <button
-            type="button"
+          <Button
+            icon="adjust"
             onclick={() => void adjust(source ?? picture)}
           >
-            <Glyph name="adjust" /> Adjust
-          </button>
+            Adjust
+          </Button>
           {#if onremove !== undefined}
-            <button type="button" onclick={onremove}>
-              <Glyph name="trash" /> Remove
-            </button>
+            <Button kind="danger" icon="trash" onclick={onremove}>
+              Remove
+            </Button>
           {/if}
         {/if}
       </div>
@@ -312,7 +313,17 @@
     inline-size: 100%;
     block-size: var(--picker-height);
     border-radius: var(--corner-large);
-    background: var(--color-raised);
+    background: var(--interaction-color, var(--color-raised));
+  }
+
+  .tile::after {
+    position: absolute;
+    inset: 0;
+    border: var(--line-width) solid
+      var(--interaction-color, transparent);
+    border-radius: inherit;
+    content: "";
+    pointer-events: none;
   }
 
   .tile img {
@@ -340,18 +351,12 @@
   }
 
   .actions {
+    --button-padding: var(--space-2);
+    --glyph-size: var(--small-glyph-size);
+
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2);
-  }
-
-  .actions button {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    min-block-size: var(--touch-size);
-    padding-inline-end: var(--space-3);
-    font-weight: 600;
   }
 
   .crop {
@@ -373,16 +378,5 @@
     display: flex;
     justify-content: flex-end;
     gap: var(--space-3);
-  }
-
-  .answers button {
-    min-block-size: var(--touch-size);
-    padding-inline: var(--space-4);
-  }
-
-  .main {
-    --fill: var(--color-ink);
-
-    color: var(--color-page);
   }
 </style>

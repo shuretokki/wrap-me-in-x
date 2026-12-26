@@ -32,7 +32,7 @@ const fixed = new Map([
       tab: "Site",
       group: "github",
       field: "github-shown",
-      label: "Show a GitHub tab",
+      label: "GitHub tab",
     } satisfies Spot,
   ],
   [
@@ -41,7 +41,7 @@ const fixed = new Map([
       tab: "Site",
       group: "github",
       field: "github-projects",
-      label: "GitHub projects",
+      label: "Projects on your tab",
     } satisfies Spot,
   ],
   ["action.url", profile("action", "action-url", "Button link")],

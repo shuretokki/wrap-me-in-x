@@ -40,6 +40,28 @@ Changing a page means editing JSON files. Most people cannot do that, and phones
 - **Theme:** our studio is black in every colour scheme, with our hollow W in its top bar. A preview keeps its own colours.
 - **Phones:** every control is at least 44 px high, counting a field together with its label, and typing never zooms a page.
 
+### Design system
+
+Studio and service actions share five button kinds.
+
+| Kind | Use | Face and text |
+| --- | --- | --- |
+| Main | Primary action | White `#fff` with black `#000` |
+| Normal | Everyday action | Raised `#222222` with white |
+| Danger | Enter a destructive flow | Raised with problem `#ff9592` |
+| Final | Confirm a destructive action | Problem with black |
+| Quiet | Low-emphasis action | Transparent with soft `#b4b4b4` |
+
+Text buttons have a 36 px capsule inside a target at least 44 px high.
+Icon buttons have a 44 px round target and an accessible name. Hover
+uses `#2a2a2a` and press uses `#313131` on dark controls. Light faces
+darken on hover and press. Edge is `#7b7b7b`, line is `#3a3a3a`, focus
+fill is `#313131`, and focus rings use accent `#9eb1ff`.
+Off buttons stay focusable at 35% opacity. Busy buttons show a spinner.
+Both block activation. Reduced motion removes scaling and spinning.
+Stylelint rejects legacy capsule selectors and fill declarations in
+Studio and service styles.
+
 ### Add posts
 
 In **Work**, open **Add** and choose **Project**, **Note** or **Before
@@ -66,8 +88,14 @@ that needs a fix.
 
 ### Site
 
-**Address** holds a page's address and its state, with buttons to
-publish, update or take it down. **Account** shows who is signed in
+**Address** shows a page's address in large type and marks it **Live**
+or **Offline**. A live page has **View**, **Copy** and, in browsers
+that support it, **Share**. **Take page offline** asks for a second
+press. **Change address** opens a sheet and publishes waiting edits
+at your new address. Your old link stops working. An offline page
+can publish again at its existing address.
+
+**Account** shows who is signed in
 and offers **Download my site**, **Sign out**, and **Delete account**.
 Download saves pending edits first and gives you a ZIP with content
 and pictures in our CLI's site folder layout.
@@ -79,33 +107,45 @@ keeps your address unavailable for 30 days. After confirmation, return
 to Studio as a guest. **Privacy** opens our hosted privacy page before
 or after sign-in. A folder studio shows **Connections** alone.
 
-Connections holds one part per outside service, and GitHub comes
-first. A guest chooses **Connect GitHub** to sign in. A signed-in owner
-with a verified login chooses **Connect GitHub** to enable their tab.
+**Connections** opens GitHub settings directly. A guest chooses
+**Connect GitHub** to sign in. A signed-in owner with a verified login
+chooses **Connect GitHub** to enable their tab.
 A folder studio uses its profile file to identify its owner's login.
-**Disconnect** removes GitHub settings in one undo step and keeps posts.
-In **Projects on your tab**, pick up to six
+**GitHub tab** controls whether visitors see this tab. **Disconnect**
+asks for a second press, removes GitHub settings in one undo step and
+keeps posts. **Projects on your tab** opens a sheet. Pick up to six
 repositories in display order, or clear all picks to show most stars.
 Choosing Connections opens this tab in your preview when enabled. Clicking
 this tab or its content in an editable preview opens GitHub settings.
 
-In **Add projects as posts**, choose **Find my projects**, check repositories and add
+**Add projects as posts** opens a sheet. Check repositories and add
 them as new posts at top of Work. Each post uses its repository
 name, description and creation month, plus an HTTPS home page when
 available and a repository link. A language appears under Tools.
 Repositories already linked from Work show **Added**. One undo
 step removes all posts from an import.
 
-Studio reads up to 100 recently pushed repositories. A full page
-shows a note about this limit.
+Studio loads up to 100 recently pushed repositories when either sheet
+opens. A full page shows a note about this limit.
 
 In Look, use Page to choose **Name** or **Tabs only** for a top
 bar.
 
 ### Publishing
 
-**Publish** in our top bar asks for an address and publishes. One
-action runs at a time, and a refused address says why at its field.
+**Publish** in our top bar opens a sheet. Guests sign in with GitHub.
+On a first publish, choose an address. When your page is live, publish
+waiting edits at its current address. When your page is offline, publish
+again. A successful publish shows your address with **View**, **Copy**
+and **Share** where supported. A refused address becomes editable and
+its field says why. One action runs at a time.
+
+Sheets open along a phone's bottom edge and center on wide screens. Their
+titles stay visible when content scrolls. Close, Escape or a press
+outside returns focus to whichever control opened a sheet. When an
+action locks a sheet, wait for it to finish. Each row in a problem
+sheet takes you to its field. Visitors keep seeing your last published
+page.
 
 Publishing from an account works when you run our service on your
 computer. See our [setup for accounts on one computer][setup].

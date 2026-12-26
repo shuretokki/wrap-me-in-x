@@ -272,7 +272,7 @@ test("keeps every button on screen while something needs a fix", async ({
   await page.getByRole("button", { name: /^1 to fix/ }).click();
   await expect(page.getByText("One thing to fix")).toBeInViewport();
   const wide = await page
-    .locator("header, [popover]:popover-open")
+    .locator(".studio > header, dialog[open]")
     .evaluateAll((els) =>
       els.map((el) => el.scrollWidth - el.clientWidth),
     );

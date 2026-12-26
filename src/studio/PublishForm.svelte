@@ -1,153 +1,134 @@
 <script lang="ts">
+  import { tick } from "svelte";
   import type { SiteDocuments } from "#lib/content/site.ts";
   import type { Account } from "./account.svelte";
   import AccountSignIn from "./AccountSignIn.svelte";
-  import Field from "./Field.svelte";
+  import AddressText from "./AddressText.svelte";
+  import Button from "./Button.svelte";
+  import LinkActions from "./LinkActions.svelte";
+  import PublishStatus from "./PublishStatus.svelte";
 
   let {
     account,
     docs,
     problems,
-    inDialog = false,
+    onpublished,
+    showOffline = false,
   }: {
     account: Account;
     docs: SiteDocuments;
     problems: number;
-    inDialog?: boolean;
+    onpublished?: () => void;
+    showOffline?: boolean;
   } = $props();
 
   let typed = $state<string>();
-  let sure = $state(false);
-  const address = $derived(typed ?? account.address);
-  const prefix = $derived(`${URL.parse(account.pages)?.host ?? ""}/`);
+  let actions = $state<HTMLDivElement>();
+  const change = $derived(onpublished !== undefined);
   const busy = $derived(account.action.working !== undefined);
+  const address = $derived(
+    typed ?? account.addressProblem?.address ?? account.address,
+  );
+  const editing = $derived(
+    change ||
+      account.address === "" ||
+      typed !== undefined ||
+      account.addressProblem !== undefined,
+  );
   const blocked = $derived(problems > 0 || busy);
   const problem = $derived(
     account.addressProblem?.address === address
       ? account.addressProblem.message
       : undefined,
   );
-
-  function publish() {
-    if (!blocked) {
-      sure = false;
-      void account.publish(address, docs);
+  const action = $derived.by(() => {
+    if (change) {
+      return "Publish at this address";
     }
-  }
+    if (account.published) {
+      return "Publish changes";
+    }
+    return account.address === "" ? "Publish" : "Publish again";
+  });
 
-  function takeDown() {
-    if (busy) {
+  async function publish(e: SubmitEvent) {
+    e.preventDefault();
+    if (blocked) {
       return;
     }
-    if (sure) {
-      sure = false;
-      void account.takeDown();
-    } else {
-      sure = true;
+    const wanted = address;
+    if (editing) {
+      typed = wanted;
     }
+    await account.publish(wanted, docs);
+    if (
+      account.live === undefined ||
+      account.address !== wanted.trim().toLowerCase() ||
+      account.addressProblem !== undefined ||
+      account.trouble !== undefined
+    ) {
+      return;
+    }
+    typed = undefined;
+    await tick();
+    onpublished?.();
+    actions?.querySelector("a")?.focus();
   }
 </script>
 
-{#if account.status === "member"}
-  {#if account.notice !== null}
-    <p>We took your page down. Reason: {account.notice}</p>
-  {/if}
-  <Field
-    label="Address"
-    name="address"
-    {prefix}
-    placeholder="robin"
-    maxlength={30}
-    value={address}
-    {problem}
-    hint="3 to 30 letters, digits and hyphens."
-    onchange={(val) => {
-      typed = val;
-    }}
-  />
-  {#if !inDialog}
-    <p>{account.published ? "Published" : "Not published"}</p>
-  {/if}
-  <p role="status">
-    {#if account.action.working !== undefined}
-      {account.action.working}
-    {:else if problems > 0}
-      {problems === 1
-        ? "One thing needs a fix first."
-        : `${problems} things need a fix first.`}
-    {:else if account.trouble !== undefined}
-      {account.trouble}
-    {:else if inDialog && !account.published}
-      Everybody with this address can see it.
-    {/if}
-  </p>
-  {#if account.live !== undefined}
-    <a
-      href={account.live}
-      target="_blank"
-      rel="external noopener noreferrer">Open your page</a
-    >
-  {/if}
-  <button
-    class="main slim"
-    type="button"
-    aria-disabled={blocked}
-    onclick={publish}
-    >{account.published ? "Update page" : "Publish"}</button
-  >
-  {#if !inDialog && account.published}
-    <button
-      class="danger slim"
-      type="button"
-      aria-disabled={busy}
-      onclick={takeDown}>{sure ? "Sure?" : "Take down"}</button
-    >
-  {/if}
+{#if account.status !== "member"}
+  <AccountSignIn {account} forPublish />
+{:else if !editing && !account.changed && account.live !== undefined}
+  <AddressText pages={account.pages} address={account.address} />
+  <div class="actions" bind:this={actions}>
+    <LinkActions url={account.live} />
+  </div>
+  <PublishStatus {account} {problems} />
 {:else}
-  {#if !inDialog}<h3>Sign in to publish</h3>{/if}
-  <AccountSignIn {account} />
+  <form onsubmit={(e) => void publish(e)}>
+    <AddressText
+      pages={account.pages}
+      {address}
+      {problem}
+      readonly={busy}
+      onchange={editing
+        ? (val) => {
+            typed = val;
+          }
+        : undefined}
+    />
+    {#if change}
+      <p>
+        {#if account.address !== ""}Your old link stops working.
+        {/if}
+        This also publishes your latest changes.
+      </p>
+    {:else if account.address === ""}
+      <p>Anyone with this link can see your page.</p>
+    {:else if showOffline}
+      <p>Offline</p>
+    {/if}
+    <PublishStatus {account} {problems} />
+    <Button kind="main" type="submit" off={problems > 0} {busy}>
+      {action}
+    </Button>
+  </form>
 {/if}
 
-{#if !inDialog}
-  <p class="hint">
-    Search engines can find your page. We ask AI companies to train only
-    on a short summary with your name and bio.
-  </p>
+{#if account.notice !== null && !change}
+  <p>We took your page down. Reason: {account.notice}</p>
 {/if}
 
 <style>
+  form,
+  .actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+
   p {
     color: var(--color-soft);
-  }
-
-  p:empty {
-    display: none;
-  }
-
-  .hint {
     font-size: var(--font-note);
-  }
-
-  a {
-    display: grid;
-    min-block-size: var(--touch-size);
-    align-content: center;
-    justify-self: start;
-    color: var(--color-ink);
-    text-decoration: underline;
-  }
-
-  .main {
-    --fill: var(--color-ink);
-
-    color: var(--color-page);
-  }
-
-  .danger {
-    color: var(--color-problem);
-  }
-
-  [aria-disabled="true"] {
-    opacity: 0.35;
   }
 </style>

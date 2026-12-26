@@ -1,98 +1,54 @@
 <script lang="ts">
-  import { tick } from "svelte";
   import type { SiteDocuments } from "#lib/content/site.ts";
   import type { Account } from "./account.svelte";
   import PublishForm from "./PublishForm.svelte";
+  import Sheet from "./Sheet.svelte";
 
-  interface Props {
+  let {
+    account,
+    docs,
+    problems,
+  }: {
     account: Account;
     docs: SiteDocuments;
-    /** How many things a visitor could not use yet. */
     problems: number;
-  }
-
-  let { account, docs, problems }: Props = $props();
-  const uid = $props.id();
-  let dialog: HTMLDialogElement;
+  } = $props();
+  let sheet: ReturnType<typeof Sheet>;
   let showing = $state(false);
+  const title = $derived.by(() => {
+    if (account.status !== "member") {
+      return "Sign in to publish";
+    }
+    if (account.address === "") {
+      return "Choose your address";
+    }
+    if (!account.published) {
+      return "Publish again";
+    }
+    return account.changed || account.addressProblem !== undefined
+      ? "Publish changes"
+      : "Your page is live";
+  });
 
   /**
-   * Open this dialog once its controls can receive focus.
+   * Show publishing controls for this account.
    *
-   * @returns A promise that resolves after this dialog opens.
+   * @param from - Control that opened this dialog, if known.
+   * @returns Nothing.
    */
-  export function show() {
+  export function show(from?: HTMLElement) {
     showing = true;
-    return tick().then(() => dialog.showModal());
+    sheet.show(from);
   }
 </script>
 
-<dialog
-  bind:this={dialog}
-  aria-labelledby={uid}
+<Sheet
+  bind:this={sheet}
+  {title}
+  locked={account.action.working !== undefined}
   onclose={() => {
-    showing = dialog.open;
-  }}
-  onclick={(e) => {
-    if (e.target === dialog) {
-      dialog.close();
-    }
+    showing = false;
   }}
 >
-  <div class="card">
-    <h2 id={uid}>
-      {#if account.status !== "member"}
-        Sign in to publish
-      {:else if account.published}
-        Your page is live
-      {:else}
-        Publish your page
-      {/if}
-    </h2>
-    {#if showing}
-      <PublishForm {account} {docs} {problems} inDialog />
-      <button class="slim" type="button" onclick={() => dialog.close()}
-        >Close</button
-      >
-    {/if}
-  </div>
-</dialog>
-
-<style>
-  dialog {
-    inline-size: min(100%, var(--dialog-width));
-    border: 0;
-    padding: var(--space-4);
-    background: none;
-    color: inherit;
-  }
-
-  dialog::backdrop {
-    background: var(--color-veil);
-  }
-
-  .card {
-    display: grid;
-    gap: var(--space-4);
-    border-radius: var(--corner-large);
-    padding: var(--space-5);
-    background: var(--color-raised);
-  }
-
-  h2 {
-    font: 600 var(--font-group) / 1.2 var(--font-heading);
-  }
-
-  button {
-    --fill: var(--color-line);
-  }
-
-  @media (width < 56.25em) {
-    dialog {
-      inline-size: 100%;
-      max-inline-size: none;
-      margin-block-end: 0;
-      padding: var(--space-3);
-    }
-  }
-</style>
+  {#if showing}<PublishForm {account} {docs} {problems} />{/if}
+</Sheet>

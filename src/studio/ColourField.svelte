@@ -46,7 +46,7 @@
 />
 
 <details bind:this={row} name="colour" bind:open>
-  <summary data-field={name}>
+  <summary class="studio-feedback" data-field={name}>
     <svg viewBox="0 0 1 1" aria-hidden="true">
       <rect width="1" height="1" fill={value} />
     </svg>
@@ -73,7 +73,7 @@
     --cp-border-color: var(--color-line);
     --cp-text-color: var(--color-ink);
     --cp-input-color: var(--color-page);
-    --cp-button-hover-color: var(--color-line);
+    --cp-button-hover-color: var(--color-hover);
     --focus-color: var(--color-accent);
     --picker-radius: var(--corner-large);
   }
@@ -112,6 +112,7 @@
     align-items: center;
     gap: var(--space-3);
     min-block-size: var(--touch-size);
+    background: var(--interaction-color, transparent);
     cursor: pointer;
   }
 

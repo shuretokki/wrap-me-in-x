@@ -17,11 +17,17 @@
     opens?: boolean;
     /** Whether this row removes something for good. */
     danger?: boolean;
-    /** Attributes of a link or a button. A row without them only tells. */
+    final?: boolean;
+    /** Attributes for an interactive row. */
     link?: HTMLAnchorAttributes | undefined;
-    button?: HTMLButtonAttributes | undefined;
+    button?:
+      | (HTMLButtonAttributes & { "data-field"?: string })
+      | undefined;
+    end?: Snippet | undefined;
+    noteId?: string;
   }
 
+  const uid = $props.id();
   let {
     name,
     note,
@@ -29,10 +35,12 @@
     lead,
     opens = false,
     danger = false,
+    final = false,
     link,
     button,
+    end,
+    noteId = uid,
   }: Props = $props();
-  const uid = $props.id();
 </script>
 
 {#snippet body()}
@@ -45,24 +53,31 @@
   </span>
   <span class="words">
     <strong>{name}</strong>
-    <small id={uid}>{note}</small>
+    <small id={noteId}>{note}</small>
   </span>
   {#if opens}<span class="go"><Glyph name="chevron" /></span>{/if}
+  {@render end?.()}
 {/snippet}
 
 {#if link !== undefined}
-  <a class="row" aria-label={name} aria-describedby={uid} {...link}>
+  <a
+    {...link}
+    class={["row studio-feedback", link.class]}
+    aria-label={link["aria-label"] ?? name}
+    aria-describedby={link["aria-describedby"] ?? noteId}
+  >
     {@render body()}
   </a>
 {:else if button === undefined}
-  <div class="row">{@render body()}</div>
+  <span class="row">{@render body()}</span>
 {:else}
   <button
-    class={["row", { danger }]}
     type="button"
     aria-label={name}
-    aria-describedby={uid}
+    aria-describedby={noteId}
     {...button}
+    class={["row studio-feedback", button.class]}
+    data-removal={final ? "confirm" : danger ? "warn" : undefined}
   >
     {@render body()}
   </button>
@@ -76,16 +91,29 @@
     inline-size: 100%;
     min-block-size: var(--frame-section-row-height);
     padding-block: var(--space-2);
+    background: var(--interaction-color, transparent);
     color: var(--color-ink);
     text-align: start;
     text-decoration: none;
   }
 
-  .danger {
+  [data-removal="warn"] {
     color: var(--color-problem);
   }
 
-  [aria-disabled="true"] {
+  [data-removal="confirm"] {
+    color: var(--color-page);
+  }
+
+  [data-removal="confirm"].row {
+    background: color-mix(
+      in srgb,
+      var(--color-problem) 90%,
+      var(--interaction-color, var(--color-problem))
+    );
+  }
+
+  :is(:disabled, [aria-disabled="true"]) {
     opacity: 0.35;
   }
 
@@ -113,15 +141,20 @@
 
   strong {
     font-weight: 600;
+    overflow-wrap: anywhere;
   }
 
   small {
     display: block;
-    overflow: hidden;
     color: var(--color-soft);
     font-size: var(--font-note);
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
+  }
+
+  [data-removal="confirm"] .lead,
+  [data-removal="confirm"] small {
+    background: transparent;
+    color: inherit;
   }
 
   .go {

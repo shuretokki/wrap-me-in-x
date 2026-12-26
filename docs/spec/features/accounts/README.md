@@ -27,7 +27,11 @@ They run on one computer for now.
 - **Studio first:** anybody can edit without an account. Publishing asks a person to sign in with GitHub, and their draft stays.
 - **GitHub:** saving and publishing keep GitHub settings only when a profile login matches its owner's verified login. Our server reads and stores a calendar with that account and reuses it for six hours. If GitHub fails, our server can serve an older calendar for that connection.
 - **Saving:** a change is saved three seconds after a last edit, and before signing out. Each save carries a revision. A window that is behind gets a message instead of replacing newer work. A window that still shows another account is refused.
-- **Drafts in a browser:** each account has its own, and a guest never sees one. When a browser and an account hold different drafts, our studio asks which one to use. Nobody can edit before their saved site has loaded.
+- **Drafts in a browser:** each account has its own, and a guest never
+  sees one. When a browser and an account hold different drafts,
+  choose **From your account** or **From this browser**, then press
+  **Keep this draft**. Closing this sheet keeps both drafts. Nobody can
+  edit before their saved site has loaded.
 - **Pictures:** a browser makes them small and uploads each one. Our server reads their content, takes WebP, PNG and JPEG up to 5 MB, and keeps up to 100 MB for one account. A site can only use pictures of its owner.
 - **Private pictures:** our studio address sends a picture only to its owner, and browsers keep no copy. Our address for people's pages sends a picture only while a live page shows it. Publishing changes page and pictures in one step.
 - **Video covers** use `/cover/youtube-<id>.jpg` or
@@ -38,7 +42,10 @@ They run on one computer for now.
   PNG and WebP up to 5 MB with a five-second fetch deadline. A valid
   cover stays in cache for up to one hour without a D1 or R2 write.
   Missing covers and unsupported names return 404.
-- **Addresses:** 3 to 30 letters, digits and single hyphens. Names that our own pages need are reserved. Two people can never hold one address.
+- **Addresses:** 3 to 30 letters, digits and single hyphens. Names that
+  our own pages need are reserved. Two people can never hold one
+  address. **Change address** in Studio's **Address** screen publishes
+  your latest draft at a new address and retires your old link.
 - **Publishing:** our server checks a saved draft again, draws its page once, and stores this result. Later edits stay private until somebody publishes again. Address and page change together in one last step, and a failure before it leaves an earlier page in place. Hidden words stay out of a published page.
 - **Releases:** a stored page names scripts, styles and fonts of one release. Each release has its own folder. We upload these files into our file store before a deploy. Without that, its first publishing copies them, which fails on a free Cloudflare plan. A page asks our server for them once a newer release has replaced them.
 - **Threads:** a thread lives below its owner's address, at words from its title and a key of up to 8 letters and digits. Only that key is read. A shared link therefore survives a new title.
@@ -94,7 +101,9 @@ They run on one computer for now.
 ### Person publishes
 
 - **WHEN** a signed-in person chooses a free address and publishes.
-- **THEN** everybody sees their page there, with their pictures, fonts and colours.
+- **THEN** everybody sees their page there, with their pictures, fonts
+  and colours. Studio's publish sheet shows their address and offers
+  **View**, **Copy**, and **Share** where supported.
 
 ### Person publishes waiting changes from their start page
 
