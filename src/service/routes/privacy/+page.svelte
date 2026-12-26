@@ -39,7 +39,10 @@
       </li>
       <li>
         Your IP address and browser details help us secure each sign-in.
-        We also count sign-in requests by IP address to stop abuse.
+        An unused sign-in expires after seven days. Daily cleanup
+        removes expired sign-in records within a day. We count sign-in
+        requests by IP address to stop abuse. Daily cleanup removes each
+        count within about two days of its last request.
       </li>
       <li>
         We keep your draft and pictures for editing, and your published
@@ -120,8 +123,8 @@
     <p>
       Your account, page, draft and pictures go from our site as soon as
       deletion finishes. If you had an address, we keep it and a date to
-      block new claims for 30 days. We clear expired holds when another
-      account is deleted.
+      block new claims for 30 days. Daily cleanup removes this hold
+      within a day after it expires.
     </p>
     <p>
       Cloudflare keeps database backups for up to 30 days. We can’t turn

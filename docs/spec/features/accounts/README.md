@@ -19,7 +19,9 @@ Drafts live in one browser, and nobody else can see them.
 
 ## Behavior
 
-Our server is one Cloudflare Worker with a database (D1) and a file store (R2). It runs on one computer for now.
+Our account service and its daily cleanup job run as separate
+Cloudflare Workers. Both use one database (D1) and one file store (R2).
+They run on one computer for now.
 
 - **Studio first:** anybody can edit without an account. Publishing asks a person to sign in with GitHub, and their draft stays.
 - **GitHub:** saving and publishing keep GitHub settings only when a profile login matches its owner's verified login. Our server reads and stores a calendar with that account and reuses it for six hours. If GitHub fails, our server can serve an older calendar for that connection.
@@ -44,8 +46,14 @@ Our server is one Cloudflare Worker with a database (D1) and a file store (R2). 
   pictures disappear, and their address stays reserved for 30 days.
   Deletion has no undo. Cloudflare keeps database history for 7 days
   on free plans or 30 days on paid plans. Nobody can turn this off.
-  A request that writes a file during deletion can leave that file
-  behind. A future cleaner for unused files must catch it.
+- **Daily cleanup:** at 03:17 UTC, a scheduled Worker removes expired
+  sign-ins, verification records and address holds. It removes request
+  counts one day after their last request. It also removes page files
+  outside each site's published release and pictures without a database
+  record once those files are more than a day old. This gives ongoing
+  uploads and publications time to save their records. Each step runs
+  even if an earlier step fails. A failed lookup blocks deletion for
+  its batch. Logs record deletion and failure counts only.
 - **Visitors:** people's pages live at another address than our studio. That address reads no sign-in cookies and offers no account requests.
 - **Tests:** a `sandbox` build adds sign-in with a password. Other builds leave it out.
 
@@ -82,8 +90,9 @@ Our server is one Cloudflare Worker with a database (D1) and a file store (R2). 
 ## Open Questions
 
 - Pictures of a draft have long random addresses, and anybody who knows one can open it. Is that enough before publishing?
-- When do we delete pictures and page files that nothing uses?
-- When do we delete old sign-ins and request counts, which hold IP addresses?
+- How can people free storage used by pictures that still have a
+  database record? A draft in someone's browser can still use those
+  pictures. Daily cleanup keeps every picture with a record.
 - Which domain holds people's pages?
 - Who reviews reports about a page, and how fast?
 - How do we keep robots from signing up, once anybody can?
