@@ -5,8 +5,10 @@ import { APIError } from "better-auth/api";
 import { betterAuth } from "better-auth/minimal";
 import { sveltekitCookies } from "better-auth/svelte-kit";
 import { env } from "cloudflare:workers";
+import { count, gt } from "drizzle-orm";
 import { Effect } from "effect";
 import { revokeGrant } from "#boundary/github-grant.ts";
+import { refuseNewcomer, refuseStranger } from "./admission";
 import { database } from "./database";
 import { BROKEN } from "./failures";
 import { leave } from "./leave";
@@ -17,7 +19,6 @@ import {
   user,
   verification,
 } from "./schema";
-import { refuseStranger } from "./tester";
 
 function revoke(
   userId: string,
@@ -63,8 +64,19 @@ function beforeDelete(person: { id: string }, req?: Request) {
   );
 }
 
-const checkPerson = (person: { source: ValidateUserInfoSource }) =>
-  refuseStranger(env.TESTER_GITHUB_ID, person.source);
+const countSince = (time: Date) =>
+  database()
+    .select({ people: count() })
+    .from(user)
+    .where(gt(user.createdAt, time))
+    .get()
+    .then((row) => row?.people ?? 0);
+
+const checkPerson = async (person: {
+  source: ValidateUserInfoSource;
+}) =>
+  refuseStranger(env.TESTER_GITHUB_ID, person.source) ??
+  (await refuseNewcomer(person.source, countSince));
 
 const unavailable = () =>
   Response.json({ message: BROKEN }, { status: 503 });
