@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Button from "#studio/Button.svelte";
   import "#studio/theme.css";
 
   let { data } = $props();
@@ -13,7 +14,14 @@
   <h1>You’re not signed in</h1>
   <p>{data.reason}</p>
   <p>Your draft is still in this browser.</p>
-  <a class="slim" href="/studio" rel="external">Back to studio</a>
+  <Button
+    kind="quiet"
+    href="/studio"
+    rel="external"
+    style="justify-self: start"
+  >
+    Back to studio
+  </Button>
 </main>
 
 <style>
@@ -27,11 +35,5 @@
 
   h1 {
     font-size: var(--font-profile);
-  }
-
-  a {
-    justify-self: start;
-    color: var(--color-ink);
-    text-decoration: none;
   }
 </style>

@@ -15,11 +15,16 @@
   }
 
   let { account, onreset, docs, problems }: Props = $props();
-  let dialog = $state<{ show: () => void }>();
+  let dialog = $state<{ show: (from?: HTMLElement) => void }>();
 
-  /** Open this dialog above our studio. */
-  export function show() {
-    dialog?.show();
+  /**
+   * Open this dialog above Studio.
+   *
+   * @param from - Publish button in our toolbar.
+   * @returns Nothing.
+   */
+  export function show(from: HTMLElement) {
+    dialog?.show(from);
   }
 </script>
 

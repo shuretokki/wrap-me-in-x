@@ -7,6 +7,7 @@
   import { readPlayer } from "#lib/content/player.ts";
   import type { Picture, Work } from "#lib/content/schema.ts";
   import { blank, isBlank } from "./blank";
+  import Button from "./Button.svelte";
   import Chips from "./Chips.svelte";
   import Choice from "./Choice.svelte";
   import type { Draft } from "./draft.svelte";
@@ -151,11 +152,11 @@
       set("player", { player: val.trim() || undefined })}
   />
   {#if storedPlayer !== undefined && typeof storedPlayer !== "string"}
-    <button
-      class="clear"
-      type="button"
+    <Button
+      kind="quiet"
+      style="justify-self: start"
       onclick={() => set("player!", { player: undefined })}
-      >Clear address</button
+      >Clear address</Button
     >
   {/if}
   {#if player !== undefined}<p>Found {player.service}.</p>{/if}
@@ -177,11 +178,3 @@
       set("shows", { shows: id === "site" ? undefined : id })}
   />
 </Group>
-
-<style>
-  .clear {
-    justify-self: start;
-    min-block-size: var(--touch-size);
-    color: var(--color-soft);
-  }
-</style>

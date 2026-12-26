@@ -273,7 +273,7 @@
     bind:dark
     bind:trying={() => trying, visitor}
     bind:narrow
-    onpublish={() => dialog.show()}
+    onpublish={(from) => dialog.show(from)}
   />
   <PreviewStage
     bind:this={surface}

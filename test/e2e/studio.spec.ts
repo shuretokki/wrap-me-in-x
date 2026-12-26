@@ -42,6 +42,34 @@ test("shows only Connections in a folder studio", async ({ page }) => {
   await expect(rows).toHaveAccessibleName("Connections");
 });
 
+test("keeps visible Studio buttons at least 44 px high", async ({
+  page,
+}) => {
+  const buttons = page.locator(
+    '.studio :is(button, [role="button"], a[data-kind]):visible',
+  );
+  const check = async () => {
+    await expect(buttons.first()).toBeVisible();
+    expect(
+      await buttons.evaluateAll((els) =>
+        els
+          .filter((el) => el.getBoundingClientRect().height < 44)
+          .map((el) => el.getAttribute("aria-label") ?? el.textContent),
+      ),
+    ).toEqual([]);
+  };
+
+  await check();
+  await openWorkList(page);
+  await check();
+  await press(page, "Add post");
+  await page.getByRole("menuitem", { name: "Project" }).click();
+  await check();
+  await press(page, "Remove post");
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await check();
+});
+
 test("edits what a visitor taps and keeps a draft", async ({
   page,
 }) => {

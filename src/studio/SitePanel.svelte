@@ -2,11 +2,11 @@
   import type { Account } from "./account.svelte";
   import AccountPanel from "./AccountPanel.svelte";
   import AccountSignIn from "./AccountSignIn.svelte";
+  import AddressPanel from "./AddressPanel.svelte";
   import type { Draft } from "./draft.svelte";
   import GithubPanel from "./GithubPanel.svelte";
   import Group from "./Group.svelte";
   import type { Section } from "./groups";
-  import PublishForm from "./PublishForm.svelte";
   import SectionList from "./SectionList.svelte";
 
   let {
@@ -43,11 +43,14 @@
     unavailable={account?.githubUnavailable === true}
     signIn={account?.status === "guest" ? account.signIn : undefined}
     {problems}
-    group={section}
   />
 {:else if section === "address" && account !== undefined}
   <Group label="Address" active>
-    <PublishForm {account} docs={draft.docs} problems={problems.size} />
+    <AddressPanel
+      {account}
+      docs={draft.docs}
+      problems={problems.size}
+    />
   </Group>
 {:else if section === "account" && account !== undefined}
   <Group label="Account" active>

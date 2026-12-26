@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import Glyph from "./Glyph.svelte";
+  import IconButton from "./IconButton.svelte";
 
   let {
     name,
@@ -95,18 +95,16 @@
 >
   <div class="head">
     {#if parent !== undefined}
-      <button
+      <IconButton
+        label={`Back to ${parent}`}
+        icon="chevron"
         class="back"
-        type="button"
-        aria-label={`Back to ${parent}`}
-        onclick={onback}><Glyph name="chevron" /></button
-      >
+        onclick={onback}
+      />
     {/if}
     <h2 tabindex="-1" data-settings-title>{name}</h2>
     {@render actions?.()}
-    <button type="button" aria-label="Close settings" onclick={onclose}>
-      <Glyph name="close" />
-    </button>
+    <IconButton label="Close settings" icon="close" onclick={onclose} />
   </div>
   <div class="content" bind:this={content}>
     {@render children()}
@@ -152,16 +150,7 @@
     white-space: nowrap;
   }
 
-  button {
-    display: grid;
-    flex: none;
-    place-items: center;
-    inline-size: var(--touch-size);
-    block-size: var(--touch-size);
-    border-radius: var(--corner-control);
-  }
-
-  .back {
+  .head > :global(.back) {
     margin-inline-start: calc(-1 * var(--space-3));
     rotate: 90deg;
   }

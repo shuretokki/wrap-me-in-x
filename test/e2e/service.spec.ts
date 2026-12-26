@@ -286,7 +286,9 @@ test("asks a studio guest to connect by signing in", async ({
   );
   await page.goto(`${APP}/studio`);
   await openSection(page, "Site", "Connections");
-  await expect(page.getByLabel("Show a GitHub tab")).toHaveCount(0);
+  await expect(
+    page.getByRole("switch", { name: "GitHub tab" }),
+  ).toHaveCount(0);
   await page.getByRole("button", { name: "Connect GitHub" }).click();
   await expect(page).toHaveURL(`${APP}/studio?signing-in`);
 });

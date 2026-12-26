@@ -1,4 +1,7 @@
 <script lang="ts">
+  import type glyphs from "./glyphs.json";
+  import ListRow from "./ListRow.svelte";
+
   interface Props {
     label: string;
     checked: boolean;
@@ -9,6 +12,7 @@
     disabled?: boolean;
     hint?: string | undefined;
     problem?: string | undefined;
+    icon?: keyof typeof glyphs;
   }
 
   let {
@@ -20,25 +24,42 @@
     disabled = false,
     hint,
     problem,
+    icon,
   }: Props = $props();
   const uid = $props.id();
   const note = $derived(problem ?? hint);
 </script>
 
-<label class={[{ disabled }]}>
-  {label}
+{#snippet control()}
   <input
     type="checkbox"
+    role={icon === undefined ? undefined : "switch"}
     data-field={name}
     {checked}
     {disabled}
     {onfocus}
     aria-invalid={problem === undefined ? undefined : true}
+    aria-label={icon === undefined ? undefined : label}
     aria-describedby={note === undefined ? undefined : uid}
     onchange={(e) => onchange(e.currentTarget.checked)}
   />
+{/snippet}
+
+<label class={[{ disabled }]}>
+  {#if icon === undefined}
+    {label}
+    {@render control()}
+  {:else}
+    <ListRow
+      name={label}
+      note={hint ?? ""}
+      {icon}
+      end={control}
+      noteId={uid}
+    />
+  {/if}
 </label>
-{#if note !== undefined}
+{#if note !== undefined && icon === undefined}
   <p id={uid} class={[{ problem }]}>{note}</p>
 {/if}
 

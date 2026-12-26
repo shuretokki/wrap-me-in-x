@@ -1,6 +1,7 @@
 <script lang="ts">
-  import "#studio/theme.css";
   import { reportKinds } from "#boundary/api-contract.ts";
+  import "#studio/theme.css";
+  import Button from "#studio/Button.svelte";
 
   let { data, form } = $props();
   const fields = [
@@ -114,7 +115,9 @@
         </label>
         {@render problem("accurate")}
       </div>
-      <button class="slim" type="submit">Send report</button>
+      <Button kind="main" type="submit" style="justify-self: start">
+        Send report
+      </Button>
     </form>
   {/if}
 </main>
@@ -217,13 +220,6 @@
 
   textarea {
     resize: block;
-  }
-
-  button {
-    --fill: var(--color-ink);
-
-    justify-self: start;
-    color: var(--color-page);
   }
 
   .hint {

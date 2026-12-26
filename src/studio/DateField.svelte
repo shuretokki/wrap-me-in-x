@@ -1,6 +1,7 @@
 <script lang="ts">
   import { shortDay } from "#lib/content/day.ts";
-  import Glyph from "./Glyph.svelte";
+  import Button from "./Button.svelte";
+  import IconButton from "./IconButton.svelte";
 
   interface Props {
     label: string;
@@ -61,7 +62,9 @@
   checked: boolean,
   choose: () => void,
 )}
-  <label class={{ whole: text.startsWith("Whole") }}>
+  <label
+    class={["studio-feedback", { whole: text.startsWith("Whole") }]}
+  >
     <input
       class="visually-hidden"
       type="radio"
@@ -77,17 +80,16 @@
   <label id={`${uid}-name`} class="name" for={`${uid}-open`}
     >{label}</label
   >
-  <button
+  <Button
     id={`${uid}-open`}
-    class="open"
-    type="button"
+    class="date-open"
+    icon="calendar"
     data-field={name}
     popovertarget={uid}
     aria-labelledby={`${uid}-name ${uid}-open`}
   >
-    <Glyph name="calendar" />
     {known ? shortDay(value) : empty}
-  </button>
+  </Button>
   {#if problem !== undefined}<p role="alert">{problem}</p>{/if}
   <div
     bind:this={card}
@@ -100,26 +102,25 @@
     <div class="head">
       <output>{known ? shortDay(value) : "Pick a date"}</output>
       {#if value !== ""}
-        <button
-          class="clear"
-          type="button"
-          aria-label="Remove date"
+        <IconButton
+          kind="danger"
+          icon="trash"
+          label="Remove date"
           title="Remove"
           onclick={() => {
             // closing first hands focus back to our date button.
             card.hidePopover();
             onchange(undefined);
-          }}><Glyph name="trash" /></button
-        >
+          }}
+        />
       {/if}
-      <button
-        class="done"
-        type="button"
-        onclick={() => card.hidePopover()}>Done</button
+      <Button kind="main" onclick={() => card.hidePopover()}
+        >Done</Button
       >
     </div>
     <div class="year">
       <button
+        class="studio-feedback"
         type="button"
         aria-label="Year before"
         onclick={() => setYear(year - 1)}>−</button
@@ -136,6 +137,7 @@
         }}
       />
       <button
+        class="studio-feedback"
         type="button"
         aria-label="Year after"
         onclick={() => setYear(year + 1)}>+</button
@@ -178,19 +180,10 @@
     font-weight: 600;
   }
 
-  .open,
-  .clear {
+  .field > :global(.date-open) {
     --glyph-size: var(--small-glyph-size);
 
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    white-space: nowrap;
-  }
-
-  .open {
-    min-block-size: var(--field-height);
-    outline-offset: var(--space-1);
+    justify-content: start;
   }
 
   .head {
@@ -207,29 +200,6 @@
     padding-inline-start: var(--space-2);
     font-weight: 600;
     white-space: nowrap;
-  }
-
-  .head button {
-    min-inline-size: var(--touch-size);
-    min-block-size: var(--touch-size);
-  }
-
-  .clear {
-    justify-content: center;
-    color: var(--color-remove);
-  }
-
-  .done {
-    border-radius: var(--corner);
-    padding-inline: var(--space-3);
-    background: var(--color-ink);
-    color: var(--color-page);
-    font-weight: 600;
-  }
-
-  .done:focus-visible {
-    text-decoration: underline var(--line-width);
-    text-underline-offset: var(--space-1);
   }
 
   p {
@@ -270,6 +240,8 @@
 
   .year button {
     min-block-size: var(--touch-size);
+    border-radius: var(--corner-control);
+    background: var(--interaction-color, transparent);
     font-size: var(--font-group);
   }
 
@@ -301,6 +273,7 @@
     min-inline-size: var(--day-size);
     min-block-size: var(--touch-size);
     border-radius: var(--corner);
+    background: var(--interaction-color, transparent);
     cursor: pointer;
   }
 
@@ -309,7 +282,11 @@
   }
 
   label:has(:checked) {
-    background: var(--color-ink);
+    background: color-mix(
+      in srgb,
+      var(--color-ink) 84%,
+      var(--interaction-color, var(--color-ink))
+    );
     color: var(--color-page);
     font-weight: 600;
   }
@@ -334,12 +311,6 @@
 
     .card::backdrop {
       background: var(--color-veil);
-    }
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    label:not(:has(:checked)):hover {
-      background: var(--color-focus);
     }
   }
 </style>

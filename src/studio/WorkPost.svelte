@@ -8,12 +8,12 @@
   } from "#lib/content/work-fields.ts";
   import { MAX_PINNED } from "#lib/content/work-order.ts";
   import { isBlank } from "./blank";
+  import Button from "./Button.svelte";
   import DateField from "./DateField.svelte";
   import Dialog from "./Dialog.svelte";
   import type { Draft } from "./draft.svelte";
   import Field from "./Field.svelte";
   import { filled } from "./filled";
-  import Glyph from "./Glyph.svelte";
   import Group from "./Group.svelte";
   import type { Section } from "./groups";
   import LinkList from "./LinkList.svelte";
@@ -107,13 +107,15 @@
     {post}
     {onchoose}
   />
-  <button
-    class="slim remove"
-    type="button"
-    onclick={() => confirm?.show()}
+  <Button
+    kind="danger"
+    icon="trash"
+    style="justify-self: start"
+    --glyph-size="var(--small-glyph-size)"
+    onclick={(e) => confirm?.show(e.currentTarget)}
   >
-    <Glyph name="trash" /> Remove post
-  </button>
+    Remove post
+  </Button>
   <Dialog
     bind:this={confirm}
     title={`Remove ${postName(post)}?`}
@@ -169,12 +171,3 @@
     />
   </Group>
 {/if}
-
-<style>
-  .remove {
-    --glyph-size: var(--small-glyph-size);
-
-    justify-self: start;
-    color: var(--color-remove);
-  }
-</style>

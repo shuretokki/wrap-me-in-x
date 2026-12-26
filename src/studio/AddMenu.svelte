@@ -1,6 +1,7 @@
 <script lang="ts" generics="T extends string">
   import { DropdownMenu } from "bits-ui";
   import type { ComponentProps } from "svelte";
+  import Button from "./Button.svelte";
   import Glyph from "./Glyph.svelte";
 
   interface Props {
@@ -17,6 +18,7 @@
 
   let { label, options, onadd, disabled }: Props = $props();
   let menu = $state<HTMLDivElement | null>(null);
+  let open = $state(false);
 
   function focusFirst(e: Event) {
     const trigger = "[data-dropdown-menu-trigger]:focus-visible";
@@ -32,9 +34,18 @@
 </script>
 
 <div class="add">
-  <DropdownMenu.Root>
-    <DropdownMenu.Trigger class="slim" aria-label={label} {disabled}>
-      <Glyph name="plus" /> <span class="caption">Add</span>
+  <DropdownMenu.Root bind:open>
+    <DropdownMenu.Trigger {disabled}>
+      {#snippet child({ props })}
+        <Button
+          {...props}
+          aria-label={label}
+          kind={open ? "main" : "normal"}
+          icon="plus"
+        >
+          <span class="caption">Add</span>
+        </Button>
+      {/snippet}
     </DropdownMenu.Trigger>
     <DropdownMenu.Portal>
       <DropdownMenu.Content
@@ -65,12 +76,6 @@
 <style>
   .add {
     justify-self: start;
-  }
-
-  .add > :global(button[data-state="open"]) {
-    --fill: var(--color-ink);
-
-    color: var(--color-page);
   }
 
   :global([data-dropdown-menu-content][data-list]) {

@@ -25,6 +25,7 @@
 <div class={["row", { unlabelled }]}>
   <div class={["fields", { single }]}>{@render children()}</div>
   <button
+    class="studio-feedback"
     type="button"
     aria-label={remove}
     title="Remove"
@@ -58,6 +59,8 @@
     min-block-size: var(--touch-size);
     margin-block-start: var(--space-5);
     align-self: start;
+    border-radius: var(--corner-control);
+    background: var(--interaction-color, transparent);
     color: var(--color-remove);
   }
 

@@ -85,7 +85,7 @@
       {@render add()}
     {:else}
       <button
-        class="chip"
+        class="chip studio-feedback"
         type="button"
         aria-label="Add"
         onclick={onadd}
@@ -121,7 +121,7 @@
           <button
             type="button"
             aria-pressed={id === picked}
-            class={["chip", { broken }]}
+            class={["chip studio-feedback", { broken }]}
             onclick={() =>
               onpick(chips.findIndex((el) => el.id === id))}
           >
@@ -140,7 +140,7 @@
           </button>
           {#if id === picked}
             <button
-              class="remove"
+              class="remove studio-feedback"
               type="button"
               aria-label={`Remove ${label}`}
               title="Remove"
@@ -191,6 +191,8 @@
   .chip {
     flex: none;
     inline-size: var(--chip-width);
+    min-block-size: var(--touch-size);
+    background: var(--interaction-color, transparent);
     color: var(--color-soft);
     cursor: inherit;
     font-size: var(--font-note);
@@ -212,6 +214,8 @@
     inline-size: 100%;
     block-size: 100%;
     padding: var(--space-1);
+    border-radius: var(--corner-control);
+    background: var(--interaction-color, transparent);
   }
 
   .label {

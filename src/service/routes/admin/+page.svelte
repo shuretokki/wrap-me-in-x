@@ -1,6 +1,7 @@
 <script lang="ts">
   import { createReports } from "#service/reports.svelte.ts";
   import ReportsPanel from "#service/ReportsPanel.svelte";
+  import Button from "#studio/Button.svelte";
   import "#studio/density.css";
   import "#studio/theme.css";
 
@@ -15,7 +16,7 @@
 <main class="studio">
   <header>
     <h1>Admin</h1>
-    <a class="slim" href="/studio" rel="external">Open studio</a>
+    <Button href="/studio" rel="external">Open studio</Button>
   </header>
   {#key data.owner}
     <ReportsPanel
@@ -42,10 +43,5 @@
 
   h1 {
     font-size: var(--font-profile);
-  }
-
-  a {
-    color: var(--color-ink);
-    text-decoration: none;
   }
 </style>

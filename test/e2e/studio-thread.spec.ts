@@ -184,7 +184,7 @@ test("takes me to the step named in a draft problem", async ({
     .getByRole("button", { name: "1 to fix", exact: true })
     .click();
   const fix = page.getByRole("button", {
-    name: /: Result.*Take me there$/,
+    name: /: Result$/,
   });
   await fix.click();
   await expect(fix).toBeHidden();

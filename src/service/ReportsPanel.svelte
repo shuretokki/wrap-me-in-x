@@ -2,6 +2,7 @@
   import { onMount, tick } from "svelte";
   import { reportKinds } from "#boundary/api-contract.ts";
   import type { CloseReport } from "#boundary/api-contract.ts";
+  import Button from "#studio/Button.svelte";
   import ListRow from "#studio/ListRow.svelte";
   import type { Reports } from "./reports.svelte";
 
@@ -87,9 +88,7 @@
 <p role="status">{reports.busy ? "Updating…" : reports.status}</p>
 {#if reports.problem !== ""}
   <p role="alert">{reports.problem}</p>
-  <button class="slim" type="button" onclick={reports.load}>
-    Reload reports
-  </button>
+  <Button onclick={reports.load}>Reload reports</Button>
 {/if}
 
 {#if row === undefined}
@@ -130,28 +129,26 @@
             icon="lock"
           />
           <p>{item.reason}</p>
-          <button
-            class="slim"
-            type="button"
-            disabled={reports.busy}
+          <Button
+            off={reports.busy}
             onclick={() => void act({ githubId: item.githubId })}
           >
             Unblock
-          </button>
+          </Button>
         </li>
       {/each}
     </ul>
   {/if}
 {:else}
-  <button
-    class="slim back"
-    type="button"
-    bind:this={next}
-    disabled={reports.busy}
+  <Button
+    kind="quiet"
+    style="justify-self: start"
+    bind:el={next}
+    off={reports.busy}
     onclick={() => void show()}
   >
     Back to reports
-  </button>
+  </Button>
   <h2>{reportKinds[row.kind]}</h2>
   <dl>
     <dt>Address</dt>
@@ -177,17 +174,16 @@
   </dl>
   <div class="links">
     {#if row.live}
-      <a
-        class="slim"
+      <Button
         href={`${pages}/${encodeURIComponent(row.address)}`}
         rel="external noopener noreferrer"
-        target="_blank">Open page</a
+        target="_blank">Open page</Button
       >
     {/if}
     {#if row.email !== null}
-      <a class="slim" href={`mailto:${encodeURIComponent(row.email)}`}>
+      <Button href={`mailto:${encodeURIComponent(row.email)}`}>
         Reply by email
-      </a>
+      </Button>
     {/if}
   </div>
   {#if choice !== undefined}
@@ -210,19 +206,12 @@
         </p>
       {/if}
       <div class="links">
-        <button
-          class="slim"
-          type="button"
-          disabled={reports.busy}
-          onclick={() => void cancel()}>Cancel</button
-        >
-        <button
-          class="slim danger"
-          type="submit"
-          disabled={reports.busy}
-        >
+        <Button off={reports.busy} onclick={() => void cancel()}>
+          Cancel
+        </Button>
+        <Button kind="final" type="submit" busy={reports.busy}>
           {heading}
-        </button>
+        </Button>
       </div>
     </form>
   {:else if row.closedAt === null}
@@ -272,11 +261,6 @@
 {/if}
 
 <style>
-  a {
-    color: var(--color-ink);
-    text-decoration: none;
-  }
-
   h2,
   h3,
   dl,
@@ -315,10 +299,6 @@
     border-block-start: var(--line-width) solid var(--color-line);
   }
 
-  .back {
-    justify-self: start;
-  }
-
   .links {
     display: flex;
     flex-wrap: wrap;
@@ -338,11 +318,5 @@
     background: var(--color-raised);
     color: inherit;
     font: inherit;
-  }
-
-  .danger {
-    --fill: var(--color-problem);
-
-    color: var(--color-page);
   }
 </style>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Button from "./Button.svelte";
   import Field from "./Field.svelte";
   import { countries, guessPlace, readPlace } from "./places";
   import SelectField from "./SelectField.svelte";
@@ -44,14 +45,14 @@
     />
   </div>
   {#if value === "" && guess.city !== ""}
-    <button
-      type="button"
+    <Button
+      kind="quiet"
       onclick={() =>
         save(
           guess.city,
           countries.find(({ code }) => code === guess.country)?.name ??
             "",
-        )}>Use {guess.city}</button
+        )}>Use {guess.city}</Button
     >
   {/if}
 </div>
@@ -61,12 +62,5 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-2);
-  }
-
-  button {
-    min-block-size: var(--touch-size);
-    color: var(--color-soft);
-    text-decoration: underline;
-    text-underline-offset: var(--space-1);
   }
 </style>

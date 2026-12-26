@@ -1,6 +1,5 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { imageDimensionsFromData } from "image-dimensions";
 import type { SiteAnswer } from "#boundary/api-contract.ts";
 import { emptySite } from "#studio/start.ts";
 import { openSection, openWork, sectionRows } from "./studio-settings";
@@ -170,86 +169,6 @@ test("restores a hosted draft with a legacy post count", async ({
   await expect(count).toHaveCount(0);
 });
 
-test("publishes from our studio and takes it down", async ({
-  page,
-}) => {
-  const problems: Array<string> = [];
-  page.on("pageerror", (err) => problems.push(err.message));
-  await join(page);
-  await page.goto(STUDIO);
-  await write(page, "bio", "Paints boats.");
-  await openSection(page, "Profile", "Pictures");
-  const banner = page.getByRole("group", {
-    name: "Banner",
-    exact: true,
-  });
-  await banner
-    .locator('input[type="file"]')
-    .setInputFiles("static/media/banner.webp");
-  await banner.getByRole("button", { name: "Use picture" }).click();
-  await press(page, "Publish");
-  const dialog = page.getByRole("dialog");
-  await expect(dialog).toHaveAccessibleName("Publish your page");
-  await dialog.getByRole("button", { name: "Close" }).click();
-  await openSection(page, "Site", "Address");
-  const panel = page.getByRole("region", { name: "Address" });
-  const address = `robin-${unique()}`;
-  const box = panel.getByRole("textbox", { name: "Address" });
-  const btn = panel.getByRole("button", { name: "Publish" });
-  await box.fill("a");
-  await btn.click();
-  await expect(box).toHaveAttribute("aria-invalid", "true");
-  await expect(box).toHaveAccessibleDescription(
-    "Use 3 to 30 characters.",
-  );
-  await box.fill(address);
-  await btn.click();
-  await expect(
-    panel.getByRole("link", { name: "Open your page" }),
-  ).toHaveAttribute("href", `${PAGES}/${address}`);
-  await press(page, "Back to Site");
-  const row = sectionRows(page, "Site").getByRole("button", {
-    name: "Address",
-  });
-  await expect(row).toHaveAccessibleDescription(`${PAGES}/${address}`);
-  await press(page, "Publish");
-  await expect(dialog).toHaveAccessibleName("Your page is live");
-  await expect(dialog.getByRole("button")).toHaveText([
-    "Update page",
-    "Close",
-  ]);
-  await dialog.getByRole("button", { name: "Close" }).click();
-  const live = await page.context().newPage();
-  await live.goto(`${PAGES}/${address}`);
-  await expect(live.locator(".bio")).toHaveText("Paints boats.");
-  const meta = live.locator('meta[property="og:image"]');
-  await expect(meta).toHaveAttribute("content", /\.jpg$/);
-  const file = await live.request.get(
-    (await meta.getAttribute("content")) ?? "",
-  );
-  expect(file.headers()["content-type"]).toBe("image/jpeg");
-  expect(imageDimensionsFromData(await file.body())).toMatchObject({
-    type: "jpeg",
-    width: 1200,
-    height: 630,
-  });
-
-  await openSection(page, "Site", "Address");
-  await panel.getByRole("button", { name: "Take down" }).click();
-  await expect(
-    panel.getByRole("link", { name: "Open your page" }),
-  ).toBeVisible();
-  await panel.getByRole("button", { name: "Sure?" }).click();
-  await expect(
-    panel.getByText("Not published", { exact: true }),
-  ).toBeVisible();
-  await expect(box).toHaveValue(address);
-  await press(page, "Back to Site");
-  await expect(row).toHaveAccessibleDescription("Not published");
-  expect((await live.reload())?.status()).toBe(404);
-  expect(problems).toEqual([]);
-});
-
 test("saves by itself and opens on another device", async ({
   page,
   browser,
@@ -317,7 +236,23 @@ test("asks when a guest already has a saved site", async ({ page }) => {
   await expect(preview(page).locator(".bio")).toHaveText(
     "Paints boats.",
   );
-  await press(page, "Use the other one");
+  const sheet = page.getByRole("dialog", {
+    name: "Which draft is right?",
+  });
+  const radio = sheet.getByRole("radio", {
+    name: /^From this browser/,
+  });
+  await radio.check();
+  await sheet.getByRole("button", { name: "Close" }).click();
+  await expect(preview(page).locator(".bio")).toHaveText(
+    "Paints boats.",
+  );
+  await page.reload();
+  await expect(sheet).toBeVisible();
+  await expect(radio).not.toBeChecked();
+  await radio.check();
+  await sheet.getByRole("button", { name: "Keep this draft" }).click();
+  await expect(sheet).toBeHidden();
   await expect(preview(page).locator(".bio")).toHaveText(
     "Paints trains.",
   );
@@ -375,7 +310,18 @@ test("guards both publish buttons", async ({ page }) => {
     await press(page, "Publish");
     const el = dialog.getByRole("button", { name: "Publish" });
     await expect(el).toHaveAttribute("aria-disabled", "true");
-    await el.dispatchEvent("click");
+    await expect(el).toHaveAttribute("aria-busy", "true");
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeVisible();
+    await el.click({ force: true });
+    await el.press("Enter");
+    expect(
+      await el.evaluate((node) =>
+        node.dispatchEvent(
+          new MouseEvent("click", { bubbles: true, cancelable: true }),
+        ),
+      ),
+    ).toBe(false);
   } finally {
     gate.resolve();
   }

@@ -1,12 +1,15 @@
 :root {
   --color-page: #000;
-  --color-raised: #161616;
-  --color-focus: #262626;
+  --color-raised: #222;
+  --color-focus: #313131;
   --color-ink: #fff;
-  --color-soft: #a3a3a3;
-  --color-line: #2e2e2e;
-  --color-accent: #97a5ff;
-  --color-problem: #ffb4ab;
+  --color-soft: #b4b4b4;
+  --color-line: #3a3a3a;
+  --color-accent: #9eb1ff;
+  --color-problem: #ff9592;
+  --color-hover: #2a2a2a;
+  --color-pressed: #313131;
+  --color-edge: #7b7b7b;
   --color-remove: #ff5c5c;
   --color-veil: rgb(0 0 0 / 60%);
   --shadow-active: inset 0 calc(-1 * var(--space-1)) 0
@@ -17,10 +20,14 @@
   --shadow-field-problem: inset 0 calc(-1 * var(--line-width)) 0
     var(--color-problem);
   --corner-control: 999px;
+  --button-press-scale: 0.97;
+  --button-hover-shade-pct: 8%;
+  --button-press-shade-pct: 16%;
   --font-interface: 1rem;
   --font-note: 0.875rem;
   --font-tab: var(--font-note);
   --font-group: 1.5rem;
+  --font-address: 2.375rem;
   --swatch-page: transparent;
   --swatch-ink: transparent;
 
@@ -42,35 +49,32 @@
   position: relative;
 }
 
-/* a slim capsule still answers a finger above and below it. */
-.slim {
-  position: relative;
-  isolation: isolate;
+@media (hover: hover) and (pointer: fine) {
+  .studio-feedback:not(:disabled, [aria-disabled="true"]):hover {
+    --interaction-color: var(--color-hover);
+  }
+}
+
+.studio-feedback:not(:disabled, [aria-disabled="true"]):active {
+  --interaction-color: var(--color-pressed);
+}
+
+.studio-connected {
   display: flex;
   align-items: center;
-  justify-content: center;
   gap: var(--space-2);
-  min-block-size: var(--touch-size);
-  padding-inline: var(--space-4);
-  font: 600 var(--font-note)/1.2 var(--font-heading);
+  color: var(--color-soft);
+  font-size: var(--font-note);
+  overflow-wrap: anywhere;
 }
 
-.slim::before {
-  position: absolute;
-  z-index: -1;
-  inset: var(--space-1) 0;
+.studio-connected::before {
+  flex: none;
+  inline-size: var(--space-2);
+  block-size: var(--space-2);
   border-radius: var(--corner-control);
-  background: var(--fill, var(--color-raised));
+  background: var(--color-accent);
   content: "";
-}
-
-:root .slim:focus-visible {
-  outline-color: transparent;
-}
-
-.slim:focus-visible::before {
-  outline: var(--focus-width) solid var(--color-accent);
-  outline-offset: var(--line-width);
 }
 
 @media (width < 22.5em) {

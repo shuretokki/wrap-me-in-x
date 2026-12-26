@@ -1,20 +1,39 @@
 <script lang="ts">
   import type { Account } from "./account.svelte";
+  import Button from "./Button.svelte";
+  import ListRow from "./ListRow.svelte";
 
-  let { account }: { account: Account } = $props();
+  let {
+    account,
+    forPublish = false,
+  }: {
+    account: Account;
+    forPublish?: boolean;
+  } = $props();
 </script>
 
-<p>Your draft stays in this browser while you sign in.</p>
+{#if forPublish}
+  <ListRow
+    name="Your draft is safe"
+    note="It stays in this browser"
+    icon="pencil"
+  />
+{:else}
+  <p>Your draft stays in this browser while you sign in.</p>
+{/if}
 <p role="status">{account.action.working ?? account.trouble ?? ""}</p>
-<button
-  class="slim"
-  type="button"
-  aria-disabled={account.action.working !== undefined}
+<Button
+  kind="main"
+  icon={forPublish ? "github" : undefined}
+  busy={account.action.working !== undefined}
+  --glyph-size="var(--small-glyph-size)"
   onclick={() => void account.signIn()}
 >
   Continue with GitHub
-</button>
-<a href="/privacy" rel="external">Privacy</a>
+</Button>
+<a class={forPublish ? "center" : ""} href="/privacy" rel="external"
+  >Privacy</a
+>
 
 <style>
   p {
@@ -34,13 +53,7 @@
     text-decoration: underline;
   }
 
-  button {
-    --fill: var(--color-ink);
-
-    color: var(--color-page);
-  }
-
-  [aria-disabled="true"] {
-    opacity: 0.35;
+  .center {
+    justify-self: center;
   }
 </style>

@@ -126,7 +126,7 @@
       >
         <button
           type="button"
-          class="post"
+          class="post studio-feedback"
           data-settings-post={row.id}
           aria-label={row.label}
           aria-describedby={`post-kind-${row.id}`}
@@ -154,7 +154,7 @@
           <span
             role="button"
             tabindex="0"
-            class="handle"
+            class="handle studio-feedback"
             data-reorder={row.id}
             aria-label={`Reorder ${row.label}`}
             {@attach fromAction(dragHandle)}
@@ -184,6 +184,7 @@
     min-inline-size: 0;
     min-block-size: var(--frame-section-row-height);
     padding-block: var(--space-2);
+    background: var(--interaction-color, transparent);
     text-align: start;
   }
 
@@ -234,6 +235,8 @@
     place-items: center;
     inline-size: var(--touch-size);
     block-size: var(--touch-size);
+    border-radius: var(--corner-control);
+    background: var(--interaction-color, transparent);
     color: var(--color-soft);
     touch-action: none;
   }

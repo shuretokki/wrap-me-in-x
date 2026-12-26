@@ -93,6 +93,16 @@ test("requires confirmation and returns to a guest studio", async ({
   const del = dialog.getByRole("button", { name: "Delete account" });
   await field.fill("delete");
   await expect(del).toHaveAttribute("aria-disabled", "true");
+  await del.click({ force: true });
+  await del.press("Enter");
+  await expect(dialog).toHaveAccessibleName("Delete your account?");
+  expect(
+    await del.evaluate((el) =>
+      el.dispatchEvent(
+        new MouseEvent("click", { bubbles: true, cancelable: true }),
+      ),
+    ),
+  ).toBe(false);
   await field.fill(`  ${address.toUpperCase()}  `);
   await expect(del).toHaveAttribute("aria-disabled", "false");
   const { violations } = await new AxeBuilder({ page })

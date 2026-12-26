@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Button from "#studio/Button.svelte";
   import "#studio/theme.css";
 
   let { data } = $props();
@@ -14,7 +15,14 @@
 
 <main class="studio">
   <header>
-    <a class="slim" href="/studio" rel="external">Back to studio</a>
+    <Button
+      kind="quiet"
+      href="/studio"
+      rel="external"
+      style="justify-self: start"
+    >
+      Back to studio
+    </Button>
     <h1>Privacy</h1>
     <p>Wrap me in X runs Studio and hosts pages made with it.</p>
     {#if data.contact}
@@ -201,9 +209,5 @@
 
   a {
     color: var(--color-accent);
-  }
-
-  .slim {
-    justify-self: start;
   }
 </style>

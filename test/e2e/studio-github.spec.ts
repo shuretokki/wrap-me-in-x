@@ -24,10 +24,12 @@ const snapshot = {
 const preview = (page: Page) => page.frameLocator("iframe");
 const group = (page: Page, name: string) =>
   page.getByRole("region", { name, exact: true });
-const part = (page: Page, name: string) =>
-  page.locator("details").filter({
-    has: page.locator("summary").filter({ hasText: name }),
-  });
+async function openConnectionSheet(page: Page, name: string) {
+  await group(page, "Connections")
+    .getByRole("button", { name })
+    .click();
+  return page.getByRole("dialog", { name });
+}
 
 test.beforeEach(async ({ page }, info) => {
   test.skip(
@@ -87,30 +89,31 @@ test("chooses projects and imports three posts in one undo", async ({
   ).toBe(true);
   const account = group(page, "Connections");
   await account.getByRole("button", { name: "Connect GitHub" }).click();
-  await expect(account.getByLabel("Show a GitHub tab")).toBeChecked();
+  await expect(
+    account.getByRole("switch", { name: "GitHub tab" }),
+  ).toBeChecked();
   const panel = frame.getByRole("tabpanel", { name: "GitHub" });
   await expect(
     panel.getByText("Nothing public in the last 30 days."),
   ).toBeVisible();
 
-  const projects = part(page, "Projects on your tab");
-  await projects.locator("summary").click();
-  await projects
-    .getByRole("button", { name: "Choose projects" })
-    .click();
-  await projects.getByRole("checkbox", { name: "heron" }).check();
-  await projects.getByRole("checkbox", { name: "finch" }).check();
+  const picks = await openConnectionSheet(page, "Projects on your tab");
+  await picks.getByRole("checkbox", { name: "heron" }).check();
+  await picks.getByRole("checkbox", { name: "finch" }).check();
   const featured = panel.getByRole("region", { name: "Projects" });
   await expect(featured.locator("strong")).toHaveText([
     "heron",
     "finch",
   ]);
 
-  const imports = part(page, "Add projects as posts");
-  await imports.locator("summary").click();
-  await imports
-    .getByRole("button", { name: "Find my projects" })
-    .click();
+  await picks.getByRole("button", { name: "Close" }).click();
+  await expect(
+    account.getByRole("button", { name: "Projects on your tab" }),
+  ).toHaveAccessibleDescription("2 of 6 chosen");
+  const imports = await openConnectionSheet(
+    page,
+    "Add projects as posts",
+  );
   await imports.getByRole("button", { name: "Add posts" }).click();
   await expect(imports.getByRole("status")).toHaveText(
     "Pick a few projects",
@@ -125,6 +128,7 @@ test("chooses projects and imports three posts in one undo", async ({
     imports.getByRole("checkbox", { name: /finch.*Added/ }),
   ).toBeDisabled();
 
+  await imports.getByRole("button", { name: "Close" }).click();
   await settingsTab(page, "Work").click();
   await expect(
     workRows(page).getByRole("button", { name: "finch", exact: true }),
@@ -165,27 +169,33 @@ test("chooses projects and imports three posts in one undo", async ({
   );
 });
 
-test("disconnects GitHub in one undo step", async ({ page }) => {
+test("confirms GitHub disconnect and undoes it in one step", async ({
+  page,
+}) => {
   await openSection(page, "Site", "Connections");
   const account = group(page, "Connections");
   await account.getByRole("button", { name: "Connect GitHub" }).click();
-  const projects = part(page, "Projects on your tab");
-  await projects.locator("summary").click();
-  await projects
-    .getByRole("button", { name: "Choose projects" })
-    .click();
-  await projects.getByRole("checkbox", { name: "heron" }).check();
+  const picks = await openConnectionSheet(page, "Projects on your tab");
+  await picks.getByRole("checkbox", { name: "heron" }).check();
+  await picks.getByRole("button", { name: "Close" }).click();
   await account.getByRole("button", { name: "Disconnect" }).click();
-  await expect(projects.getByRole("checkbox")).toHaveCount(0);
+  await expect(account.getByText("Connected as robin")).toBeVisible();
+  await expect(
+    preview(page).getByRole("tab", { name: "GitHub" }),
+  ).toBeVisible();
+  await account.getByRole("button", { name: "Sure?" }).click();
+  await expect(picks.getByRole("checkbox")).toHaveCount(0);
   await expect(
     preview(page).getByRole("tab", { name: "GitHub" }),
   ).toHaveCount(0);
   await page.getByRole("button", { name: "Undo", exact: true }).click();
-  await expect(account.getByLabel("Show a GitHub tab")).toBeChecked();
-  await expect(account.getByText("Connected as robin")).toBeVisible();
-  await projects.locator("summary").click();
   await expect(
-    projects.getByRole("checkbox", { name: "heron" }),
+    account.getByRole("switch", { name: "GitHub tab" }),
+  ).toBeChecked();
+  await expect(account.getByText("Connected as robin")).toBeVisible();
+  await openConnectionSheet(page, "Projects on your tab");
+  await expect(
+    picks.getByRole("checkbox", { name: "heron" }),
   ).toBeChecked();
 });
 
@@ -251,14 +261,22 @@ test("shows project results from a full response", async ({ page }) => {
   ).toHaveCount(6);
   await expect(panel.getByText("total stars")).toHaveCount(0);
 
-  const imports = part(page, "Add projects as posts");
-  await imports.locator("summary").click();
-  await imports
-    .getByRole("button", { name: "Find my projects" })
-    .click();
+  const sheet = await openConnectionSheet(
+    page,
+    "Add projects as posts",
+  );
   await expect(
-    imports.getByText("Shows your 100 most recent projects."),
+    sheet.getByText("Shows your 100 most recent projects."),
   ).toBeVisible();
+  await sheet
+    .getByRole("checkbox", { name: /^project-99\b/ })
+    .scrollIntoViewIfNeeded();
+  await expect(sheet.getByRole("heading")).toBeInViewport();
+  expect(
+    await sheet.evaluate(
+      (el) => el.getBoundingClientRect().height / window.innerHeight,
+    ),
+  ).toBeLessThanOrEqual(0.9);
 });
 
 test("fits three visitor tabs at 320 pixels in both top bars", async ({
