@@ -39,7 +39,7 @@ They run on one computer for now.
   Missing covers and unsupported names return 404.
 - **Addresses:** 3 to 30 letters, digits and single hyphens. Names that our own pages need are reserved. Two people can never hold one address.
 - **Publishing:** our server checks a saved draft again, draws its page once, and stores this result. Later edits stay private until somebody publishes again. Address and page change together in one last step, and a failure before it leaves an earlier page in place. Hidden words stay out of a published page.
-- **Releases:** a stored page names scripts, styles and fonts of one release. Each release has its own folder. Its first publishing copies these files into our file store, and a page asks our server for them once a newer release has replaced them.
+- **Releases:** a stored page names scripts, styles and fonts of one release. Each release has its own folder. We upload these files into our file store before a deploy. Without that, its first publishing copies them, which fails on a free Cloudflare plan. A page asks our server for them once a newer release has replaced them.
 - **Threads:** a thread lives below its owner's address, at words from its title and a key of up to 8 letters and digits. Only that key is read. A shared link therefore survives a new title.
 - **Taking down:** a page and its threads disappear at once. Its draft and address stay.
 - **Deleting an account:** a person can permanently delete their
