@@ -61,6 +61,54 @@ test("checks a background image like any other picture", () => {
   expect(found()).toEqual(["content/look.json background.image.src"]);
 });
 
+const NAME = "photo.jpg";
+const post = "content/work/photo.json";
+
+function addPhoto(width: number, height: number) {
+  // a jpeg header for a picture 40 wide and 30 high.
+  const bytes = [
+    0xff, 0xd8, 0xff, 0xc0, 0, 17, 8, 0, 30, 0, 40, 3, 1, 0x22, 0, 2,
+    0x11, 1, 3, 0x11, 1, 0xff, 0xd9,
+  ];
+  writeFileSync(
+    join(site, "static/media", NAME),
+    Uint8Array.from(bytes),
+  );
+  const pictures = [{ src: `/media/${NAME}`, width, height }];
+  put(post, JSON.stringify({ pictures }));
+}
+
+test("reports a picture size that would stretch it", () => {
+  addPhoto(40, 40);
+  expect(validateSite(site, app)).toEqual([
+    {
+      file: post,
+      field: "pictures.0.width",
+      message: `/media/${NAME} is 40 wide and 30 high`,
+    },
+  ]);
+});
+
+test("accepts a photo that its camera stored sideways", () => {
+  addPhoto(40, 30);
+  expect(found()).toEqual([]);
+  addPhoto(30, 40);
+  expect(found()).toEqual([]);
+});
+
+test("accepts no swapped size for a picture that never turns", () => {
+  const src = "/media/bookbinder.webp";
+  const pictures = [{ src, width: 1024, height: 1536 }];
+  put(post, JSON.stringify({ pictures }));
+  expect(found()).toEqual([`${post} pictures.0.width`]);
+});
+
+test("reports a file that is not a picture", () => {
+  addPhoto(40, 30);
+  put(`static/media/${NAME}`, "hello");
+  expect(found()).toEqual([`${post} pictures.0.src`]);
+});
+
 test("reports missing step pictures and too many threads", () => {
   const file = "content/work/print.json";
   const pic = { src: "/media/none.webp", width: 9, height: 9 };

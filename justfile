@@ -237,7 +237,7 @@ typecheck: sync-svelte
 # Check formatting and run the type-aware TypeScript linter.
 [group("checks")]
 lint-ts: sync-svelte (format "--check")
-    bunx --no-install oxlint --config .config/lint/oxlint.config.ts --type-aware --deny-warnings --ignore-pattern "**/*.svelte" --ignore-pattern "src/app.d.ts"
+    bunx --no-install oxlint --config .config/lint/oxlint.config.ts --type-aware --deny-warnings --ignore-pattern "**/*.svelte" --ignore-pattern "src/app.d.ts" --ignore-pattern ".local/**"
 
 # Format JavaScript, TypeScript, and their tool configuration.
 [arg("mode", pattern="--write|--check")]
