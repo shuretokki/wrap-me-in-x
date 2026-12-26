@@ -10,6 +10,7 @@ shows them. This repository holds our app and a sample person.
 - [Component page](#component-page)
 - [Command line](#command-line)
 - [Edit content](#edit-content)
+- [Use with AI agents](#use-with-ai-agents)
 - [Templates](#templates)
 - [Publish](#publish)
 - [Credits](#credits)
@@ -57,139 +58,45 @@ See our [command line spec][command-line-spec] for its contract.
 
 ## Edit content
 
-Edit `content/profile.json` for profile details. Add one JSON file per post
-in `content/work/`. Store pictures in `static/media/` and record each
-picture’s dimensions and alternative text in its JSON file.
-Each build validates content and reports any file with invalid fields.
+Edit `content/profile.json` for profile details and `content/look.json`
+for fonts, colours and shapes. Add one JSON file per post in
+`content/work/`, and store pictures in `static/media/`. Our
+[content fields][content-fields] page explains every field. Each build
+validates content and reports any file with invalid fields.
 
-For a folder site, set `github` in `content/profile.json` to your GitHub
-login for live post stars. Each visitor's browser asks GitHub for your
-public repositories and their stars. Stars in your files show first and
-stay when GitHub does not answer. Leave `github` out to contact nobody.
+[content-fields]: skills/wrap-me-in-x/references/content.md
 
-Set `githubTab.shown` to `true` to add a GitHub tab beside Work and
-Media. It shows a public project count, plus
-projects and 30 days of public activity. List up to six repository
-names in `githubTab.projects` to set their order. Leave this list
-empty to show projects with most stars. Forks and archived projects
-stay out of this list. This tab shows total stars when GitHub
-returns fewer than 100 repositories.
-
-To include a contribution graph in a folder build, set `GITHUB_TOKEN` in
-your build environment and enable your GitHub tab. Use a token with access
-to GitHub's GraphQL API and no access to private repositories. Your build
-publishes this calendar. Keep your token in your environment or CI secrets.
-If this token is missing or GitHub fails, your build prints a note
-and continues.
+In Studio, open **Work** → **Add post** and choose **Project**, **Note**
+or **Before and after**. Tap a post to change its words, or open
+**Media**, **Thread**, **Links** or **Details** inside it. Unpinning a
+post keeps its role and result.
 
 In hosted studio, sign in with GitHub and choose **Connect GitHub** in
-**Site**, under **Connections**. This gives your page your verified login and turns on
-its GitHub tab. A folder studio uses your login from your profile file.
-Use **Disconnect** to remove GitHub settings from your draft.
-Use **Add projects as posts** there to turn selected repositories
-into Work posts. In **Look**, use **Page** to set **Top bar** to
-**Name** or **Tabs only**.
-
-Set `showPosts` to `true` to show your post count under your bio.
-Omit it or set it to `false` to hide this count.
-
-Set `footer` to change how your page ends. `title` and `text` hold your
-words, and an empty one hides its line. `layout` is `standard`
-or `centered`. `art` is `default`, `none`, or
-`image` with your own `image`. Set `hidden` to `true` for no footer.
-
-Set `links` to list up to 8 other places to find you. They show below
-your bio in one row, named after each site unless you give a `label`.
-
-Set `experience` to list roles, newest first. Each has a `role`, and
-may have a `place`, a `from` and a `to` date. Set `cv` to a PDF in
-`static/media`, such as `/media/cv.pdf`, or to a link.
-
-Set `action` to change your main button: its `text`, its `url`, or
-`hidden` to leave it out.
-
-Set `contact` to an email address, a phone number that starts with
-`+`, or a link, or to a list of up to 4 of these. Each gets a button in
-your footer. Without one, a button leads to your first link.
-
-`location` and `since` are optional lines below your bio.
-
-A post needs at least one of `title`, `text`, `player` or a picture.
-Titles appear above post text. In a picture viewer, both sit below
-its picture. Omit `title` to show a post without a heading. Labels use
-its first words or `Post` when it has no title or text.
-
-In Studio, open **Work** → **Add** and choose **Project**, **Note** or
-**Before and after**. With exactly two pictures, turn on **Before and
-after** in **Pictures**, or set `compare` to `true` in JSON. Put Before
-first and After second. Both pictures also appear in Media.
-
-`date` takes a year, a month or a day. `links` name themselves unless
-you give a `label`, and `credits` hold facts such as a client or a
-role. Set `workLabel` in your profile to rename this tab.
-
-Set `pinned` to `true` to move a post above ordinary posts. Work shows
-up to four pinned posts in your order. Media lists pictures in Work
-order.
-Use `role` and `result` to say what you did and what changed, up to 80
-characters each after trimming. Both appear on posts and in their
-picture viewer. In Studio, open **Work** → **Text** to find
-**Pin to top**, **My role** and **Result**. Unpinning keeps both
-fields' text.
-
-Set `player` to one HTTPS share link from YouTube, Vimeo, Spotify or
-SoundCloud. In Studio, open **Work** → **Video or sound**. Use a public
-SoundCloud track or set link.
+**Site**, under **Connections**. This gives your page your verified
+login and turns on its GitHub tab. A folder studio uses your login from
+your profile file. Use **Disconnect** to remove GitHub settings from
+your draft, and **Add projects as posts** to turn selected repositories
+into Work posts.
 
 YouTube and Vimeo show a cover from your site. Folder and static Studio
 builds fetch covers when you build. Hosted pages and Studio fetch them
 through our server. If a cover is unavailable, or your link is from
-Spotify or SoundCloud, visitors see a plain Play control. Tap or press
-Enter to play in place. Without scripts, Play opens your share link.
+Spotify or SoundCloud, visitors see a plain Play control. Without
+scripts, Play opens your share link.
 
-Add `steps` to continue a post as a thread, up to 12 steps for each
-post and 20 threads for each site. A step holds an optional `title`,
-`text` and up to 4 `pictures`, and needs text or a picture. In Studio,
-open **Work** → **Thread**. Your feed shows one step below its post.
-In Work's picture viewer, step pictures follow their post's pictures.
-When more steps remain, a link such as **Show 2 more** opens a full
-thread. A folder site uses `/post/` and your file name.
+Sveltia CMS is available at `/admin/`. Remote GitHub editing needs an
+OAuth application for your host.
 
-Edit `content/look.json` or open **Look** in Sveltia CMS.
+## Use with AI agents
 
-- `background` takes an `image`, an `effect` of `shader` or `none`,
-  a `pixelSize` from 1 to 12 and a `speed` from 0 to 4. Without an
-  image, `shader` picks a moving one: `noise`, `warp`,
-  `dots`, `waves`, `ripple` or `swirl`. An image shows as it is.
-  Set its `effect` to `shader` to draw it with a `pattern`, and
-  `overlay` to `true` to move a shader over it. `strength` from 0.1
-  to 1 fades all of this.
-- `pictures` has an `effect`: `shader` or `none`, a `pixelSize`, and
-  a `pattern`: `squares`, `dots`, `lines` or `grain`. `shows` picks
-  what comes first: `shader` or `original`. A tap switches between
-  both unless `tap` is `false`. A post can set its own `shows`.
-- `banner`, `avatar` and `footer` give one picture its own shader:
-  `original`, `squares`, `dots`, `lines` or `grain`.
-- `shape` gives buttons, menus, your profile picture and post pictures
-  one outline: `notched`, `square` or `round`.
-- `buttons` has a `color`: `text`, `accent` or `light`.
-- `icons` chooses `pixelarticons`, `lucide`, `phosphor` or `hugeicons`.
-- `bodyFont`, `headingFont` and `buttonFont` choose fonts:
-  `pixelify`, `jersey-10`, `geist-pixel`, `bitcount`, `vt323`,
-  `silkscreen`, `atkinson`, `hanken`, `inter`, `space-grotesk`,
-  `bricolage`, `newsreader`, `instrument-serif` or `jetbrains-mono`.
-- `motion` set to `off` starts with motion paused. A visitor's saved choice and reduced motion setting take
-priority over your starting motion setting.
+An [agent skill](skills/wrap-me-in-x/SKILL.md) teaches coding agents
+how to build and edit a site with this tool. It follows an
+[open format](https://agentskills.io/specification) and ships with each
+version. In a site folder that installs this tool, run:
 
-Under `light` or `dark`, set `page`, `text`, `accent`, `picture`,
-or `background` using opaque hex colours such as `#fff` or `#3448d6`.
-Leave any field blank to use its default. A build fails if text or
-accent has less than 4.5:1 contrast against its page. Its error
-names `content/look.json`, its theme, both colours by role and
-their contrast ratio.
-
-Sveltia CMS is available at `/admin/`. Remote GitHub editing needs an OAuth
-application for your host.
+```sh
+npx skills sync
+```
 
 ## Templates
 
