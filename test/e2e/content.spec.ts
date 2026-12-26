@@ -56,8 +56,6 @@ test("builds another person's site from content alone", async () => {
       location: "Earth",
       url: "https://example.com/robin",
       since: "Here since 2026",
-      following: 1,
-      followers: 2,
       banner: picture,
       avatar: picture,
     }),
@@ -78,6 +76,7 @@ test("builds another person's site from content alone", async () => {
   expect(html).toContain("<title>Robin Example · Portfolio");
   expect(html).toContain('content="Makes example things."');
   expect(html).toContain("1 post<");
+  expect(html).not.toMatch(/class="[^"]*\bpost-count\b/);
   const assets = join(dir, "build/_app");
   const names = await readdir(assets, { recursive: true });
   const code = await Promise.all(
@@ -187,10 +186,7 @@ test("shares GitHub data and loads activity on open", async ({
     return route.fulfill({
       status,
       headers,
-      json:
-        status === 200
-          ? { followers: 4321, following: 5, public_repos: 1 }
-          : refusal,
+      json: status === 200 ? { public_repos: 1 } : refusal,
     });
   });
   await page.route(
@@ -221,10 +217,13 @@ test("shares GitHub data and loads activity on open", async ({
   );
   await withPreview(async (url) => {
     await page.goto(url);
-    await expect(page.getByText("4321 Followers")).toBeVisible();
-    await expect(page.getByText("5 Following")).toBeVisible();
+    await expect(page.locator(".post-count")).toHaveText("3 Posts");
+    await expect(
+      page.getByText(/\d+ (Followers|Following)/i),
+    ).toHaveCount(0);
     const stars = page.locator("article", { hasText: "lily-pond" });
     await expect(stars.getByText("77", { exact: true })).toBeVisible();
+    expect(countRequests).toBe(0);
     expect(eventRequests).toBe(0);
     await openTab(page, "GitHub");
     const panel = page.getByRole("tabpanel", { name: "GitHub" });
@@ -248,7 +247,7 @@ test("shares GitHub data and loads activity on open", async ({
     expect(calendarRequests).toBe(1);
 
     await page.reload();
-    await expect(page.getByText("4321 Followers")).toBeVisible();
+    await expect(stars.getByText("77", { exact: true })).toBeVisible();
     await openTab(page, "GitHub");
     await expect(panel.getByText("77 total stars")).toBeVisible();
     expect(countRequests).toBe(1);
@@ -262,9 +261,8 @@ test("shares GitHub data and loads activity on open", async ({
     await page.reload();
     await refused;
     expect(repoRequests).toBe(2);
-    await expect(page.getByText("34 Followers")).toBeVisible();
-    await expect(page.getByText("4321 Followers")).toHaveCount(0);
-    await expect(page.getByText("GitHub stars")).toHaveCount(0);
+    await expect(stars).toBeVisible();
+    await expect(stars.getByText("77", { exact: true })).toHaveCount(0);
     await openTab(page, "GitHub");
     await expect(
       panel.getByText("GitHub does not answer right now."),
@@ -275,7 +273,7 @@ test("shares GitHub data and loads activity on open", async ({
   });
 });
 
-test("shares hosted GitHub data across counts and three opens", async ({
+test("uses one hosted GitHub snapshot across three opens", async ({
   page,
 }) => {
   const profile = join(dir, "content/profile.json");
@@ -317,11 +315,14 @@ test("shares hosted GitHub data across counts and three opens", async ({
   });
   await withPreview(async (url) => {
     await page.goto(url);
-    await expect(page.getByText("4321 Followers")).toBeVisible();
+    await expect(page.locator(".post-count")).toHaveText("3 Posts");
     for (let i = 0; i < 3; i += 1) {
       await openTab(page, "GitHub");
       const panel = page.getByRole("tabpanel", { name: "GitHub" });
       await expect(panel.getByText("1 public project")).toBeVisible();
+      await expect(
+        page.getByText(/\d+ (Followers|Following)/i),
+      ).toHaveCount(0);
       const link = panel.getByRole("link", {
         name: "See all on GitHub",
       });

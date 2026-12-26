@@ -80,7 +80,7 @@
 
   details :global(.wrapper) {
     box-sizing: content-box;
-    inline-size: var(--picker-width);
+    inline-size: min(100%, var(--picker-width));
     margin: 0;
     border: 0;
     border-radius: var(--corner-large);

@@ -121,8 +121,7 @@ function writeSample(app: string, dir: string, opts: ProfileOptions) {
     location: location ?? defaults.location,
     links: url === undefined || url === "" ? undefined : [{ url }],
     since: "New here",
-    following: undefined,
-    followers: undefined,
+    showPosts: undefined,
   });
   if (!doc.success) {
     return {

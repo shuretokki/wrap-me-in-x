@@ -1,400 +1,240 @@
 <script lang="ts">
+  import { tick } from "svelte";
   import {
-    closePicture,
-    openPicture,
-    wholePicture,
-  } from "#boundary/picture-file.ts";
-  import { linkLabel } from "#lib/content/links.ts";
-  import { readPlayer } from "#lib/content/player.ts";
+    dragHandle,
+    dragHandleZone,
+    TRIGGERS,
+  } from "svelte-dnd-action";
+  import type { DndEvent } from "svelte-dnd-action";
+  import { flip } from "svelte/animate";
+  import { fromAction } from "svelte/attachments";
+  import { prefersReducedMotion } from "svelte/motion";
   import { postName } from "#lib/content/post-name.ts";
-  import type { Picture, Work } from "#lib/content/schema.ts";
-  import {
-    WORK_RESULT_LIMIT_CHARS,
-    WORK_ROLE_LIMIT_CHARS,
-  } from "#lib/content/work-fields.ts";
-  import { MAX_PINNED } from "#lib/content/work-order.ts";
-  import AddMenu from "./AddMenu.svelte";
-  import { blank, isBlank } from "./blank";
-  import Chips from "./Chips.svelte";
-  import Choice from "./Choice.svelte";
-  import DateField from "./DateField.svelte";
+  import type { Work } from "#lib/content/schema.ts";
+  import { isBlank } from "./blank";
+  import type { Chip } from "./chip";
   import type { Draft } from "./draft.svelte";
   import Field from "./Field.svelte";
-  import { filled } from "./filled";
-  import Group from "./Group.svelte";
-  import LinkList from "./LinkList.svelte";
-  import { pictureKeys } from "./picture-keys";
-  import PicturePicker from "./PicturePicker.svelte";
-  import { showNames } from "./presets";
-  import SectionName from "./SectionName.svelte";
-  import Switch from "./Switch.svelte";
-  import ThreadGroup from "./ThreadGroup.svelte";
-  import WorkCredits from "./WorkCredits.svelte";
+  import Glyph from "./Glyph.svelte";
 
-  interface Props {
-    draft: Draft;
-    problems: Map<string, string>;
-    group: string;
-    /** Position of a post in this panel. */
-    idx: number;
-    stepToFix: number | undefined;
-    onmark: (idx: number) => void;
-    onnote: (focus: boolean) => Promise<void>;
-  }
-  const PICTURE_PX = 1536;
-  const MAX = { pictures: 12, links: 6 };
-  const shapes = [
-    ["Whole", "whole"],
-    ["Wide", 1.5],
-    ["Square", 1],
-    ["Tall", 0.75],
-  ] as const;
-  const siteWide = [["site", "Same as others"], ...showNames] as const;
-  const options = [
-    { id: "project", text: "Project", glyph: "briefcase" },
-    { id: "note", text: "Note", glyph: "file" },
-    { id: "compare", text: "Before and after", glyph: "image" },
-  ] as const;
+  const MOVE_MS = 160;
   let {
     draft,
     problems,
-    group = $bindable(),
-    idx = $bindable(),
-    stepToFix,
-    onmark,
-    onnote,
-  }: Props = $props();
+    onopen,
+  }: {
+    draft: Draft;
+    problems: Map<string, string>;
+    onopen: (id: string) => void;
+  } = $props();
+  let list = $state<HTMLUListElement>();
+  let dragged = $state.raw<Array<Chip>>();
   const work = $derived(draft.docs.work);
-  const post = $derived(work[idx]);
-  const pins = $derived(work.filter(({ pinned }) => pinned === true));
-  const pinFull = $derived(
-    post?.pinned !== true && pins.length >= MAX_PINNED,
+  const posts = $derived(new Map(work.map((post) => [post.id, post])));
+  const rows = $derived(
+    work.map((post, i) => ({
+      id: post.id,
+      src: post.pictures.find((pic) => !isBlank(pic))?.src,
+      label: postName(post),
+      broken: [...problems.keys()].some((key) =>
+        key.startsWith(`work.${i}.`),
+      ),
+    })),
   );
-  const storedPlayer: unknown = $derived(post?.player);
-  const player = $derived(readPlayer(storedPlayer));
-  const playerAddress = $derived(
-    typeof storedPlayer === "string" ? storedPlayer : "",
+  const shown = $derived(dragged ?? rows);
+  const flipDurationMs = $derived(
+    prefersReducedMotion.current ? 0 : MOVE_MS,
   );
-  let picked = $state(0);
-  let files = $state<HTMLInputElement>();
-  let trouble = $state<string>();
-  let noteAdded = false;
-  const at = $derived(
-    Math.min(picked, Math.max(0, (post?.pictures.length ?? 0) - 1)),
-  );
-  const keys = $derived(pictureKeys(post?.pictures ?? []));
-  const problem = (name: string) => problems.get(`work.${idx}.${name}`);
-  const broken = (i: number) =>
-    [...problems.keys()].some((key) => key.startsWith(`work.${i}.`));
 
-  function pick(next: number) {
-    idx = next;
-    picked = 0;
-    onmark(next);
-  }
-
-  function set(name: string, next: Partial<Work>) {
-    draft.change(`work.${post?.id}.${name}`, {
-      work: work.map((el, i) => (i === idx ? { ...el, ...next } : el)),
-    });
-  }
-
-  async function addPost(id: (typeof options)[number]["id"]) {
-    const project = id === "project";
-    const compare = id === "compare";
-    const entry: Work = {
-      id: crypto.randomUUID(),
-      title: project ? "New post" : undefined,
-      text: project ? "Say what it is in a sentence or two." : "",
-      pictures: compare ? [blank, blank] : project ? [blank] : [],
-      compare: compare || undefined,
-      links: [],
-      credits: [],
-    };
-    draft.change("work.add!", { work: [entry, ...work] });
-    noteAdded = id === "note";
-    pick(0);
-  }
-
-  function closeMenu(e: Event) {
-    if (noteAdded) {
-      const focus = matchMedia("(pointer: fine)").matches;
-      if (focus) {
-        e.preventDefault();
-      }
-      void onnote(focus);
+  function kind(post: Work | undefined): {
+    name: string;
+    icon: "image" | "file" | "briefcase";
+  } {
+    if (post?.compare === true) {
+      return { name: "Before and after", icon: "image" };
     }
-    noteAdded = false;
-  }
-
-  function remove() {
-    draft.change("work.remove!", {
-      work: work.filter((_, i) => i !== idx),
-    });
-    idx = Math.max(0, idx - 1);
-  }
-
-  async function addPictures(input: HTMLInputElement) {
-    const id = post?.id;
-    const chosen = [...(input.files ?? [])];
-    input.value = "";
-    const added: Array<Picture> = [];
-    trouble = undefined;
-    // one at a time, because phones run out of memory with many.
-    for (const file of chosen.slice(0, MAX.pictures)) {
-      const res = await openPicture(file).andThen(({ src }) =>
-        wholePicture(src, PICTURE_PX).andTee(() => closePicture(src)),
-      );
-      if (res.isOk()) {
-        added.push(res.value);
-      } else {
-        trouble = res.error;
-      }
+    if (!post?.title?.trim() && !post?.steps?.length) {
+      return { name: "Note", icon: "file" };
     }
-    const target = draft.docs.work.find((el) => el.id === id);
-    if (target === undefined || added.length === 0) {
+    const name = post?.steps?.length
+      ? "Project with a thread"
+      : "Project";
+    return { name, icon: "briefcase" };
+  }
+
+  function drop({ detail }: CustomEvent<DndEvent<Chip>>) {
+    dragged = undefined;
+    const ids = new Set(detail.items.map(({ id }) => id));
+    if (
+      detail.items.length !== work.length ||
+      work.some(({ id }) => !ids.has(id))
+    ) {
       return;
     }
-    const first = target.pictures.findIndex(isBlank);
-    const pictures = target.pictures.map((el) =>
-      isBlank(el) ? (added.shift() ?? el) : el,
-    );
-    const next = [...pictures, ...added].slice(0, MAX.pictures);
-    draft.change("work.pictures!", {
-      work: draft.docs.work.map((el) =>
-        el.id === id ? { ...el, pictures: next } : el,
-      ),
-    });
-    picked = first < 0 ? pictures.length : first;
+    const next = detail.items.flatMap(({ id }) => posts.get(id) ?? []);
+    if (next.some((post, i) => post.id !== work[i]?.id)) {
+      draft.change("work.order!", { work: next });
+    }
+  }
+
+  async function drag({ detail }: CustomEvent<DndEvent<Chip>>) {
+    if (detail.info.trigger !== TRIGGERS.DRAG_STOPPED) {
+      dragged = detail.items;
+      return;
+    }
+    dragged = undefined;
+    await tick();
+    const id = CSS.escape(String(detail.info.id));
+    list?.querySelector<HTMLElement>(`[data-reorder="${id}"]`)?.focus();
   }
 </script>
 
-<SectionName
+<Field
+  label="Section name"
+  name="work-label"
+  placeholder="Work"
+  maxlength={20}
   value={draft.docs.profile.workLabel ?? ""}
-  active={group === "text"}
   problem={problems.get("profile.workLabel")}
   onchange={(val) =>
     draft.change("profile.workLabel", {
-      profile: {
-        ...draft.docs.profile,
-        workLabel: val || undefined,
-      },
+      profile: { ...draft.docs.profile, workLabel: val || undefined },
     })}
 />
-<Chips
-  name="Posts"
-  careful
-  {idx}
-  onpick={pick}
-  onorder={(order) => {
-    draft.change("work.order!", {
-      work: order.flatMap((from) => work[from] ?? []),
-    });
-    pick(order.indexOf(idx));
-  }}
-  onremove={remove}
-  chips={work.map((entry, i) => ({
-    id: entry.id,
-    src: entry.pictures.find((el) => !isBlank(el))?.src,
-    label: postName(entry),
-    broken: broken(i),
-  }))}
->
-  {#snippet add()}
-    <AddMenu
-      label="Add post"
-      {options}
-      onadd={addPost}
-      onclose={closeMenu}
-    />
-  {/snippet}
-</Chips>
-{#if post === undefined}
+{#if work.length === 0}
   <p>Add your first piece of work.</p>
 {:else}
-  <Group label="Text" active={group === "text"}>
-    <Field
-      label="Title"
-      name="title"
-      value={post.title ?? ""}
-      problem={problem("title")}
-      onchange={(title) => set("title", { title: filled(title) })}
-    />
-    <Field
-      label="About it"
-      name="text"
-      long
-      value={post.text ?? ""}
-      problem={problem("text")}
-      onchange={(text) => set("text", { text: filled(text) })}
-    />
-    <DateField
-      label="When"
-      name="date"
-      empty="Add a date"
-      value={post.date ?? ""}
-      problem={problem("date")}
-      onchange={(date) => set("date!", { date })}
-    />
-    <Switch
-      label="Pin to top"
-      name="pinned"
-      checked={post.pinned === true}
-      disabled={pinFull}
-      hint={pinFull ? "Four posts are pinned already." : undefined}
-      problem={problem("pinned")}
-      onchange={(pin) => set("pinned!", { pinned: pin })}
-    />
-    {#if post.pinned || post.role || post.result}
-      <Field
-        label="My role"
-        name="role"
-        placeholder="Design and code"
-        value={post.role ?? ""}
-        maxlength={WORK_ROLE_LIMIT_CHARS}
-        problem={problem("role")}
-        onchange={(role) => set("role", { role: role || undefined })}
-      />
-      <Field
-        label="Result"
-        name="result"
-        placeholder="Used by 2,000 people"
-        value={post.result ?? ""}
-        maxlength={WORK_RESULT_LIMIT_CHARS}
-        problem={problem("result")}
-        onchange={(val) => set("result", { result: val || undefined })}
-      />
-    {/if}
-  </Group>
-  {#key post.id}<ThreadGroup
-      {post}
-      {work}
-      {group}
-      {stepToFix}
-      {problem}
-      {set}
-      onedit={() => {
-        group = "thread";
-      }}
-    />{/key}
-  <Group label="Video or sound" active={group === "player"}>
-    <Field
-      label="Address"
-      name="player"
-      type="url"
-      hint="YouTube, Vimeo, Spotify or SoundCloud."
-      value={playerAddress}
-      problem={problem("player")}
-      onchange={(val) =>
-        set("player", { player: val.trim() || undefined })}
-    />
-    {#if storedPlayer !== undefined && typeof storedPlayer !== "string"}
-      <button
-        class="clear"
-        type="button"
-        onclick={() => set("player!", { player: undefined })}
+  <ul
+    bind:this={list}
+    aria-label="Posts"
+    {@attach fromAction(dragHandleZone, () => ({
+      items: shown,
+      flipDurationMs,
+      type: "Posts",
+      dropTargetStyle: {},
+      dragDisabled: work.length < 2,
+    }))}
+    onconsider={drag}
+    onfinalize={drop}
+  >
+    {#each shown as row (row.id)}
+      {const post = $derived(posts.get(row.id))}
+      {const type = $derived(kind(post))}
+      <li
+        aria-label={row.label}
+        animate:flip={{ duration: flipDurationMs }}
       >
-        Clear address
-      </button>
-    {/if}
-    {#if player !== undefined}<p>Found {player.service}.</p>{/if}
-  </Group>
-  <Group label="Pictures" active={group === "pictures"}>
-    {#if post.pictures.length === 2}
-      <Switch
-        label="Before and after"
-        name="compare"
-        checked={post.compare === true}
-        problem={problem("compare")}
-        onchange={(compare) => set("compare!", { compare })}
-      />
-    {/if}
-    <input
-      bind:this={files}
-      class="visually-hidden"
-      type="file"
-      accept="image/*"
-      multiple
-      tabindex="-1"
-      aria-hidden="true"
-      onchange={(e) => void addPictures(e.currentTarget)}
-    />
-    <Chips
-      name="Pictures"
-      idx={at}
-      onpick={(i) => {
-        picked = i;
-      }}
-      onadd={() => files?.click()}
-      onorder={(order) => {
-        set("pictures!", {
-          pictures: order.flatMap((from) => post.pictures[from] ?? []),
-        });
-        picked = order.indexOf(at);
-      }}
-      onremove={() =>
-        set("pictures!", {
-          pictures: post.pictures.filter((_, i) => i !== at),
-        })}
-      chips={post.pictures.map(({ src }, i) => ({
-        id: keys[i] ?? String(i),
-        src: src === blank.src ? undefined : src,
-        label: i === 0 ? "Cover" : String(i + 1),
-      }))}
-    />
-    {#if trouble !== undefined}<p role="alert">{trouble}</p>{/if}
-    {const picture = $derived(post.pictures[at])}
-    {#if picture !== undefined}
-      {#key `${post.id}${at}`}
-        <PicturePicker
-          label={at === 0 ? "Cover" : `Picture ${at + 1}`}
-          picture={isBlank(picture) ? undefined : picture}
-          {shapes}
-          maxWidth={PICTURE_PX}
-          onchange={(next) =>
-            set("pictures!", {
-              pictures: post.pictures.map((el, i) =>
-                i === at ? next : el,
-              ),
-            })}
-        />
-      {/key}
-    {/if}
-    <Choice
-      label="Start with"
-      name="post-shows"
-      options={siteWide}
-      value={post.shows ?? "site"}
-      onchange={(id) =>
-        set("shows", { shows: id === "site" ? undefined : id })}
-    />
-  </Group>
-  <Group label="Links" active={group === "links"}>
-    <LinkList
-      links={post.links}
-      max={MAX.links}
-      name="link"
-      guess={(url) => linkLabel({ url, label: undefined })}
-      {problem}
-      onchange={(name, links) =>
-        set(name, {
-          links: links.map(({ url, label }) => ({ url, label })),
-        })}
-    />
-  </Group>
-  <Group label="Credits" active={group === "credits"}>
-    <WorkCredits
-      credits={post.credits}
-      {problem}
-      onchange={(name, credits) => set(name, { credits })}
-    />
-  </Group>
+        <button
+          type="button"
+          class="post"
+          data-settings-post={row.id}
+          aria-label={row.label}
+          aria-describedby={`post-kind-${row.id}`}
+          onclick={() => onopen(row.id)}
+        >
+          <span class="lead">
+            {#if row.src === undefined}
+              <Glyph name={type.icon} />
+            {:else}
+              <img src={row.src} alt="" draggable="false" />
+            {/if}
+          </span>
+          <span class="words">
+            <strong>{row.label}</strong>
+            <small id={`post-kind-${row.id}`}>
+              {type.name}{post?.pinned ? " · Pinned" : ""}
+              {#if row.broken}<span class="visually-hidden">
+                  Needs a fix
+                </span>{/if}
+            </small>
+          </span>
+          <span class="go"><Glyph name="chevron" /></span>
+        </button>
+        {#if work.length > 1}
+          <span
+            role="button"
+            tabindex="0"
+            class="handle"
+            data-reorder={row.id}
+            aria-label={`Reorder ${row.label}`}
+            {@attach fromAction(dragHandle)}
+            ><span aria-hidden="true">⠿</span></span
+          >
+        {/if}
+      </li>
+    {/each}
+  </ul>
 {/if}
 
 <style>
-  .clear {
-    justify-self: start;
-    min-block-size: var(--touch-size);
+  li {
+    display: flex;
+    align-items: center;
+  }
+
+  li + li {
+    border-block-start: var(--line-width) solid var(--color-line);
+  }
+
+  .post {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: var(--space-3);
+    min-inline-size: 0;
+    min-block-size: var(--frame-section-row-height);
+    padding-block: var(--space-2);
+    text-align: start;
+  }
+
+  .lead {
+    display: grid;
+    flex: none;
+    place-items: center;
+    overflow: clip;
+    inline-size: var(--tile-height);
+    block-size: var(--tile-height);
+    border-radius: var(--space-4);
+    background: var(--color-raised);
+  }
+
+  img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  .words {
+    flex: 1;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  strong {
+    font-weight: 600;
+  }
+
+  small {
+    display: block;
     color: var(--color-soft);
+    font-size: var(--font-note);
+  }
+
+  .go {
+    --glyph-size: var(--small-glyph-size);
+
+    display: grid;
+    color: var(--color-soft);
+    rotate: -90deg;
+  }
+
+  .handle {
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: var(--touch-size);
+    block-size: var(--touch-size);
+    color: var(--color-soft);
+    touch-action: none;
   }
 </style>

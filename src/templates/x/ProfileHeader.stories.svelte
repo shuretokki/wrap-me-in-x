@@ -1,7 +1,6 @@
 <script module lang="ts">
   import { fn, userEvent, within } from "storybook/test";
   import content from "virtual:site";
-  import { profileNumbers } from "#lib/content/counts.ts";
   import preview from "#storybook/preview.ts";
   import ProfileHeader from "./ProfileHeader.svelte";
 
@@ -12,7 +11,7 @@
     component: ProfileHeader,
     args: {
       profile: content.site.profile,
-      numbers: profileNumbers(content.site),
+      postCount: content.site.work.length,
       count: "3 posts",
       travels: false,
       onarrive: fn(),

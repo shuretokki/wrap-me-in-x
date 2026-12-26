@@ -11,7 +11,7 @@ const partSchema = z.enum([
   "since",
   "links",
   "cv",
-  "numbers",
+  "post-count",
   "experience",
   "work",
   "github",
@@ -21,6 +21,18 @@ const partSchema = z.enum([
 
 /** Piece of a page that opens its own settings. */
 export type Part = z.infer<typeof partSchema>;
+
+const markSchema = z.object({
+  type: z.literal("mark"),
+  part: partSchema,
+  idx: z.int().nonnegative(),
+  alternatives: z.array(partSchema).optional(),
+});
+const roomSchema = z.object({
+  type: z.literal("room"),
+  bottom: z.int().nonnegative(),
+});
+const clearSchema = z.object({ type: z.literal("clear") });
 
 /** Messages that a studio sends into its preview. */
 export type ToPreview =
@@ -34,8 +46,30 @@ export type ToPreview =
       /** ID of a post whose thread our studio opens. */
       thread: string | false | undefined;
     }
-  | { type: "mark"; part: Part; idx: number }
-  | { type: "clear" };
+  | z.infer<typeof markSchema>
+  | z.infer<typeof roomSchema>
+  | z.infer<typeof clearSchema>;
+
+const previewControlSchema = z.discriminatedUnion("type", [
+  markSchema,
+  roomSchema,
+  clearSchema,
+]);
+
+/**
+ * Read a message from this preview's parent studio.
+ *
+ * @param e - Browser message event.
+ * @returns A message, or undefined for an invalid sender or control.
+ */
+export function readToPreview(e: MessageEvent<ToPreview>) {
+  if (e.origin !== location.origin || e.source !== window.parent) {
+    return undefined;
+  }
+  return e.data.type === "show"
+    ? e.data
+    : previewControlSchema.safeParse(e.data).data;
+}
 
 const fromPreview = z.discriminatedUnion("type", [
   z.object({ type: z.literal("ready") }),

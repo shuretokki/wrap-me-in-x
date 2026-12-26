@@ -1,12 +1,16 @@
 import { afterEach, expect, spyOn, test } from "bun:test";
 import { githubUrl } from "#boundary/github-request.ts";
-import { readGithubCounts, readGithubRepos } from "#boundary/github.ts";
+import {
+  readGithubProjects,
+  readGithubRepos,
+} from "#boundary/github.ts";
 import type { GithubRepo } from "#boundary/github.ts";
-import { profileNumbers, withCounts } from "#lib/content/counts.ts";
+import { withStars } from "#lib/content/counts.ts";
+import { updateProfile } from "#lib/content/older-profile.ts";
 import { profileSchema } from "#lib/content/schema.ts";
 import type { Site } from "#lib/content/schema.ts";
 
-const account = { followers: 40, following: 5 };
+const account = { public_repos: 100 };
 const kite: GithubRepo = {
   name: "kite",
   html_url: "https://github.com/Robin/kite",
@@ -42,8 +46,6 @@ const profile = {
   location: "Earth",
   links: [{ url: "https://github.com/robin" }],
   since: "Here since 2026",
-  following: 1,
-  followers: 2,
   banner: picture,
   avatar: picture,
 };
@@ -86,33 +88,37 @@ function answer(user: Response, repos: Response) {
 }
 
 test("gives stars only to work with a listed repository", async () => {
-  answer(Response.json(account), Response.json([kite]));
-  const res = await readGithubCounts("robin");
-  const live = withCounts(site, res._unsafeUnwrap());
-  expect(live.profile).toEqual({ ...profile, ...account });
+  net.mockResolvedValueOnce(Response.json([kite]));
+  const res = await readGithubRepos("robin");
+  const live = withStars(site, res._unsafeUnwrap().repos);
+  expect(live.profile).toEqual(profile);
   expect(live.work.map((el) => el.stars)).toEqual([12, undefined]);
 });
 
 test.each([
   ["a used up limit", Response.json({}, { status: 403 }), "unexpected"],
-  ["a changed answer", Response.json({ followers: -1 }), "unexpected"],
+  [
+    "a changed answer",
+    Response.json({ public_repos: -1 }),
+    "unexpected",
+  ],
   ["broken JSON", new Response("<html>"), "SyntaxError"],
-])("reports %s", async (name, res, msg) => {
-  answer(res, Response.json([]));
-  const counts = await readGithubCounts(name.replaceAll(" ", "-"));
-  expect(counts._unsafeUnwrapErr()).toContain(msg);
+])("reports %s", async (name, reply, msg) => {
+  answer(reply, Response.json([]));
+  const res = await readGithubProjects(name.replaceAll(" ", "-"));
+  expect(res._unsafeUnwrapErr()).toContain(msg);
 });
 
 test("reports a refused repository list beside a good account", async () => {
   answer(Response.json(account), Response.json({}, { status: 403 }));
-  const counts = await readGithubCounts("refused-repos");
-  expect(counts._unsafeUnwrapErr()).toContain("unexpected");
+  const res = await readGithubProjects("refused-repos");
+  expect(res._unsafeUnwrapErr()).toContain("unexpected");
 });
 
 test("reports a lost connection", async () => {
   net.mockRejectedValue(new TypeError("offline"));
-  const counts = await readGithubCounts("lost-connection");
-  expect(counts._unsafeUnwrapErr()).toContain("offline");
+  const res = await readGithubRepos("lost-connection");
+  expect(res._unsafeUnwrapErr()).toContain("offline");
 });
 
 test("shares one repository page and ignores a next link", async () => {
@@ -127,11 +133,14 @@ test("shares one repository page and ignores a next link", async () => {
       headers: { link: '<https://api.github.com/next>; rel="next"' },
     }),
   );
-  const [counts, page] = await Promise.all([
-    readGithubCounts("one-page"),
+  const [res, page] = await Promise.all([
+    readGithubProjects("one-page"),
     readGithubRepos("One-Page"),
   ]);
-  expect(counts._unsafeUnwrap().stars.size).toBe(100);
+  expect(res._unsafeUnwrap()).toEqual([
+    account,
+    { repos, limited: true },
+  ]);
   expect(page._unsafeUnwrap()).toEqual({ repos, limited: true });
   expect(net).toHaveBeenCalledTimes(2);
   expect(net).toHaveBeenCalledWith(
@@ -151,24 +160,18 @@ test("accepts a GitHub user name and rejects a URL", () => {
   expect(check("robin/../orgs")).toBe(false);
 });
 
-function shown(numbers?: Site["profile"]["numbers"]) {
-  const row = profileNumbers({
-    ...site,
-    profile: { ...profile, numbers },
-  });
-  return row.map(({ label, val }) => `${val} ${label}`);
-}
-
-test("shows chosen numbers in their order", () => {
-  expect(shown()).toEqual(["1 Following", "2 Followers"]);
-  expect(shown(["stars", "posts"])).toEqual(["2 Posts"]);
-  expect(shown([])).toEqual([]);
-});
-
-test("leaves out a number that nobody gave", () => {
-  const { followers: _, ...rest } = profile;
-  const row = profileNumbers({ ...site, profile: rest });
-  expect(row.map(({ label }) => label)).toEqual(["Following"]);
+test("keeps only a draft's post count choice and preserves other edits", () => {
+  const draft = { ...profile, bio: "", followers: 2, following: 1 };
+  const edits = { ...profile, bio: "" };
+  expect(
+    updateProfile({ ...draft, numbers: ["stars", "posts"] }),
+  ).toEqual({ ...edits, showPosts: true });
+  expect(updateProfile({ ...draft, numbers: ["stars"] })).toEqual(
+    edits,
+  );
+  expect(
+    updateProfile({ ...draft, numbers: ["posts"], showPosts: false }),
+  ).toEqual({ ...edits, showPosts: false });
 });
 
 test("links an account without letting its name change this path", () => {

@@ -1,4 +1,4 @@
-import type { GithubCounts } from "#boundary/github.ts";
+import type { GithubProject } from "#boundary/github.ts";
 import type { Site, Work } from "./schema";
 
 const REPOSITORY =
@@ -21,18 +21,25 @@ export function repositories(links: Work["links"]) {
 }
 
 /**
- * Add newer numbers from GitHub.
+ * Add newer post stars from GitHub.
  *
- * @param site - Site with numbers from its content files.
- * @param counts - Numbers for this site's GitHub account.
- * @returns Copy of a site. Work gets stars only when it links a
- * repository that GitHub listed.
+ * @param site - Site with its posts.
+ * @param repos - Public projects from this site's GitHub account.
+ * @returns Copy of a site with updated counts for posts that link to
+ * listed repositories. Other posts stay unchanged.
  */
-export function withCounts(site: Site, counts: GithubCounts): Site {
-  const { followers, following, stars } = counts;
+export function withStars(
+  site: Site,
+  repos: Array<GithubProject>,
+): Site {
+  const stars = new Map(
+    repos.map((repo) => [
+      repo.html_url.toLowerCase(),
+      repo.stargazers_count,
+    ]),
+  );
   return {
     ...site,
-    profile: { ...site.profile, followers, following },
     work: site.work.map((entry) => {
       const count = repositories(entry.links)
         .map((repo) => stars.get(repo))
@@ -40,27 +47,4 @@ export function withCounts(site: Site, counts: GithubCounts): Site {
       return count === undefined ? entry : { ...entry, stars: count };
     }),
   };
-}
-
-/**
- * List numbers that a profile chooses to show.
- *
- * @param site - Site with its profile and work.
- * @returns Labels with values in their chosen order. A number that
- * nobody has given is left out.
- */
-export function profileNumbers(site: Site) {
-  const { following, followers, numbers } = site.profile;
-  let stars: number | undefined;
-  for (const entry of site.work) {
-    if (entry.stars !== undefined) {
-      stars = (stars ?? 0) + entry.stars;
-    }
-  }
-  const all = { following, followers, stars, posts: site.work.length };
-  return (numbers ?? ["following", "followers"]).flatMap((name) => {
-    const val = all[name];
-    const label = name.charAt(0).toUpperCase() + name.slice(1);
-    return val === undefined ? [] : [{ label, val }];
-  });
 }

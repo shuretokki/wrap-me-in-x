@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import {
+  APP,
   draft,
   join,
   PAGES,
@@ -9,6 +10,7 @@ import {
   unique,
   upload,
 } from "./service";
+import { openWork, openWorkList } from "./studio-settings";
 
 const WIDTH_PX = 320;
 const HEIGHT_PX = 800;
@@ -203,6 +205,31 @@ test("compares two pictures at 320 px with keys and a drag", async ({
   });
   await open.click();
   await expect(page.getByRole("dialog", { name: pair })).toBeVisible();
+});
+
+test("keeps comparison controls in hosted Work pictures", async ({
+  page,
+}) => {
+  await page.goto(`${APP}/studio`);
+  const view = page.frameLocator('iframe[title="Your page"]');
+  await expect(view.locator("#profile-name")).toBeVisible();
+  await openWorkList(page);
+  await page.getByRole("button", { name: "Add post" }).click();
+  await page
+    .getByRole("menuitem", { name: "Before and after" })
+    .click();
+  await openWork(page, { section: "Media" });
+  const box = page.getByRole("region", {
+    name: "Media",
+    exact: true,
+  });
+  await expect(box.getByRole("listitem")).toHaveCount(2);
+  const field = box.getByLabel("Before and after");
+  await expect(field).toBeChecked();
+  await field.uncheck();
+  await openWork(page);
+  await openWork(page, { section: "Media" });
+  await expect(field).not.toBeChecked();
 });
 
 test("shows both pictures side by side without scripts", async ({

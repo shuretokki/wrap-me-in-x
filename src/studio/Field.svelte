@@ -130,15 +130,17 @@
     background: none;
     color: inherit;
     font: inherit;
-    field-sizing: content;
     resize: none;
   }
 
   .box,
   .field > textarea {
-    border-block-end: var(--line-width) solid transparent;
     border-radius: var(--corner-large);
     background: var(--color-raised);
+  }
+
+  .field > textarea {
+    border-block-end: var(--line-width) solid transparent;
   }
 
   span + input {
@@ -171,7 +173,10 @@
     color: var(--color-problem);
   }
 
-  .box:has([aria-invalid="true"]),
+  .box:has([aria-invalid="true"]) {
+    box-shadow: var(--shadow-field-problem);
+  }
+
   .field > [aria-invalid="true"] {
     border-block-end-color: var(--color-problem);
   }

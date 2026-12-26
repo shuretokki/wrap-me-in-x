@@ -1,3 +1,4 @@
+import type { SettingsLevel } from "#studio/groups.ts";
 import type { Site } from "./lib/content/schema";
 import type { SiteDocuments } from "./lib/content/site";
 
@@ -12,8 +13,7 @@ declare global {
     }
     interface PageData {}
     interface PageState {
-      /** Whether settings cover part of a narrow studio. */
-      sheet?: boolean;
+      sheet?: SettingsLevel & { depth: number };
     }
     interface Platform {}
   }

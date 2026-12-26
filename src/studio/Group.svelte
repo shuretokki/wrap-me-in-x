@@ -3,7 +3,7 @@
 
   interface Props {
     label: string;
-    /** Whether a phone shows this group now. */
+    /** Whether to show this group. */
     active: boolean;
     children: Snippet;
   }
@@ -11,38 +11,27 @@
   let { label, active, children }: Props = $props();
 </script>
 
-<section class={["group", { active }]} aria-label={label}>
-  <h2>{label}</h2>
+<section class="group" hidden={!active} aria-label={label}>
   {@render children()}
 </section>
 
 <style>
-  .group {
+  .group:not([hidden]) {
     display: grid;
     gap: var(--space-4);
     min-inline-size: 0;
+    animation: enter-section var(--motion-quick) var(--ease-settle);
   }
 
-  h2 {
-    font: 600 var(--font-group)/1.2 var(--font-heading);
-  }
-
-  @media (width >= 56.25em) {
-    .group {
-      border-block-start: var(--line-width) solid var(--color-line);
-      padding-block-start: var(--space-5);
-    }
-
-    .group:first-child {
-      border-block-start: 0;
-      padding-block-start: 0;
+  @keyframes enter-section {
+    from {
+      transform: translateX(var(--space-3));
     }
   }
 
-  @media (width < 56.25em) {
-    .group:not(.active),
-    h2 {
-      display: none;
+  @media (prefers-reduced-motion: reduce) {
+    .group:not([hidden]) {
+      animation: none;
     }
   }
 </style>

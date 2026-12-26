@@ -2,8 +2,8 @@ import { afterAll, beforeAll, expect, spyOn, test } from "bun:test";
 import { readGithubTotals } from "#boundary/github.ts";
 
 const HOUR_MS = 60 * 60 * 1000;
-const fresh = { followers: 7, following: 1 };
-const old = { followers: 3, following: 1 };
+const fresh = { public_repos: 7 };
+const old = { public_repos: 3 };
 const saved = new Map<string, string>();
 const net = spyOn(globalThis, "fetch");
 const before = Object.getOwnPropertyDescriptor(

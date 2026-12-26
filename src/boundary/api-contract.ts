@@ -61,8 +61,6 @@ export const githubAnswer = z.object({
     from: z.iso.date(),
   }),
   counts: z.object({
-    followers: count,
-    following: count,
     public_repos: count.optional(),
   }),
   projects: z.object({

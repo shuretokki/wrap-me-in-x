@@ -1,5 +1,12 @@
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
+import {
+  openSection,
+  openWork,
+  openWorkList,
+  sectionRows,
+  settingsTab,
+} from "./studio-settings";
 
 const MIN_TARGET_PX = 24;
 const MIN_STUDIO_TARGET_PX = 44;
@@ -78,27 +85,71 @@ const smallText = (page: Page) =>
     MIN_INPUT_FONT_PX,
   );
 
-for (const tab of ["Profile", "Work", "Look"]) {
+async function expectSettingsFit(page: Page, name: string) {
+  const more = ".content details:not([open]) > summary:visible";
+  await openAll(page.locator(more));
+  expect(await overflow(page), `${name} width`).toBe(0);
+  expect(
+    await smallTargets(page, MIN_STUDIO_TARGET_PX),
+    `${name} targets`,
+  ).toEqual([]);
+  expect(await smallText(page), `${name} text`).toEqual([]);
+}
+
+for (const tab of ["Profile", "Look", "Site"]) {
   test(`fits our ${tab} settings to fingers`, async ({ page }) => {
     await page.goto("http://127.0.0.1:4175/");
     await expect(
       page.frameLocator("iframe").locator("#profile-name"),
     ).toBeVisible();
-    await page.getByRole("button", { name: tab, exact: true }).click();
-    for (const group of await page.locator(".strip button").all()) {
-      const name = await group.innerText();
-      await group.click();
-      const more = ".content details:not([open]) > summary:visible";
-      await openAll(page.locator(more));
-      expect(await overflow(page), `${name} width`).toBe(0);
-      expect(
-        await smallTargets(page, MIN_STUDIO_TARGET_PX),
-        `${name} targets`,
-      ).toEqual([]);
-      expect(await smallText(page), `${name} text`).toEqual([]);
+    await settingsTab(page, tab).click();
+    const rows = sectionRows(page, tab).getByRole("button");
+    await expect(rows.first()).toBeVisible();
+    const names = await rows.evaluateAll((els) =>
+      els.map((el) => el.getAttribute("aria-label") ?? ""),
+    );
+    for (const name of names) {
+      await openSection(page, tab, name);
+      await expectSettingsFit(page, name);
     }
   });
 }
+
+test("fits our Work settings to fingers", async ({ page }) => {
+  await page.goto("http://127.0.0.1:4175/");
+  await openWorkList(page);
+  await expectSettingsFit(page, "Work");
+  await openWork(page);
+  await expectSettingsFit(page, "Post");
+  for (const name of [
+    "Media",
+    "Thread",
+    "Links",
+    "Details",
+  ] satisfies Array<"Media" | "Thread" | "Links" | "Details">) {
+    await openWork(page, { section: name });
+    await expectSettingsFit(page, name);
+  }
+});
+
+test("keeps field controls at 44 px without counting labels", async ({
+  page,
+}) => {
+  await page.goto("http://127.0.0.1:4175/");
+  await openSection(page, "Profile", "Name and bio");
+  await expect(
+    page.getByRole("textbox", { name: "Name", exact: true }),
+  ).toHaveCSS("height", "44px");
+  await openSection(page, "Profile", "Facts");
+  await expect(
+    page.getByRole("combobox", { name: "Country" }),
+  ).toHaveCSS("height", "44px");
+  await openWork(page);
+  await expect(page.locator('[data-field="date"]')).toHaveCSS(
+    "height",
+    "44px",
+  );
+});
 
 test("shows a footer in our preview while its settings are open", async ({
   page,
@@ -106,9 +157,7 @@ test("shows a footer in our preview while its settings are open", async ({
   await page.goto("http://127.0.0.1:4175/");
   const preview = page.frameLocator("iframe");
   await expect(preview.locator("#profile-name")).toBeVisible();
-  for (const name of ["Profile", "Footer"]) {
-    await page.getByRole("button", { name, exact: true }).click();
-  }
+  await openSection(page, "Profile", "Footer");
   await expect(preview.locator("footer .title")).toBeInViewport();
 });
 
@@ -118,9 +167,7 @@ test("keeps a long button clear of a profile picture", async ({
   await page.goto("http://127.0.0.1:4175/");
   const preview = page.frameLocator("iframe");
   await expect(preview.locator("#profile-name")).toBeVisible();
-  for (const name of ["Profile", "Button"]) {
-    await page.getByRole("button", { name, exact: true }).click();
-  }
+  await openSection(page, "Profile", "Links and button");
   await page
     .locator('[data-field="action-text"]')
     .fill("Commission me ok");
@@ -178,7 +225,7 @@ test("picks a colour with a finger and keeps its panel still", async ({
   await expect(
     page.frameLocator("iframe").locator("#profile-name"),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Look", exact: true }).click();
+  await openSection(page, "Look", "Colours");
   await page.getByText("Custom colours").click();
   const row = page.locator('[data-field="light-accent"]');
   await row.click();
@@ -220,9 +267,7 @@ test("keeps every button on screen while something needs a fix", async ({
   await expect(
     page.frameLocator("iframe").locator("#profile-name"),
   ).toBeVisible();
-  await page
-    .getByRole("button", { name: "Profile", exact: true })
-    .click();
+  await openSection(page, "Profile", "Name and bio");
   await page.locator('[data-field="bio"]').fill("");
   await page.getByRole("button", { name: /^1 to fix/ }).click();
   await expect(page.getByText("One thing to fix")).toBeInViewport();

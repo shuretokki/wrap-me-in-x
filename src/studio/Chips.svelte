@@ -7,7 +7,6 @@
   import { fromAction } from "svelte/attachments";
   import { prefersReducedMotion } from "svelte/motion";
   import type { Chip } from "./chip";
-  import Dialog from "./Dialog.svelte";
   import Glyph from "./Glyph.svelte";
 
   interface Props {
@@ -21,8 +20,6 @@
     /** Receives old positions in their new order. */
     onorder: (order: Array<number>) => void;
     onremove: () => void;
-    /** Asks before removing, for things that take work to redo. */
-    careful?: boolean;
   }
 
   const MOVE_MS = 160;
@@ -36,9 +33,7 @@
     add,
     onorder,
     onremove,
-    careful = false,
   }: Props = $props();
-  let question = $state<ReturnType<typeof Dialog>>();
   let list: HTMLElement;
   let row: HTMLElement;
   /** Order while somebody drags, before it counts. */
@@ -89,8 +84,14 @@
     {#if add !== undefined}
       {@render add()}
     {:else}
-      <button class="chip" type="button" onclick={onadd}>
-        <span class="add"><Glyph name="plus" /></span>Add
+      <button
+        class="chip"
+        type="button"
+        aria-label="Add"
+        onclick={onadd}
+      >
+        <span class="add"><Glyph name="plus" /></span>
+        <span class="caption">Add</span>
       </button>
     {/if}
     <ul
@@ -124,7 +125,7 @@
             onclick={() =>
               onpick(chips.findIndex((el) => el.id === id))}
           >
-            <!-- svelte-dnd-action ignores a press on a button itself. -->
+            <!-- svelte-dnd-action skips presses on buttons. -->
             <span class="face">
               {#if src === undefined}
                 <span class="blank"><Glyph name="image" /></span>
@@ -143,8 +144,7 @@
               type="button"
               aria-label={`Remove ${label}`}
               title="Remove"
-              onclick={() =>
-                careful ? question?.show() : void remove()}
+              onclick={() => void remove()}
               ><span class="face"><Glyph name="trash" /></span></button
             >
           {/if}
@@ -157,22 +157,10 @@
   {/if}
 </div>
 
-{#if careful}
-  <Dialog
-    bind:this={question}
-    title={`Remove ${chips[idx]?.label ?? "this"}?`}
-    picture={chips[idx]?.src}
-    action="Remove"
-    stay="Keep"
-    onaction={() => void remove()}
-  >
-    Undo brings it back while this studio is open.
-  </Dialog>
-{/if}
-
 <style>
   .chips {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     min-inline-size: 0;
   }
 
@@ -274,5 +262,18 @@
   p {
     color: var(--color-soft);
     font-size: var(--font-note);
+  }
+
+  @media (width < 22.5em) {
+    .row > .chip,
+    .row > :global(.add) > :global(button) {
+      inline-size: var(--touch-size);
+      padding-inline: 0;
+    }
+
+    .row > .chip .caption,
+    .row > :global(.add) :global(.caption) {
+      display: none;
+    }
   }
 </style>

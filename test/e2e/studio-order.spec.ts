@@ -1,6 +1,7 @@
 import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
+import { openWork, openWorkList, workRows } from "./studio-settings";
 
 test.beforeEach(async ({ page }, info) => {
   test.skip(
@@ -9,15 +10,15 @@ test.beforeEach(async ({ page }, info) => {
   );
   await page.goto("http://127.0.0.1:4175/");
   await expect(preview(page).locator("#profile-name")).toBeVisible();
-  await page
-    .getByRole("button", { name: "Work", exact: true })
-    .first()
-    .click();
+  await openWorkList(page);
 });
 
 const preview = (page: Page) => page.frameLocator("iframe");
-const posts = (page: Page) =>
-  page.locator('ul[aria-label="Posts"] > li');
+const posts = (page: Page) => workRows(page).getByRole("listitem");
+const handle = (page: Page, i: number) =>
+  posts(page)
+    .nth(i)
+    .getByRole("button", { name: /^Reorder / });
 const titles = (page: Page) =>
   preview(page).locator("article h2").allTextContents();
 
@@ -29,15 +30,13 @@ async function middle(el: Locator) {
   };
 }
 
-test("moves a post by dragging its thumbnail", async ({
-  page,
-}, info) => {
+test("moves a post by dragging its handle", async ({ page }, info) => {
   const [first, second, ...rest] = await titles(page);
-  const from = await middle(posts(page).nth(0));
-  const to = await middle(posts(page).nth(1));
+  const from = await middle(handle(page, 0));
+  const to = await middle(handle(page, 1));
   const steps = [0.3, 0.6, 1, 1.1].map((share) => ({
-    x: from.x + (to.x - from.x) * share,
-    y: from.y,
+    x: from.x,
+    y: from.y + (to.y - from.y) * share,
   }));
   if (info.project.name === "desktop") {
     await page.mouse.move(from.x, from.y);
@@ -65,10 +64,11 @@ test("moves a post by dragging its thumbnail", async ({
   await expect
     .poll(() => titles(page))
     .toEqual([second, first, ...rest]);
-  await expect(
-    posts(page).nth(1).getByRole("button").first(),
-  ).toHaveAttribute("aria-pressed", "true");
+  await openWork(page, { post: 1 });
+  const title = page.getByRole("textbox", { name: "Title" });
+  await expect(title).toHaveValue(first ?? "");
   await page.getByRole("button", { name: "Undo", exact: true }).click();
+  await expect(title).toHaveValue(first ?? "");
   await expect
     .poll(() => titles(page))
     .toEqual([first, second, ...rest]);
@@ -79,16 +79,16 @@ test("moves a post with a keyboard and removes a chosen one", async ({
 }, info) => {
   test.skip(info.project.name !== "desktop", "Phones have no keys.");
   const [first, second, ...rest] = await titles(page);
-  await posts(page).nth(0).focus();
+  await handle(page, 0).focus();
   await page.keyboard.press("Space");
-  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Space");
   await expect
     .poll(() => titles(page))
     .toEqual([second, first, ...rest]);
-  await expect(posts(page).getByTitle("Remove")).toHaveCount(1);
-  await posts(page).nth(0).getByRole("button").first().click();
-  await posts(page).nth(0).getByTitle("Remove").click();
+  await expect(handle(page, 1)).toBeFocused();
+  await openWork(page, { post: 0 });
+  await page.getByRole("button", { name: "Remove post" }).click();
   await page
     .getByRole("dialog")
     .getByRole("button", { name: "Remove", exact: true })
@@ -96,10 +96,48 @@ test("moves a post with a keyboard and removes a chosen one", async ({
   await expect.poll(() => titles(page)).toEqual([first, ...rest]);
 });
 
-test("carries one picture two places, then keeps its row alive", async ({
+test("scrolls Work when a swipe starts on a post", async ({
+  page,
+}, info) => {
+  test.skip(
+    info.project.name !== "narrow-touch",
+    "Uses a touch swipe.",
+  );
+  await page.setViewportSize({ width: 390, height: 430 });
+  const rows = workRows(page).locator("[data-settings-post]");
+  const labels = () =>
+    rows.evaluateAll((els) =>
+      els.map((el) => el.getAttribute("aria-label")),
+    );
+  const before = await labels();
+  const from = await middle(rows.first());
+  const touch = await page.context().newCDPSession(page);
+  await touch.send("Input.dispatchTouchEvent", {
+    type: "touchStart",
+    touchPoints: [from],
+  });
+  for (const dy of [15, 35, 60, 85]) {
+    await touch.send("Input.dispatchTouchEvent", {
+      type: "touchMove",
+      touchPoints: [{ x: from.x, y: from.y - dy }],
+    });
+  }
+  await touch.send("Input.dispatchTouchEvent", {
+    type: "touchEnd",
+    touchPoints: [],
+  });
+  const panel = workRows(page).locator("..");
+  await expect
+    .poll(() => panel.evaluate((el) => el.scrollTop))
+    .toBeGreaterThan(0);
+  expect(await labels()).toEqual(before);
+});
+
+test("moves a picture two places and keeps its row alive", async ({
   page,
 }, info) => {
   test.skip(info.project.name !== "desktop", "Phones have no keys.");
+  await openWork(page, { section: "Media" });
   const row = page.locator('ul[aria-label="Pictures"] > li');
   const files = page.locator("input[type=file][multiple]");
   await files.setInputFiles(
@@ -128,6 +166,7 @@ test("carries one picture two places, then keeps its row alive", async ({
 });
 
 test("frames a chosen post below our tabs", async ({ page }) => {
+  await page.getByRole("button", { name: "Close settings" }).click();
   const post = preview(page).locator("article").first();
   await post.evaluate((el) =>
     window.scrollBy({
@@ -150,22 +189,30 @@ test("frames a chosen post below our tabs", async ({ page }) => {
 test("opens a pinned post's fields from preview", async ({ page }) => {
   const [first, second, third] = await titles(page);
   const title = page.getByLabel("Title", { exact: true });
-  await posts(page).nth(2).getByRole("button").first().click();
+  await openWork(page, { post: 2 });
   await page.getByLabel("Pin to top").check();
+  await openWork(page, { section: "Details" });
   await page.getByLabel("My role").fill("Design and code");
   await page.getByLabel("Result", { exact: true }).fill("Back in use");
   await expect.poll(() => titles(page)).toEqual([third, first, second]);
-  await expect(posts(page).nth(2)).toHaveAttribute(
-    "aria-label",
-    third ?? "",
-  );
-  await posts(page).first().getByRole("button").first().click();
+  await openWorkList(page);
+  await expect(
+    posts(page)
+      .nth(2)
+      .getByRole("button", {
+        name: third ?? "",
+        exact: true,
+      }),
+  ).toHaveAccessibleDescription(/Pinned/);
+  await openWork(page, { post: 0 });
   await expect(title).toHaveValue(first ?? "");
 
+  await page.getByRole("button", { name: "Close settings" }).click();
   const top = preview(page).getByRole("article").first();
   await top.getByText("Pinned", { exact: true }).click();
   await expect(title).toHaveValue(third ?? "");
   await page.getByLabel("Pin to top").uncheck();
+  await openWork(page, { section: "Details" });
   const role = page.getByLabel("My role");
   await expect(role).toHaveValue("Design and code");
   await expect(page.getByLabel("Result", { exact: true })).toHaveValue(

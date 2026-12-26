@@ -113,7 +113,6 @@
   .box {
     display: flex;
     align-items: center;
-    border-block-end: var(--line-width) solid transparent;
     border-radius: var(--corner-large);
     background: var(--color-raised);
   }

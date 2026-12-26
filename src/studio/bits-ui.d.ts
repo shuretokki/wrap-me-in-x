@@ -48,7 +48,14 @@ export declare const DropdownMenu: {
   Root: Component<Holder>;
   Trigger: Component<HTMLButtonAttributes>;
   Portal: Component<Holder>;
-  Content: Component<Popup>;
+  Content: Component<
+    Popup & {
+      ref?: HTMLDivElement | null;
+      onOpenAutoFocus?: (e: Event) => void;
+    },
+    object,
+    "ref"
+  >;
   Item: Component<
     Omit<Box, "onselect"> & { textValue?: string; onSelect: () => void }
   >;

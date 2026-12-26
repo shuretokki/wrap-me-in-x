@@ -12,25 +12,39 @@
       glyph: ComponentProps<typeof Glyph>["name"];
     }>;
     onadd: (id: T) => Promise<void>;
-    onclose?: (e: Event) => void;
     disabled?: boolean;
   }
 
-  let { label, options, onadd, onclose, disabled }: Props = $props();
+  let { label, options, onadd, disabled }: Props = $props();
+  let menu = $state<HTMLDivElement | null>(null);
+
+  function focusFirst(e: Event) {
+    const trigger = "[data-dropdown-menu-trigger]:focus-visible";
+    if (!document.activeElement?.matches(trigger)) {
+      return;
+    }
+    const el = menu?.querySelector<HTMLElement>('[role="menuitem"]');
+    el?.focus({ preventScroll: true });
+    if (el === document.activeElement) {
+      e.preventDefault();
+    }
+  }
 </script>
 
 <div class="add">
   <DropdownMenu.Root>
     <DropdownMenu.Trigger class="slim" aria-label={label} {disabled}>
-      <Glyph name="plus" /> Add
+      <Glyph name="plus" /> <span class="caption">Add</span>
     </DropdownMenu.Trigger>
     <DropdownMenu.Portal>
       <DropdownMenu.Content
+        bind:ref={menu}
         data-list
         align="start"
         sideOffset={4}
         preventScroll={false}
-        onCloseAutoFocus={onclose ?? ((e) => e.preventDefault())}
+        onOpenAutoFocus={focusFirst}
+        onCloseAutoFocus={(e) => e.preventDefault()}
         loop
       >
         {#each options as { id, text, glyph } (id)}

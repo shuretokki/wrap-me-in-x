@@ -40,6 +40,28 @@ test("renders an accessible timeline in date order without overflow", async ({
   expect(delta).toBeLessThanOrEqual(0);
 });
 
+test("aligns a post byline with its avatar and starts its title below", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+  });
+  const post = page.getByRole("article", { name: "lily-pond" });
+  const avatar = await post
+    .locator(":scope > :is(img, canvas)")
+    .boundingBox();
+  const byline = await post.locator(".by").boundingBox();
+  const title = await post
+    .getByRole("heading", { level: 2 })
+    .boundingBox();
+  if (avatar === null || byline === null || title === null) {
+    throw new Error("Expected a visible avatar, byline and title.");
+  }
+  expect(Math.abs(byline.y - avatar.y)).toBeLessThan(1);
+  expect(Math.abs(title.y - byline.y - byline.height)).toBeLessThan(1);
+});
+
 test("moves tab selection and focus with arrows, Home and End", async ({
   page,
 }) => {

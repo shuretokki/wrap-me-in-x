@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import profile from "#content/profile.json";
 import { profileSchema } from "#lib/content/schema.ts";
+import { fieldOf, groupOf } from "#studio/groups.ts";
 import { spotOf } from "#studio/spots.ts";
 
 const docs = {
@@ -31,6 +32,9 @@ test("leads each problem to its own field", () => {
       "profile.bio",
       "profile.contact",
       "profile.links.1.url",
+      "profile.location",
+      "profile.cv",
+      "profile.action.url",
       "profile.experience.1.role",
       "profile.workLabel",
       "profile.githubTab.shown",
@@ -46,39 +50,63 @@ test("leads each problem to its own field", () => {
       "look.topBar",
     ].map(at),
   ).toEqual([
-    "Profile | text | bio | Bio",
-    "Profile | details | contact-1 | Contact",
-    "Profile | details | social-1 | Link 2",
+    "Profile | bio | bio | Bio",
+    "Profile | action | contact-1 | Contact",
+    "Profile | action | social-1 | Link 2",
+    "Profile | facts | location | Location",
+    "Profile | facts | cv | CV",
+    "Profile | action | action-url | Button link",
     "Profile | experience | role-1 | Role 2",
-    "Work | text | work-label | Section name",
-    "Integrations | github | github-shown | Show a GitHub tab",
-    "Integrations | github | github-projects | GitHub projects",
+    "Work |  | work-label | Section name",
+    "Site | github | github-shown | Show a GitHub tab",
+    "Site | github | github-projects | GitHub projects",
     "Work | links | link-2 | Kite: Link 3",
-    "Work | credits | credit-value-0 | Kite: Credit 1",
-    "Work | text | date | Kite: When",
-    "Work | text | pinned | Kite: Pin to top",
-    "Work | text | role | Kite: My role",
-    "Work | text | result | Kite: Result",
-    "Work | player | player | Kite: Video or sound",
+    "Work | details | credit-value-0 | Kite: Credit 1",
+    "Work |  | date | Kite: When",
+    "Work |  | pinned | Kite: Pin to top",
+    "Work | details | role | Kite: My role",
+    "Work | details | result | Kite: Result",
+    "Work | media | player | Kite: Video or sound",
     "Look | colours | dark-accent | Dark page: accent",
     "Look | layout | top-bar | Top bar",
   ]);
-  expect(spotOf("work.0.title", docs).post).toBe(0);
+  expect(spotOf("work.0.title", docs).postId).toBe("a");
+});
+
+test("opens settings for each preview piece in its tab", () => {
+  expect(groupOf("banner")).toEqual({
+    tab: "Profile",
+    group: "pictures",
+  });
+  expect(groupOf("links")).toEqual({ tab: "Profile", group: "action" });
+  expect(groupOf("post-count")).toEqual({
+    tab: "Profile",
+    group: "facts",
+  });
+  expect(groupOf("work")).toEqual({ tab: "Work" });
+  expect(groupOf("github")).toEqual({ tab: "Site", group: "github" });
+});
+
+test("finds focus targets for preview pieces and links", () => {
+  expect(fieldOf("links", 2)).toBe("social-2");
+  expect(fieldOf("work", 3)).toBe("title");
+  expect(fieldOf("bio", 0)).toBe("bio");
+  expect(fieldOf("post-count", 0)).toBe("showPosts");
 });
 
 test("finds a named or numbered step in a draft problem", () => {
   expect(spotOf("work.0.steps.1.text", docs)).toEqual({
     tab: "Work",
-    post: 0,
+    postId: "a",
     step: 1,
     group: "thread",
     field: "step-text",
     label: "Kite: Lift off",
   });
   expect(at("work.0.steps.0.pictures")).toBe(
-    "Work | thread | step-text | Kite: Step 1",
+    "Work | thread | step-pictures | Kite: Step 1",
   );
   expect(at("work.0.steps")).toBe(
-    "Work | thread | step-text | Kite: Thread",
+    "Work | thread | steps | Kite: Thread",
   );
 });

@@ -35,7 +35,7 @@ const release = {
 const snapshot = {
   login: "robin",
   calendar: { total: 1, days: [1], from: "2026-12-01" },
-  counts: { followers: 3, following: 2 },
+  counts: { public_repos: 3 },
   projects: { repos: [repo], limited: false },
   events: [{ ...event, kind: "push" }, release],
 };
@@ -97,7 +97,7 @@ test("reads a stored answer and tells a missing one apart", async () => {
 
 test("refuses an answer with one unsafe or unknown part", async () => {
   for (const change of [
-    { counts: { followers: -1, following: 2 } },
+    { counts: { public_repos: -1 } },
     { projects: { repos: [repo] } },
     { projects: undefined },
     { events: [{ ...release, url: "https://example.com" }] },

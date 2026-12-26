@@ -24,7 +24,7 @@ const calendar = { total: 1, days: [1], from: "2026-12-01" };
 const robin = {
   login: "Robin",
   calendar,
-  counts: { followers: 3, following: 2 },
+  counts: { public_repos: 3 },
   projects: { repos: [], limited: false },
   events: [
     {

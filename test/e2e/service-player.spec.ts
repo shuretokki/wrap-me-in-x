@@ -9,6 +9,7 @@ import {
   save,
   unique,
 } from "./service";
+import { openWork, openWorkList } from "./studio-settings";
 
 const YOUTUBE_SHARE = "https://youtu.be/Example_-01";
 
@@ -249,20 +250,16 @@ test("tries a new player in hosted Studio", async ({ page }) => {
   await page.goto(`${APP}/studio`);
   const preview = page.frameLocator('iframe[title="Your page"]');
   await expect(preview.locator("#profile-name")).toBeVisible();
-  await page.getByRole("button", { name: "Work", exact: true }).click();
+  await openWorkList(page);
   await page.getByRole("button", { name: "Add post" }).click();
   await page.getByRole("menuitem", { name: "Project" }).click();
-  const tab = page.getByRole("button", {
-    name: "Video or sound",
-    exact: true,
-  });
-  if (await tab.isVisible()) {
-    await tab.click();
-  }
-  const group = page.getByRole("region", { name: "Video or sound" });
-  const field = group.getByLabel("Address");
+  await openWork(page, { section: "Media" });
+  const group = page.getByRole("region", { name: "Media" });
+  const field = group.getByLabel("Video or sound");
   await field.fill("https://example.com/video");
   await expect(field).toHaveAttribute("aria-invalid", "true");
+  await page.getByRole("button", { name: "Close settings" }).click();
+  await expect(group).toBeHidden();
   await page.getByRole("button", { name: "1 to fix" }).click();
   const fix = page.getByRole("button", {
     name: /Video or sound.*Take me there/,
@@ -272,11 +269,8 @@ test("tries a new player in hosted Studio", async ({ page }) => {
   await field.fill("https://vimeo.com/123456");
   await expect(group.getByText("Found Vimeo.")).toBeVisible();
   const close = page.getByRole("button", { name: "Close settings" });
-  const hasSheet = await close.isVisible();
-  if (hasSheet) {
-    await close.click();
-    await expect(close).toBeHidden();
-  }
+  await close.click();
+  await expect(close).toBeHidden();
 
   const play = preview.getByRole("link", {
     name: "Play on Vimeo: New post",
@@ -284,10 +278,9 @@ test("tries a new player in hosted Studio", async ({ page }) => {
   await play.click();
   await expect(preview.locator("iframe")).toHaveCount(0);
   expect(hits).toEqual([]);
-  if (hasSheet) {
-    await close.click();
-    await expect(close).toBeHidden();
-  }
+  await expect(
+    page.getByRole("region", { name: "Text" }),
+  ).toBeVisible();
   const mode = page.getByRole("button", {
     name: "Use as a visitor",
   });

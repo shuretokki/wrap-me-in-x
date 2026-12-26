@@ -15,12 +15,20 @@
   "link": "link-01",
   "moon": "moon-02",
   "pencil": "pencil-edit-01",
-  "plug": "plug-01",
   "plus": "plus-sign",
   "redo": "redo-03",
   "phone": "smart-phone-01",
   "trash": "delete-02",
   "undo": "undo-03",
   "user": "user",
-  "adjust": "zoom-in"
+  "adjust": "zoom-in",
+  "bio": "input-text",
+  "pin": "location-01",
+  "footer": "layout-align-bottom",
+  "media": "image-02",
+  "play": "play",
+  "thread": "comment-01",
+  "info": "information-circle",
+  "globe": "globe-02",
+  "close": "cancel-01"
 }

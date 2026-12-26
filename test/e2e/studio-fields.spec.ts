@@ -1,10 +1,11 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
+import { openSection, openWork, openWorkList } from "./studio-settings";
 
 test.beforeEach(async ({ page }, info) => {
   test.skip(
     info.project.name !== "desktop",
-    "A wide screen shows every group at once.",
+    "Uses a wide viewport and fine-pointer focus.",
   );
   await page.goto("http://127.0.0.1:4175/");
   await expect(preview(page).locator("#profile-name")).toBeVisible();
@@ -19,17 +20,16 @@ const group = (page: Page, name: string) =>
 test("allows four pins and opens a slot when one is removed", async ({
   page,
 }) => {
-  await open(page, "Work");
+  await openWork(page);
   const pin = page.getByLabel("Pin to top");
-  const posts = page.locator('ul[aria-label="Posts"] > li');
-  const pick = (i: number) =>
-    posts.nth(i).getByRole("button").first().click();
+  const pick = (post: number) => openWork(page, { post });
   await pin.check();
   for (const i of [1, 2]) {
     await pick(i);
     await pin.check();
   }
   const add = async () => {
+    await openWorkList(page);
     await open(page, "Add post");
     await page.getByRole("menuitem", { name: "Project" }).click();
   };
@@ -49,7 +49,7 @@ test("allows four pins and opens a slot when one is removed", async ({
 test("picks a colour by typing or with arrow keys", async ({
   page,
 }) => {
-  await open(page, "Look");
+  await openSection(page, "Look", "Colours");
   const box = group(page, "Colours");
   await box.getByText("Custom colours").click();
   await box.locator("summary", { hasText: "Accent" }).first().click();
@@ -63,7 +63,7 @@ test("picks a colour by typing or with arrow keys", async ({
 test("closes a colour picker from outside or with Escape", async ({
   page,
 }) => {
-  await open(page, "Look");
+  await openSection(page, "Look", "Colours");
   const box = group(page, "Colours");
   await box.getByText("Custom colours").click();
   const row = box.locator("summary", { hasText: "Accent" }).first();
@@ -81,7 +81,9 @@ test("closes a colour picker from outside or with Escape", async ({
   await expect(picker).toHaveCount(0);
   await row.click();
   await expect(picker).toBeVisible();
-  await group(page, "Fonts").getByRole("heading").first().click();
+  await page
+    .getByRole("heading", { name: "Colours", exact: true })
+    .click();
   await expect(picker).toHaveCount(0);
   await row.click();
   await page.keyboard.press("Escape");
@@ -90,7 +92,8 @@ test("closes a colour picker from outside or with Escape", async ({
 });
 
 test("lists links below a bio by their site", async ({ page }) => {
-  await group(page, "Details")
+  await openSection(page, "Profile", "Links and button");
+  await group(page, "Links and button")
     .getByRole("button", { name: "Add link" })
     .click();
   const address = page.locator('[data-field="social-1"]');
@@ -104,6 +107,7 @@ test("lists links below a bio by their site", async ({ page }) => {
 });
 
 test("survives a link that is only half typed", async ({ page }) => {
+  await openSection(page, "Profile", "Links and button");
   await page.locator('[data-field="social-0"]').fill("https://");
   await expect(page.getByText("1 to fix")).toBeVisible();
   await page
@@ -126,6 +130,7 @@ test("shows a page without any link or button to one", async ({
 });
 
 test("adds several contacts from one menu", async ({ page }) => {
+  await openSection(page, "Profile", "Links and button");
   const box = page.getByRole("group", { name: "Contact" });
   const field = (i: number) =>
     page.locator(`[data-field="contact-${i}"]`);
@@ -165,6 +170,7 @@ test("adds several contacts from one menu", async ({ page }) => {
 test("writes a place from a city and a country, or hides it", async ({
   page,
 }) => {
+  await openSection(page, "Profile", "Facts");
   const box = page.getByRole("group", { name: "Location" });
   const place = preview(page).locator(".place");
   await box.getByLabel("City").fill("Surabaya");
@@ -192,8 +198,9 @@ test("writes a place from a city and a country, or hides it", async ({
 test("leads from a list of problems to each field", async ({
   page,
 }) => {
+  await openSection(page, "Profile", "Name and bio");
   await page.locator('[data-field="bio"]').fill("");
-  await open(page, "Look");
+  await openSection(page, "Look", "Colours");
   const colours = group(page, "Colours");
   await colours.getByText("Custom colours").click();
   await colours.locator("summary", { hasText: "Text" }).first().click();
@@ -215,6 +222,7 @@ test("leads from a list of problems to each field", async ({
 test("opens a menu and picks from it with keys alone", async ({
   page,
 }) => {
+  await openSection(page, "Profile", "Links and button");
   await page.getByRole("button", { name: "Add contact" }).focus();
   await page.keyboard.press("Enter");
   await page.keyboard.press("l");
@@ -226,7 +234,7 @@ test("opens a menu and picks from it with keys alone", async ({
 });
 
 test("picks a year, a month or a day, or no date", async ({ page }) => {
-  await open(page, "Work");
+  await openWorkList(page);
   await open(page, "Add post");
   await page.getByRole("menuitem", { name: "Project" }).click();
   const post = preview(page).locator("article").first();
@@ -254,6 +262,7 @@ test("picks a year, a month or a day, or no date", async ({ page }) => {
 });
 
 test("limits a bio while somebody types", async ({ page }) => {
+  await openSection(page, "Profile", "Name and bio");
   const bio = page.locator('[data-field="bio"]');
   await bio.fill("");
   await bio.pressSequentially("a".repeat(170), { delay: 0 });
@@ -266,6 +275,7 @@ test("lists roles with their years, and offers a CV", async ({
 }) => {
   const roles = preview(page).locator(".experience li");
   await expect(roles).toHaveCount(0);
+  await openSection(page, "Profile", "Experience");
   const box = group(page, "Experience");
   for (const role of ["Intern", "Painter", "Lead", "Founder"]) {
     await box.getByRole("button", { name: "Add role" }).click();
@@ -291,6 +301,7 @@ test("lists roles with their years, and offers a CV", async ({
   await preview(page)
     .getByRole("button", { name: "Show all 4" })
     .click();
+  await openSection(page, "Profile", "Facts");
   await page.locator('input[accept="application/pdf"]').setInputFiles({
     name: "cv.pdf",
     mimeType: "application/pdf",
@@ -299,5 +310,21 @@ test("lists roles with their years, and offers a CV", async ({
   const cv = preview(page).getByRole("link", { name: "CV" });
   await expect(cv).toHaveAttribute("href", /^data:application\/pdf/);
   await expect(cv).toHaveAttribute("download", /CV\.pdf$/);
+  const editor = page.getByRole("group", { name: "CV", exact: true });
+  const label = await editor
+    .getByRole("heading", { name: "CV" })
+    .boundingBox();
+  const ready = editor.getByText("Your PDF is ready.");
+  await expect(ready).toBeVisible();
+  const file = await ready.boundingBox();
+  const bin = await editor
+    .getByRole("button", { name: "Remove CV" })
+    .boundingBox();
+  if (label === null || file === null || bin === null) {
+    throw new Error("Expected a visible CV label, file and bin.");
+  }
+  expect(file.y - label.y - label.height).toBeLessThan(12);
+  const dy = file.y + file.height / 2 - bin.y - bin.height / 2;
+  expect(Math.abs(dy)).toBeLessThan(1);
   await expect(page.getByText(/to fix/)).toHaveCount(0);
 });

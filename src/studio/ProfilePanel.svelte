@@ -24,17 +24,7 @@
     onmark: (part: Part) => void;
   }
 
-  const choices = [
-    ["following", "Following"],
-    ["followers", "Followers"],
-    ["stars", "GitHub stars"],
-    ["posts", "Posts"],
-  ] as const;
   const MAX_LINKS = 8;
-  const DEFAULT_NUMBERS: NonNullable<Profile["numbers"]> = [
-    "following",
-    "followers",
-  ];
   const text = [
     { name: "name", label: "Name" },
     { name: "handle", label: "Handle", prefix: "@" },
@@ -48,7 +38,6 @@
 
   let { draft, problems, group, onmark }: Props = $props();
   const profile = $derived(draft.docs.profile);
-  const numbers = $derived(profile.numbers ?? DEFAULT_NUMBERS);
 
   const action = $derived(profile.action ?? {});
 
@@ -70,11 +59,6 @@
       look: { ...draft.docs.look, [name]: effect },
     });
   }
-
-  function toggle(name: (typeof choices)[number][0], on: boolean) {
-    const rest = numbers.filter((el) => el !== name);
-    set("numbers!", { numbers: on ? [...rest, name] : rest });
-  }
 </script>
 
 {#snippet fields()}
@@ -91,7 +75,7 @@
   {/each}
 {/snippet}
 
-<Group label="Text" active={group === "text"}>
+<Group label="Name and bio" active={group === "bio"}>
   {@render fields()}
 </Group>
 <Group label="Pictures" active={group === "pictures"}>
@@ -130,7 +114,7 @@
     </div>
   </div>
 </Group>
-<Group label="Details" active={group === "details"}>
+<Group label="Facts" active={group === "facts"}>
   <LocationField
     value={profile.location ?? ""}
     onfocus={() => onmark("location")}
@@ -145,6 +129,28 @@
     onfocus={() => onmark("since")}
     onchange={(val) => set("since", { since: filled(val) })}
   />
+  <CvField
+    cv={profile.cv}
+    {problems}
+    onchange={(name, cv) => set(name, { cv })}
+  />
+  <Switch
+    label="Show number of posts"
+    name="showPosts"
+    checked={profile.showPosts === true}
+    problem={problems.get("profile.showPosts")}
+    onfocus={() => onmark("post-count")}
+    onchange={(showPosts) => set("showPosts!", { showPosts })}
+  />
+</Group>
+<ExperienceGroup
+  roles={profile.experience ?? []}
+  {problems}
+  active={group === "experience"}
+  onmark={() => onmark("experience")}
+  onchange={(name, experience) => set(name, { experience })}
+/>
+<Group label="Links and button" active={group === "action"}>
   <div role="group" aria-label="Links">
     <h3>Links</h3>
     <LinkList
@@ -158,35 +164,10 @@
       onchange={(name, links) => set(name, { links })}
     />
   </div>
-  <CvField
-    cv={profile.cv}
-    {problems}
-    onchange={(name, cv) => set(name, { cv })}
-  />
   <ContactList
     {profile}
     onchange={(name, contact) => set(name, { contact })}
   />
-  <div role="group" aria-label="Numbers">
-    <h3>Numbers</h3>
-    {#each choices as [name, label] (name)}
-      <Switch
-        {label}
-        name={name === "following" ? "numbers" : undefined}
-        checked={numbers.includes(name)}
-        onchange={(on) => toggle(name, on)}
-      />
-    {/each}
-  </div>
-</Group>
-<ExperienceGroup
-  roles={profile.experience ?? []}
-  {problems}
-  active={group === "experience"}
-  onmark={() => onmark("experience")}
-  onchange={(name, experience) => set(name, { experience })}
-/>
-<Group label="Button" active={group === "action"}>
   <Switch
     label="Show button"
     name="action"
@@ -203,7 +184,7 @@
   />
   {#if action.hidden !== true}
     <Field
-      label="Text"
+      label="Button text"
       name="action-text"
       maxlength={16}
       placeholder="Follow"
@@ -212,7 +193,7 @@
       onchange={(val) => setAction("text", { text: filled(val) })}
     />
     <Field
-      label="Link"
+      label="Button opens"
       name="action-url"
       type="url"
       placeholder={profile.links?.[0]?.url ?? "https://"}
