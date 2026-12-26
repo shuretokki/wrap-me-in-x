@@ -101,7 +101,7 @@
 
 <style>
   .control {
-    --button-face: var(--color-raised);
+    --button-face: var(--button-base, var(--color-raised));
     --button-hover: var(--color-hover);
     --button-pressed: var(--color-pressed);
 
@@ -113,7 +113,7 @@
     min-block-size: var(--touch-size);
     padding-inline: var(--button-padding, var(--space-4));
     color: var(--color-ink);
-    font: 600 var(--font-note)/1.2 var(--font-button);
+    font: var(--weight-label) var(--text-label)/1.4 var(--font-button);
     text-align: center;
     text-decoration: none;
   }
@@ -232,6 +232,14 @@
   .control:where(:not([aria-disabled="true"])):active::before,
   .control:where(:not([aria-disabled="true"])):active .body {
     transform: scale(var(--button-press-scale));
+  }
+
+  .control:global(.studio-field)::before {
+    background: transparent;
+  }
+
+  .control:global(.studio-field):focus-visible::before {
+    outline: 0;
   }
 
   @media (prefers-reduced-motion: reduce) {

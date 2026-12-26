@@ -45,21 +45,21 @@
   />
 {/snippet}
 
-<label class={[{ disabled }]}>
+<label class={[{ disabled }, !disabled && "studio-feedback"]}>
   {#if icon === undefined}
     {label}
     {@render control()}
   {:else}
     <ListRow
       name={label}
-      note={hint ?? ""}
+      note={problem === undefined ? (hint ?? "") : ""}
       {icon}
       end={control}
-      noteId={uid}
+      noteId={problem === undefined ? uid : `${uid}-hint`}
     />
   {/if}
 </label>
-{#if note !== undefined && icon === undefined}
+{#if note !== undefined && (icon === undefined || problem !== undefined)}
   <p id={uid} class={[{ problem }]}>{note}</p>
 {/if}
 
@@ -70,6 +70,8 @@
     justify-content: space-between;
     gap: var(--space-3);
     min-block-size: var(--touch-size);
+    border-radius: var(--space-4);
+    background: var(--interaction-color, transparent);
     cursor: pointer;
   }
 
@@ -79,24 +81,29 @@
     inline-size: var(--switch-width);
     block-size: var(--switch-height);
     margin: 0;
-    border-radius: var(--corner);
+    border-radius: var(--corner-control);
     background:
-      radial-gradient(closest-side, var(--color-soft) 90%, transparent)
-        var(--space-2) 50% / var(--space-3) var(--space-3) no-repeat,
-      var(--color-line);
+      radial-gradient(closest-side, var(--color-ink) 95%, transparent)
+        var(--space-1) 50% / var(--space-5) var(--space-5) no-repeat,
+      var(--color-edge);
     cursor: inherit;
   }
 
   input:checked {
     background:
-      radial-gradient(closest-side, var(--color-page) 90%, transparent)
-        calc(100% - var(--space-2)) 50% / var(--space-3) var(--space-3)
+      radial-gradient(closest-side, var(--color-page) 95%, transparent)
+        calc(100% - var(--space-1)) 50% / var(--space-5) var(--space-5)
         no-repeat,
-      var(--color-ink);
+      var(--color-accent);
   }
 
-  label:has(:focus-visible) {
+  [aria-invalid="true"] {
+    box-shadow: var(--shadow-field-problem);
+  }
+
+  input:focus-visible {
     outline: var(--focus-width) solid var(--color-accent);
+    outline-offset: var(--line-width);
   }
 
   .disabled,
@@ -105,6 +112,7 @@
   }
 
   .disabled {
+    opacity: 0.35;
     cursor: default;
   }
 

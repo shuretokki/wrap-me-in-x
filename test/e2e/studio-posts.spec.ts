@@ -94,11 +94,13 @@ test("counts one tap on a post or its bin once", async ({
   // a second press would come at once and close it again.
   await page.waitForTimeout(400);
   await expect(ask).toBeVisible();
-  await ask.getByRole("button", { name: "Keep" }).tap();
+  await ask.getByRole("button", { name: "Keep post" }).tap();
   await expect(ask).toBeHidden();
 
   await remove.tap();
-  await ask.getByRole("button", { name: "Remove", exact: true }).tap();
+  await ask
+    .getByRole("button", { name: "Remove post", exact: true })
+    .tap();
   await expect(rows).toHaveCount(count - 1);
   await page.getByRole("button", { name: "Undo", exact: true }).tap();
   await expect(rows).toHaveCount(count);

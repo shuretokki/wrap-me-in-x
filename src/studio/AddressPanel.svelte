@@ -4,9 +4,11 @@
   import AddressText from "./AddressText.svelte";
   import Button from "./Button.svelte";
   import LinkActions from "./LinkActions.svelte";
+  import OfflineConfirm from "./OfflineConfirm.svelte";
   import PublishForm from "./PublishForm.svelte";
   import PublishStatus from "./PublishStatus.svelte";
   import Sheet from "./Sheet.svelte";
+  import StatusDot from "./StatusDot.svelte";
 
   let {
     account,
@@ -19,25 +21,13 @@
   } = $props();
   let sheet: ReturnType<typeof Sheet>;
   let editing = $state(false);
-  let sure = $state(false);
+  let offline: ReturnType<typeof OfflineConfirm>;
   const busy = $derived(account.action.working !== undefined);
-
-  function takeDown() {
-    if (busy) {
-      return;
-    }
-    if (sure) {
-      sure = false;
-      void account.takeDown();
-    } else {
-      sure = true;
-    }
-  }
 </script>
 
 {#if account.live !== undefined}
   <AddressText pages={account.pages} address={account.address} />
-  <p class="studio-connected">Live</p>
+  <StatusDot state="live" text="Live" />
   <LinkActions url={account.live} />
   <PublishStatus {account} {problems} />
 {:else}
@@ -51,7 +41,6 @@
 {#if account.status === "member" && account.address !== ""}
   <Button
     onclick={(e) => {
-      sure = false;
       editing = true;
       sheet.show(e.currentTarget);
     }}>Change address</Button
@@ -59,11 +48,11 @@
 {/if}
 {#if account.live !== undefined}
   <Button
-    kind={sure ? "final" : "danger"}
+    kind="danger"
     off={busy}
-    onclick={takeDown}
+    onclick={(e) => offline.show(e.currentTarget)}
   >
-    {sure ? "Sure?" : "Take page offline"}
+    Take page offline
   </Button>
 {/if}
 
@@ -89,11 +78,15 @@
     />
   {/if}
 </Sheet>
+<OfflineConfirm
+  bind:this={offline}
+  onaction={() => void account.takeDown()}
+/>
 
 <style>
   h3 {
     margin: 0;
-    font-size: var(--font-interface);
+    font-size: var(--text-body);
   }
 
   .hint {

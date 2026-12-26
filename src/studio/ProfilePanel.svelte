@@ -117,6 +117,7 @@
 <Group label="Facts" active={group === "facts"}>
   <LocationField
     value={profile.location ?? ""}
+    problem={problems.get("profile.location")}
     onfocus={() => onmark("location")}
     onchange={(location) => set("location", { location })}
   />

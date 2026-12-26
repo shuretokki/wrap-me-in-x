@@ -193,11 +193,11 @@
   }
 
   h1 {
-    font-size: var(--font-profile);
+    font-size: var(--text-display);
   }
 
   h2 {
-    font-size: var(--font-group);
+    font-size: var(--text-heading);
   }
 
   ul {

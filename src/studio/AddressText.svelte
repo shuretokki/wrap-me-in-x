@@ -21,6 +21,7 @@
   {#if onchange !== undefined}
     <label class="visually-hidden" for={uid}>Address</label>
     <input
+      class="studio-field"
       id={uid}
       name="address"
       data-field="address"
@@ -59,7 +60,7 @@
 
   .value,
   input {
-    font: 600 var(--font-address) / 1.1 var(--font-heading);
+    font: 600 var(--text-display) / 1.1 var(--font-heading);
   }
 
   .value {
@@ -68,16 +69,10 @@
 
   input {
     inline-size: 100%;
-    min-block-size: var(--touch-size);
-    border: var(--line-width) solid var(--color-line);
-    border-radius: var(--space-3);
-    padding: var(--space-2);
-    background: var(--color-raised);
+    min-inline-size: 0;
+    border: 0;
+    padding: var(--space-2) var(--space-4);
     color: var(--color-ink);
-  }
-
-  [aria-invalid="true"] {
-    border-color: var(--color-problem);
   }
 
   .hint,

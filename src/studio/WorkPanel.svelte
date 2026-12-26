@@ -14,6 +14,7 @@
   import { isBlank } from "./blank";
   import type { Chip } from "./chip";
   import type { Draft } from "./draft.svelte";
+  import Empty from "./Empty.svelte";
   import Field from "./Field.svelte";
   import Glyph from "./Glyph.svelte";
 
@@ -102,7 +103,7 @@
     })}
 />
 {#if work.length === 0}
-  <p>Add your first piece of work.</p>
+  <Empty title="No posts yet" note="Add your first piece of work." />
 {:else}
   <ul
     bind:this={list}

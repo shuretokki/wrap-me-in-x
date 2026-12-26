@@ -62,6 +62,24 @@ Both block activation. Reduced motion removes scaling and spinning.
 Stylelint rejects legacy capsule selectors and fill declarations in
 Studio and service styles.
 
+Studio uses seven text roles. Count is 4.5 rem, display is 2.375 rem,
+heading is 1.5 rem, title is 1.25 rem, and body is 1 rem. Label and
+note are 0.875 rem. Labels use weight 600.
+
+- Give each active screen at most one main action. With settings open,
+  Studio's toolbar Publish button uses normal emphasis.
+- Shared fields use a raised surface, an edge at rest, and a white
+  focus line. Invalid fields show a problem line and a message below.
+- Confirmations say what changes, name their final action, and focus
+  their quiet button first. Closing returns focus to their opener.
+- Messages announce problems as alerts and progress as status. Offer
+  **Try again** when an operation can run again. Empty states distinguish
+  missing content from a search without matches. Status dots include text.
+
+Run `bun run storybook` and open **Studio system** to see these parts.
+`just build-storybook` builds this library. Standard checks require a
+story for each part listed in `test/unit/studio-stories.test.ts`.
+
 ### Add posts
 
 In **Work**, open **Add** and choose **Project**, **Note** or **Before

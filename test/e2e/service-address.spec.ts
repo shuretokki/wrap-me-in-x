@@ -122,8 +122,13 @@ test("publishes from our studio and takes it down", async ({
   await panel
     .getByRole("button", { name: "Take page offline" })
     .click();
-  await expect(view).toBeVisible();
-  await panel.getByRole("button", { name: "Sure?" }).click();
+  await expect(panel.getByText("Live", { exact: true })).toBeVisible();
+  const sheet = page.getByRole("dialog", {
+    name: "Take your page offline?",
+  });
+  await sheet
+    .getByRole("button", { name: "Yes, take offline" })
+    .click();
   await expect(
     panel.getByText("Offline", { exact: true }),
   ).toBeVisible();
@@ -132,6 +137,67 @@ test("publishes from our studio and takes it down", async ({
   await expect(row).toHaveAccessibleDescription("Not published");
   expect((await live.reload())?.status()).toBe(404);
   expect(problems).toEqual([]);
+});
+
+test("shows at most one main action on each active screen", async ({
+  page,
+}) => {
+  await openSignedInStudio(page);
+  const main = '[data-kind="main"]:visible';
+  await expect(page.locator(main)).toHaveCount(1);
+
+  await openSection(page, "Site", "Address");
+  const panel = page.getByRole("region", { name: "Address" });
+  await expect(panel.locator(main)).toHaveText("Publish");
+  await expect(page.locator(main)).toHaveCount(1);
+
+  await page
+    .locator(".studio > header")
+    .getByRole("button", { name: "Publish" })
+    .click();
+  const sheet = page.getByRole("dialog", {
+    name: "Choose your address",
+  });
+  await expect(sheet.locator(main)).toHaveText("Publish");
+  await expect(sheet.locator(main)).toHaveCount(1);
+  await sheet.getByRole("button", { name: "Close" }).click();
+  await expect(page.locator(main)).toHaveCount(1);
+});
+
+test("retries a failed publish with its original address", async ({
+  page,
+}) => {
+  await openSignedInStudio(page);
+  await page.route(
+    "**/api/site/publish",
+    (route) =>
+      route.fulfill({
+        status: 503,
+        json: { message: "Try publishing later." },
+      }),
+    { times: 1 },
+  );
+  await page
+    .locator(".studio > header")
+    .getByRole("button", { name: "Publish" })
+    .click();
+  const sheet = page.getByRole("dialog", {
+    name: "Choose your address",
+  });
+  const address = `robin-${unique()}`;
+  const box = sheet.getByRole("textbox", { name: "Address" });
+  await box.fill(address);
+  await sheet
+    .getByRole("button", { name: "Publish", exact: true })
+    .click();
+  await expect(sheet.getByRole("alert")).toBeVisible();
+  await expect(box).toHaveValue(address);
+  await sheet.getByRole("button", { name: "Try again" }).click();
+  await expect(
+    page
+      .getByRole("dialog", { name: "Your page is live" })
+      .getByRole("link", { name: "View" }),
+  ).toHaveAttribute("href", `${PAGES}/${address}`);
 });
 
 test("changes an address and publishes waiting edits", async ({

@@ -40,12 +40,14 @@ const isAddressRefusal = ({ status }: Trouble) =>
   status === 400 || status === 409;
 
 /**
- * Keep a studio in step with somebody's account.
+ * Manage drafts and actions for a Studio account.
  *
- * @returns What our server knows, actions for it, and a place for
- * drafts that saves them there a moment after each change.
+ * @param options - If `allowGuestDraft` is false, return service read failures.
+ * @returns Account state, account actions, and draft storage.
  */
-export function createAccount() {
+export function createAccount(
+  options: { allowGuestDraft?: boolean } = {},
+) {
   let status = $state<"loading" | "guest" | "member">("loading");
   let address = $state("");
   let published = $state(false);
@@ -130,15 +132,28 @@ export function createAccount() {
     timer = setTimeout(() => void store(who, docs), SAVE_DELAY_MS);
   }
 
-  async function open() {
+  function openAsGuest(
+    problem: Trouble,
+    docs: SiteDocuments | undefined,
+  ): Result<SiteDocuments | undefined, string> {
+    const msg = reasonOf(problem);
+    if (options.allowGuestDraft === false && msg !== undefined) {
+      return err(msg);
+    }
+    status = "guest";
+    trouble = msg;
+    return ok(docs);
+  }
+
+  async function open(): Promise<
+    Result<SiteDocuments | undefined, string>
+  > {
     const [guest, res] = await Promise.all([
       readGuestDraft().unwrapOr(undefined),
       readAccount(),
     ]);
     if (res.isErr()) {
-      status = "guest";
-      trouble = reasonOf(res.error);
-      return guest?.docs;
+      return openAsGuest(res.error, guest?.docs);
     }
     const { value } = res;
     ({ owner, revision, published, pages } = value);
@@ -166,7 +181,7 @@ export function createAccount() {
       }
     }
     status = "member";
-    return docs;
+    return ok(docs);
   }
 
   // everything somebody typed is safe on our server after this.
@@ -179,7 +194,8 @@ export function createAccount() {
   }
 
   const storage: DraftStorage = {
-    read: () => ResultAsync.fromPromise(open(), String),
+    read: () =>
+      ResultAsync.fromPromise(open(), String).andThen((res) => res),
     write(docs) {
       if (accountDeleted) {
         return ResultAsync.fromSafePromise(Promise.resolve());

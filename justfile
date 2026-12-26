@@ -27,7 +27,7 @@ alias l := lint
 [arg("mode", pattern="standard|full")]
 [group("checks")]
 [parallel]
-check mode="standard": lint actions links typecheck lint-ts test knip ast-grep check-styles lint-svelte lint-api
+check mode="standard": lint actions links typecheck lint-ts test knip ast-grep check-styles lint-svelte lint-api build-storybook
     {{ if mode == "full" { "just depcruise semgrep audit-deps" } else { "" } }}
 
 # Run text, YAML and recipe linters.
@@ -273,6 +273,11 @@ update-looks: (e2e "test/e2e/looks.spec.ts" "--update-snapshots")
 [group("checks")]
 build:
     bun run build
+
+# Build our component library for local and CI checks.
+[group("checks")]
+build-storybook $WRAP_WORK_DIR="node_modules/.cache/storybook":
+    bun run build-storybook
 
 # Upload files of a built service to a bucket. Run this before each deploy.
 [group("release")]

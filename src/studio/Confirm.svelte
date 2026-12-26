@@ -5,21 +5,26 @@
 
   let {
     title,
+    note,
     children,
     picture,
     action,
     stay,
     onaction,
+    locked = false,
+    keepOpen = false,
   }: {
     title: string;
-    children: Snippet;
+    note: string;
+    children?: Snippet;
     picture?: string | undefined;
     action: string;
     stay: string;
     onaction: () => void;
+    locked?: boolean;
+    keepOpen?: boolean;
   } = $props();
   let sheet: ReturnType<typeof Sheet>;
-  let quiet = $state<HTMLElement>();
 
   /**
    * Open confirmation with focus on its quiet button.
@@ -29,22 +34,32 @@
    */
   export function show(from?: HTMLElement) {
     sheet.show(from);
-    // a second press of Enter must not remove anything.
-    quiet?.focus();
+  }
+
+  /**
+   * Close this confirmation when its action finishes.
+   * @returns Nothing.
+   */
+  export function close() {
+    sheet.close();
   }
 </script>
 
-<Sheet bind:this={sheet} {title}>
+<Sheet bind:this={sheet} {title} {locked}>
   {#if picture !== undefined}<img src={picture} alt="" />{/if}
-  <p>{@render children()}</p>
+  <p>{note}</p>
+  {@render children?.()}
   <Button
     kind="final"
+    busy={locked}
     onclick={() => {
-      sheet.close();
+      if (!keepOpen) sheet.close();
       onaction();
     }}>{action}</Button
   >
-  <Button bind:el={quiet} onclick={() => sheet.close()}>{stay}</Button>
+  <Button kind="quiet" autofocus off={locked} onclick={close}
+    >{stay}</Button
+  >
 </Sheet>
 
 <style>

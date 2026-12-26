@@ -162,7 +162,7 @@
   .font {
     display: grid;
     place-items: center;
-    font-size: var(--font-group);
+    font-size: var(--text-heading);
   }
 
   .pixelify {

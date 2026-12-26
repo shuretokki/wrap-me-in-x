@@ -28,6 +28,20 @@ test("keeps GitHub settings only for a matching verified login", () => {
   }
 });
 
+test("disconnect clears GitHub settings and chosen projects", () => {
+  const base = profileSchema.parse(content);
+  const draft = {
+    ...base,
+    github: "Robin",
+    githubTab: { shown: true, projects: ["small-boats"] },
+  };
+  const clean = ownGithub(draft);
+  expect(clean).not.toHaveProperty("github");
+  expect(clean).not.toHaveProperty("githubTab");
+  expect(clean.bio).toBe(base.bio);
+  expect(draft.githubTab.projects).toEqual(["small-boats"]);
+});
+
 test("matches only a visitor calendar path", () => {
   expect(calendarAddress("/robin/github.json")).toBe("robin");
   for (const path of [

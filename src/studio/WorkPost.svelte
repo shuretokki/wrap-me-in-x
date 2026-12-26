@@ -9,8 +9,8 @@
   import { MAX_PINNED } from "#lib/content/work-order.ts";
   import { isBlank } from "./blank";
   import Button from "./Button.svelte";
+  import Confirm from "./Confirm.svelte";
   import DateField from "./DateField.svelte";
-  import Dialog from "./Dialog.svelte";
   import type { Draft } from "./draft.svelte";
   import Field from "./Field.svelte";
   import { filled } from "./filled";
@@ -41,7 +41,7 @@
     stepToFix: number | undefined;
     onchoose: (id: Section["id"]) => void;
   } = $props();
-  let confirm = $state<ReturnType<typeof Dialog>>();
+  let confirm = $state<ReturnType<typeof Confirm>>();
   const work = $derived(draft.docs.work);
   const idx = $derived(work.findIndex(({ id }) => id === post.id));
   const pinFull = $derived(
@@ -116,16 +116,15 @@
   >
     Remove post
   </Button>
-  <Dialog
+  <Confirm
     bind:this={confirm}
     title={`Remove ${postName(post)}?`}
     picture={post.pictures.find((pic) => !isBlank(pic))?.src}
-    action="Remove"
-    stay="Keep"
+    note="Undo can restore this post while this studio stays open."
+    action="Remove post"
+    stay="Keep post"
     onaction={remove}
-  >
-    Undo brings it back while this studio is open.
-  </Dialog>
+  />
 {:else if section === "media"}
   <WorkMedia {draft} {post} {problem} {set} />
 {:else if section === "thread"}

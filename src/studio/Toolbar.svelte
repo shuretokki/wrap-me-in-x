@@ -15,6 +15,7 @@
     dark: boolean;
     trying: boolean;
     narrow: boolean;
+    settingsOpen: boolean;
     onpublish: (from: HTMLElement) => void;
   }
 
@@ -26,6 +27,7 @@
     dark = $bindable(),
     trying = $bindable(),
     narrow = $bindable(),
+    settingsOpen,
     onpublish,
   }: Props = $props();
   const saving = {
@@ -114,7 +116,10 @@
     >
   </div>
   <div class="publish">
-    <Button kind="main" onclick={(e) => onpublish(e.currentTarget)}>
+    <Button
+      kind={settingsOpen ? "normal" : "main"}
+      onclick={(e) => onpublish(e.currentTarget)}
+    >
       Publish
     </Button>
   </div>
@@ -183,7 +188,7 @@
 
   .mark {
     margin-inline: var(--space-2);
-    font-size: var(--font-name-bar);
+    font-size: var(--text-title);
   }
 
   .state {

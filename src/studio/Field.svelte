@@ -7,7 +7,9 @@
     onfocus?: () => void;
     type?: "text" | "url" | "email" | "tel";
     long?: boolean;
-    hint?: string;
+    disabled?: boolean;
+    el?: HTMLInputElement | HTMLTextAreaElement | undefined;
+    hint?: string | undefined;
     problem?: string | undefined;
     name: string;
     placeholder?: string;
@@ -27,6 +29,8 @@
     onfocus,
     type = "text",
     long = false,
+    disabled = false,
+    el = $bindable(),
     hint,
     problem,
     name,
@@ -49,9 +53,11 @@
 </script>
 
 <div class="field">
-  <label for={uid}>{label}</label>
+  <label class="studio-field-label" for={uid}>{label}</label>
   {#if long}
     <textarea
+      class="studio-field"
+      bind:this={el}
       id={uid}
       data-field={name}
       rows="3"
@@ -60,12 +66,14 @@
       {value}
       {placeholder}
       {maxlength}
+      {disabled}
       {onfocus}
       oninput={(e) => onchange(e.currentTarget.value)}></textarea>
   {:else}
-    <div class="box">
+    <div class="box studio-field">
       {#if prefix !== undefined}<span>{prefix}</span>{/if}
       <input
+        bind:this={el}
         id={uid}
         data-field={name}
         {type}
@@ -78,6 +86,7 @@
         {value}
         {placeholder}
         {maxlength}
+        {disabled}
         onblur={(e) => complete(e.currentTarget.value)}
         {onfocus}
         oninput={(e) => onchange(e.currentTarget.value)}
@@ -99,16 +108,6 @@
     gap: var(--space-1);
   }
 
-  label {
-    color: var(--color-soft);
-    font-size: var(--font-note);
-    font-weight: 600;
-  }
-
-  .field:focus-within label {
-    color: var(--color-ink);
-  }
-
   .box {
     display: flex;
     align-items: center;
@@ -116,7 +115,7 @@
 
   span {
     flex: none;
-    padding-inline-start: var(--space-2);
+    padding-inline-start: var(--space-4);
     color: var(--color-soft);
   }
 
@@ -126,37 +125,26 @@
     min-inline-size: 0;
     min-block-size: var(--field-height);
     border: 0;
-    padding: var(--space-1) var(--space-2);
-    background: none;
+    padding: var(--space-2) var(--space-4);
     color: inherit;
     font: inherit;
     resize: none;
   }
 
-  .box,
-  .field > textarea {
-    border-radius: var(--corner-large);
-    background: var(--color-raised);
-  }
-
-  .field > textarea {
-    border-block-end: var(--line-width) solid transparent;
+  input {
+    background: transparent;
   }
 
   span + input {
     padding-inline-start: var(--space-1);
   }
 
-  /* a brighter box and a white line replace a ring here. */
-  :is(input, textarea):focus-visible {
+  input:focus-visible {
     outline: 0;
   }
 
-  .box:focus-within,
-  .field > textarea:focus-visible {
-    outline: var(--line-width) solid var(--color-ink);
-    outline-offset: calc(-1 * var(--line-width));
-    background: var(--color-focus);
+  .field:has(:disabled) {
+    opacity: 0.35;
   }
 
   p {
@@ -171,13 +159,5 @@
 
   .problem {
     color: var(--color-problem);
-  }
-
-  .box:has([aria-invalid="true"]) {
-    box-shadow: var(--shadow-field-problem);
-  }
-
-  .field > [aria-invalid="true"] {
-    border-block-end-color: var(--color-problem);
   }
 </style>

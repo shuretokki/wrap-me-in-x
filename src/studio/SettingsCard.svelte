@@ -145,7 +145,7 @@
   h2 {
     flex: 1;
     overflow: hidden;
-    font: 600 var(--font-group)/1.2 var(--font-heading);
+    font: 600 var(--text-heading)/1.2 var(--font-heading);
     text-overflow: ellipsis;
     white-space: nowrap;
   }

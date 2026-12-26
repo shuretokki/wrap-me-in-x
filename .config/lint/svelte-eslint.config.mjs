@@ -17,6 +17,50 @@ const ownButtons = [
   "WorkPanel",
 ];
 
+const inputOwners = [
+  "AddressText",
+  "Choice",
+  "ColoursGroup",
+  "CvField",
+  "DateField",
+  "Field",
+  "PicturePicker",
+  "RadioRow",
+  "RangeField",
+  "RepoList",
+  "Switch",
+  "WorkMedia",
+];
+
+const reportFormPath = "src/service/routes/report/+page.svelte";
+const elementOwners = {
+  button: ownButtons.map((name) => `src/studio/${name}.svelte`),
+  input: [
+    ...inputOwners.map((name) => `src/studio/${name}.svelte`),
+    reportFormPath,
+  ],
+  textarea: ["src/studio/Field.svelte", reportFormPath],
+  select: [],
+  dialog: ["src/studio/Sheet.svelte"],
+};
+
+function restrictElements(path) {
+  const tags = Object.entries(elementOwners)
+    .filter(([, files]) => !files.includes(path))
+    .map(([tag]) => tag);
+  return [
+    "error",
+    {
+      elements: tags,
+      message: "Use a shared Studio control or sheet.",
+    },
+  ];
+}
+
+const elementOwnerPaths = [
+  ...new Set(Object.values(elementOwners).flat()),
+];
+
 export const svelteLanguageOptions = {
   parser: svelteParser,
   parserOptions: {
@@ -65,15 +109,14 @@ export default [
   },
   {
     files: ["src/{studio,service}/**/*.svelte"],
-    ignores: ownButtons.map((name) => `src/studio/${name}.svelte`),
     rules: {
-      "svelte/no-restricted-html-elements": [
-        "error",
-        {
-          elements: ["button"],
-          message: "Use Button or IconButton from #studio.",
-        },
-      ],
+      "svelte/no-restricted-html-elements": restrictElements(""),
     },
   },
+  ...elementOwnerPaths.map((path) => ({
+    files: [path],
+    rules: {
+      "svelte/no-restricted-html-elements": restrictElements(path),
+    },
+  })),
 ];

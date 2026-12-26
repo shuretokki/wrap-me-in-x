@@ -14,7 +14,8 @@ import "#routes/app.css";
 import "virtual:look.css";
 import "./canvas.css";
 
-sb.mock(import("#lib/ink/plates.ts"), { spy: true });
+// oxlint-disable-next-line import/no-relative-parent-imports -- Storybook cannot resolve this package import alias.
+sb.mock(import("../src/lib/ink/plates.ts"), { spy: true });
 
 interface Globals {
   theme?: string;

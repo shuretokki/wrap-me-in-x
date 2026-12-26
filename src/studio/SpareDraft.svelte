@@ -3,7 +3,7 @@
   import type { Account } from "./account.svelte";
   import Button from "./Button.svelte";
   import type { Draft } from "./draft.svelte";
-  import ListRow from "./ListRow.svelte";
+  import RadioRow from "./RadioRow.svelte";
   import Sheet from "./Sheet.svelte";
 
   let { account, draft }: { account: Account; draft: Draft } = $props();
@@ -52,42 +52,36 @@
   }}
 >
   <fieldset aria-label="Draft to keep" disabled={busy}>
-    <label>
-      <ListRow
-        name="From your account"
+    <div>
+      <RadioRow
+        label="From your account"
         note={account.spare?.from === "mine"
           ? "Changed on another device"
           : "Your signed-in draft"}
         icon="user"
-      >
-        {#snippet end()}
-          <input
-            type="radio"
-            name={uid}
-            value="account"
-            bind:group={choice}
-          />
-        {/snippet}
-      </ListRow>
-    </label>
-    <label>
-      <ListRow
-        name="From this browser"
+        name={uid}
+        value="account"
+        checked={choice === "account"}
+        onchange={(val) => {
+          choice = val;
+        }}
+      />
+    </div>
+    <div>
+      <RadioRow
+        label="From this browser"
         note={account.spare?.from === "mine"
           ? "Your unsaved changes"
           : "Made without signing in"}
         icon="file"
-      >
-        {#snippet end()}
-          <input
-            type="radio"
-            name={uid}
-            value="browser"
-            bind:group={choice}
-          />
-        {/snippet}
-      </ListRow>
-    </label>
+        name={uid}
+        value="browser"
+        checked={choice === "browser"}
+        onchange={(val) => {
+          choice = val;
+        }}
+      />
+    </div>
   </fieldset>
   <p>We remove the draft you don't pick.</p>
   <Button
@@ -107,20 +101,8 @@
     padding: 0;
   }
 
-  label {
-    display: block;
-    cursor: pointer;
-  }
-
-  label + label {
+  div + div {
     border-block-start: var(--line-width) solid var(--color-line);
-  }
-
-  input {
-    flex: none;
-    inline-size: var(--space-5);
-    block-size: var(--space-5);
-    accent-color: var(--color-accent);
   }
 
   p {

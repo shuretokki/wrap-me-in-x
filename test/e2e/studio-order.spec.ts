@@ -91,7 +91,7 @@ test("moves a post with a keyboard and removes a chosen one", async ({
   await page.getByRole("button", { name: "Remove post" }).click();
   await page
     .getByRole("dialog")
-    .getByRole("button", { name: "Remove", exact: true })
+    .getByRole("button", { name: "Remove post", exact: true })
     .click();
   await expect.poll(() => titles(page)).toEqual([first, ...rest]);
 });

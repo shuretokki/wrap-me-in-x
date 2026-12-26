@@ -17,17 +17,23 @@
   --shadow-chosen: 0 var(--space-1) 0 var(--color-accent);
   --shadow-icon: drop-shadow(0 0 2px #000) drop-shadow(0 1px 2px #000);
   --shadow-swatch: inset 0 0 0 var(--line-width) var(--color-line);
-  --shadow-field-problem: inset 0 calc(-1 * var(--line-width)) 0
+  --field-edge-width: 1px;
+  --shadow-field: inset 0 0 0 var(--field-edge-width) var(--color-edge);
+  --shadow-field-focus: inset 0 0 0 var(--line-width) var(--color-ink);
+  --shadow-field-problem: inset 0 0 0 var(--line-width)
     var(--color-problem);
   --corner-control: 999px;
   --button-press-scale: 0.97;
   --button-hover-shade-pct: 8%;
   --button-press-shade-pct: 16%;
-  --font-interface: 1rem;
+  --text-count: 4.5rem;
+  --text-display: 2.375rem;
+  --text-heading: 1.5rem;
+  --text-title: 1.25rem;
+  --text-body: 1rem;
+  --text-label: 0.875rem;
+  --weight-label: 600;
   --font-note: 0.875rem;
-  --font-tab: var(--font-note);
-  --font-group: 1.5rem;
-  --font-address: 2.375rem;
   --swatch-page: transparent;
   --swatch-ink: transparent;
 
@@ -43,6 +49,7 @@
   --font-text: "Inter Variable", system-ui, sans-serif;
   --font-heading: var(--font-text);
   --font-button: var(--font-text);
+  --font-body: var(--text-body);
 }
 
 :root:has(.studio) .shaped {
@@ -59,26 +66,74 @@
   --interaction-color: var(--color-pressed);
 }
 
-.studio-connected {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  color: var(--color-soft);
-  font-size: var(--font-note);
-  overflow-wrap: anywhere;
+.studio-field {
+  min-block-size: var(--touch-size);
+  border-radius: var(--space-4);
+  background: var(--color-raised);
+  box-shadow: var(--shadow-field);
 }
 
-.studio-connected::before {
+.studio-field:focus-within {
+  outline: 0;
+  box-shadow: var(--shadow-field-focus);
+}
+
+.studio-field:is(
+  [data-invalid],
+  [aria-invalid="true"],
+  :has([aria-invalid="true"])
+) {
+  box-shadow: var(--shadow-field-problem);
+}
+
+.studio-field-label {
+  font-size: var(--text-label);
+  font-weight: var(--weight-label);
+}
+
+.studio-choice {
   flex: none;
-  inline-size: var(--space-2);
-  block-size: var(--space-2);
-  border-radius: var(--corner-control);
+  inline-size: var(--space-6);
+  block-size: var(--space-6);
+  appearance: none;
+  margin: 0;
+  border: var(--line-width) solid var(--color-edge);
+  cursor: inherit;
+}
+
+.studio-choice[type="checkbox"] {
+  display: grid;
+  place-items: center;
+  border-radius: var(--space-2);
+}
+
+.studio-choice[type="checkbox"]:checked {
+  border-color: var(--color-accent);
   background: var(--color-accent);
+}
+
+.studio-choice[type="checkbox"]:checked::before {
+  inline-size: var(--space-3);
+  block-size: var(--space-2);
+  border: solid var(--color-page);
+  border-width: 0 0 var(--line-width) var(--line-width);
+  transform: translateY(-15%) rotate(-45deg);
   content: "";
 }
 
-@media (width < 22.5em) {
-  :root {
-    --font-tab: 0.8125rem;
-  }
+.studio-choice[type="radio"] {
+  border-radius: var(--corner-control);
+}
+
+.studio-choice[type="radio"]:checked {
+  border: var(--space-2) solid var(--color-accent);
+}
+
+.studio-choice:focus-visible {
+  outline: var(--focus-width) solid var(--color-accent);
+  outline-offset: var(--line-width);
+}
+
+.studio-choice:disabled {
+  opacity: 0.35;
 }

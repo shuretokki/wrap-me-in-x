@@ -1,5 +1,6 @@
 <script lang="ts">
   import { Combobox } from "bits-ui";
+  import Empty from "./Empty.svelte";
 
   interface Option {
     id: string;
@@ -42,7 +43,7 @@
 </script>
 
 <div class="field">
-  <label for={uid}>{label}</label>
+  <label class="studio-field-label" for={uid}>{label}</label>
   <Combobox.Root
     type="single"
     {value}
@@ -54,7 +55,7 @@
       search = "";
     }}
   >
-    <div class="box">
+    <div class="box studio-field">
       <Combobox.Input
         id={uid}
         defaultValue={shown}
@@ -86,7 +87,10 @@
                 {text}
               </Combobox.Item>
             {:else}
-              <p data-choice>Nothing matches “{search}”.</p>
+              <Empty
+                title={`Nothing matches “${search}”.`}
+                note="Try another name."
+              />
             {/each}
           </Combobox.Viewport>
         {/key}
@@ -104,23 +108,9 @@
     min-inline-size: 0;
   }
 
-  label {
-    color: var(--color-soft);
-    font-size: var(--font-note);
-    font-weight: 600;
-  }
-
   .box {
     display: flex;
     align-items: center;
-    border-radius: var(--corner-large);
-    background: var(--color-raised);
-  }
-
-  .box:focus-within {
-    outline: var(--line-width) solid var(--color-ink);
-    outline-offset: calc(-1 * var(--line-width));
-    background: var(--color-focus);
   }
 
   .box :global(input) {
@@ -128,7 +118,7 @@
     min-inline-size: 0;
     min-block-size: var(--field-height);
     border: 0;
-    padding-inline: var(--space-2) 0;
+    padding-inline: var(--space-4) 0;
     background: none;
     color: inherit;
     font: inherit;

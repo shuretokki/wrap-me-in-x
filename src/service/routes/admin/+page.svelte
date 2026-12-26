@@ -42,6 +42,6 @@
   }
 
   h1 {
-    font-size: var(--font-profile);
+    font-size: var(--text-display);
   }
 </style>

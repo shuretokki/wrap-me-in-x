@@ -8,25 +8,30 @@
   import Glyph from "./Glyph.svelte";
   import LinkActions from "./LinkActions.svelte";
   import ListRow from "./ListRow.svelte";
+  import Message from "./Message.svelte";
+  import OfflineConfirm from "./OfflineConfirm.svelte";
+  import StatusDot from "./StatusDot.svelte";
 
   let {
     visits,
   }: { visits?: { week: number; month: number } | undefined } =
     $props();
   const number = new Intl.NumberFormat("en");
-  const account = createAccount();
+  const account = createAccount({ allowGuestDraft: false });
   const busy = $derived(account.action.working !== undefined);
   const canPublish = $derived(account.spare === undefined);
   const waiting = $derived(canPublish && account.changed);
   const url = $derived(account.live);
   let docs = $state.raw<SiteDocuments>();
   let loadFailed = $state(false);
+  let retryPublish = $state(false);
   let inAccount = $state(false);
-  let sure = $state(false);
+  let offline: ReturnType<typeof OfflineConfirm>;
   let back = $state<HTMLElement>();
   let accountRow: HTMLLIElement | undefined = $state();
 
-  onMount(() => {
+  function load() {
+    loadFailed = false;
     void account.storage.read().match(
       (val) => {
         docs = val;
@@ -36,7 +41,9 @@
         loadFailed = true;
       },
     );
-  });
+  }
+
+  onMount(load);
 
   $effect(() => {
     if (account.status === "guest") {
@@ -46,7 +53,7 @@
 
   async function showAccount(show: boolean) {
     inAccount = show;
-    sure = false;
+    if (show) retryPublish = false;
     await tick();
     if (show) {
       back?.focus();
@@ -57,27 +64,19 @@
 
   function publish() {
     if (docs !== undefined && canPublish && !busy) {
-      sure = false;
+      retryPublish = true;
       void account.publish(account.address, docs);
-    }
-  }
-
-  function takeDown() {
-    if (busy) {
-      return;
-    }
-    if (sure) {
-      sure = false;
-      void account.takeDown();
-    } else {
-      sure = true;
     }
   }
 </script>
 
 <main class="studio">
   {#if loadFailed}
-    <p role="alert">Could not load your draft.</p>
+    <Message
+      text="Could not load your draft."
+      problem
+      action={{ label: "Try again", run: load }}
+    />
     <Button kind="main" href="/studio" rel="external">Edit page</Button>
   {:else if account.status === "member" && docs !== undefined}
     {#if inAccount}
@@ -101,11 +100,16 @@
         </span>
         <div>
           <h1>{docs.profile.name}</h1>
-          <p class={["state", { live: account.published }]}>
-            {account.published
+          <StatusDot
+            state={account.published
+              ? "live"
+              : account.notice === null
+                ? "offline"
+                : "problem"}
+            text={account.published
               ? "Your page is live"
               : "Your page is offline"}
-          </p>
+          />
         </div>
       </header>
 
@@ -117,13 +121,16 @@
         </div>
       {/if}
 
-      {#if waiting}
-        <div class="card">
-          <p>You have changes that visitors can't see yet.</p>
-          <Button kind="main" {busy} onclick={publish}>
-            Publish changes
-          </Button>
-        </div>
+      {#if waiting && !busy && account.trouble === undefined}
+        <Message
+          text="Changes waiting"
+          note="You have changes that visitors can't see yet."
+          action={{
+            label: "Publish changes",
+            run: publish,
+            main: true,
+          }}
+        />
       {/if}
 
       {#if url !== undefined}
@@ -174,12 +181,14 @@
         {#if account.published}
           <li>
             <ListRow
-              name={sure ? "Sure?" : "Take page offline"}
+              name="Take page offline"
               note="Your draft and address stay"
               icon="eye"
               danger
-              final={sure}
-              button={{ "aria-disabled": busy, onclick: takeDown }}
+              button={{
+                disabled: busy,
+                onclick: (e) => offline.show(e.currentTarget),
+              }}
             />
           </li>
         {/if}
@@ -194,16 +203,33 @@
         </li>
       </ul>
 
-      <p class="feedback" role="status">
-        {account.action.working ??
-          account.trouble ??
-          account.addressProblem?.message}
-      </p>
+      <div class="feedback" aria-live="polite">
+        {#if account.action.working !== undefined}
+          <Message text={account.action.working} />
+        {:else if account.trouble !== undefined}
+          <Message
+            text={account.trouble}
+            problem
+            action={retryPublish
+              ? { label: "Try again", run: publish }
+              : undefined}
+          />
+        {:else if account.addressProblem !== undefined}
+          <Message text={account.addressProblem.message} problem />
+        {/if}
+      </div>
     {/if}
   {:else if account.status !== "guest"}
     <p role="status">Loading…</p>
   {/if}
 </main>
+<OfflineConfirm
+  bind:this={offline}
+  onaction={() => {
+    retryPublish = false;
+    void account.takeDown();
+  }}
+/>
 
 <style>
   main {
@@ -243,32 +269,13 @@
   }
 
   h1 {
-    font-size: var(--font-profile);
+    font-size: var(--text-display);
     overflow-wrap: anywhere;
   }
 
   h2 {
-    font-size: var(--font-interface);
+    font-size: var(--text-title);
     font-weight: 600;
-  }
-
-  .state {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    color: var(--color-soft);
-  }
-
-  .state::before {
-    inline-size: var(--space-2);
-    block-size: var(--space-2);
-    border-radius: var(--corner-control);
-    background: currentcolor;
-    content: "";
-  }
-
-  .live::before {
-    background: var(--color-accent);
   }
 
   .card,
@@ -294,19 +301,20 @@
 
   dl {
     display: flex;
+    flex-wrap: wrap;
     gap: var(--space-6);
     margin: 0;
   }
 
   dd {
     margin: 0;
-    font-size: var(--font-profile);
+    font-size: var(--text-count);
+    font-weight: 600;
     overflow-wrap: anywhere;
   }
 
   dt,
-  .visit-note,
-  .feedback {
+  .visit-note {
     color: var(--color-soft);
     font-size: var(--font-note);
   }

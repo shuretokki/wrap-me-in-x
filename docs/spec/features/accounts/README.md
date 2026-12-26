@@ -49,13 +49,17 @@ They run on one computer for now.
 - **Publishing:** our server checks a saved draft again, draws its page once, and stores this result. Later edits stay private until somebody publishes again. Address and page change together in one last step, and a failure before it leaves an earlier page in place. Hidden words stay out of a published page.
 - **Releases:** a stored page names scripts, styles and fonts of one release. Each release has its own folder. We upload these files into our file store before a deploy. Without that, its first publishing copies them, which fails on a free Cloudflare plan. A page asks our server for them once a newer release has replaced them.
 - **Threads:** a thread lives below its owner's address, at words from its title and a key of up to 8 letters and digits. Only that key is read. A shared link therefore survives a new title.
-- **Taking down:** a page, its threads and its pictures disappear at once. A browser that already loaded a picture can keep it. Its draft and address stay.
+- **Taking down:** Studio and `/home` ask first and focus **Keep it
+  online**. Once confirmed, a page, its threads and its pictures
+  disappear at once. A browser that already loaded a picture can keep
+  it. Its draft and address stay.
 - **Start page:** signing in opens `/home` for people who have an
   address. They can check their page, share it, publish waiting changes,
   take it offline or manage their account. Owners of live pages see
   visit totals for 7 and 30 UTC days, including today. Visits by owners
   count too. If totals cannot load, `/home` still opens. Guests and
-  people without an address go to `/studio`.
+  people without an address go to `/studio`. A temporary failure to
+  load a draft shows **Try again** on `/home`.
 - **Reports:** adding `/report` to a person's address leads to a
   public form on Studio with that address filled in. Portfolios carry
   no report link. Our privacy page explains this. Visitors describe a concern and confirm its accuracy.
@@ -67,6 +71,7 @@ They run on one computer for now.
   Studio. Everybody else gets a 404 there. Account in Studio links to
   it for this owner only. This owner can dismiss a report, take down its
   original account's page, or block that account from publishing.
+  Each decision and each unblock asks for confirmation first.
   Taking a page down gives its owner a reason. A successful publish
   clears that notice. Blocks survive account deletion and prevent
   publishing until our setup owner lifts them.

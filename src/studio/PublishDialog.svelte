@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { ComponentProps } from "svelte";
   import AccountDialog from "./AccountDialog.svelte";
-  import Dialog from "./Dialog.svelte";
+  import Confirm from "./Confirm.svelte";
 
   interface Props extends Omit<
     ComponentProps<typeof AccountDialog>,
@@ -29,16 +29,18 @@
 </script>
 
 {#if account === undefined}
-  <Dialog
+  <Confirm
     bind:this={dialog}
     title="Publishing comes later"
+    note="Your draft stays in this browser, and nobody else can see it."
     action="Start over"
     stay="Keep editing"
     onaction={onreset}
   >
-    This is a first try of our studio. Your draft stays in this browser,
-    and nobody else can see it.
-  </Dialog>
+    <p>
+      Start over restores your first draft. Undo brings your edits back.
+    </p>
+  </Confirm>
 {:else}
   <AccountDialog bind:this={dialog} {account} {docs} {problems} />
 {/if}
