@@ -1,4 +1,5 @@
 import { and, eq } from "drizzle-orm";
+import type { SQL } from "drizzle-orm";
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 import { Effect } from "effect";
 import { ask } from "./failures";
@@ -60,6 +61,23 @@ export const dropFiles = Effect.fnUntraced(function* (
 });
 
 /**
+ * Remove files for one publication, including its threads.
+ *
+ * @param files - Store for published pages.
+ * @param prefix - File prefix, or null if no publication exists.
+ * @returns Completion, including when no files exist, or a store error.
+ */
+export function dropPublication(files: Files, prefix: string | null) {
+  return prefix === null
+    ? Effect.void
+    : dropFiles(
+        files,
+        [`${prefix}.html`, `${prefix}.css`],
+        `${prefix}/`,
+      );
+}
+
+/**
  * Build a picture key shared by uploads and account cleanup.
  *
  * @param name - Name from our picture table.
@@ -100,16 +118,54 @@ const revokeGithub = Effect.fnUntraced(function* <T>(
   }
 });
 
+interface Publication {
+  id: string;
+  generation: number;
+  published: string | null;
+}
+
+function clearPublication<T>(
+  db: BaseSQLiteDatabase<"async", T>,
+  own: Publication,
+  review?: { notice: string; open: SQL },
+) {
+  return db
+    .update(site)
+    .set({
+      published: null,
+      generation: own.generation + 1,
+      notice: review?.notice,
+    })
+    .where(
+      and(
+        eq(site.id, own.id),
+        eq(site.generation, own.generation),
+        review?.open,
+      ),
+    )
+    .returning({ id: site.id });
+}
+
 /**
  * Clear a site's public pointer and invalidate older publish requests.
  *
  * @param db - Store for published sites.
  * @param userId - Person who owns this site.
- * @returns Previous publication state, or undefined if no site exists.
+ * @param moderation - Optional report condition, notice and commit.
+ * @returns Previous publication state, undefined if no site matches,
+ * or a store error.
  */
 export const unpublishSite = Effect.fnUntraced(function* <T>(
   db: BaseSQLiteDatabase<"async", T>,
   userId: string,
+  moderation?: {
+    notice: string;
+    open: SQL;
+    apply: (
+      write: ReturnType<typeof clearPublication<T>>,
+      own: Publication,
+    ) => Promise<Array<{ id: string }>>;
+  },
 ) {
   for (;;) {
     const [own] = yield* ask(() =>
@@ -120,21 +176,17 @@ export const unpublishSite = Effect.fnUntraced(function* <T>(
           published: site.published,
         })
         .from(site)
-        .where(eq(site.userId, userId))
+        .where(and(eq(site.userId, userId), moderation?.open))
         .all(),
     );
     if (own === undefined) {
       return undefined;
     }
+    const write = clearPublication(db, own, moderation);
     const done = yield* ask(() =>
-      db
-        .update(site)
-        .set({ published: null, generation: own.generation + 1 })
-        .where(
-          and(eq(site.id, own.id), eq(site.generation, own.generation)),
-        )
-        .returning({ id: site.id })
-        .all(),
+      moderation === undefined
+        ? write.all()
+        : moderation.apply(write, own),
     );
     if (done.length > 0) {
       return own;

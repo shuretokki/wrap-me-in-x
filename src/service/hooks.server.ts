@@ -10,6 +10,7 @@ import { isOwn, isPublic } from "./server/pictures";
 import { site } from "./server/schema";
 import { serveCover } from "./server/video-cover.ts";
 import {
+  leadToReport,
   pictureName,
   sendAsset,
   sendOwnPicture,
@@ -17,6 +18,7 @@ import {
 } from "./server/visitors";
 
 const POLICY = "content-security-policy";
+const REPORT_PATH = /^\/report\/?$/;
 
 function refuse(status: number, message: string) {
   return Response.json({ message }, { status });
@@ -27,6 +29,12 @@ function protect(res: Response, path: string) {
   res.headers.set("x-frame-options", "SAMEORIGIN");
   res.headers.set("referrer-policy", "strict-origin-when-cross-origin");
   const policy = res.headers.get(POLICY);
+  if (policy !== null && REPORT_PATH.test(path)) {
+    res.headers.set(
+      POLICY,
+      policy.replace(/form-action [^;]*/, "form-action 'self'"),
+    );
+  }
   if (policy !== null && path.startsWith("/studio")) {
     // our studio places things with styles that scripts write.
     const loose = policy
@@ -56,9 +64,11 @@ async function answerEarly(request: Request, url: URL) {
     return serveCover(request, () => caches.open("video-covers"));
   }
   if (url.origin === env.PAGES_ORIGIN) {
-    const crawl = hostedCrawl(url, request.method);
-    if (crawl !== undefined) {
-      return crawl;
+    const other =
+      leadToReport(url.pathname, env.APP_ORIGIN) ??
+      hostedCrawl(url, request.method);
+    if (other !== undefined) {
+      return other;
     }
     return serveVisitor(request, {
       files: env.FILES,
@@ -112,6 +122,9 @@ const answer: Handle = async ({ event, resolve }) => {
   if (fromElsewhere(request)) {
     return refuse(403, "This request came from another site.");
   }
+  if (REPORT_PATH.test(url.pathname)) {
+    return protect(await resolve(event), url.pathname);
+  }
   const session = await auth().api.getSession({
     headers: request.headers,
   });
@@ -125,7 +138,7 @@ const answer: Handle = async ({ event, resolve }) => {
 
 export const handle: Handle = async (input) => {
   const res = await answer(input);
-  if (env.TESTER_GITHUB_ID === "") {
+  if (env.TEST_VERSION !== "on") {
     return res;
   }
   // answers from a cache have fixed headers.

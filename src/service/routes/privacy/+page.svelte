@@ -56,7 +56,27 @@
         to help you add projects as posts.
       </li>
     </ul>
-    <p>We send no email and sell nothing.</p>
+    <p>We sell nothing.</p>
+  </section>
+
+  <section>
+    <h2>When you report a page</h2>
+    <p>
+      To report somebody's page, add <code>/report</code> to its address.
+      This opens our report form.
+    </p>
+    <p>
+      We keep its address, its owner's account reference, your report
+      category and details, and any name and email you share. We use
+      this to review your report and reply. We also keep dates, our
+      decision and any reason. We store no IP address with a report.
+      Daily cleanup removes closed reports after 180 days.
+    </p>
+    <p>
+      A publishing block keeps a GitHub account number, a reason and its
+      date until we lift it. Deleting an account leaves its block in
+      place.
+    </p>
   </section>
 
   <section>

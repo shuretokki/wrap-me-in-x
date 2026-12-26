@@ -5,24 +5,50 @@ import { z } from "zod";
 import { saveRequest } from "#boundary/api-contract.ts";
 import type { SaveAnswer, SiteAnswer } from "#boundary/api-contract.ts";
 import { parseJson } from "#boundary/json.ts";
+import { database } from "#service/server/database.ts";
 import { answer, readJson } from "#service/server/failures.ts";
 import { readGithub } from "#service/server/github-source.ts";
+import { runsSetup } from "#service/server/owner.ts";
 import { personOf } from "#service/server/person.ts";
 import { findOwn, saveDraft } from "#service/server/sites.ts";
 
 const MAX_SITE_KB = 500;
 
+type Own = Effect.Success<ReturnType<typeof findOwn>>;
+
+const UNSAVED = {
+  draft: "",
+  revision: 0,
+  address: null,
+  published: null,
+  notice: null,
+};
+
+function savedSite(own: Own) {
+  const { draft, revision, address, published, notice } =
+    own ?? UNSAVED;
+  return {
+    docs: parseJson(draft, z.unknown()).unwrapOr(null),
+    revision,
+    address,
+    published: published !== null,
+    notice,
+  };
+}
+
 export const GET: RequestHandler = ({ locals, setHeaders }) => {
   const owner = personOf(locals);
   setHeaders({ "cache-control": "private, no-store" });
   return answer<SiteAnswer>(
-    Effect.all([findOwn(owner), readGithub(owner)]).pipe(
-      Effect.map(([own, github]) => ({
+    Effect.all([
+      findOwn(owner),
+      readGithub(owner),
+      runsSetup(database(), owner, env.OWNER_GITHUB_ID),
+    ]).pipe(
+      Effect.map(([own, github, runs]) => ({
         owner,
-        docs: parseJson(own?.draft ?? "", z.unknown()).unwrapOr(null),
-        revision: own?.revision ?? 0,
-        address: own?.address ?? null,
-        published: (own?.published ?? null) !== null,
+        ...savedSite(own),
+        runs,
         pages: env.PAGES_ORIGIN,
         github:
           github.state === "known"

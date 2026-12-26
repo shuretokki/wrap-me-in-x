@@ -8,7 +8,8 @@ import { database } from "./database";
 import { drawPages } from "./draw-pages.ts";
 import { ask, Refusal } from "./failures";
 import { freeAddressCondition } from "./held-address";
-import { dropFiles, unpublishSite } from "./leave";
+import { dropPublication, unpublishSite } from "./leave";
+import { checkPublishingBlock, mayPublish } from "./owner";
 import { keepRelease } from "./release";
 import { picture, site } from "./schema";
 import { readDocs } from "./site-docs";
@@ -44,14 +45,7 @@ function prepareDraft(draft: string) {
 }
 
 function drop(name: string | null) {
-  if (name === null) {
-    return Effect.void;
-  }
-  return dropFiles(
-    env.FILES,
-    [`${name}.html`, `${name}.css`],
-    `${name}/`,
-  );
+  return dropPublication(env.FILES, name);
 }
 
 function storePage(
@@ -104,6 +98,13 @@ export function publish(
   draw: (path: string) => Promise<Response>,
 ) {
   return Effect.gen(function* () {
+    const db = database();
+    const checkBlock = checkPublishingBlock(
+      db,
+      userId,
+      env.CONTACT_EMAIL,
+    );
+    yield* checkBlock;
     const checked = checkAddress(raw);
     if (checked.isErr()) {
       return yield* new Refusal({
@@ -144,7 +145,6 @@ export function publish(
     const shown = JSON.stringify(
       shownPictures([css, ...pages.map(({ html }) => html)]),
     );
-    const db = database();
     const live = db
       .select({ id: site.id })
       .from(site)
@@ -154,6 +154,7 @@ export function publish(
       .set({
         address,
         published: name,
+        notice: null,
         generation: own.generation + 1,
       })
       .where(
@@ -161,6 +162,7 @@ export function publish(
           eq(site.id, own.id),
           eq(site.revision, own.revision),
           eq(site.generation, own.generation),
+          mayPublish(db, userId),
           freeAddressCondition(own.id, address, now),
         ),
       )
@@ -174,7 +176,8 @@ export function publish(
       .where(and(eq(picture.userId, userId), exists(live)));
     const [done] = yield* ask(() => db.batch([goLive, openPictures]));
     if (done.length === 0) {
-      yield* drop(name);
+      yield* drop(name).pipe(Effect.ignore);
+      yield* checkBlock;
       yield* checkFree(own.id, address);
       return yield* new Refusal({
         status: 409,

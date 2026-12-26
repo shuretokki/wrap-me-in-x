@@ -4,15 +4,19 @@ import { z } from "zod";
 import { createDocument } from "zod-openapi";
 import type { $ZodType } from "zod/v4/core";
 import {
+  closeReportRequest,
   githubAnswer,
+  moderationAnswer,
   pictureAnswer,
   publishAnswer,
   publishRequest,
   refusal,
+  reportsAnswer,
   saveAnswer,
   saveRequest,
   siteAnswer,
   takeDownAnswer,
+  unblockRequest,
 } from "#boundary/api-contract.ts";
 import { MAX_POSTS, THREAD_LIMIT } from "#lib/content/work-fields.ts";
 import { siteSchema } from "#service/site-draft.ts";
@@ -96,6 +100,10 @@ export function describeApi() {
         { name: "Site", description: "A draft and its public page." },
         { name: "Pictures", description: "Files that a site uses." },
         { name: "GitHub", description: "Data of a connected account." },
+        {
+          name: "Reports",
+          description: "Actions for our setup owner.",
+        },
       ],
       components: {
         securitySchemes: {
@@ -108,6 +116,48 @@ export function describeApi() {
         },
       },
       paths: {
+        "/api/moderation": {
+          get: {
+            operationId: "readReports",
+            summary: "Read reports and publishing blocks",
+            tags: ["Reports"],
+            requestParams,
+            responses: responses("Reports and blocks.", reportsAnswer, [
+              "404",
+            ]),
+          },
+          post: {
+            operationId: "closeReport",
+            summary: "Decide a report",
+            tags: ["Reports"],
+            requestParams,
+            requestBody: {
+              required: true,
+              content: json(closeReportRequest),
+            },
+            responses: responses(
+              "Decision applied.",
+              moderationAnswer,
+              ["400", "403", "404", "413"],
+            ),
+          },
+          delete: {
+            operationId: "unblockAccount",
+            summary: "Lift a publishing block",
+            tags: ["Reports"],
+            requestParams,
+            requestBody: {
+              required: true,
+              content: json(unblockRequest),
+            },
+            responses: responses("Block lifted.", moderationAnswer, [
+              "400",
+              "403",
+              "404",
+              "413",
+            ]),
+          },
+        },
         "/api/site": {
           get: {
             operationId: "readSite",

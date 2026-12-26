@@ -8,6 +8,7 @@ import { clean } from "#service/server/clean.ts";
 
 const DAY_MS = 86_400_000;
 const CLEANUP_TIME_MS = 2 * DAY_MS;
+const REPORT_AGE_MS = 180 * DAY_MS;
 const OLD_UPLOAD_AT = new Date(CLEANUP_TIME_MS - DAY_MS - 1);
 const R2_MAX_BATCH_KEYS = 1000;
 const D1_MAX_PARAMETERS = 100;
@@ -100,12 +101,20 @@ test("cleans expired rows at their retention boundaries", async () => {
       at - DAY_MS,
     ]);
     sql.run("INSERT INTO held_address VALUES (?, ?)", [id, at]);
+    sql.run(
+      `INSERT INTO report (id, address, kind, details, created_at, closed_at)
+       VALUES (?, 'robin', 'other', 'details', 0, ?)`,
+      [id, at - REPORT_AGE_MS],
+    );
   }
+  sql.run(`INSERT INTO report (id, address, kind, details, created_at)
+    VALUES ('open', 'robin', 'other', 'details', 0)`);
   expect(await run(clean(db, bucket().files))).toEqual({
     sessions: { deleted: 1, failed: 0 },
     verifications: { deleted: 1, failed: 0 },
     rateLimits: { deleted: 1, failed: 0 },
     addressHolds: { deleted: 2, failed: 0 },
+    reports: { deleted: 2, failed: 0 },
     pages: { deleted: 0, failed: 0 },
     pictures: { deleted: 0, failed: 0 },
   });
@@ -121,6 +130,9 @@ test("cleans expired rows at their retention boundaries", async () => {
   expect(
     sql.query("SELECT address FROM held_address").values(),
   ).toEqual([["1"]]);
+  expect(
+    sql.query("SELECT id FROM report ORDER BY id").values(),
+  ).toEqual([["1"], ["open"]]);
 });
 
 test("keeps all live objects and gives new orphans a day", async () => {

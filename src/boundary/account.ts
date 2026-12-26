@@ -28,6 +28,8 @@ const storedDocs = z.looseObject({
   profile: z.preprocess(updateProfile, z.unknown()),
 });
 const own = siteAnswer.extend({
+  runs: siteAnswer.shape.runs.default(false),
+  notice: siteAnswer.shape.notice.default(null),
   docs: z.preprocess(
     (doc) => storedDocs.safeParse(doc).data ?? doc,
     z.custom<SiteDocuments>().nullable(),
@@ -46,7 +48,19 @@ interface Message {
   body?: string | Uint8Array<ArrayBuffer> | undefined;
 }
 
-function call<T>(path: string, answer: ZodType<T>, msg?: Message) {
+/**
+ * Send a service request and validate its response.
+ *
+ * @param path - Service request path.
+ * @param answer - Schema for a successful response.
+ * @param msg - Optional method, account and body.
+ * @returns Decoded response or a message for our studio.
+ */
+export function call<T>(
+  path: string,
+  answer: ZodType<T>,
+  msg?: Message,
+) {
   const type =
     typeof msg?.body === "string"
       ? "application/json"

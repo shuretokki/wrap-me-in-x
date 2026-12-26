@@ -7,18 +7,18 @@ import {
 const APP_ORIGIN = "http://localhost:5173";
 const PAGES_ORIGIN = "http://127.0.0.1:5173";
 
-const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1"]);
+const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
 
 /**
- * Read who may sign in to a test version.
+ * Read who runs this setup.
  *
- * @returns Number of one GitHub account, or empty text for everybody.
- * @throws An error when a value is not a number.
+ * @returns GitHub account ID as digits, or empty text.
+ * @throws Error if a nonempty ID contains anything other than digits.
  */
-function testerId() {
-  const id = process.env["WRAP_TESTER_GITHUB_ID"]?.trim() ?? "";
+function ownerId() {
+  const id = process.env["WRAP_OWNER_GITHUB_ID"]?.trim() ?? "";
   if (!/^\d*$/.test(id)) {
-    throw new Error("WRAP_TESTER_GITHUB_ID takes a number.");
+    throw new Error("WRAP_OWNER_GITHUB_ID takes a number.");
   }
   return id;
 }
@@ -26,46 +26,56 @@ function testerId() {
 /**
  * Read a contact for our privacy page.
  *
- * @param origin - Address where people will sign in.
- * @returns Email address, or empty text on this computer and in a test
- * version.
- * @throws An error when a public address has no contact.
+ * @param need - Whether this setup requires a contact.
+ * @returns Contact email, or empty text if contact is optional.
+ * @throws Error if this setup requires a contact and none is set.
  */
-function contactFor(origin: string) {
+function contactFor(need: boolean) {
   const email = process.env["WRAP_CONTACT_EMAIL"]?.trim() ?? "";
-  const open =
-    testerId() === "" && !LOCAL_HOSTS.has(new URL(origin).hostname);
-  if (email === "" && open) {
+  if (email === "" && need) {
     throw new Error("Set WRAP_CONTACT_EMAIL before you go public.");
   }
   return email;
 }
 
-export default defineConfig(({ mode }) => ({
-  worker: {
-    name: `${SETUP_NAME}-service`,
-    compatibilityDate: "2026-12-01",
-    // requests that refuse a redirect fail without our second flag.
-    compatibilityFlags: ["nodejs_compat", "fetch_redirect_error"],
-    env: {
-      ...accountStorage(),
-      ASSETS: bindings.assets(),
-      APP_ORIGIN: bindings.text(
-        process.env["WRAP_APP_ORIGIN"] ?? APP_ORIGIN,
-      ),
-      // people's pages live apart from where anybody signs in.
-      PAGES_ORIGIN: bindings.text(
-        process.env["WRAP_PAGES_ORIGIN"] ?? PAGES_ORIGIN,
-      ),
-      CONTACT_EMAIL: bindings.text(
-        contactFor(process.env["WRAP_APP_ORIGIN"] ?? APP_ORIGIN),
-      ),
-      TESTER_GITHUB_ID: bindings.text(testerId()),
-      BETTER_AUTH_SECRET: bindings.secret(),
-      GITHUB_CLIENT_ID: bindings.secret(),
-      GITHUB_CLIENT_SECRET: bindings.secret(),
-      // passwords exist only for tests on one computer.
-      LOCAL_SIGN_IN: mode === "sandbox" && bindings.text("on"),
+export default defineConfig(({ mode }) => {
+  const app = process.env["WRAP_APP_ORIGIN"] ?? APP_ORIGIN;
+  const pages = process.env["WRAP_PAGES_ORIGIN"] ?? PAGES_ORIGIN;
+  const owner = ownerId();
+  const test = process.env["WRAP_TEST_VERSION"]?.trim() ?? "";
+  if (test !== "" && test !== "on") {
+    throw new Error("WRAP_TEST_VERSION takes 'on' or empty text.");
+  }
+  const local = [app, pages].every((url) =>
+    LOCAL_HOSTS.has(new URL(url).hostname),
+  );
+  if (owner === "" && (!local || test === "on")) {
+    throw new Error("Set WRAP_OWNER_GITHUB_ID before you build.");
+  }
+  return {
+    worker: {
+      name: `${SETUP_NAME}-service`,
+      compatibilityDate: "2026-12-01",
+      // requests that refuse a redirect fail without our second flag.
+      compatibilityFlags: ["nodejs_compat", "fetch_redirect_error"],
+      env: {
+        ...accountStorage(),
+        ASSETS: bindings.assets(),
+        APP_ORIGIN: bindings.text(app),
+        // people's pages live apart from where anybody signs in.
+        PAGES_ORIGIN: bindings.text(pages),
+        CONTACT_EMAIL: bindings.text(
+          contactFor(!local && test !== "on"),
+        ),
+        OWNER_GITHUB_ID: bindings.text(owner),
+        TEST_VERSION: bindings.text(test),
+        BETTER_AUTH_SECRET: bindings.secret(),
+        GITHUB_CLIENT_ID: bindings.secret(),
+        GITHUB_CLIENT_SECRET: bindings.secret(),
+        // passwords exist only for tests on one computer.
+        LOCAL_SIGN_IN:
+          mode === "sandbox" && test !== "on" && bindings.text("on"),
+      },
     },
-  },
-}));
+  };
+});

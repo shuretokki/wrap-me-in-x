@@ -133,6 +133,38 @@ export const site = sqliteTable("site", {
   generation: integer("generation").notNull().default(0),
   /** File names of a published page, or nothing while it is private. */
   published: text("published"),
+  notice: text("notice"),
+});
+
+export const report = sqliteTable(
+  "report",
+  {
+    id: text("id").primaryKey(),
+    address: text("address").notNull(),
+    userId: text("user_id").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    kind: text("kind").notNull(),
+    details: text("details").notNull(),
+    name: text("name"),
+    email: text("email"),
+    createdAt: integer("created_at", {
+      mode: "timestamp_ms",
+    }).notNull(),
+    closedAt: integer("closed_at", { mode: "timestamp_ms" }),
+    outcome: text("outcome"),
+    reason: text("reason"),
+  },
+  (table) => [
+    index("report_closed_at_idx").on(table.closedAt),
+    index("report_created_at_idx").on(table.createdAt),
+  ],
+);
+
+export const block = sqliteTable("block", {
+  githubId: text("github_id").primaryKey(),
+  reason: text("reason").notNull(),
+  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
 });
 
 export const heldAddress = sqliteTable("held_address", {
