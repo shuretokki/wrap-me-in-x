@@ -154,6 +154,7 @@ async function stubReview(page: Page) {
         revision: 0,
         address: null,
         published: false,
+        changed: false,
         runs: true,
         notice: null,
         pages: PAGES,

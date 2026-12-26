@@ -133,6 +133,7 @@ export const site = sqliteTable("site", {
   generation: integer("generation").notNull().default(0),
   /** File names of a published page, or nothing while it is private. */
   published: text("published"),
+  publishedRevision: integer("published_revision"),
   notice: text("notice"),
 });
 

@@ -66,7 +66,7 @@ async function signInAs(id: number, testerId: string) {
       headers: { "content-type": "application/json", origin: ORIGIN },
       body: JSON.stringify({
         provider: "github",
-        callbackURL: "/studio",
+        callbackURL: "/home",
       }),
     }),
   );
@@ -87,7 +87,7 @@ async function signInAs(id: number, testerId: string) {
 
 test("lets one person into a test version", async () => {
   const { to, people } = await signInAs(OWNER_ID, String(OWNER_ID));
-  expect(to).toBe("/studio");
+  expect(to).toBe("/home");
   expect(people.user).toHaveLength(1);
 });
 
@@ -104,7 +104,7 @@ test("keeps everybody else out of a test version", async () => {
 
 test("lets everybody into a public version", async () => {
   const { to, people } = await signInAs(STRANGER_ID, "");
-  expect(to).toBe("/studio");
+  expect(to).toBe("/home");
   expect(people.user).toHaveLength(1);
 });
 

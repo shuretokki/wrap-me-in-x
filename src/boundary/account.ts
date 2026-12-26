@@ -28,6 +28,7 @@ const storedDocs = z.looseObject({
   profile: z.preprocess(updateProfile, z.unknown()),
 });
 const own = siteAnswer.extend({
+  changed: siteAnswer.shape.changed.default(false),
   runs: siteAnswer.shape.runs.default(false),
   notice: siteAnswer.shape.notice.default(null),
   docs: z.preprocess(
@@ -185,7 +186,7 @@ export const startSignIn = () =>
     method: "POST",
     body: JSON.stringify({
       provider: "github",
-      callbackURL: "/studio",
+      callbackURL: "/home",
     }),
   });
 

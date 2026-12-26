@@ -1,4 +1,6 @@
 import type { AccountDraft } from "#boundary/drafts.ts";
+import { draftGithub } from "#lib/content/github.ts";
+import type { GithubIdentity } from "#lib/content/github.ts";
 import { mediaPathPattern } from "#lib/content/schema.ts";
 import type { Picture } from "#lib/content/schema.ts";
 import type { SiteDocuments } from "#lib/content/site.ts";
@@ -142,4 +144,46 @@ export function chooseDraft(found: Found) {
     return { docs: saved, fresh: false, spares };
   }
   return { docs: guest?.docs, fresh: guest !== undefined, spares: [] };
+}
+
+/**
+ * Match a draft's GitHub settings to a GitHub identity.
+ *
+ * @param docs - Draft to check.
+ * @param github - GitHub identity or lookup state.
+ * @returns Same draft when nothing changes, or a corrected copy.
+ */
+export function cleanGithub(
+  docs: SiteDocuments,
+  github: GithubIdentity,
+) {
+  const clean = draftGithub(docs.profile, github);
+  return clean === docs.profile ? docs : { ...docs, profile: clean };
+}
+
+/**
+ * Choose a draft for an account and check its GitHub settings.
+ *
+ * If GitHub identity is unavailable, keep existing GitHub settings.
+ *
+ * @param found - Drafts from this browser and account.
+ * @param github - GitHub identity or lookup state.
+ * @returns Draft or undefined, its save flag, and drafts to review.
+ */
+export function chooseAccountDraft(
+  found: Found,
+  github: GithubIdentity,
+) {
+  const { docs, fresh, spares } = chooseDraft(found);
+  if (github.state === "unavailable") {
+    return { docs, fresh, spares };
+  }
+  return {
+    fresh,
+    docs: docs === undefined ? undefined : cleanGithub(docs, github),
+    spares: spares.map((el) => ({
+      ...el,
+      docs: cleanGithub(el.docs, github),
+    })),
+  };
 }

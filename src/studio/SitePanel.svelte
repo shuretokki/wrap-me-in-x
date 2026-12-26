@@ -52,7 +52,7 @@
 {:else if section === "account" && account !== undefined}
   <Group label="Account" active>
     {#if signedIn}
-      <AccountPanel {account} docs={draft.docs} {login} />
+      <AccountPanel {account} docs={draft.docs} {login} showHome />
     {:else}
       <AccountSignIn {account} />
     {/if}

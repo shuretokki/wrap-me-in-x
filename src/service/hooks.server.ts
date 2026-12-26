@@ -19,6 +19,7 @@ import {
 
 const POLICY = "content-security-policy";
 const REPORT_PATH = /^\/report\/?$/;
+const HOME_PATH = /^\/home\/?$/;
 
 function refuse(status: number, message: string) {
   return Response.json({ message }, { status });
@@ -46,6 +47,11 @@ function protect(res: Response, path: string) {
       ? loose.replace(/frame-src [^;]*/, "frame-src 'self'")
       : loose;
     res.headers.set(POLICY, csp);
+  } else if (policy !== null && HOME_PATH.test(path)) {
+    res.headers.set(
+      POLICY,
+      policy.replace(/img-src [^;]*/, "img-src 'self' data: blob:"),
+    );
   }
   return res;
 }

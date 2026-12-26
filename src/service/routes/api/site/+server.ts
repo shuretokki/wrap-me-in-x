@@ -21,17 +21,28 @@ const UNSAVED = {
   revision: 0,
   address: null,
   published: null,
+  publishedRevision: null,
   notice: null,
 };
 
 function savedSite(own: Own) {
-  const { draft, revision, address, published, notice } =
-    own ?? UNSAVED;
+  const {
+    draft,
+    revision,
+    address,
+    published,
+    publishedRevision,
+    notice,
+  } = own ?? UNSAVED;
   return {
     docs: parseJson(draft, z.unknown()).unwrapOr(null),
     revision,
     address,
     published: published !== null,
+    changed:
+      published !== null &&
+      publishedRevision !== null &&
+      publishedRevision !== revision,
     notice,
   };
 }

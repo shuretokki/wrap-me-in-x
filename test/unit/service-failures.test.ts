@@ -111,6 +111,11 @@ test("removes everything a person stored with their account", () => {
   }
 });
 
+test("allows a site without a known published revision", () => {
+  expect(site.publishedRevision.name).toBe("published_revision");
+  expect(site.publishedRevision.notNull).toBe(false);
+});
+
 test("stamps an account row whenever it changes", () => {
   for (const table of [user, session, account, verification]) {
     const stamp = getTableConfig(table).columns.find(
