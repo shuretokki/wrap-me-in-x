@@ -11,12 +11,14 @@ test("offers passwords only in a sandbox build", () => {
   expect(envOf("sandbox").LOCAL_SIGN_IN).not.toBe(false);
 });
 
-const { WRAP_APP_ORIGIN, WRAP_CONTACT_EMAIL } = process.env;
+const { WRAP_APP_ORIGIN, WRAP_CONTACT_EMAIL, WRAP_TESTER_GITHUB_ID } =
+  process.env;
 
 afterEach(() => {
   Object.assign(process.env, {
     WRAP_APP_ORIGIN: WRAP_APP_ORIGIN ?? "http://localhost:5173",
     WRAP_CONTACT_EMAIL: WRAP_CONTACT_EMAIL ?? "",
+    WRAP_TESTER_GITHUB_ID: WRAP_TESTER_GITHUB_ID ?? "",
   });
 });
 
@@ -27,4 +29,13 @@ test("needs a contact before our service goes public", () => {
   expect(() => envOf("production")).toThrow("WRAP_CONTACT_EMAIL");
   process.env["WRAP_CONTACT_EMAIL"] = "hello@studio.example";
   expect(() => envOf("production")).not.toThrow();
+});
+
+test("lets a test version for one person go without a contact", () => {
+  process.env["WRAP_CONTACT_EMAIL"] = "";
+  process.env["WRAP_APP_ORIGIN"] = "https://studio.example";
+  process.env["WRAP_TESTER_GITHUB_ID"] = "42";
+  expect(() => envOf("production")).not.toThrow();
+  process.env["WRAP_TESTER_GITHUB_ID"] = "robin";
+  expect(() => envOf("production")).toThrow("WRAP_TESTER_GITHUB_ID");
 });

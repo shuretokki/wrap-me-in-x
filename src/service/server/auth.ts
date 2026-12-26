@@ -1,4 +1,5 @@
 import { getRequestEvent } from "$app/server";
+import type { ValidateUserInfoSource } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError } from "better-auth/api";
 import { betterAuth } from "better-auth/minimal";
@@ -16,6 +17,7 @@ import {
   user,
   verification,
 } from "./schema";
+import { refuseStranger } from "./tester";
 
 function revoke(
   userId: string,
@@ -61,6 +63,9 @@ function beforeDelete(person: { id: string }, req?: Request) {
   );
 }
 
+const checkPerson = (person: { source: ValidateUserInfoSource }) =>
+  refuseStranger(env.TESTER_GITHUB_ID, person.source);
+
 const unavailable = () =>
   Response.json({ message: BROKEN }, { status: 503 });
 
@@ -79,7 +84,10 @@ function create() {
       "/refresh-token",
       "/delete-user/callback",
     ],
-    user: { deleteUser: { enabled: true, beforeDelete } },
+    user: {
+      deleteUser: { enabled: true, beforeDelete },
+      validateUserInfo: checkPerson,
+    },
     socialProviders: {
       github: {
         clientId: env.GITHUB_CLIENT_ID,
@@ -87,6 +95,7 @@ function create() {
       },
     },
     account: { encryptOAuthTokens: true },
+    onAPIError: { errorURL: `${env.APP_ORIGIN}/sign-in` },
     // passes a longer session on to a browser.
     plugins: [sveltekitCookies(getRequestEvent)],
     rateLimit: { storage: "database" },

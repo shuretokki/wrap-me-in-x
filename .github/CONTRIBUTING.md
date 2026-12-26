@@ -170,6 +170,21 @@ Trigger cleanup on shared local data with `curl --fail-with-body 'http://127.0.0
 
 After a change to `src/service/server/schema.ts`, run `bunx drizzle-kit generate` and commit its migration.
 
+### Accounts on Cloudflare
+
+One setup has three Workers that share one database and one bucket: our service, `src/cleaner`, and `src/forwarder`, which gives people's pages an address of their own. Set these values before you build or deploy any of them.
+
+| Value | Meaning |
+| --- | --- |
+| `WRAP_SETUP_NAME` | Name of this setup. Storage uses it, and each Worker adds `-service`, `-pages` or `-cleaner`. |
+| `WRAP_DATABASE_ID` | ID of its D1 database. |
+| `WRAP_APP_ORIGIN` | Address where people sign in. |
+| `WRAP_PAGES_ORIGIN` | Address of people's pages. |
+| `WRAP_CONTACT_EMAIL` | Contact on our privacy page. A public setup needs one. |
+| `WRAP_TESTER_GITHUB_ID` | Number of one GitHub account. It turns a setup into a test version: only this person can sign in, search engines are asked to stay away, and a contact is optional. |
+
+Deploy our service first, because `src/forwarder` needs it.
+
 ### After rendering a new project
 
 Run `git init` in the new project before initializing the integrations.

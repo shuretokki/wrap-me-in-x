@@ -6,7 +6,7 @@
     "tools/audit-site.mjs",
     "src/{studio,product,service}/routes/**/+*.{ts,svelte}",
     "src/service/hooks.server.ts",
-    "src/cleaner/{index,cloudflare.config,vite.config}.ts",
+    "src/{cleaner,forwarder}/{index,cloudflare.config,vite.config}.ts",
     "cloudflare.config.ts",
     "tools/icons/collect.mjs",
     ".config/lint/oxlint.config.ts",
