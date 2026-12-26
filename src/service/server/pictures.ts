@@ -4,6 +4,7 @@ import { Effect } from "effect";
 import { checkUpload } from "#boundary/upload.ts";
 import { database } from "./database";
 import { ask, Refusal } from "./failures";
+import { pictureKey } from "./leave";
 import { picture } from "./schema";
 
 const MAX_ACCOUNT_MB = 100;
@@ -57,22 +58,23 @@ export function keepPicture(
     const { type, ext, width, height } = file.value;
     const hash = yield* ask(() => nameOf(userId, bytes));
     const name = `${hash}.${ext}`;
+    const key = pictureKey(name);
     if ((yield* find(name)) === undefined) {
       // our database names only files that exist, so this comes first.
       yield* ask(() =>
-        env.FILES.put(`media/${name}`, bytes, {
+        env.FILES.put(key, bytes, {
           httpMetadata: { contentType: type },
         }),
       );
       yield* count(name, userId, bytes.length);
     }
     if ((yield* find(name)) === undefined) {
-      yield* ask(() => env.FILES.delete(`media/${name}`));
+      yield* ask(() => env.FILES.delete(key));
       return yield* new Refusal({
         status: 413,
         message: `Your pictures fill ${MAX_ACCOUNT_MB} MB, which is all we can keep.`,
       });
     }
-    return { src: `/media/${name}`, width, height };
+    return { src: `/${key}`, width, height };
   });
 }

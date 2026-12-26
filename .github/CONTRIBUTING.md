@@ -165,6 +165,9 @@ bunx vite dev --mode sandbox --host 127.0.0.1
 
 Open <http://localhost:5173/studio>. Published pages show up at `http://127.0.0.1:5173`. A sandbox accepts sign-in with a password through its API only. Signing in with GitHub needs an OAuth app with `http://localhost:5173/api/auth/callback/github` as its callback.
 
+After local migrations, run `bunx --no-install vite dev src/cleaner --host 127.0.0.1 --port 5174 --strictPort`.
+Trigger cleanup on shared local data with `curl --fail-with-body 'http://127.0.0.1:5174/cdn-cgi/local/scheduled'`.
+
 After a change to `src/service/server/schema.ts`, run `bunx drizzle-kit generate` and commit its migration.
 
 ### After rendering a new project

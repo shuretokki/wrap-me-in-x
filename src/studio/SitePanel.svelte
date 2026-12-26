@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Account } from "./account.svelte";
+  import AccountPanel from "./AccountPanel.svelte";
   import AccountSignIn from "./AccountSignIn.svelte";
   import type { Draft } from "./draft.svelte";
   import GithubPanel from "./GithubPanel.svelte";
@@ -26,11 +27,6 @@
     onchoose: (id: Section["id"]) => void;
   } = $props();
 
-  const saving = {
-    saved: "Saved",
-    saving: "Saving…",
-    failed: "Not saved",
-  };
   const signedIn = $derived(account?.status === "member");
   const rows = $derived(
     account === undefined
@@ -56,23 +52,7 @@
 {:else if section === "account" && account !== undefined}
   <Group label="Account" active>
     {#if signedIn}
-      <p>
-        {login === undefined ? "Signed in" : `Signed in as ${login}`}
-      </p>
-      <p role="status">{saving[account.saving]}</p>
-      {#if account.action.working ?? account.trouble}
-        <p role="status">{account.action.working ?? account.trouble}</p>
-      {/if}
-      {#if account.refused}
-        <p>Your unsaved work will stay in this browser.</p>
-      {/if}
-      <button
-        type="button"
-        class="slim"
-        aria-disabled={account.action.working !== undefined}
-        onclick={() => void account.signOut()}
-        >{account.refused ? "Leave anyway" : "Sign out"}</button
-      >
+      <AccountPanel {account} docs={draft.docs} {login} />
     {:else}
       <AccountSignIn {account} />
     {/if}
@@ -89,17 +69,3 @@
     {onchoose}
   />
 {/if}
-
-<style>
-  p {
-    color: var(--color-soft);
-  }
-
-  button {
-    color: var(--color-problem);
-  }
-
-  [aria-disabled="true"] {
-    opacity: 0.35;
-  }
-</style>

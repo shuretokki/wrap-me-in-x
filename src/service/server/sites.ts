@@ -1,4 +1,4 @@
-import { and, eq, ne } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { Effect } from "effect";
 import { draftGithub } from "#lib/content/github.ts";
 import type { SiteDocuments } from "#lib/content/site.ts";
@@ -6,6 +6,7 @@ import { checkSite, picturesOf } from "#service/site-draft.ts";
 import { database } from "./database";
 import { ask, Refusal } from "./failures";
 import { readGithub } from "./github-source";
+import { checkAddressFree } from "./held-address";
 import { picture, site } from "./schema";
 
 const BEHIND =
@@ -105,19 +106,7 @@ export function saveDraft(
  * @returns Nothing, or a refusal when it is taken.
  */
 export function checkFree(id: string, address: string) {
-  return Effect.gen(function* () {
-    const other = yield* ask(() =>
-      database()
-        .select({ id: site.id })
-        .from(site)
-        .where(and(eq(site.address, address), ne(site.id, id)))
-        .get(),
-    );
-    if (other !== undefined) {
-      yield* new Refusal({
-        status: 409,
-        message: "Somebody already has this address. Try another one.",
-      });
-    }
-  });
+  return Effect.suspend(() =>
+    checkAddressFree(database(), id, address),
+  );
 }

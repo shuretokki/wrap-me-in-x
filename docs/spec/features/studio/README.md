@@ -68,8 +68,16 @@ that needs a fix.
 
 **Address** holds a page's address and its state, with buttons to
 publish, update or take it down. **Account** shows who is signed in
-and signs out. A folder studio has neither and shows **Connections**
-alone.
+and offers **Download my site**, **Sign out**, and **Delete account**.
+Download saves pending edits first and gives you a ZIP with content
+and pictures in our CLI's site folder layout.
+
+Deletion offers a download first. Confirm with your address or `delete`
+if you have none. A sign-in older than one day asks you to sign in again.
+Deletion stops new saves, removes your draft from this browser and
+keeps your address unavailable for 30 days. After confirmation, return
+to Studio as a guest. **Privacy** opens our hosted privacy page before
+or after sign-in. A folder studio shows **Connections** alone.
 
 Connections holds one part per outside service, and GitHub comes
 first. A guest chooses **Connect GitHub** to sign in. A signed-in owner

@@ -66,14 +66,6 @@
     for a short summary with a name, bio and page address, and companies
     may ignore that request.
   </p>
-  <h2>GitHub in hosted studio</h2>
-  <p>
-    If you sign in with GitHub in our hosted studio, we use your
-    connection to read your login, contribution calendar, public project
-    count, repositories and public activity. We store these with your
-    account. Hosted pages serve GitHub data from our server. Visiting a
-    hosted page sends no requests to GitHub.
-  </p>
   {#if players !== undefined}<p>{players}</p>{/if}
   <p>Links lead to other sites, which have rules of their own.</p>
   <h2>Questions</h2>

@@ -1,4 +1,5 @@
 import type { AccountDraft } from "#boundary/drafts.ts";
+import { mediaPathPattern } from "#lib/content/schema.ts";
 import type { Picture } from "#lib/content/schema.ts";
 import type { SiteDocuments } from "#lib/content/site.ts";
 import { isBlank } from "./blank";
@@ -52,6 +53,24 @@ export function localPictures(docs: SiteDocuments) {
     return pic;
   });
   return pictures.values();
+}
+
+/**
+ * Find picture and CV paths for a site folder.
+ *
+ * @param docs - Saved site documents with media references.
+ * @returns Distinct local paths, or an empty list without local media.
+ */
+export function folderMedia(docs: SiteDocuments) {
+  const paths = new Set<string>();
+  mapPictures(docs, (pic) => {
+    paths.add(pic.src);
+    return pic;
+  });
+  if (docs.profile.cv !== undefined) {
+    paths.add(docs.profile.cv);
+  }
+  return [...paths].filter((path) => mediaPathPattern.test(path));
 }
 
 /**

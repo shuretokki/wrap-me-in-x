@@ -1,67 +1,38 @@
 import { err, ok, ResultAsync } from "neverthrow";
 import type { Result } from "neverthrow";
 import {
+  deleteUser,
   endSession,
   publishSite,
   readAccount,
   saveSite,
   startSignIn,
   takeDownSite,
-  uploadPicture,
 } from "#boundary/account.ts";
 import type { Trouble } from "#boundary/account.ts";
+import { fetchFile, offerFile } from "#boundary/download.ts";
 import {
   forgetAccountDraft,
   readAccountDraft,
   writeAccountDraft,
 } from "#boundary/drafts.ts";
-import {
-  makeSharePicture,
-  wholePicture,
-} from "#boundary/picture-file.ts";
 import { draftGithub } from "#lib/content/github.ts";
 import type { GithubIdentity } from "#lib/content/github.ts";
-import type { Picture } from "#lib/content/schema.ts";
-import { shareSources } from "#lib/content/share-picture.ts";
-import type { SharePictures } from "#lib/content/share-picture.ts";
 import type { SiteDocuments } from "#lib/content/site.ts";
 import { createAccountAction } from "./account-action.svelte";
-import {
-  chooseDraft,
-  localPictures,
-  putPicturePaths,
-} from "./account-docs";
+import { chooseDraft } from "./account-docs";
 import type { Spare } from "./account-docs";
-import { blank } from "./blank.ts";
+import { createPictureUploads } from "./account-pictures";
+import { checkDraft } from "./check";
 import type { DraftStorage } from "./draft.svelte";
+import { zipSite } from "./site-zip";
 
 const SAVE_DELAY_MS = 3000;
-const PICTURE_PX = 1536;
 const PDF =
   "Publishing a PDF comes later. Use a link to your CV for now.";
 
 const readLocal = async (who: string | undefined) =>
   (await readAccountDraft(who)).unwrapOr(undefined);
-
-async function uploadShares(
-  who: string,
-  docs: SiteDocuments,
-  empty: string | undefined,
-) {
-  const shares: SharePictures = {};
-  for (const src of shareSources(docs)) {
-    if (src === empty) {
-      continue;
-    }
-    const share = await makeSharePicture(src).andThen((data) =>
-      uploadPicture(who, data),
-    );
-    if (share.isOk()) {
-      shares[src] = share.value;
-    }
-  }
-  return shares;
-}
 
 function cleanGithub(docs: SiteDocuments, github: GithubIdentity) {
   const clean = draftGithub(docs.profile, github);
@@ -128,6 +99,9 @@ export function createAccount() {
   });
   let spares = $state.raw<Array<Spare>>([]);
   let refused = $state(false);
+  let deletion = $state<"expired" | "deleted" | { message: string }>();
+  let savesPaused = false;
+  let accountDeleted = false;
   /** Documents that our server holds. */
   let stored: SiteDocuments | undefined;
   // stays after a session ends, or a guest could see this draft.
@@ -137,28 +111,10 @@ export function createAccount() {
   let timer: ReturnType<typeof setTimeout> | undefined;
   // one save at a time, or our own revisions would collide.
   let turn: Promise<unknown> = Promise.resolve();
-  const uploaded = new Map<string, Picture>();
+  const upload = createPictureUploads();
 
   const keep = (docs: SiteDocuments, unsaved: boolean) =>
     writeAccountDraft(owner, { docs, revision, unsaved });
-
-  async function upload(who: string, docs: SiteDocuments) {
-    for (const { src } of localPictures(docs)) {
-      if (!uploaded.has(src)) {
-        // a canvas also turns our drawn empty picture into a file.
-        const res = await (src.includes(";base64,")
-          ? uploadPicture(who, src)
-          : wholePicture(src, PICTURE_PX)
-              .mapErr((message): Trouble => ({ status: 0, message }))
-              .andThen((picture) => uploadPicture(who, picture.src)));
-        if (res.isErr()) {
-          return err(res.error);
-        }
-        uploaded.set(src, res.value);
-      }
-    }
-    return ok(putPicturePaths(docs, uploaded));
-  }
 
   async function save(
     who: string,
@@ -168,19 +124,11 @@ export function createAccount() {
     if (docs.profile.cv?.startsWith("data:") === true) {
       return err({ status: 400, message: PDF });
     }
-    const ready = await upload(who, docs);
+    const ready = await upload(who, docs, publishing);
     if (ready.isErr()) {
       return err(ready.error);
     }
-    const doc = ready.value;
-    if (publishing) {
-      doc.shares = await uploadShares(
-        who,
-        doc,
-        uploaded.get(blank.src)?.src,
-      );
-    }
-    const res = await saveSite(who, doc, revision);
+    const res = await saveSite(who, ready.value, revision);
     if (res.isErr()) {
       return err(res.error);
     }
@@ -194,6 +142,9 @@ export function createAccount() {
     clearTimeout(timer);
     saving = "saving";
     const run = turn.then(async () => {
+      if (savesPaused) {
+        return false;
+      }
       const res = await save(who, docs, publishing);
       if (res.isErr()) {
         saving = "failed";
@@ -260,8 +211,11 @@ export function createAccount() {
   const storage: DraftStorage = {
     read: () => ResultAsync.fromPromise(open(), String),
     write(docs) {
+      if (accountDeleted) {
+        return ResultAsync.fromSafePromise(Promise.resolve());
+      }
       latest = docs;
-      if (status === "member" && owner !== undefined) {
+      if (!savesPaused && status === "member" && owner !== undefined) {
         plan(owner, docs);
       }
       return keep(docs, true);
@@ -336,6 +290,64 @@ export function createAccount() {
     get refused() {
       return refused;
     },
+    get deletion() {
+      return deletion;
+    },
+    download: (docs: SiteDocuments) =>
+      action.run("Preparing your download…", async () => {
+        if (owner === undefined) {
+          return;
+        }
+        latest ??= docs;
+        if (!(await settle(owner))) {
+          return;
+        }
+        const res = await readAccount(owner);
+        if (res.isErr()) {
+          trouble = res.error.message;
+        } else if (res.value.docs === null) {
+          trouble = "Your site has no saved draft yet.";
+        } else {
+          const { docs, address } = res.value;
+          const { problems } = checkDraft(docs);
+          const { value: msg } = problems.values().next();
+          const file =
+            msg === undefined
+              ? await zipSite(docs, fetchFile)
+              : err(msg);
+          if (file.isOk()) {
+            offerFile(file.value, `${address ?? "my-site"}.zip`);
+          }
+          trouble = file.isErr() ? file.error : undefined;
+        }
+      }),
+    remove: () =>
+      action.run("Deleting account…", async () => {
+        const who = owner;
+        if (who === undefined) {
+          return false;
+        }
+        savesPaused = true;
+        clearTimeout(timer);
+        await turn;
+        const res = await deleteUser(who);
+        if (res.isErr()) {
+          savesPaused = false;
+          if (latest !== undefined && latest !== stored) {
+            plan(who, latest);
+          }
+          const { status, code, message } = res.error;
+          deletion =
+            status === 400 && code === "SESSION_EXPIRED"
+              ? "expired"
+              : { message };
+          return false;
+        }
+        accountDeleted = true;
+        await forgetAccountDraft(who);
+        deletion = "deleted";
+        return true;
+      }),
     // a second try leaves unsaved work in this browser for its owner.
     signOut: () =>
       action.run("Signing out…", async () => {

@@ -217,6 +217,7 @@ test(
       const words = "tap Play";
       const plain = readText(page).unwrapOr("");
       expect(plain).toContain("<h1>Privacy</h1>");
+      expect(plain).not.toContain("GitHub in hosted studio");
       expect(plain).not.toContain(words);
       const video = join(site, "content/work/video.json");
       writeFileSync(
