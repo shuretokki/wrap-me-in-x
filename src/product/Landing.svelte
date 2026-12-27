@@ -79,8 +79,8 @@
 </script>
 
 <Head
-  title="Wrap me in X: a portfolio that looks like you"
-  description="A portfolio that looks like you. Pick colours, add your work and publish one page."
+  title="Wrap me in X: show your work without building a website"
+  description="Show your work without building a website. Pick colours, add your projects and publish one page."
   path="/"
   {origin}
 />
@@ -98,7 +98,7 @@
       <Wordmark part="end" />
     </h1>
     <div class="foot">
-      <p>A portfolio that looks like you.</p>
+      <p>Show your work without building a website.</p>
       {#if !flat}
         <Turner
           {drifts}
