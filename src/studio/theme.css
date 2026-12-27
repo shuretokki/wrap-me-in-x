@@ -27,6 +27,7 @@
   --button-hover-shade-pct: 8%;
   --button-press-shade-pct: 16%;
   --text-count: 4.5rem;
+  --text-count-long: min(var(--text-count), 20cqi);
   --text-display: 2.375rem;
   --text-heading: 1.5rem;
   --text-title: 1.25rem;

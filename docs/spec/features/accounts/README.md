@@ -55,11 +55,15 @@ They run on one computer for now.
   it. Its draft and address stay.
 - **Start page:** signing in opens `/home` for people who have an
   address. They can check their page, share it, publish waiting changes,
-  take it offline or manage their account. Owners of live pages see
-  visit totals for 7 and 30 UTC days, including today. Visits by owners
-  count too. If totals cannot load, `/home` still opens. Guests and
-  people without an address go to `/studio`. A temporary failure to
-  load a draft shows **Try again** on `/home`.
+  take it offline or manage their account. A live page leads with its
+  7-day visit count and shows its 30-day count below. Both use UTC
+  days and include today and visits by owners. With zero visits, this
+  page suggests sharing its link. When counts cannot load or a page is
+  offline, its address takes their place. A live address opens a new
+  tab. On wide screens, visits sit left of actions. **Account** opens
+  from a picture button on phones or a row on wide screens. **Back**
+  returns focus to that control. Guests and people without an address
+  go to `/studio`. A draft load failure shows **Try again** on `/home`.
 - **Reports:** adding `/report` to a person's address leads to a
   public form on Studio with that address filled in. Portfolios carry
   no report link. Our privacy page explains this. Visitors describe a concern and confirm its accuracy.

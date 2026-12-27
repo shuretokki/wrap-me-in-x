@@ -9,7 +9,7 @@
 
   interface Props {
     name: string;
-    note: string;
+    note: string | Snippet;
     icon?: keyof typeof glyphs | undefined;
     /** Picture or sample in place of an icon. */
     lead?: Snippet | undefined;
@@ -51,7 +51,9 @@
   </span>
   <span class="words">
     <strong>{name}</strong>
-    <small id={noteId}>{note}</small>
+    <small id={noteId}>
+      {#if typeof note === "string"}{note}{:else}{@render note()}{/if}
+    </small>
   </span>
   {#if opens}<span class="go"><Glyph name="chevron" /></span>{/if}
   {@render end?.()}

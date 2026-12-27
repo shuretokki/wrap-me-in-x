@@ -11,7 +11,12 @@
     note?: string;
     problem?: boolean;
     action?:
-      | { label: string; run: () => void; main?: boolean }
+      | {
+          label: string;
+          accessibleName?: string;
+          run: () => void;
+          main?: boolean;
+        }
       | undefined;
   } = $props();
 </script>
@@ -22,7 +27,11 @@
     {#if note !== undefined}<small>{note}</small>{/if}
   </p>
   {#if action !== undefined}
-    <Button kind={action.main ? "main" : "normal"} onclick={action.run}>
+    <Button
+      kind={action.main ? "main" : "normal"}
+      aria-label={action.accessibleName}
+      onclick={action.run}
+    >
       {action.label}
     </Button>
   {/if}
@@ -37,7 +46,8 @@
     align-items: center;
     gap: var(--space-2) var(--space-3);
     border-radius: var(--space-4);
-    padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+    padding-block: var(--space-2);
+    padding-inline: var(--space-4) var(--space-2);
     background: var(--color-raised);
   }
 

@@ -3,9 +3,9 @@
   import type { SiteDocuments } from "#lib/content/site.ts";
   import { createAccount } from "./account.svelte";
   import AccountPanel from "./AccountPanel.svelte";
-  import { isBlank } from "./blank";
   import Button from "./Button.svelte";
-  import Glyph from "./Glyph.svelte";
+  import HomeBar from "./HomeBar.svelte";
+  import HomeVisits from "./HomeVisits.svelte";
   import LinkActions from "./LinkActions.svelte";
   import ListRow from "./ListRow.svelte";
   import Message from "./Message.svelte";
@@ -16,18 +16,26 @@
     visits,
   }: { visits?: { week: number; month: number } | undefined } =
     $props();
-  const number = new Intl.NumberFormat("en");
   const account = createAccount({ allowGuestDraft: false });
   const busy = $derived(account.action.working !== undefined);
   const canPublish = $derived(account.spare === undefined);
-  const waiting = $derived(canPublish && account.changed);
+  const trouble = $derived(
+    account.trouble ?? account.addressProblem?.message,
+  );
+  const waiting = $derived(
+    canPublish && account.changed && !busy && trouble === undefined,
+  );
+  const canRepublish = $derived(
+    !account.published && account.notice === null && canPublish,
+  );
   const url = $derived(account.live);
   let docs = $state.raw<SiteDocuments>();
   let loadFailed = $state(false);
   let retryPublish = $state(false);
-  let inAccount = $state(false);
+  let openedFrom = $state<"bar" | "row">();
   let offline: ReturnType<typeof OfflineConfirm>;
   let back = $state<HTMLElement>();
+  let accountButton = $state<HTMLElement>();
   let accountRow: HTMLLIElement | undefined = $state();
 
   function load() {
@@ -51,14 +59,19 @@
     }
   });
 
-  async function showAccount(show: boolean) {
-    inAccount = show;
-    if (show) retryPublish = false;
+  async function showAccount(from?: "bar" | "row") {
+    const previous = openedFrom;
+    openedFrom = from;
+    if (from !== undefined) retryPublish = false;
     await tick();
-    if (show) {
+    if (from !== undefined) {
       back?.focus();
     } else {
-      accountRow?.querySelector("button")?.focus();
+      const row = accountRow?.querySelector("button");
+      const opener = previous === "bar" ? accountButton : row;
+      const visible = opener?.getClientRects().length;
+      const alternate = previous === "bar" ? row : accountButton;
+      (visible ? opener : alternate)?.focus();
     }
   }
 
@@ -70,7 +83,14 @@
   }
 </script>
 
+{#snippet liveStatus()}
+  <StatusDot state="live" text="Live" />
+{/snippet}
+
 <main class="studio">
+  {#if openedFrom === undefined}
+    <h1 class="visually-hidden">Your page</h1>
+  {/if}
   {#if loadFailed}
     <Message
       text="Could not load your draft."
@@ -79,144 +99,120 @@
     />
     <Button kind="main" href="/studio" rel="external">Edit page</Button>
   {:else if account.status === "member" && docs !== undefined}
-    {#if inAccount}
+    {#if openedFrom !== undefined}
       <header class="account-head">
         <h1>Account</h1>
         <Button
           kind="quiet"
           bind:el={back}
-          onclick={() => void showAccount(false)}>Back</Button
+          onclick={() => void showAccount()}>Back</Button
         >
       </header>
       <AccountPanel {account} {docs} login={account.githubLogin} />
     {:else}
-      <header class="identity">
-        <span class="face">
-          {#if isBlank(docs.profile.avatar)}
-            <Glyph name="user" />
-          {:else}
-            <img src={docs.profile.avatar.src} alt="" />
-          {/if}
-        </span>
-        <div>
-          <h1>{docs.profile.name}</h1>
-          <StatusDot
-            state={account.published
-              ? "live"
-              : account.notice === null
-                ? "offline"
-                : "problem"}
-            text={account.published
-              ? "Your page is live"
-              : "Your page is offline"}
-          />
-        </div>
-      </header>
-
+      <HomeBar
+        avatar={docs.profile.avatar}
+        bind:el={accountButton}
+        onclick={() => void showAccount("bar")}
+      />
       {#if account.notice !== null}
-        <div class="card notice">
+        <div class="notice">
           <h2>We took your page down</h2>
           <p>{account.notice}</p>
           <p>Fix this, then publish again.</p>
         </div>
       {/if}
-
-      {#if waiting && !busy && account.trouble === undefined}
-        <Message
-          text="Changes waiting"
-          note="You have changes that visitors can't see yet."
-          action={{
-            label: "Publish changes",
-            run: publish,
-            main: true,
-          }}
+      <div class="home">
+        <HomeVisits
+          {visits}
+          pages={account.pages}
+          address={account.address}
+          published={account.published}
+          moderated={account.notice !== null}
         />
-      {/if}
-
-      {#if url !== undefined}
-        <div class="card">
-          <p class="address">{url.replace(/^https?:\/\//, "")}</p>
-          {#key url}<LinkActions {url} />{/key}
-        </div>
-      {/if}
-
-      {#if account.published && visits !== undefined}
-        <div class="card">
-          <h2>Visits</h2>
-          {#if visits.month === 0}
-            <p>No visits yet. Share your link to get some.</p>
-          {:else}
-            <dl>
-              <div>
-                <dt>Last 7 days</dt>
-                <dd>{number.format(visits.week)}</dd>
-              </div>
-              <div>
-                <dt>Last 30 days</dt>
-                <dd>{number.format(visits.month)}</dd>
-              </div>
-            </dl>
-          {/if}
-          <p class="visit-note">
-            Your own visits count too. Known bots don't.
-          </p>
-        </div>
-      {/if}
-
-      <div class="edit">
-        {#if !canPublish}
-          <p>You have two drafts. Choose one in our editor.</p>
-        {/if}
-        <Button
-          kind={waiting ? "normal" : "main"}
-          href="/studio"
-          rel="external">Edit page</Button
-        >
-        {#if !account.published && account.notice === null && canPublish}
-          <Button {busy} onclick={publish}>Publish again</Button>
-        {/if}
-      </div>
-
-      <ul aria-label="Page actions">
-        {#if account.published}
-          <li>
-            <ListRow
-              name="Take page offline"
-              note="Your draft and address stay"
-              icon="eye"
-              danger
-              button={{
-                disabled: busy,
-                onclick: (e) => offline.show(e.currentTarget),
+        <div class="actions">
+          {#if waiting}
+            <Message
+              text="Changes waiting"
+              note="Visitors can't see them yet"
+              action={{
+                label: "Publish",
+                accessibleName: "Publish changes",
+                run: publish,
+                main: true,
               }}
             />
-          </li>
-        {/if}
-        <li bind:this={accountRow}>
-          <ListRow
-            name="Account"
-            note="Download, privacy and sign out"
-            icon="user"
-            opens
-            button={{ onclick: () => void showAccount(true) }}
-          />
-        </li>
-      </ul>
-
-      <div class="feedback" aria-live="polite">
-        {#if account.action.working !== undefined}
-          <Message text={account.action.working} />
-        {:else if account.trouble !== undefined}
-          <Message
-            text={account.trouble}
-            problem
-            action={retryPublish
-              ? { label: "Try again", run: publish }
-              : undefined}
-          />
-        {:else if account.addressProblem !== undefined}
-          <Message text={account.addressProblem.message} problem />
-        {/if}
+          {/if}
+          {#if url !== undefined}
+            <ListRow
+              name={url.replace(/^https?:\/\//, "")}
+              note={liveStatus}
+              icon="globe"
+              opens
+              link={{
+                href: url,
+                target: "_blank",
+                rel: "external noopener noreferrer",
+              }}
+            />
+            {#key url}<LinkActions {url} />{/key}
+          {/if}
+          {#if !canPublish}
+            <p>You have two drafts. Choose one in our editor.</p>
+          {/if}
+          {#if canRepublish}
+            <Button kind="main" {busy} onclick={publish}>
+              Publish again
+            </Button>
+          {/if}
+          <Button
+            kind={waiting || canRepublish ? "normal" : "main"}
+            icon="pencil"
+            href="/studio"
+            rel="external">Edit page</Button
+          >
+          <ul
+            aria-label="Page actions"
+            class={{ offline: !account.published }}
+          >
+            {#if account.published}
+              <li>
+                <ListRow
+                  name="Take page offline"
+                  note="Your draft and address stay"
+                  icon="eye"
+                  danger
+                  button={{
+                    disabled: busy,
+                    onclick: (e) => offline.show(e.currentTarget),
+                  }}
+                />
+              </li>
+            {/if}
+            <li class="account-row" bind:this={accountRow}>
+              <ListRow
+                name="Account"
+                note="Download, privacy and sign out"
+                icon="user"
+                opens
+                button={{ onclick: () => void showAccount("row") }}
+              />
+            </li>
+          </ul>
+          <div class="feedback" aria-live="polite">
+            {#if account.action.working !== undefined}
+              <Message text={account.action.working} />
+            {:else if trouble !== undefined}
+              <Message
+                text={trouble}
+                problem
+                action={retryPublish
+                  ? { label: "Try again", run: publish }
+                  : undefined}
+              />
+            {/if}
+          </div>
+        </div>
       </div>
     {/if}
   {:else if account.status !== "guest"}
@@ -240,32 +236,11 @@
     padding: var(--space-6) var(--space-4) var(--space-10);
   }
 
-  .identity,
   .account-head {
     display: flex;
     align-items: center;
-    gap: var(--space-3);
-  }
-
-  .account-head {
     justify-content: space-between;
-  }
-
-  .face {
-    display: grid;
-    flex: none;
-    place-items: center;
-    overflow: clip;
-    inline-size: var(--frame-section-row-height);
-    block-size: var(--frame-section-row-height);
-    border-radius: var(--corner-control);
-    background: var(--color-raised);
-  }
-
-  img {
-    inline-size: 100%;
-    block-size: 100%;
-    object-fit: cover;
+    gap: var(--space-3);
   }
 
   h1 {
@@ -278,14 +253,15 @@
     font-weight: 600;
   }
 
-  .card,
-  .edit {
+  .home,
+  .actions {
     display: grid;
-    gap: var(--space-2);
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: var(--space-4);
   }
 
-  .card {
-    justify-items: start;
+  .notice {
     border: var(--line-width) solid var(--color-line);
     border-radius: var(--space-4);
     padding: var(--space-3) var(--space-4);
@@ -295,35 +271,30 @@
     color: var(--color-problem);
   }
 
-  .address {
-    overflow-wrap: anywhere;
-  }
-
-  dl {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-6);
-    margin: 0;
-  }
-
-  dd {
-    margin: 0;
-    font-size: var(--text-count);
-    font-weight: 600;
-    overflow-wrap: anywhere;
-  }
-
-  dt,
-  .visit-note {
-    color: var(--color-soft);
-    font-size: var(--font-note);
-  }
-
   .feedback:empty {
     position: absolute;
   }
 
   li + li {
     border-block-start: var(--line-width) solid var(--color-line);
+  }
+
+  @media (width < 56.25em) {
+    .account-row,
+    .offline {
+      display: none;
+    }
+  }
+
+  @media (width >= 56.25em) {
+    main:has(.home) {
+      max-inline-size: var(--frame-home-max-width);
+    }
+
+    .home {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+      gap: var(--space-10);
+    }
   }
 </style>
