@@ -8,13 +8,13 @@
   } = $props();
 </script>
 
-<p data-state={state}>
-  <span aria-hidden="true"></span>
+<span data-state={state}>
+  <span class="dot" aria-hidden="true"></span>
   {text}
-</p>
+</span>
 
 <style>
-  p {
+  [data-state] {
     display: flex;
     align-items: center;
     gap: var(--space-2);
@@ -23,7 +23,7 @@
     overflow-wrap: anywhere;
   }
 
-  span {
+  .dot {
     flex: none;
     inline-size: var(--space-2);
     block-size: var(--space-2);
@@ -31,11 +31,11 @@
     background: var(--color-accent);
   }
 
-  [data-state="offline"] span {
+  [data-state="offline"] .dot {
     background: var(--color-edge);
   }
 
-  [data-state="problem"] span {
+  [data-state="problem"] .dot {
     background: var(--color-problem);
   }
 </style>

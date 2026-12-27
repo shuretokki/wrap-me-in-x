@@ -13,9 +13,9 @@ import {
 } from "./service";
 
 const HOME_URL = `${APP}/home`;
-const LIVE_STATUS = "Your page is live";
-const OFFLINE_STATUS = "Your page is offline";
-const WAITING_MESSAGE = "You have changes that visitors can't see yet.";
+const LIVE_STATUS = "Live";
+const OFFLINE_STATUS = "Offline";
+const WAITING_MESSAGE = "Visitors can't see them yet";
 
 test.beforeEach(({ browserName: _ }, info) => {
   test.skip(
@@ -24,10 +24,13 @@ test.beforeEach(({ browserName: _ }, info) => {
   );
 });
 
-async function publishFor(page: Page, edit = false) {
+async function publishFor(
+  page: Page,
+  edit = false,
+  addr = `robin-${unique()}`,
+) {
   const auth = await join();
   try {
-    const addr = `robin-${unique()}`;
     const docs = await draft(auth, "Paints boats.");
     expect((await save(auth, docs, 0)).status()).toBe(200);
     expect((await publish(auth, addr)).status()).toBe(200);
@@ -73,31 +76,40 @@ test("shows a live page and opens Account with focus", async ({
   expect(res?.headers()["cache-control"]).toBe("private, no-store");
   await expect(page).toHaveTitle("Your page · Wrap me in X");
   await expect(
+    page.getByRole("heading", { name: "Your page", level: 1 }),
+  ).toBeAttached();
+  await expect(
     page.getByText(LIVE_STATUS, { exact: true }),
   ).toBeVisible();
   const { host, pathname } = new URL(url);
-  await expect(page.getByText(`${host}${pathname}`)).toBeVisible();
+  const link = page.getByRole("link", { name: `${host}${pathname}` });
+  await expect(link).toBeVisible();
+  await expect(link).toHaveAttribute("href", url);
+  await expect(link).toHaveAttribute("target", "_blank");
+  await expect(link).toHaveAccessibleDescription(LIVE_STATUS);
   await expect(page.locator("iframe")).toHaveCount(0);
   const view = page.getByRole("link", { name: "View", exact: true });
   await expect(view).toHaveAttribute("href", url);
   await expect(view).toHaveAttribute("target", "_blank");
-  const title = page.getByRole("heading", { name: "Visits" });
-  const card = page.locator(".card").filter({ has: title });
+  await expect(page.getByText(/0\s*visits so far/)).toBeVisible();
   await expect(
-    card.getByText("No visits yet. Share your link to get some."),
+    page.getByText("Share your link to get your first one."),
   ).toBeVisible();
   const tab = await page.context().newPage();
   expect((await tab.goto(url))?.status()).toBe(200);
   await tab.close();
+  const week = page.getByText(/^1\s*visit in 7 days$/);
   await expect
     .poll(async () => {
       await page.reload();
-      await title.waitFor();
-      return card.locator("dd").allTextContents();
+      await link.waitFor();
+      return week.isVisible();
     })
-    .toEqual(["1", "1"]);
-  await expect(card.getByText("Last 7 days")).toBeVisible();
-  await expect(card.getByText("Last 30 days")).toBeVisible();
+    .toBe(true);
+  await expect(week).toBeVisible();
+  await expect(
+    page.getByText("1 in 30 days. Your own visits count too."),
+  ).toBeVisible();
   const row = page.getByRole("button", {
     name: "Account",
     exact: true,
@@ -114,6 +126,74 @@ test("shows a live page and opens Account with focus", async ({
   await back.click();
   await expect(row).toBeFocused();
   await expect(page).toHaveURL(HOME_URL);
+});
+
+test("shows two columns at 1280 px", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop");
+  expect(page.viewportSize()?.width).toBe(1280);
+  await publishFor(page);
+  await page.goto(HOME_URL);
+  const home = page.locator(".home");
+  const cols = home.locator(":scope > div");
+  await expect(cols.nth(0)).toContainText("visits so far");
+  await expect(
+    cols.nth(1).getByRole("link", { name: "Edit page" }),
+  ).toBeVisible();
+  await expect(home).toHaveCSS("grid-template-columns", "444px 444px");
+  await expect(page.getByRole("main")).toHaveCSS("width", "960px");
+});
+
+test.describe("without visit counts", () => {
+  // our page policy refuses a page whose script this test edits.
+  test.use({ bypassCSP: true });
+
+  test("shows a live address when counts are missing", async ({
+    page,
+  }) => {
+    const url = await publishFor(page);
+    await page.route(HOME_URL, async (route) => {
+      const res = await route.fetch();
+      const html = await res.text();
+      const body = html.replace(
+        "visits:{week:0,month:0}",
+        "visits:void 0",
+      );
+      expect(body).not.toBe(html);
+      await route.fulfill({ response: res, body });
+    });
+    await page.goto(HOME_URL);
+    const { host, pathname } = new URL(url);
+    await expect(
+      page.getByText(`${host}/`, { exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByText(pathname.slice(1), { exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByText(LIVE_STATUS, { exact: true }),
+    ).toBeVisible();
+    await expect(page.getByText(/visits so far/)).toHaveCount(0);
+  });
+});
+
+test("fits a 30-letter address at 320 px", async ({ page }, info) => {
+  test.skip(info.project.name !== "narrow-touch");
+  expect(page.viewportSize()?.width).toBe(320);
+  const addr = `longaddressforourpagex${unique().replaceAll(/\d/g, "m")}`;
+  expect(addr).toMatch(/^[a-z]{30}$/);
+  const url = await publishFor(page, false, addr);
+  await page.goto(HOME_URL);
+  const { host, pathname } = new URL(url);
+  const link = page.getByRole("link", { name: `${host}${pathname}` });
+  await expect(link).toBeVisible();
+  const fits = await page
+    .locator("html")
+    .evaluate((el) => el.scrollWidth === el.clientWidth);
+  expect(fits).toBe(true);
+  const btn = page.getByRole("button", { name: "Account" });
+  await expect(btn.locator("img")).toBeVisible();
+  await expect(btn).toHaveCSS("width", "44px");
+  await expect(btn).toHaveCSS("height", "44px");
 });
 
 test("retries loading a draft after a service failure", async ({
@@ -142,8 +222,13 @@ test("publishes a waiting change and clears its card", async ({
   const url = await publishFor(page, true);
   await page.goto(HOME_URL);
   await expect(page.getByText(WAITING_MESSAGE)).toBeVisible();
-  await page.getByRole("button", { name: "Publish changes" }).click();
-  await expect(page.getByText(WAITING_MESSAGE)).toHaveCount(0);
+  const btn = page.getByRole("button", { name: "Publish changes" });
+  await expect(btn).toHaveText("Publish");
+  await expect(btn).toHaveAttribute("data-kind", "main");
+  await expect(
+    page.locator('main [data-kind="main"]:visible'),
+  ).toHaveCount(1);
+  await btn.click();
   await expect
     .poll(async () => {
       const own = await page.request.get(`${APP}/api/site`);
@@ -152,6 +237,7 @@ test("publishes a waiting change and clears its card", async ({
     .toBe(false);
   const live = await page.request.get(url);
   expect(await live.text()).toContain("Draws.");
+  await expect(page.getByText(WAITING_MESSAGE)).toHaveCount(0);
   await page.reload();
   await expect(
     page.getByText(LIVE_STATUS, { exact: true }),
@@ -182,7 +268,12 @@ test("takes a page offline and publishes it again", async ({
   ).toBeVisible();
   await expect(page.getByRole("link", { name: "View" })).toHaveCount(0);
   expect((await page.request.get(url)).status()).toBe(404);
-  await page.getByRole("button", { name: "Publish again" }).click();
+  const again = page.getByRole("button", { name: "Publish again" });
+  await expect(again).toHaveAttribute("data-kind", "main");
+  await expect(
+    page.locator('main [data-kind="main"]:visible'),
+  ).toHaveCount(1);
+  await again.click();
   await expect(
     page.getByText(LIVE_STATUS, { exact: true }),
   ).toBeVisible();
