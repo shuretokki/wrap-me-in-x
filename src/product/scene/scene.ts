@@ -98,6 +98,7 @@ export function createScene(
   }
   let painter = first;
   const root = document.documentElement;
+  const dark = matchMedia("(prefers-color-scheme: dark)");
   const pictures = looks.map(({ src }) => {
     const img = new Image();
     img.src = src;
@@ -169,7 +170,7 @@ export function createScene(
       wipe = 0;
       onfront(next.name);
       root.style.setProperty("--color-ground", css(next.ground));
-      root.style.setProperty("--color-accent", css(next.ink));
+      root.style.setProperty("--color-deep", css(next.ink));
     }
     wipe = still ? 1 : Math.min(1, wipe + sec / WIPE_SEC);
     return wipe < 1 || (next !== undefined && next !== tone);
@@ -186,7 +187,9 @@ export function createScene(
 
   function drawPages(pose: Pose, at: number) {
     const view = viewOf(pose, { ...size, name: center });
+    const night = Number(dark.matches);
     const shared = {
+      night,
       focal: view.focal,
       aspect: size.width / size.height,
       place: [view.x, view.y, view.distance],
@@ -199,6 +202,7 @@ export function createScene(
     painter.ground({
       ground: tone.ground,
       before: before.ground,
+      night,
       size: [canvas.width, canvas.height],
       pixel: GROUND_PIXEL * size.density,
       time,
@@ -341,6 +345,7 @@ export function createScene(
   });
   addEventListener("scroll", wake, { passive: true });
   addEventListener("pointermove", point, { passive: true });
+  dark.addEventListener("change", wake);
   canvas.addEventListener("webglcontextlost", lose);
   canvas.addEventListener("webglcontextrestored", restore);
 
@@ -356,10 +361,11 @@ export function createScene(
       unwatch();
       removeEventListener("scroll", wake);
       removeEventListener("pointermove", point);
+      dark.removeEventListener("change", wake);
       canvas.removeEventListener("webglcontextlost", lose);
       canvas.removeEventListener("webglcontextrestored", restore);
       root.style.removeProperty("--color-ground");
-      root.style.removeProperty("--color-accent");
+      root.style.removeProperty("--color-deep");
     },
   };
 }
