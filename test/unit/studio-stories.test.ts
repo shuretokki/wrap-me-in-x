@@ -4,6 +4,7 @@ import { Glob } from "bun";
 const sharedParts = [
   "AddressText",
   "Button",
+  "ButtonGroup",
   "Choice",
   "ColourField",
   "Confirm",

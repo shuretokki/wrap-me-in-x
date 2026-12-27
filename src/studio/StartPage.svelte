@@ -4,6 +4,7 @@
   import { createAccount } from "./account.svelte";
   import AccountPanel from "./AccountPanel.svelte";
   import Button from "./Button.svelte";
+  import ButtonGroup from "./ButtonGroup.svelte";
   import HomeBar from "./HomeBar.svelte";
   import HomeVisits from "./HomeVisits.svelte";
   import LinkActions from "./LinkActions.svelte";
@@ -155,22 +156,26 @@
                 rel: "external noopener noreferrer",
               }}
             />
-            {#key url}<LinkActions {url} />{/key}
           {/if}
           {#if !canPublish}
             <p>You have two drafts. Choose one in our editor.</p>
           {/if}
-          {#if canRepublish}
-            <Button kind="main" {busy} onclick={publish}>
-              Publish again
-            </Button>
-          {/if}
-          <Button
-            kind={waiting || canRepublish ? "normal" : "main"}
-            icon="pencil"
-            href="/studio"
-            rel="external">Edit page</Button
-          >
+          <ButtonGroup>
+            {#if url !== undefined}
+              {#key url}<LinkActions {url} />{/key}
+            {/if}
+            {#if canRepublish}
+              <Button kind="main" {busy} onclick={publish}>
+                Publish again
+              </Button>
+            {/if}
+            <Button
+              kind={waiting || canRepublish ? "normal" : "main"}
+              icon="pencil"
+              href="/studio"
+              rel="external">Edit page</Button
+            >
+          </ButtonGroup>
           <ul
             aria-label="Page actions"
             class={{ offline: !account.published }}

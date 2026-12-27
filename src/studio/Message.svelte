@@ -28,6 +28,7 @@
   </p>
   {#if action !== undefined}
     <Button
+      slim
       kind={action.main ? "main" : "normal"}
       aria-label={action.accessibleName}
       onclick={action.run}

@@ -16,6 +16,8 @@
       busy?: boolean;
       off?: boolean;
       round?: boolean;
+      /** Paint a lower face, for a bar or a message line. */
+      slim?: boolean;
       children?: Snippet;
       el?: HTMLElement | undefined;
       [key: `data-${string}`]: unknown;
@@ -27,6 +29,7 @@
     busy = false,
     off = false,
     round = false,
+    slim = false,
     children,
     el = $bindable(),
     href,
@@ -72,6 +75,7 @@
     data-kind={kind}
     data-off={off || undefined}
     data-round={round || undefined}
+    data-slim={slim || undefined}
     aria-busy={busy || undefined}
     aria-disabled={blocked}
     onclick={activate}
@@ -91,6 +95,7 @@
     data-kind={kind}
     data-off={off || undefined}
     data-round={round || undefined}
+    data-slim={slim || undefined}
     aria-busy={busy || undefined}
     aria-disabled={blocked}
     onclick={activate}
@@ -121,7 +126,7 @@
   .control::before {
     position: absolute;
     z-index: -1;
-    inset: var(--space-1) 0;
+    inset: 0;
     border-radius: var(--corner-control);
     background: var(--button-face);
     content: "";
@@ -144,8 +149,8 @@
     padding: 0;
   }
 
-  [data-round]::before {
-    inset: 0;
+  [data-slim]::before {
+    inset: var(--space-1) 0;
   }
 
   [data-kind="main"] {

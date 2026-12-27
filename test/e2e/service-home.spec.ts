@@ -24,6 +24,8 @@ test.beforeEach(({ browserName: _ }, info) => {
   );
 });
 
+const face = (el: Element) => getComputedStyle(el, "::before").height;
+
 async function publishFor(
   page: Page,
   edit = false,
@@ -225,6 +227,9 @@ test("publishes a waiting change and clears its card", async ({
   const btn = page.getByRole("button", { name: "Publish changes" });
   await expect(btn).toHaveText("Publish");
   await expect(btn).toHaveAttribute("data-kind", "main");
+  expect(await btn.evaluate(face)).toBe("36px");
+  const edit = page.getByRole("link", { name: "Edit page" });
+  expect(await edit.evaluate(face)).toBe("44px");
   await expect(
     page.locator('main [data-kind="main"]:visible'),
   ).toHaveCount(1);

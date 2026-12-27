@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import Button from "./Button.svelte";
+  import ButtonGroup from "./ButtonGroup.svelte";
   import Sheet from "./Sheet.svelte";
 
   let {
@@ -49,17 +50,19 @@
   {#if picture !== undefined}<img src={picture} alt="" />{/if}
   <p>{note}</p>
   {@render children?.()}
-  <Button
-    kind="final"
-    busy={locked}
-    onclick={() => {
-      if (!keepOpen) sheet.close();
-      onaction();
-    }}>{action}</Button
-  >
-  <Button kind="quiet" autofocus off={locked} onclick={close}
-    >{stay}</Button
-  >
+  <ButtonGroup>
+    <Button
+      kind="final"
+      busy={locked}
+      onclick={() => {
+        if (!keepOpen) sheet.close();
+        onaction();
+      }}>{action}</Button
+    >
+    <Button kind="quiet" autofocus off={locked} onclick={close}
+      >{stay}</Button
+    >
+  </ButtonGroup>
 </Sheet>
 
 <style>

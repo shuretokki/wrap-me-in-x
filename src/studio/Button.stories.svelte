@@ -1,6 +1,7 @@
 <script module lang="ts">
   import preview from "#storybook/preview.ts";
   import Button from "./Button.svelte";
+  import ButtonGroup from "./ButtonGroup.svelte";
   import IconButton from "./IconButton.svelte";
   import "./density.css";
   import "./theme.css";
@@ -19,6 +20,26 @@
       <Button kind="danger">Remove post</Button>
       <Button kind="final">Delete account</Button>
       <Button kind="quiet">Cancel</Button>
+    </div>
+  {/snippet}
+</Story>
+
+<Story name="Slim">
+  {#snippet template()}
+    <div class="studio samples">
+      <Button slim kind="main">Publish</Button>
+      <Button slim>Try again</Button>
+    </div>
+  {/snippet}
+</Story>
+
+<Story name="Group">
+  {#snippet template()}
+    <div class="studio">
+      <ButtonGroup>
+        <Button kind="final">Yes, take offline</Button>
+        <Button kind="quiet">Keep it online</Button>
+      </ButtonGroup>
     </div>
   {/snippet}
 </Story>
