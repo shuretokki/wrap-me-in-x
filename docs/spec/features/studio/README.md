@@ -52,8 +52,9 @@ Studio and service actions share five button kinds.
 | Final | Confirm a destructive action | Problem with black |
 | Quiet | Low-emphasis action | Transparent with soft `#b4b4b4` |
 
-Text buttons have a 36 px capsule inside a target at least 44 px high.
-Icon buttons have a 44 px round target and an accessible name. Hover
+Text buttons fill their whole 44 px target. A slim button paints 36 px
+of it, for our toolbar and message lines only. `ButtonGroup` keeps 8 px
+between buttons that belong together. Icon buttons have a 44 px round target and an accessible name. Hover
 uses `#2a2a2a` and press uses `#313131` on dark controls. Light faces
 darken on hover and press. Edge is `#7b7b7b`, line is `#3a3a3a`, focus
 fill is `#313131`, and focus rings use accent `#9eb1ff`.

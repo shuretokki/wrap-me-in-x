@@ -117,6 +117,7 @@
   </div>
   <div class="publish">
     <Button
+      slim
       kind={settingsOpen ? "normal" : "main"}
       onclick={(e) => onpublish(e.currentTarget)}
     >

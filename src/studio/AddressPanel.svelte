@@ -3,6 +3,7 @@
   import type { Account } from "./account.svelte";
   import AddressText from "./AddressText.svelte";
   import Button from "./Button.svelte";
+  import ButtonGroup from "./ButtonGroup.svelte";
   import LinkActions from "./LinkActions.svelte";
   import OfflineConfirm from "./OfflineConfirm.svelte";
   import PublishForm from "./PublishForm.svelte";
@@ -28,7 +29,6 @@
 {#if account.live !== undefined}
   <AddressText pages={account.pages} address={account.address} />
   <StatusDot state="live" text="Live" />
-  <LinkActions url={account.live} />
   <PublishStatus {account} {problems} />
 {:else}
   {#if account.status !== "member"}<h3>Sign in to publish</h3>{/if}
@@ -39,21 +39,26 @@
 {/if}
 
 {#if account.status === "member" && account.address !== ""}
-  <Button
-    onclick={(e) => {
-      editing = true;
-      sheet.show(e.currentTarget);
-    }}>Change address</Button
-  >
-{/if}
-{#if account.live !== undefined}
-  <Button
-    kind="danger"
-    off={busy}
-    onclick={(e) => offline.show(e.currentTarget)}
-  >
-    Take page offline
-  </Button>
+  <ButtonGroup>
+    {#if account.live !== undefined}
+      <LinkActions url={account.live} />
+    {/if}
+    <Button
+      onclick={(e) => {
+        editing = true;
+        sheet.show(e.currentTarget);
+      }}>Change address</Button
+    >
+    {#if account.live !== undefined}
+      <Button
+        kind="danger"
+        off={busy}
+        onclick={(e) => offline.show(e.currentTarget)}
+      >
+        Take page offline
+      </Button>
+    {/if}
+  </ButtonGroup>
 {/if}
 
 <p class="hint">

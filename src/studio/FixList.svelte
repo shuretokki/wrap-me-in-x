@@ -28,7 +28,7 @@
 </script>
 
 <div class="trigger">
-  <Button onclick={(e) => sheet.show(e.currentTarget)}>
+  <Button slim onclick={(e) => sheet.show(e.currentTarget)}>
     <span class="count">{problems.size} to fix</span>
     <span class="arrow"><Glyph name="chevron" /></span>
   </Button>
