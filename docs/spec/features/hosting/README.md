@@ -55,7 +55,9 @@ Studio routes return HTTP 404 with “Nothing in here.” and
 “This address is empty. It may have moved.” “Go home” opens `/`.
 Studio server errors show “Something broke on our side.” and offer
 “Try again” to reload that address. Studio's `/` shows our product page
-to everybody, signed in or not, without reading a session.
+to everybody, signed in or not, without reading a session. Its
+`robots.txt` and `sitemap.xml` cover `/` and `/privacy`. Pages keeps its
+own files for people's pages.
 
 A folder build writes `github.json` when its GitHub tab is enabled and
 GitHub answers a request with `GITHUB_TOKEN`. Hosted pages serve

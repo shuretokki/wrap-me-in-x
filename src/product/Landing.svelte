@@ -79,7 +79,7 @@
 </script>
 
 <Head
-  title="wrap me in x"
+  title="Wrap me in X: a portfolio that looks like you"
   description="A portfolio that looks like you. Pick colours, add your work and publish one page."
   path="/"
   {origin}

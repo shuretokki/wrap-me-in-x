@@ -9,6 +9,7 @@ import {
   MISSING_STYLE_PATH,
   missingShell,
 } from "#service/missing-shell.ts";
+import { frontCrawl } from "#service/server/front-crawl.ts";
 import { hostedCrawl } from "#service/server/hosted-crawl.ts";
 import { auth } from "./server/auth";
 import { database } from "./server/database";
@@ -95,6 +96,9 @@ function fromElsewhere(request: Request) {
   return !reads && request.headers.get("origin") !== env.APP_ORIGIN;
 }
 
+const serveOwnFile = (url: URL, method: string) =>
+  frontCrawl(url, method) ?? sendAsset(url.pathname, env.FILES);
+
 // answers that need nobody to be signed in.
 async function answerEarly(request: Request, url: URL) {
   if (
@@ -145,7 +149,7 @@ async function answerEarly(request: Request, url: URL) {
   if (url.pathname.startsWith("/api/auth/")) {
     return auth().handler(request);
   }
-  return sendAsset(url.pathname, env.FILES);
+  return serveOwnFile(url, request.method);
 }
 
 // a picture for its owner, or a refusal.
