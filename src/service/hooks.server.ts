@@ -2,14 +2,24 @@ import type { Handle } from "@sveltejs/kit/hooks";
 import { env, waitUntil } from "cloudflare:workers";
 import { eq } from "drizzle-orm";
 import { Effect } from "effect";
+import { render } from "svelte/server";
+import { pagesMissingCopy } from "#lib/components/missing-copy.ts";
+import MissingPage from "#lib/components/MissingPage.svelte";
+import { studioRootRedirect } from "#service/front.ts";
+import {
+  MISSING_STYLE_PATH,
+  missingShell,
+} from "#service/missing-shell.ts";
 import { hostedCrawl } from "#service/server/hosted-crawl.ts";
 import { auth } from "./server/auth";
 import { database } from "./server/database";
 import { readGithub } from "./server/github-source";
 import { isOwn, isPublic } from "./server/pictures";
 import { site } from "./server/schema";
+import { findOwn } from "./server/sites";
 import { serveCover } from "./server/video-cover.ts";
 import {
+  changingFile,
   leadToReport,
   pictureName,
   sendAsset,
@@ -17,10 +27,43 @@ import {
   serveVisitor,
 } from "./server/visitors";
 import { countVisit } from "./server/visits";
+import missingStyle from "#styles/missing/page.css?inline";
+import font from "@fontsource-variable/inter/index.css?inline";
 
 const POLICY = "content-security-policy";
 const REPORT_PATH = /^\/report\/?$/;
 const HOME_PATH = /^\/home\/?$/;
+
+function serveMissingStyle({ method: verb }: Request, path: string) {
+  if (path !== MISSING_STYLE_PATH || !["GET", "HEAD"].includes(verb)) {
+    return undefined;
+  }
+  return changingFile(
+    verb === "HEAD" ? null : font + missingStyle,
+    "text/css; charset=utf-8",
+  );
+}
+
+function renderMissingPage() {
+  const { title, message: msg, action: label } = pagesMissingCopy;
+  const { body } = render(MissingPage, {
+    props: {
+      title,
+      message: msg,
+      href: new URL("/studio", env.APP_ORIGIN).href,
+      label,
+    },
+  });
+  return missingShell(title, body);
+}
+
+async function redirectFromStudioRoot(user: App.Locals["user"]) {
+  const own =
+    user === undefined
+      ? undefined
+      : await Effect.runPromise(findOwn(user.id));
+  return studioRootRedirect(own?.address);
+}
 
 function refuse(status: number, message: string) {
   return Response.json({ message }, { status });
@@ -72,12 +115,14 @@ async function answerEarly(request: Request, url: URL) {
   }
   if (url.origin === env.PAGES_ORIGIN) {
     const other =
+      serveMissingStyle(request, url.pathname) ??
       leadToReport(url.pathname, env.APP_ORIGIN) ??
       hostedCrawl(url, request.method);
     if (other !== undefined) {
       return other;
     }
     return serveVisitor(request, {
+      renderMissingPage,
       files: env.FILES,
       findPage: (address) =>
         database()
@@ -154,6 +199,12 @@ const answer: Handle = async ({ event, resolve }) => {
   const reply = await answerPerson(request, url.pathname, locals.user);
   if (reply !== undefined) {
     return reply;
+  }
+  if (
+    url.pathname === "/" &&
+    (request.method === "GET" || request.method === "HEAD")
+  ) {
+    return redirectFromStudioRoot(locals.user);
   }
   return protect(await resolve(event), url.pathname);
 };

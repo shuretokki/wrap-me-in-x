@@ -29,6 +29,15 @@ const productFiles = {
   ),
 };
 
+const missingFiles = {
+  theme: fileURLToPath(
+    new URL("../../src/styles/missing/theme.css", import.meta.url),
+  ),
+  density: fileURLToPath(
+    new URL("../../src/styles/missing/density.css", import.meta.url),
+  ),
+};
+
 const motionTokens = fileURLToPath(
   new URL("../../src/styles/motion.css", import.meta.url),
 );
@@ -47,6 +56,7 @@ export default {
     ...Object.values(tokenFiles),
     ...Object.values(studioFiles),
     ...Object.values(productFiles),
+    ...Object.values(missingFiles),
     motionTokens,
   ].filter(existsSync),
   reportDescriptionlessDisables: true,
@@ -88,6 +98,13 @@ export default {
       rules: {
         "design/spacing-scale": [true, productFiles],
         "design/token-boundary": [true, productFiles],
+      },
+    },
+    {
+      files: ["../../src/styles/missing/**"],
+      rules: {
+        "design/spacing-scale": [true, missingFiles],
+        "design/token-boundary": [true, missingFiles],
       },
     },
   ],

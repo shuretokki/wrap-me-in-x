@@ -15,6 +15,7 @@ interface Files {
 }
 
 interface VisitorSource {
+  renderMissingPage(): string;
   files: Files;
   findPage(
     address: string,
@@ -37,16 +38,47 @@ const safe = {
     "camera=(), geolocation=(), microphone=(), payment=()",
 };
 
+const missingHeaders = {
+  ...safe,
+  "cache-control": NEVER,
+  "x-robots-tag": "noindex",
+  vary: "Sec-Fetch-Dest, Accept",
+};
+
 export const changingFile = (body: BodyInit | null, type: string) =>
   new Response(body, {
     headers: { ...safe, "content-type": type, "cache-control": HOUR },
   });
 
-const missing = () =>
-  new Response("Nobody has a page here.", {
+const missingText = (head = false) =>
+  new Response(head ? null : "Nobody has a page here.", {
     status: 404,
-    headers: { ...safe, "content-type": "text/plain" },
+    headers: { ...missingHeaders, "content-type": "text/plain" },
   });
+
+function missing(req: Request, src: VisitorSource) {
+  const types = req.headers.get("accept") ?? "";
+  const html = types
+    .toLowerCase()
+    .split(",")
+    .some((type) => type.split(";")[0]?.trim() === "text/html");
+  const head = req.method === "HEAD";
+  if (!html && req.headers.get("sec-fetch-dest") !== "document") {
+    return missingText(head);
+  }
+  return new Response(head ? null : src.renderMissingPage(), {
+    status: 404,
+    headers: {
+      ...missingHeaders,
+      "content-type": "text/html; charset=utf-8",
+      "content-security-policy":
+        "default-src 'none'; style-src 'self'; img-src 'self'; " +
+        "font-src 'self'; " +
+        "base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+      "x-frame-options": "DENY",
+    },
+  });
+}
 
 async function sendFile(
   key: string,
@@ -128,11 +160,11 @@ async function sendAbout(
 ) {
   const row = await source.findPage(address);
   if (row === undefined || row.published === null) {
-    return missing();
+    return undefined;
   }
   const file = await source.files.get(`${row.published}/${ABOUT_FILE}`);
   if (file === null) {
-    return missing();
+    return undefined;
   }
   const res = changingFile(
     method === "HEAD" ? null : file.body,
@@ -149,15 +181,15 @@ async function sendCalendar(
 ) {
   const row = await source.findPage(address);
   if (row === undefined || row.published === null) {
-    return missing();
+    return undefined;
   }
   const html = await source.files.head(`${row.published}.html`);
   if (html?.customMetadata?.["github"] === undefined) {
-    return missing();
+    return undefined;
   }
   const conn = await source.readGithub(row.userId);
   if (conn.state !== "known" || conn.snapshot === undefined) {
-    return missing();
+    return undefined;
   }
   const { login, calendar, counts, projects, events } = conn.snapshot;
   const repos = projects.repos.map((repo) => ({
@@ -209,7 +241,7 @@ export async function sendOwnPicture(
   const res = own
     ? await sendFile(`media/${name}`, files, { cache: NEVER })
     : undefined;
-  return res ?? missing();
+  return res ?? missingText();
 }
 
 /**
@@ -223,7 +255,7 @@ export async function sendAsset(path: string, files: Files) {
   // scripts reach this point only when they belong to an older release.
   const file = /^\/(_app\/\w+\/immutable\/[\w./-]+)$/.exec(path)?.[1];
   if (file !== undefined) {
-    return (await sendFile(file, files)) ?? missing();
+    return (await sendFile(file, files)) ?? missingText();
   }
   const look = /^\/look\/(pages\/[\w-]+\/[\w-]+\.css)$/.exec(path)?.[1];
   if (look === undefined) {
@@ -232,7 +264,7 @@ export async function sendAsset(path: string, files: Files) {
   const css = await sendFile(look, files, {
     type: "text/css; charset=utf-8",
   });
-  return css ?? missing();
+  return css ?? missingText();
 }
 
 /**
@@ -273,22 +305,27 @@ export async function serveVisitor(
   if (request.method !== "GET" && request.method !== "HEAD") {
     return new Response(null, { status: 405, headers: safe });
   }
-  const { pathname } = new URL(request.url);
-  const addr = calendarAddress(pathname);
+  const res = await findVisitorFile(request, source);
+  return res === undefined || res.status === 404
+    ? missing(request, source)
+    : res;
+}
+
+async function findVisitorFile(req: Request, src: VisitorSource) {
+  const { pathname: path } = new URL(req.url);
+  const addr = calendarAddress(path);
   if (addr !== undefined) {
-    return sendCalendar(addr, request.method, source);
+    return sendCalendar(addr, req.method, src);
   }
-  const pic = pictureName(pathname);
+  const pic = pictureName(path);
   if (pic !== undefined) {
-    const res = (await source.isPublic(pic))
-      ? await sendFile(`media/${pic}`, source.files)
+    return (await src.isPublic(pic))
+      ? sendFile(`media/${pic}`, src.files)
       : undefined;
-    return res ?? missing();
   }
-  const asset = await sendAsset(pathname, source.files);
+  const asset = await sendAsset(path, src.files);
   if (asset !== undefined) {
     return asset;
   }
-  const page = await sendPageAt(request, pathname, source);
-  return page ?? missing();
+  return sendPageAt(req, path, src);
 }

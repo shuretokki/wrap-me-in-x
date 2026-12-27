@@ -1,5 +1,11 @@
 import { describe, expect, mock, test } from "bun:test";
 import {
+  pagesMissingCopy,
+  studioErrorCopy,
+} from "#lib/components/missing-copy.ts";
+import { studioRootRedirect } from "#service/front.ts";
+import { missingShell } from "#service/missing-shell.ts";
+import {
   leadToReport,
   sendOwnPicture,
   serveVisitor,
@@ -8,9 +14,11 @@ import {
 const ORIGIN = "https://pages.example";
 const POLICY = "connect-src 'self' https://api.github.com";
 const bodyOf = (text: string) => new Blob([text]).stream();
+const renderMissingPage = () => `<h1>${pagesMissingCopy.title}</h1>`;
 
 function source(files: Record<string, string>, usage?: string) {
   return {
+    renderMissingPage,
     files: {
       get: (key: string) => {
         const text = files[key];
@@ -151,7 +159,80 @@ test.each([
   const res = await visit(path);
   expect(res.status).toBe(404);
   expect(res.headers.get("x-content-type-options")).toBe("nosniff");
+  expect(res.headers.get("content-type")).toBe("text/plain");
+  expect(await res.text()).toBe("Nobody has a page here.");
 });
+
+test.each(["/never-here", "/hidden", "/robin", "/robin/about.txt"])(
+  "gives missing documents at %s identical words and headers",
+  async (path) => {
+    const req = new Request(`${ORIGIN}${path}`, {
+      headers: { "sec-fetch-dest": "document" },
+    });
+    const res = await serveVisitor(req, source({}));
+    expect(res.status).toBe(404);
+    expect(await res.text()).toBe("<h1>Nobody is here.</h1>");
+    expect(res.headers.get("content-type")).toContain("text/html");
+    expect(res.headers.get("cache-control")).toBe("private, no-store");
+    expect(res.headers.get("x-robots-tag")).toBe("noindex");
+    expect(res.headers.get("x-frame-options")).toBe("DENY");
+    expect(res.headers.get("vary")).toBe("Sec-Fetch-Dest, Accept");
+    expect(res.headers.get("content-security-policy")).toBe(
+      "default-src 'none'; style-src 'self'; img-src 'self'; " +
+        "font-src 'self'; " +
+        "base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+    );
+  },
+);
+
+test.each([
+  { address: undefined, dst: "/studio" },
+  { address: null, dst: "/studio" },
+  { address: "robin", dst: "/home" },
+])("routes Studio front address to $dst", ({ address: addr, dst }) => {
+  const res = studioRootRedirect(addr);
+  expect(res.status).toBe(302);
+  expect(res.headers.get("cache-control")).toBe("private, no-store");
+  expect(res.headers.get("location")).toBe(dst);
+});
+
+test("wraps a missing page without scripts or inline styles", () => {
+  const html = missingShell("Nobody is here.", "<main>Hi</main>");
+  expect(html).toContain("<title>Nobody is here.</title>");
+  expect(html).toContain("<main>Hi</main>");
+  expect(html).not.toMatch(/<script|style=/);
+});
+
+test("uses public copy for Studio 404s and server failures", () => {
+  expect(studioErrorCopy(404)).toEqual({
+    retry: false,
+    title: "Nothing in here.",
+    message: "This address is empty. It may have moved.",
+    action: "Go home",
+  });
+  expect(studioErrorCopy(503)).toEqual({
+    retry: true,
+    title: "Something broke on our side.",
+    message: undefined,
+    action: "Try again",
+  });
+});
+
+test.each(["GET", "HEAD"])(
+  "negotiates HTML by Accept on %s",
+  async (verb) => {
+    const req = new Request(`${ORIGIN}/never-here`, {
+      method: verb,
+      headers: { accept: "application/json, Text/HTML; charset=utf-8" },
+    });
+    const res = await serveVisitor(req, source({}));
+    expect(res.status).toBe(404);
+    expect(res.headers.get("content-type")).toContain("text/html");
+    expect(await res.text()).toBe(
+      verb === "HEAD" ? "" : "<h1>Nobody is here.</h1>",
+    );
+  },
+);
 
 test("sends pictures and styles that browsers keep", async () => {
   for (const [path, key, type] of [

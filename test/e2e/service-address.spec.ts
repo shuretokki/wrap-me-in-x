@@ -136,6 +136,11 @@ test("publishes from our studio and takes it down", async ({
   await page.getByRole("button", { name: "Back to Site" }).click();
   await expect(row).toHaveAccessibleDescription("Not published");
   expect((await live.reload())?.status()).toBe(404);
+  await expect(live.getByRole("heading", { level: 1 })).toHaveText(
+    "Nobody is here.",
+  );
+  const msg = "This address has no page.";
+  await expect(live.getByText(msg)).toBeVisible();
   expect(problems).toEqual([]);
 });
 

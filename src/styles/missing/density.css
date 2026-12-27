@@ -1,0 +1,22 @@
+:root {
+  --space-missing-2: 8px;
+  --space-missing-3: 12px;
+  --space-missing-4: 16px;
+  --space-missing-5: 20px;
+  --space-missing-6: 24px;
+  --space-missing-10: 40px;
+  --missing-line-width: 2px;
+  --missing-focus-width: 3px;
+  --missing-art-height: max(360px, 44dvh);
+  --missing-title-width: 12ch;
+  --missing-dots-size: 800px 360px;
+  --missing-action-height: 56px;
+  --missing-arrow-size: 36px;
+}
+
+@media (height < 43.75em) {
+  :root {
+    --missing-art-height: 144px;
+    --missing-dots-size: 800px 144px;
+  }
+}
