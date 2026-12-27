@@ -65,6 +65,10 @@ test("sends guests and people without an address to Studio", async ({
     const res = await auth.get(HOME_URL, { maxRedirects: 0 });
     expect(res.status()).toBe(302);
     expect(res.headers()["location"]).toBe("/studio");
+    const root = await auth.get(`${APP}/`, { maxRedirects: 0 });
+    expect(root.status()).toBe(302);
+    expect(root.headers()["location"]).toBe("/studio");
+    expect(root.headers()["cache-control"]).toBe("private, no-store");
   } finally {
     await auth.dispose();
   }
@@ -127,6 +131,24 @@ test("shows a live page and opens Account with focus", async ({
   ).toHaveCount(0);
   await back.click();
   await expect(row).toBeFocused();
+  await expect(page).toHaveURL(HOME_URL);
+});
+
+test("Studio front address routes guests and signed-in owners", async ({
+  page,
+}) => {
+  const root = `${APP}/`;
+  const guest = await page.request.get(root, { maxRedirects: 0 });
+  expect(guest.status()).toBe(302);
+  expect(guest.headers()["location"]).toBe("/studio");
+  expect(guest.headers()["cache-control"]).toBe("private, no-store");
+
+  await publishFor(page);
+  const owner = await page.request.get(root, { maxRedirects: 0 });
+  expect(owner.status()).toBe(302);
+  expect(owner.headers()["location"]).toBe("/home");
+  expect(owner.headers()["cache-control"]).toBe("private, no-store");
+  await page.goto(root);
   await expect(page).toHaveURL(HOME_URL);
 });
 

@@ -37,6 +37,27 @@ Every build holds a page for wrong addresses, a privacy page, `robots.txt`, `llm
 
 Each page carries a content security policy with fingerprints of its scripts. It allows our own files and GitHub's API.
 
+Product, Pages and Studio share a missing-page layout. A mint field
+fades to black in 4 px dots above a white heading and one main action.
+Each page works with scripts off, fits a 320 px screen and keeps its
+dots above its text in portrait and landscape. Assistive technology
+skips those dots.
+
+Pages returns HTTP 404 for missing, removed and offline pages. Document
+requests use `Sec-Fetch-Dest: document` or accept `text/html`. They see
+“Nobody is here.” and “This address has no page.” “Make your page” opens
+Studio. Other requests receive plain text. Missing responses use
+`no-store` and `noindex`. An HTML response loads one stylesheet
+and its font from Pages and blocks scripts and framing.
+
+A name on our Studio address leads to its page on Pages. Other unknown
+Studio routes return HTTP 404 with “Nothing in here.” and
+“This address is empty. It may have moved.” “Go home” opens `/`.
+Studio server errors show “Something broke on our side.” and offer
+“Try again” to reload that address. Studio's `/` sends a temporary,
+uncached redirect to `/home` for signed-in owners with an address.
+Everyone else goes to `/studio`.
+
 A folder build writes `github.json` when its GitHub tab is enabled and
 GitHub answers a request with `GITHUB_TOKEN`. Hosted pages serve
 `/{address}/github.json` only for an enabled, published GitHub tab. This

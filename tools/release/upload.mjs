@@ -10,6 +10,7 @@ const ASSETS = ".cloudflare/output/v1/workers/default/assets";
 const TYPES = new Map([
   [".css", "text/css"],
   [".js", "text/javascript"],
+  [".png", "image/png"],
   [".svg", "image/svg+xml"],
   [".webp", "image/webp"],
   [".woff", "font/woff"],

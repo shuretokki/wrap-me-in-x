@@ -42,6 +42,7 @@ function visitorSource(
   state: GithubConnection,
 ) {
   return {
+    renderMissingPage: () => "<h1>Nobody is here.</h1>",
     files: {
       get: () => Promise.resolve(null),
       head: () =>

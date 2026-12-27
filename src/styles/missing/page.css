@@ -1,0 +1,100 @@
+@import "./theme.css";
+@import "./density.css";
+
+.missing-shell {
+  margin: 0;
+  background: var(--color-missing-page);
+}
+
+.missing-page {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-block-size: 100dvh;
+  background: var(--color-missing-page);
+  color: var(--color-missing-ink);
+  font: var(--font-missing-body) / 1.5 var(--font-missing);
+  color-scheme: dark;
+}
+
+/* green fills only its top, or a rounded height shows it as a line. */
+.missing-art {
+  flex: none;
+  block-size: var(--missing-art-height);
+  background-image:
+    url("./dots.png"),
+    linear-gradient(
+      var(--color-missing-art) 60%,
+      var(--color-missing-page) 0
+    );
+  background-repeat: repeat-x, no-repeat;
+  background-position: bottom left;
+  background-size: var(--missing-dots-size), auto;
+  image-rendering: pixelated;
+}
+
+.missing-copy {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-missing-4);
+  padding: var(--space-missing-5);
+}
+
+.missing-title {
+  max-inline-size: var(--missing-title-width);
+  margin: 0;
+  font-size: var(--font-missing-title);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: var(--tracking-missing);
+  text-wrap: balance;
+}
+
+.missing-message {
+  margin: 0;
+}
+
+.missing-action {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-missing-5);
+  min-block-size: var(--missing-action-height);
+  border-radius: var(--missing-corner);
+  padding-inline: var(--space-missing-6) var(--space-missing-3);
+  background: var(--color-missing-ink);
+  color: var(--color-missing-page);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.missing-action:focus-visible {
+  outline: var(--missing-focus-width) solid var(--color-missing-ink);
+  outline-offset: var(--missing-line-width);
+}
+
+.missing-action svg {
+  box-sizing: border-box;
+  inline-size: var(--missing-arrow-size);
+  block-size: var(--missing-arrow-size);
+  border-radius: var(--missing-corner);
+  padding: var(--space-missing-2);
+  background: var(--color-missing-page);
+  stroke: var(--color-missing-ink);
+}
+
+@media (height < 43.75em) {
+  .missing-art {
+    background-image:
+      url("./dots-short.png"),
+      linear-gradient(
+        var(--color-missing-art) 60%,
+        var(--color-missing-page) 0
+      );
+  }
+}
+
+@media (width >= 56.25em) {
+  .missing-copy {
+    padding: var(--space-missing-10);
+  }
+}

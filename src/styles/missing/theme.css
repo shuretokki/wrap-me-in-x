@@ -1,0 +1,10 @@
+:root {
+  --color-missing-page: #000;
+  --color-missing-ink: #fff;
+  --color-missing-art: #a9dcb8;
+  --font-missing: "Inter Variable", system-ui, sans-serif;
+  --font-missing-title: clamp(2.75rem, 1.5rem + min(5vi, 7dvb), 6rem);
+  --font-missing-body: 1rem;
+  --missing-corner: 999px;
+  --tracking-missing: -0.045em;
+}
