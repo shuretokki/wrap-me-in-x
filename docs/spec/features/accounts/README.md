@@ -102,7 +102,8 @@ They run on one computer for now.
   `/sign-in`, which says why and leads back to our studio.
 - **Test version:** setting `WRAP_TEST_VERSION=on` limits sign-in to
   our setup owner's GitHub account. Every response asks search engines
-  to stay away. A test version may omit its public contact.
+  to stay away. `WRAP_INDEX_PAGES=on` lifts that for published pages
+  alone. A test version may omit its public contact.
 - **Tests:** a `sandbox` build adds sign-in with a password. Other builds leave it out.
 
 ## Acceptance Criteria
