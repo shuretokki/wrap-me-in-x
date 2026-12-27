@@ -115,7 +115,7 @@ test("shows one headline after another while scrolling", async ({
   await expect(shown).toHaveCount(0);
   await expect(
     page.getByRole("link", { name: "Make your page" }).last(),
-  ).toHaveAttribute("href", "/studio/");
+  ).toHaveAttribute("href", "/studio");
   await expect(
     page.getByRole("link", { name: "Make your page" }).last(),
   ).toBeInViewport({ ratio: 1 });

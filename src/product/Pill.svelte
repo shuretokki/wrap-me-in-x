@@ -14,7 +14,8 @@
 <a {href} rel="external" class={{ large }}>
   {text}
   {#if large}
-    <span aria-hidden="true"><Icon name="right" /></span>
+    <span aria-hidden="true"><Icon name="right" set="hugeicons" /></span
+    >
   {/if}
 </a>
 

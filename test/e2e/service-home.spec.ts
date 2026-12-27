@@ -65,10 +65,6 @@ test("sends guests and people without an address to Studio", async ({
     const res = await auth.get(HOME_URL, { maxRedirects: 0 });
     expect(res.status()).toBe(302);
     expect(res.headers()["location"]).toBe("/studio");
-    const root = await auth.get(`${APP}/`, { maxRedirects: 0 });
-    expect(root.status()).toBe(302);
-    expect(root.headers()["location"]).toBe("/studio");
-    expect(root.headers()["cache-control"]).toBe("private, no-store");
   } finally {
     await auth.dispose();
   }
@@ -134,22 +130,38 @@ test("shows a live page and opens Account with focus", async ({
   await expect(page).toHaveURL(HOME_URL);
 });
 
-test("Studio front address routes guests and signed-in owners", async ({
+test("shows our landing page at / to guests and owners", async ({
   page,
 }) => {
+  const errors: Array<string> = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (msg) => {
+    if (msg.type() === "error") {
+      errors.push(msg.text());
+    }
+  });
   const root = `${APP}/`;
-  const guest = await page.request.get(root, { maxRedirects: 0 });
-  expect(guest.status()).toBe(302);
-  expect(guest.headers()["location"]).toBe("/studio");
-  expect(guest.headers()["cache-control"]).toBe("private, no-store");
-
+  const start = page.getByRole("link", { name: "Make your page" });
+  const visit = async () => {
+    expect((await page.goto(root))?.status()).toBe(200);
+    await expect(page.locator("h1.drawn")).toBeAttached();
+    await expect(page).toHaveURL(root);
+    await expect(page.locator("link[rel=canonical]")).toHaveAttribute(
+      "href",
+      root,
+    );
+    // our pages of other areas must not restyle this one.
+    await expect(start.first()).toHaveCSS("font-family", /^"?Inter/);
+    // rounded icons are strokes, and pixel icons are filled shapes.
+    const arrow = page.locator(".latch svg path").first();
+    await expect(arrow).toHaveAttribute("stroke", "currentColor");
+  };
+  await visit();
   await publishFor(page);
-  const owner = await page.request.get(root, { maxRedirects: 0 });
-  expect(owner.status()).toBe(302);
-  expect(owner.headers()["location"]).toBe("/home");
-  expect(owner.headers()["cache-control"]).toBe("private, no-store");
-  await page.goto(root);
-  await expect(page).toHaveURL(HOME_URL);
+  await visit();
+  expect(errors).toEqual([]);
+  await start.first().click();
+  await expect(page).toHaveURL(`${APP}/studio`);
 });
 
 test("shows two columns at 1280 px", async ({ page }, info) => {
