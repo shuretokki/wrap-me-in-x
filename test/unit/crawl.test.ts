@@ -33,6 +33,7 @@ test("allows training only on public summaries", () => {
     "User-agent: GPTBot",
     "User-agent: ClaudeBot",
     "User-agent: Applebot-Extended",
+    "User-agent: Google-Extended",
     "Disallow: /",
   ];
   expect(crawlRules(undefined).trimEnd().split("\n\n")).toEqual([

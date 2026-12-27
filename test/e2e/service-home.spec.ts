@@ -147,6 +147,10 @@ test("tells search engines about our own pages", async ({
   expect(rules).toContain(`Sitemap: ${APP}/sitemap.xml`);
   const front = await (await request.get(`${APP}/`)).text();
   expect(front).toContain('"@type":"WebSite"');
+  const src = /"og:image" content="([^"]+)"/.exec(front)?.[1] ?? "";
+  expect(src).toMatch(`${APP}/`);
+  const pic = await request.get(src);
+  expect(pic.headers()["content-type"]).toBe("image/png");
 });
 
 test("shows our landing page at / to guests and owners", async ({

@@ -16,6 +16,7 @@ const TRAINING_AGENTS = [
   "GPTBot",
   "ClaudeBot",
   "Applebot-Extended",
+  "Google-Extended",
 ];
 
 export function profileJsonLd(
