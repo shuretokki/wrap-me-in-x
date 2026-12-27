@@ -17,6 +17,7 @@ import { readGithub } from "./server/github-source";
 import { isOwn, isPublic } from "./server/pictures";
 import { site } from "./server/schema";
 import { serveCover } from "./server/video-cover.ts";
+import { isHidden } from "./server/visibility";
 import {
   changingFile,
   leadToReport,
@@ -200,7 +201,7 @@ const answer: Handle = async ({ event, resolve }) => {
 
 export const handle: Handle = async (input) => {
   const res = await answer(input);
-  if (env.TEST_VERSION !== "on") {
+  if (!isHidden(input.event.url.origin, env)) {
     return res;
   }
   // answers from a cache have fixed headers.

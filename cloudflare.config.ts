@@ -38,14 +38,26 @@ function contactFor(need: boolean) {
   return email;
 }
 
+/**
+ * Read a setting that is either on or left out.
+ *
+ * @param name - Environment variable to read.
+ * @returns "on", or empty text when nothing is set.
+ * @throws Error if it holds any other text.
+ */
+function switchFor(name: string) {
+  const val = process.env[name]?.trim() ?? "";
+  if (val !== "" && val !== "on") {
+    throw new Error(`${name} takes 'on' or empty text.`);
+  }
+  return val;
+}
+
 export default defineConfig(({ mode }) => {
   const app = process.env["WRAP_APP_ORIGIN"] ?? APP_ORIGIN;
   const pages = process.env["WRAP_PAGES_ORIGIN"] ?? PAGES_ORIGIN;
   const owner = ownerId();
-  const test = process.env["WRAP_TEST_VERSION"]?.trim() ?? "";
-  if (test !== "" && test !== "on") {
-    throw new Error("WRAP_TEST_VERSION takes 'on' or empty text.");
-  }
+  const test = switchFor("WRAP_TEST_VERSION");
   const local = [app, pages].every((url) =>
     LOCAL_HOSTS.has(new URL(url).hostname),
   );
@@ -69,6 +81,7 @@ export default defineConfig(({ mode }) => {
         ),
         OWNER_GITHUB_ID: bindings.text(owner),
         TEST_VERSION: bindings.text(test),
+        INDEX_PAGES: bindings.text(switchFor("WRAP_INDEX_PAGES")),
         BETTER_AUTH_SECRET: bindings.secret(),
         GITHUB_CLIENT_ID: bindings.secret(),
         GITHUB_CLIENT_SECRET: bindings.secret(),

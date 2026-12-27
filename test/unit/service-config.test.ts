@@ -17,6 +17,7 @@ const SETUP_ENV_KEYS = [
   "WRAP_CONTACT_EMAIL",
   "WRAP_OWNER_GITHUB_ID",
   "WRAP_TEST_VERSION",
+  "WRAP_INDEX_PAGES",
 ] as const;
 const PREVIOUS_SETUP_ENV = new Map(
   SETUP_ENV_KEYS.map((key) => [key, process.env[key]]),
@@ -67,6 +68,14 @@ test("requires an owner for public origins and test versions", () => {
   expect(() => envOf("production")).toThrow("WRAP_OWNER_GITHUB_ID");
   process.env["WRAP_TEST_VERSION"] = "off";
   expect(() => envOf("production")).toThrow("WRAP_TEST_VERSION");
+});
+
+test("opens pages to search engines only when somebody says so", () => {
+  const { INDEX_PAGES: closed } = envOf("production");
+  process.env["WRAP_INDEX_PAGES"] = "on";
+  expect(envOf("production").INDEX_PAGES).not.toEqual(closed);
+  process.env["WRAP_INDEX_PAGES"] = "yes";
+  expect(() => envOf("production")).toThrow("WRAP_INDEX_PAGES");
 });
 
 test("lets our requests refuse a redirect on Cloudflare", () => {
