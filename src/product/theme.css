@@ -1,6 +1,10 @@
 :root {
   --color-ground: #a9dcb8;
-  --color-accent: #14623a;
+  --color-deep: #14623a;
+  --color-page: light-dark(#fff, #000);
+  --color-ink: light-dark(#17181f, #fff);
+  --color-accent: light-dark(var(--color-deep), var(--color-ground));
+  --color-backdrop: light-dark(var(--color-ground), #000);
   --corner: 999px;
   --shape: inset(0 round var(--corner));
   --stepped: initial;

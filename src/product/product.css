@@ -2,5 +2,10 @@
 @import "./theme.css";
 
 :root {
-  background: var(--color-ground);
+  background: var(--color-backdrop);
+}
+
+/* a missing page is bright behind our bar in both schemes. */
+:root:has(.missing-page) {
+  color-scheme: light;
 }

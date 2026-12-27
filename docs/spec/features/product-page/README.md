@@ -24,6 +24,7 @@ At `/`, a ring of eight sample pages turns round our name. Our name stands insid
 - **Scroll:** Our ring unrolls into a flat strip. Headlines appear one at a time. `One page` comes first. `Your work` comes next. `Change it` comes last. Our strip rolls back up near page end.
 - **Look:** This page uses our own fonts, icons, buttons and motion. Its ground moves slowly in square dots. Pages at our ring's far side show in one ink.
 - **Colour:** Our ground takes its colour from whichever sample is in front, and wipes from one colour to another.
+- **Light and dark:** This page follows a visitor's device setting, and changes at once when that setting changes. In dark, our ground is black with dim dots, while text, letters and buttons are white. Sample pages in front keep their own colours. Our page at `/404` looks alike in both.
 - **Strip:** pages start right below a headline. One page always comes to rest in our middle, and only scrolling moves them.
 - **Controls:** Visitors drag or use `Previous page` and `Next page` to turn our ring. Both buttons and `Stop turning` pause automatic turning, and a screen reader then hears whose page is in front. `Keep turning` starts it again.
 - **Drawing:** Our scene stops drawing while nothing changes.
@@ -43,6 +44,11 @@ At `/`, a ring of eight sample pages turns round our name. Our name stands insid
 
 - **WHEN** somebody uses `Previous page` or `Next page`.
 - **THEN** our ring turns one page and our ground takes its colour from that sample.
+
+### Visitor uses a dark device setting
+
+- **WHEN** somebody opens `/` on a device set to dark, or switches to dark while it is open.
+- **THEN** its ground turns black, its text turns white, and no reload is needed.
 
 ### Visitor prefers less motion
 

@@ -18,6 +18,15 @@ float grain(vec2 k) {
 }
 `;
 
+/** Picks one of two colours by a visitor's scheme. */
+const scheme = `
+uniform float night;
+
+vec3 pick(vec3 day, vec3 dark) {
+  return mix(day, dark, night);
+}
+`;
+
 const project = `
 uniform float focal, aspect;
 uniform vec2 nod;
@@ -70,7 +79,7 @@ uniform float flatness, shown;
 in vec2 uv;
 in float facing;
 out vec4 color;
-${grain}
+${grain}${scheme}
 const vec2 NOTCHES = vec2(56., 72.);
 
 void main() {
@@ -89,8 +98,9 @@ void main() {
   // a pixel that leaves earlier spoils how its neighbours read a picture.
   if (cut || shown < dot8) discard;
   float haze = clamp(-facing, 0., 1.) * .5;
+  vec3 day = mix(ground, vec3(1.), back ? .3 : .75);
   vec3 print = clamp(level * .9 + haze, 0., 1.) > dot8
-    ? mix(ground, vec3(1.), back ? .3 : .75) : ink;
+    ? pick(day, ground * (back ? .5 : .8)) : pick(ink, ink * .35);
   float front = smoothstep(-.05, .62, facing) + flatness;
   color = vec4(front > dot8 ? full : print, 1.);
 }`;
@@ -109,7 +119,7 @@ uniform vec3 ground, before;
 uniform vec2 size;
 uniform float time, wipe;
 out vec4 color;
-${grain}
+${grain}${scheme}
 float hash(vec2 p) {
   return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
 }
@@ -131,7 +141,9 @@ void main() {
   float far = distance(p, vec2(size.x / size.y * .5, .25));
   float reach = wipe * (size.x / size.y + 1.2);
   vec3 tone = far < reach - dot8 * .35 ? ground : before;
-  color = vec4(level > dot8 ? mix(tone, vec3(1.), .42) : tone, 1.);
+  color = vec4(level > dot8
+    ? pick(mix(tone, vec3(1.), .42), tone * .3)
+    : pick(tone, vec3(0.)), 1.);
 }`;
 
 /** Stands solid letters inside our ring. */
@@ -158,14 +170,15 @@ uniform vec3 ground, ink;
 uniform float shown;
 flat in int side;
 out vec4 color;
-${grain}
+${grain}${scheme}
 void main() {
   float dot8 = grain(floor(gl_FragCoord.xy / pixel));
   if (shown < dot8) discard;
   float light = side == 1 ? .95 : side == 2 ? .12 : side == 3 ? .6
     : side == 4 ? .42 : 0.;
-  vec3 lit = mix(ground, vec3(1.), .72);
-  vec3 face = vec3(.09, .094, .122);
+  vec3 lit = pick(mix(ground, vec3(1.), .72), ground * .85);
+  vec3 shade = pick(ink, ground * .28);
+  vec3 face = pick(vec3(.09, .094, .122), vec3(1.));
   color = vec4(side == 0 ? face
-    : light > dot8 ? lit : ink, 1.);
+    : light > dot8 ? lit : shade, 1.);
 }`;

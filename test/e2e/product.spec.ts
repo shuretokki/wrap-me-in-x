@@ -38,6 +38,61 @@ for (const path of ["/", "/404"]) {
   });
 }
 
+test("follows a device between light and dark", async ({ page }) => {
+  const problems = async () => {
+    const { violations } = await new AxeBuilder({ page })
+      .withTags(["wcag2aa"])
+      .analyze();
+    return violations.map(({ id }) => id);
+  };
+  // brightest channel of a small patch of drawn ground, 0 to 255.
+  const corner = async () => {
+    const clip = { x: 1, y: 100, width: 24, height: 24 };
+    const shot = await page.screenshot({ clip });
+    return page.evaluate(
+      async (src) => {
+        const img = new Image();
+        img.src = src;
+        await img.decode();
+        const draw = document.createElement("canvas").getContext("2d");
+        draw?.drawImage(img, 0, 0);
+        const { data = [] } = draw?.getImageData(0, 0, 24, 24) ?? {};
+        return Math.max(
+          ...Array.from(data).filter((_, i) => i % 4 < 3),
+        );
+      },
+      `data:image/png;base64,${shot.toString("base64")}`,
+    );
+  };
+  await page.emulateMedia({
+    colorScheme: "light",
+    reducedMotion: "reduce",
+  });
+  await open(page);
+  const text = page.locator(".foot > p").first();
+  await expect(text).toHaveCSS("color", "rgb(23, 24, 31)");
+  await expect.poll(corner).toBeGreaterThan(200);
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(text).toHaveCSS("color", "rgb(255, 255, 255)");
+  await expect.poll(corner).toBeLessThan(100);
+  expect(await problems()).toEqual([]);
+});
+
+test("keeps its bar dark on a bright missing page", async ({
+  page,
+}) => {
+  await page.goto(`${HOME}/404`);
+  const mark = page.locator("header > a").first();
+  const start = page.locator("header > a").last();
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    await expect(mark).toHaveCSS("color", "rgb(23, 24, 31)");
+    await expect(start).toHaveCSS("color", "rgb(255, 255, 255)");
+    const main = page.locator("main");
+    await expect(main).toHaveCSS("background-color", "rgb(0, 0, 0)");
+  }
+});
+
 test("shows one headline after another while scrolling", async ({
   page,
 }) => {
