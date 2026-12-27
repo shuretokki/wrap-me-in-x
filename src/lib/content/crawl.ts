@@ -5,11 +5,18 @@ import { siteName } from "./site-name.ts";
 export const ABOUT_FILE = "about.txt";
 
 const PAGES = ["/", "/privacy", `/${ABOUT_FILE}`];
+/** Public summaries by kind of site. Our own front has none. */
+const SUMMARIES = {
+  folder: `/${ABOUT_FILE}$`,
+  hosted: `/*/${ABOUT_FILE}$`,
+  front: undefined,
+};
 const TRAINING_AGENTS = [
   "__usage_ai-training",
   "GPTBot",
   "ClaudeBot",
   "Applebot-Extended",
+  "Google-Extended",
 ];
 
 export function profileJsonLd(
@@ -30,6 +37,22 @@ export function profileJsonLd(
   })
     .replaceAll("<", String.raw`\u003c`)
     .replaceAll("&", String.raw`\u0026`);
+}
+
+/**
+ * Give search engines a name for our whole service.
+ *
+ * @param name - Name that results show above an address.
+ * @param origin - Live address without a path.
+ * @returns JSON that is safe inside a script element.
+ */
+export function serviceJsonLd(name: string, origin: string) {
+  return JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name,
+    url: `${origin}/`,
+  }).replaceAll("<", String.raw`\u003c`);
 }
 
 const oneLine = (text: string) => text.replaceAll(/\s+/g, " ");
@@ -112,24 +135,26 @@ export function sitemap(
  * Tell crawlers where to look.
  *
  * @param origin - Live address without a path, when it is known.
- * @param kind - Folder site or host for published pages.
+ * @param kind - Folder site, host for published pages, or our front.
  * @returns Rules as robots.txt holds them.
  */
 export function crawlRules(
   origin: string | undefined,
-  kind: "folder" | "hosted" = "folder",
+  kind: keyof typeof SUMMARIES = "folder",
 ) {
   const rows = ["User-agent: *", "Disallow: /admin/"];
   if (kind === "folder") {
     rows.push("Content-Signal: search=yes, ai-train=no");
   }
-  const path = kind === "hosted" ? "/*/" : "/";
   rows.push(
     "",
     ...TRAINING_AGENTS.map((agent) => `User-agent: ${agent}`),
     "Disallow: /",
-    `Allow: ${path}${ABOUT_FILE}$`,
   );
+  const summary = SUMMARIES[kind];
+  if (summary !== undefined) {
+    rows.push(`Allow: ${summary}`);
+  }
   if (origin !== undefined) {
     rows.push("", `Sitemap: ${origin}/sitemap.xml`);
   }

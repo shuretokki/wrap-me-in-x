@@ -6,7 +6,7 @@
 </script>
 
 <Head
-  title="Page not found · wrap me in x"
+  title="Page not found · Wrap me in X"
   description="Nothing lives at this address."
 />
 

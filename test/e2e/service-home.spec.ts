@@ -130,6 +130,29 @@ test("shows a live page and opens Account with focus", async ({
   await expect(page).toHaveURL(HOME_URL);
 });
 
+test("tells search engines about our own pages", async ({
+  request,
+}) => {
+  const map = await request.get(`${APP}/sitemap.xml`);
+  const urls = Array.from(
+    (await map.text()).matchAll(/<loc>([^<]+)/g),
+    ([, url = ""]) => url,
+  );
+  expect(urls).toEqual([`${APP}/`, `${APP}/privacy`]);
+  for (const url of urls) {
+    const html = await (await request.get(url)).text();
+    expect(html).not.toContain('content="noindex"');
+  }
+  const rules = await (await request.get(`${APP}/robots.txt`)).text();
+  expect(rules).toContain(`Sitemap: ${APP}/sitemap.xml`);
+  const front = await (await request.get(`${APP}/`)).text();
+  expect(front).toContain('"@type":"WebSite"');
+  const src = /"og:image" content="([^"]+)"/.exec(front)?.[1] ?? "";
+  expect(src).toMatch(`${APP}/`);
+  const pic = await request.get(src);
+  expect(pic.headers()["content-type"]).toBe("image/png");
+});
+
 test("shows our landing page at / to guests and owners", async ({
   page,
 }) => {

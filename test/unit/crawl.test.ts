@@ -5,6 +5,7 @@ import {
   agentNotes,
   crawlRules,
   profileJsonLd,
+  serviceJsonLd,
   sitemap,
 } from "#lib/content/crawl.ts";
 import { profileSchema } from "#lib/content/schema.ts";
@@ -32,6 +33,7 @@ test("allows training only on public summaries", () => {
     "User-agent: GPTBot",
     "User-agent: ClaudeBot",
     "User-agent: Applebot-Extended",
+    "User-agent: Google-Extended",
     "Disallow: /",
   ];
   expect(crawlRules(undefined).trimEnd().split("\n\n")).toEqual([
@@ -42,6 +44,11 @@ test("allows training only on public summaries", () => {
   expect(rules.trimEnd().split("\n\n")).toEqual([
     base,
     [...group, "Allow: /*/about.txt$"].join("\n"),
+  ]);
+  const front = crawlRules(undefined, "front");
+  expect(front.trimEnd().split("\n\n")).toEqual([
+    base,
+    group.join("\n"),
   ]);
 });
 
@@ -55,6 +62,17 @@ test("writes only a name, one-line bio and optional address", () => {
   expect(aboutText(owner, "https://a.example/")).toBe(
     `${text}\nhttps://a.example/\n`,
   );
+});
+
+test("names our service for search engines", () => {
+  const json = serviceJsonLd("A <b>", "https://a.example");
+  expect(json).not.toContain("<");
+  expect(JSON.parse(json)).toEqual({
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "A <b>",
+    url: "https://a.example/",
+  });
 });
 
 test("escapes profile text and preserves person data", () => {
