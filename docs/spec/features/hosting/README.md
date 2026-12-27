@@ -54,9 +54,8 @@ A name on our Studio address leads to its page on Pages. Other unknown
 Studio routes return HTTP 404 with “Nothing in here.” and
 “This address is empty. It may have moved.” “Go home” opens `/`.
 Studio server errors show “Something broke on our side.” and offer
-“Try again” to reload that address. Studio's `/` sends a temporary,
-uncached redirect to `/home` for signed-in owners with an address.
-Everyone else goes to `/studio`.
+“Try again” to reload that address. Studio's `/` shows our product page
+to everybody, signed in or not, without reading a session.
 
 A folder build writes `github.json` when its GitHub tab is enabled and
 GitHub answers a request with `GITHUB_TOKEN`. Hosted pages serve

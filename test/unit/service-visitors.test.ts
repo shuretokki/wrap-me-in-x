@@ -3,7 +3,6 @@ import {
   pagesMissingCopy,
   studioErrorCopy,
 } from "#lib/components/missing-copy.ts";
-import { studioRootRedirect } from "#service/front.ts";
 import { missingShell } from "#service/missing-shell.ts";
 import {
   leadToReport,
@@ -184,17 +183,6 @@ test.each(["/never-here", "/hidden", "/robin", "/robin/about.txt"])(
     );
   },
 );
-
-test.each([
-  { address: undefined, dst: "/studio" },
-  { address: null, dst: "/studio" },
-  { address: "robin", dst: "/home" },
-])("routes Studio front address to $dst", ({ address: addr, dst }) => {
-  const res = studioRootRedirect(addr);
-  expect(res.status).toBe(302);
-  expect(res.headers.get("cache-control")).toBe("private, no-store");
-  expect(res.headers.get("location")).toBe(dst);
-});
 
 test("wraps a missing page without scripts or inline styles", () => {
   const html = missingShell("Nobody is here.", "<main>Hi</main>");

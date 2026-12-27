@@ -16,21 +16,23 @@
     aria-label="Previous page"
     onclick={() => onturn(1)}
   >
-    <span class="latch"><Icon name="left" /></span>
+    <span class="latch"><Icon name="left" set="hugeicons" /></span>
   </button>
   <button
     type="button"
     aria-label={drifts ? "Stop turning" : "Keep turning"}
     onclick={() => ondrift(!drifts)}
   >
-    <span class="latch"><Icon name={drifts ? "pause" : "play"} /></span>
+    <span class="latch"
+      ><Icon name={drifts ? "pause" : "play"} set="hugeicons" /></span
+    >
   </button>
   <button
     type="button"
     aria-label="Next page"
     onclick={() => onturn(-1)}
   >
-    <span class="latch"><Icon name="right" /></span>
+    <span class="latch"><Icon name="right" set="hugeicons" /></span>
   </button>
 </div>
 

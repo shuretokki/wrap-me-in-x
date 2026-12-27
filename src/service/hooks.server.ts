@@ -5,7 +5,6 @@ import { Effect } from "effect";
 import { render } from "svelte/server";
 import { pagesMissingCopy } from "#lib/components/missing-copy.ts";
 import MissingPage from "#lib/components/MissingPage.svelte";
-import { studioRootRedirect } from "#service/front.ts";
 import {
   MISSING_STYLE_PATH,
   missingShell,
@@ -16,7 +15,6 @@ import { database } from "./server/database";
 import { readGithub } from "./server/github-source";
 import { isOwn, isPublic } from "./server/pictures";
 import { site } from "./server/schema";
-import { findOwn } from "./server/sites";
 import { serveCover } from "./server/video-cover.ts";
 import {
   changingFile,
@@ -55,14 +53,6 @@ function renderMissingPage() {
     },
   });
   return missingShell(title, body);
-}
-
-async function redirectFromStudioRoot(user: App.Locals["user"]) {
-  const own =
-    user === undefined
-      ? undefined
-      : await Effect.runPromise(findOwn(user.id));
-  return studioRootRedirect(own?.address);
 }
 
 function refuse(status: number, message: string) {
@@ -189,7 +179,8 @@ const answer: Handle = async ({ event, resolve }) => {
   if (fromElsewhere(request)) {
     return refuse(403, "This request came from another site.");
   }
-  if (REPORT_PATH.test(url.pathname)) {
+  // neither page depends on who asks.
+  if (url.pathname === "/" || REPORT_PATH.test(url.pathname)) {
     return protect(await resolve(event), url.pathname);
   }
   const session = await auth().api.getSession({
@@ -199,12 +190,6 @@ const answer: Handle = async ({ event, resolve }) => {
   const reply = await answerPerson(request, url.pathname, locals.user);
   if (reply !== undefined) {
     return reply;
-  }
-  if (
-    url.pathname === "/" &&
-    (request.method === "GET" || request.method === "HEAD")
-  ) {
-    return redirectFromStudioRoot(locals.user);
   }
   return protect(await resolve(event), url.pathname);
 };

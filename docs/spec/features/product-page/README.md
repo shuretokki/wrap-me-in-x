@@ -31,7 +31,8 @@ At `/`, a ring of eight sample pages turns round our name. Our name stands insid
 - **Less motion:** Automatic turning starts paused. Our scene switches straight between ring and strip.
 - **Fallback:** Browsers without WebGL2 show eight named portfolio pictures in a row. A picture that fails to load leads there too.
 - **404:** Our page at `/404` keeps our product look and offers a link home.
-- **Studio:** `Make your page` links to `/studio/`.
+- **Address:** Our service shows this page at `/`, on one address with our studio.
+- **Studio:** `Make your page` links to `/studio`.
 
 ## Acceptance Criteria
 
@@ -63,7 +64,7 @@ At `/`, a ring of eight sample pages turns round our name. Our name stands insid
 ### Visitor makes a page
 
 - **WHEN** somebody follows `Make your page`.
-- **THEN** that link leads to `/studio/`.
+- **THEN** that link leads to `/studio`.
 
 ## Open Questions
 

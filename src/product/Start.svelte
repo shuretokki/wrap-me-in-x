@@ -1,6 +1,5 @@
 <script lang="ts" module>
-  // our studio is an app of its own at this address.
-  const STUDIO = "/studio/";
+  const STUDIO = "/studio";
 </script>
 
 <script lang="ts">
