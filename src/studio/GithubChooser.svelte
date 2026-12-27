@@ -38,7 +38,7 @@
 
 <RepoList
   name="projects-search"
-  empty=""
+  empty="No projects yet"
   items={[...live, ...older].map((name) => {
     const rank = chosen.indexOf(name.toLowerCase());
     return {

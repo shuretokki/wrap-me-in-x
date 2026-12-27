@@ -7,10 +7,11 @@
   interface Props {
     value: string;
     onfocus: () => void;
+    problem?: string | undefined;
     onchange: (place: string | undefined) => void;
   }
 
-  let { value, onfocus, onchange }: Props = $props();
+  let { value, onfocus, problem, onchange }: Props = $props();
   const place = $derived(readPlace(value));
   const guess = guessPlace();
 
@@ -27,6 +28,7 @@
       name="location"
       placeholder="Optional"
       value={place.city}
+      {problem}
       {onfocus}
       onchange={(city) => save(city, place.country)}
     />

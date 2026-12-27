@@ -116,6 +116,26 @@ test("shows a live page and opens Account with focus", async ({
   await expect(page).toHaveURL(HOME_URL);
 });
 
+test("retries loading a draft after a service failure", async ({
+  page,
+}) => {
+  const url = await publishFor(page);
+  await page.route(
+    "**/api/site",
+    (route) => route.fulfill({ status: 503 }),
+    { times: 1 },
+  );
+  await page.goto(HOME_URL);
+  await expect(page.getByRole("alert")).toHaveText(
+    "Could not load your draft.",
+  );
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(
+    page.getByRole("link", { name: "View" }),
+  ).toHaveAttribute("href", url);
+  await expect(page).toHaveURL(HOME_URL);
+});
+
 test("publishes a waiting change and clears its card", async ({
   page,
 }) => {
@@ -124,8 +144,12 @@ test("publishes a waiting change and clears its card", async ({
   await expect(page.getByText(WAITING_MESSAGE)).toBeVisible();
   await page.getByRole("button", { name: "Publish changes" }).click();
   await expect(page.getByText(WAITING_MESSAGE)).toHaveCount(0);
-  const own = await page.request.get(`${APP}/api/site`);
-  expect(siteAnswer.parse(await own.json()).changed).toBe(false);
+  await expect
+    .poll(async () => {
+      const own = await page.request.get(`${APP}/api/site`);
+      return siteAnswer.parse(await own.json()).changed;
+    })
+    .toBe(false);
   const live = await page.request.get(url);
   expect(await live.text()).toContain("Draws.");
   await page.reload();
@@ -144,7 +168,15 @@ test("takes a page offline and publishes it again", async ({
   await expect(
     page.getByText(LIVE_STATUS, { exact: true }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Sure?" }).click();
+  const sheet = page.getByRole("dialog", {
+    name: "Take your page offline?",
+  });
+  await expect(
+    sheet.getByRole("button", { name: "Keep it online" }),
+  ).toBeFocused();
+  await sheet
+    .getByRole("button", { name: "Yes, take offline" })
+    .click();
   await expect(
     page.getByText(OFFLINE_STATUS, { exact: true }),
   ).toBeVisible();

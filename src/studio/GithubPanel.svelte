@@ -8,12 +8,15 @@
   import { MAX_GITHUB_PROJECTS } from "#lib/content/projects.ts";
   import type { Profile } from "#lib/content/schema.ts";
   import Button from "./Button.svelte";
+  import Confirm from "./Confirm.svelte";
   import type { Draft } from "./draft.svelte";
   import GithubChooser from "./GithubChooser.svelte";
   import GithubImporter from "./GithubImporter.svelte";
   import Group from "./Group.svelte";
   import ListRow from "./ListRow.svelte";
+  import Message from "./Message.svelte";
   import Sheet from "./Sheet.svelte";
+  import StatusDot from "./StatusDot.svelte";
   import Switch from "./Switch.svelte";
 
   let {
@@ -49,10 +52,9 @@
   let sheet: ReturnType<typeof Sheet>;
   let opened = $state<Panel>();
   let request = $state.raw<ReturnType<typeof loadProjects>>();
-  let sure = $state(false);
+  let confirm: ReturnType<typeof Confirm>;
 
   function connect() {
-    sure = false;
     if (login === undefined) {
       void signIn?.();
     } else {
@@ -66,17 +68,7 @@
     }
   }
 
-  function disconnect() {
-    if (sure) {
-      sure = false;
-      draft.change("profile.github!", { profile: ownGithub(profile) });
-    } else {
-      sure = true;
-    }
-  }
-
   function setTab(field: string, next: Profile["githubTab"]) {
-    sure = false;
     draft.change(`profile.githubTab.${field}!`, {
       profile: {
         ...profile,
@@ -99,7 +91,6 @@
     if (user === undefined) {
       return;
     }
-    sure = false;
     opened = title;
     request = loadProjects(user);
     await tick();
@@ -110,9 +101,9 @@
 <Group label="Connections" active>
   <h3>GitHub</h3>
   {#if unavailable}
-    <p role="status">GitHub does not answer right now.</p>
+    <Message text="GitHub does not answer right now." problem />
   {:else if user !== undefined}
-    <p class="studio-connected">Connected as {login ?? user}</p>
+    <StatusDot state="live" text={`Connected as ${login ?? user}`} />
     <ul aria-label="GitHub settings">
       <li>
         <Switch
@@ -120,12 +111,10 @@
           name="github-shown"
           icon="eye"
           hint={shown ? "Shown on your page" : "Hidden"}
+          problem={problems.get("profile.githubTab.shown")}
           checked={shown}
           onchange={(val) => setTab("shown", { shown: val })}
         />
-        {#if problems.has("profile.githubTab.shown")}
-          <p role="status">{problems.get("profile.githubTab.shown")}</p>
-        {/if}
       </li>
       <li>
         <ListRow
@@ -153,8 +142,11 @@
         />
       </li>
     </ul>
-    <Button kind={sure ? "final" : "danger"} onclick={disconnect}>
-      {sure ? "Sure?" : "Disconnect"}
+    <Button
+      kind="danger"
+      onclick={(e) => confirm.show(e.currentTarget)}
+    >
+      Disconnect
     </Button>
   {:else if login !== undefined || signIn !== undefined}
     <p>Show your projects, activity and contributions on your page.</p>
@@ -163,6 +155,17 @@
     <p>Connect GitHub after you sign in.</p>
   {/if}
 </Group>
+
+<Confirm
+  bind:this={confirm}
+  title="Disconnect GitHub?"
+  note={"Your GitHub tab and chosen projects leave your page after " +
+    "you publish. Posts you added stay."}
+  action="Yes, disconnect"
+  stay="Stay connected"
+  onaction={() =>
+    draft.change("profile.github!", { profile: ownGithub(profile) })}
+/>
 
 <Sheet
   bind:this={sheet}
@@ -180,17 +183,26 @@
   {/if}
   {#if request !== undefined}
     {#await request}
-      <p role="status">Loading GitHub…</p>
+      <Message text="Loading GitHub…" />
     {:then res}
       {#if res.isErr()}
-        <p role="status">GitHub does not answer right now.</p>
+        <Message
+          text="GitHub does not answer right now."
+          problem
+          action={{
+            label: "Try again",
+            run: () => {
+              if (user !== undefined) request = loadProjects(user);
+            },
+          }}
+        />
         {#if user !== undefined}
           <a href={githubUrl(user)} rel="external">See all on GitHub</a>
         {/if}
       {:else if res.value.limited}
         <p>Shows your 100 most recent projects.</p>
       {/if}
-      {#if opened === projects}
+      {#if opened === projects && (res.isOk() || names.length > 0)}
         <GithubChooser
           repos={res.isOk() ? res.value.repos : []}
           {names}
@@ -209,7 +221,7 @@
 <style>
   h3 {
     margin: 0;
-    font: 600 var(--font-address) / 1.1 var(--font-heading);
+    font: 600 var(--text-display) / 1.1 var(--font-heading);
   }
 
   li + li {

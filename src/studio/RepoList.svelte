@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Empty from "./Empty.svelte";
   import Field from "./Field.svelte";
 
   interface Item {
@@ -52,6 +53,7 @@
   {#each shown as { id, name: title, notes, end, ...state } (id)}
     <label>
       <input
+        class="studio-choice"
         type="checkbox"
         {...state}
         onchange={(e) => onpick(id, e.currentTarget.checked)}
@@ -63,7 +65,12 @@
       <span class="end">{end}</span>
     </label>
   {:else}
-    <p>{items.length === 0 ? empty : "Nothing matches."}</p>
+    <Empty
+      title={items.length === 0 ? empty : "Nothing matches."}
+      note={items.length === 0
+        ? "Public repositories show here."
+        : "Try another name or clear your search."}
+    />
   {/each}
 </div>
 
@@ -87,22 +94,13 @@
     cursor: default;
   }
 
-  input {
-    inline-size: var(--icon-size);
-    block-size: var(--icon-size);
-    margin: 0 0 0 var(--space-1);
-    accent-color: var(--color-accent);
-    color-scheme: dark;
-  }
-
   .words {
     display: grid;
     overflow-wrap: anywhere;
   }
 
   .words span,
-  .end,
-  p {
+  .end {
     color: var(--color-soft);
     font-size: var(--font-note);
   }

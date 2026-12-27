@@ -225,11 +225,17 @@ test("an owner reviews reports and unblocks an account", async ({
   await expect(
     panel.getByRole("link", { name: "Open page" }),
   ).toHaveAttribute("href", `${PAGES}/robin`);
-  for (const [kind, action, message] of [
-    ["My private information", "Take page down", "Page taken down."],
+  for (const [kind, action, final, message] of [
+    [
+      "My private information",
+      "Take page down",
+      "Yes, take down",
+      "Page taken down.",
+    ],
     [
       "Hate, threats or harassment",
       "Block account",
+      "Yes, block account",
       "Account blocked.",
     ],
   ] as const) {
@@ -237,10 +243,19 @@ test("an owner reviews reports and unblocks an account", async ({
       await button(kind).click();
     }
     await button(action).click();
-    const reason = panel.getByLabel("Reason", { exact: true });
-    await expect(reason).toBeFocused();
-    await reason.fill(REASON);
-    await button(action).click();
+    const sheet = panel.getByRole("dialog", { name: `${action}?` });
+    const field = sheet.getByLabel("Reason", { exact: true });
+    await expect(
+      sheet.getByRole("button", { name: "Cancel" }),
+    ).toBeFocused();
+    const apply = sheet.getByRole("button", { name: final });
+    await apply.click();
+    await expect(field).toBeFocused();
+    await expect(field).toHaveAccessibleDescription(
+      "Use 10 to 500 characters.",
+    );
+    await field.fill(REASON);
+    await apply.click();
     await expect(panel.getByRole("status")).toHaveText(message);
     await expect(
       panel.getByRole("heading", { name: "Page reports" }),
@@ -248,10 +263,12 @@ test("an owner reviews reports and unblocks an account", async ({
   }
   await button("Something else").click();
   await button("Dismiss").click();
+  await button("Yes, dismiss report").click();
   await expect(panel.getByRole("status")).toHaveText(
     "Report dismissed.",
   );
   await button("Unblock").click();
+  await button("Yes, unblock account").click();
   await expect(panel.getByRole("status")).toHaveText(
     "Account unblocked.",
   );

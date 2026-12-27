@@ -129,14 +129,14 @@
 
   h2 {
     flex: 1;
-    font: 600 var(--font-group) / 1.2 var(--font-heading);
+    font: 600 var(--text-heading) / 1.25 var(--font-heading);
     overflow-wrap: anywhere;
   }
 
   .sheet-content {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-4);
+    gap: var(--space-3);
     overflow: auto;
     padding: var(--space-2) var(--space-4) var(--space-5);
     overscroll-behavior: contain;

@@ -3,24 +3,55 @@
   import { reportKinds } from "#boundary/api-contract.ts";
   import type { CloseReport } from "#boundary/api-contract.ts";
   import Button from "#studio/Button.svelte";
+  import Confirm from "#studio/Confirm.svelte";
+  import Field from "#studio/Field.svelte";
   import ListRow from "#studio/ListRow.svelte";
+  import Message from "#studio/Message.svelte";
   import type { Reports } from "./reports.svelte";
 
   let { reports, pages }: { reports: Reports; pages: string } =
     $props();
   let selected = $state<string>();
-  let choice = $state<"taken-down" | "blocked">();
+  let decision = $state<CloseReport | { githubId: string }>();
   let reason = $state("");
   let invalid = $state(false);
   let next = $state<HTMLElement>();
-  let field = $state<HTMLTextAreaElement>();
-  let actions = $state<HTMLUListElement>();
+  let field = $state<HTMLInputElement | HTMLTextAreaElement>();
+  let sheet: ReturnType<typeof Confirm>;
   const row = $derived(
     reports.data?.reports.find(({ id }) => id === selected),
   );
-  const heading = $derived(
-    choice === "blocked" ? "Block account" : "Take page down",
+  const outcome = $derived(
+    decision === undefined || "githubId" in decision
+      ? "unblock"
+      : decision.outcome,
   );
+  const reply = $derived(
+    outcome === "blocked" || outcome === "taken-down",
+  );
+  const confirmWords = {
+    "taken-down": {
+      title: "Take page down?",
+      note: "Visitors lose access and its owner sees your reason.",
+      action: "Yes, take down",
+    },
+    blocked: {
+      title: "Block account?",
+      note: "This takes their page down and prevents further publishing.",
+      action: "Yes, block account",
+    },
+    dismissed: {
+      title: "Dismiss this report?",
+      note: "This closes this report and leaves publication as it is.",
+      action: "Yes, dismiss report",
+    },
+    unblock: {
+      title: "Unblock account?",
+      note: "This lets this account publish again.",
+      action: "Yes, unblock account",
+    },
+  };
+  const words = $derived(confirmWords[outcome]);
   const statusWords = {
     dismissed: "Dismissed",
     "taken-down": "Taken down",
@@ -43,42 +74,36 @@
 
   async function show(id?: string) {
     selected = id;
-    choice = undefined;
     await tick();
     next?.focus();
   }
 
-  async function confirm(outcome: typeof choice) {
-    choice = outcome;
+  async function confirm(
+    task: NonNullable<typeof decision>,
+    from: HTMLElement,
+  ) {
+    decision = task;
     reason = "";
     invalid = false;
     await tick();
-    field?.focus();
+    sheet.show(from);
   }
 
-  async function cancel() {
-    const target = choice;
-    choice = undefined;
-    await tick();
-    actions
-      ?.querySelector<HTMLButtonElement>(`[data-outcome="${target}"]`)
-      ?.focus();
-  }
-
-  async function act(decision: CloseReport | { githubId: string }) {
-    if (await reports.act(decision)) {
-      await show();
+  async function decide() {
+    if (decision === undefined || reports.busy) {
+      return;
     }
-  }
-
-  function decide(e: SubmitEvent) {
-    e.preventDefault();
     const text = reason.trim();
-    invalid = text.length < 10 || text.length > 500;
+    invalid = reply && (text.length < 10 || text.length > 500);
     if (invalid) {
       field?.focus();
-    } else if (row !== undefined && choice !== undefined) {
-      void act({ id: row.id, outcome: choice, reason: text });
+      return;
+    }
+    const next = reply ? { ...decision, reason: text } : decision;
+    if (await reports.act(next)) {
+      await tick();
+      sheet.close();
+      await show();
     }
   }
 
@@ -87,8 +112,11 @@
 
 <p role="status">{reports.busy ? "Updating…" : reports.status}</p>
 {#if reports.problem !== ""}
-  <p role="alert">{reports.problem}</p>
-  <Button onclick={reports.load}>Reload reports</Button>
+  <Message
+    text={reports.problem}
+    problem
+    action={{ label: "Try again", run: reports.load }}
+  />
 {/if}
 
 {#if row === undefined}
@@ -131,7 +159,11 @@
           <p>{item.reason}</p>
           <Button
             off={reports.busy}
-            onclick={() => void act({ githubId: item.githubId })}
+            onclick={(e) =>
+              void confirm(
+                { githubId: item.githubId },
+                e.currentTarget,
+              )}
           >
             Unblock
           </Button>
@@ -186,36 +218,8 @@
       </Button>
     {/if}
   </div>
-  {#if choice !== undefined}
-    <form onsubmit={decide} aria-label={heading}>
-      <h3>{heading}?</h3>
-      <label for="report-reason">Reason</label>
-      <p id="report-reason-hint">Its owner reads this.</p>
-      <textarea
-        id="report-reason"
-        bind:this={field}
-        bind:value={reason}
-        maxlength="500"
-        aria-invalid={invalid}
-        aria-describedby={invalid
-          ? "report-reason-hint report-reason-error"
-          : "report-reason-hint"}></textarea>
-      {#if invalid}
-        <p id="report-reason-error" role="alert">
-          Use 10 to 500 characters.
-        </p>
-      {/if}
-      <div class="links">
-        <Button off={reports.busy} onclick={() => void cancel()}>
-          Cancel
-        </Button>
-        <Button kind="final" type="submit" busy={reports.busy}>
-          {heading}
-        </Button>
-      </div>
-    </form>
-  {:else if row.closedAt === null}
-    <ul aria-label="Report actions" bind:this={actions}>
+  {#if row.closedAt === null}
+    <ul aria-label="Report actions">
       <li>
         <ListRow
           name="Take page down"
@@ -225,8 +229,11 @@
           danger
           button={{
             disabled: reports.busy,
-            "data-outcome": "taken-down",
-            onclick: () => void confirm("taken-down"),
+            onclick: (e) =>
+              void confirm(
+                { id: row.id, outcome: "taken-down", reason: "" },
+                e.currentTarget,
+              ),
           }}
         />
       </li>
@@ -239,8 +246,11 @@
           danger
           button={{
             disabled: reports.busy,
-            "data-outcome": "blocked",
-            onclick: () => void confirm("blocked"),
+            onclick: (e) =>
+              void confirm(
+                { id: row.id, outcome: "blocked", reason: "" },
+                e.currentTarget,
+              ),
           }}
         />
       </li>
@@ -251,8 +261,11 @@
           icon="check"
           button={{
             disabled: reports.busy,
-            onclick: () =>
-              void act({ id: row.id, outcome: "dismissed" }),
+            onclick: (e) =>
+              void confirm(
+                { id: row.id, outcome: "dismissed" },
+                e.currentTarget,
+              ),
           }}
         />
       </li>
@@ -260,9 +273,37 @@
   {/if}
 {/if}
 
+<Confirm
+  bind:this={sheet}
+  {...words}
+  stay="Cancel"
+  locked={reports.busy}
+  keepOpen
+  onaction={() => void decide()}
+>
+  {#if reply}
+    <Field
+      label="Reason"
+      name="report-reason"
+      bind:el={field}
+      value={reason}
+      onchange={(text) => {
+        reason = text;
+      }}
+      maxlength={500}
+      disabled={reports.busy}
+      hint={outcome === "blocked" ? "Its owner reads this." : undefined}
+      problem={invalid ? "Use 10 to 500 characters." : undefined}
+      long
+    />
+  {/if}
+  {#if reports.problem !== ""}
+    <Message text={reports.problem} problem />
+  {/if}
+</Confirm>
+
 <style>
   h2,
-  h3,
   dl,
   dd {
     margin: 0;
@@ -279,7 +320,7 @@
   }
 
   h2 {
-    font-size: var(--font-group);
+    font-size: var(--text-heading);
   }
 
   .details {
@@ -290,7 +331,7 @@
     overflow-wrap: anywhere;
   }
 
-  :is(.block, form) {
+  .block {
     display: grid;
     gap: var(--space-2);
   }
@@ -308,15 +349,5 @@
   p:empty,
   .links:empty {
     display: none;
-  }
-
-  textarea {
-    min-block-size: var(--touch-size);
-    border: var(--line-width) solid var(--color-line);
-    border-radius: var(--space-2);
-    padding: var(--space-2);
-    background: var(--color-raised);
-    color: inherit;
-    font: inherit;
   }
 </style>

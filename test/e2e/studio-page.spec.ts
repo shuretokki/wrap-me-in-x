@@ -260,7 +260,7 @@ test("says when a page has no work", async ({ page }) => {
     await remove.click();
     await page
       .getByRole("dialog")
-      .getByRole("button", { name: "Remove", exact: true })
+      .getByRole("button", { name: "Remove post", exact: true })
       .click();
   }
   const note = preview(page).getByText("Nothing here yet");
@@ -345,7 +345,7 @@ test("asks before removing a post", async ({ page }) => {
   const remove = page.getByRole("button", { name: "Remove post" });
   await remove.click();
   const keep = page.getByRole("dialog").getByRole("button", {
-    name: "Keep",
+    name: "Keep post",
     exact: true,
   });
   await expect(keep).toBeFocused();
@@ -357,7 +357,7 @@ test("asks before removing a post", async ({ page }) => {
   await remove.click();
   await page
     .getByRole("dialog")
-    .getByRole("button", { name: "Remove", exact: true })
+    .getByRole("button", { name: "Remove post", exact: true })
     .click();
   await expect(posts).toHaveCount(count - 1);
 });

@@ -7,6 +7,7 @@
   import Button from "./Button.svelte";
   import LinkActions from "./LinkActions.svelte";
   import PublishStatus from "./PublishStatus.svelte";
+  import StatusDot from "./StatusDot.svelte";
 
   let {
     account,
@@ -24,6 +25,8 @@
 
   let typed = $state<string>();
   let actions = $state<HTMLDivElement>();
+  let form = $state<HTMLFormElement>();
+  let attempted = $state(false);
   const change = $derived(onpublished !== undefined);
   const busy = $derived(account.action.working !== undefined);
   const address = $derived(
@@ -36,6 +39,9 @@
       account.addressProblem !== undefined,
   );
   const blocked = $derived(problems > 0 || busy);
+  const canRetry = $derived(
+    attempted && !blocked && account.trouble !== undefined,
+  );
   const problem = $derived(
     account.addressProblem?.address === address
       ? account.addressProblem.message
@@ -57,6 +63,7 @@
       return;
     }
     const wanted = address;
+    attempted = true;
     if (editing) {
       typed = wanted;
     }
@@ -70,6 +77,7 @@
       return;
     }
     typed = undefined;
+    attempted = false;
     await tick();
     onpublished?.();
     actions?.querySelector("a")?.focus();
@@ -85,7 +93,7 @@
   </div>
   <PublishStatus {account} {problems} />
 {:else}
-  <form onsubmit={(e) => void publish(e)}>
+  <form bind:this={form} onsubmit={(e) => void publish(e)}>
     <AddressText
       pages={account.pages}
       {address}
@@ -106,12 +114,18 @@
     {:else if account.address === ""}
       <p>Anyone with this link can see your page.</p>
     {:else if showOffline}
-      <p>Offline</p>
+      <StatusDot state="offline" text="Offline" />
     {/if}
-    <PublishStatus {account} {problems} />
-    <Button kind="main" type="submit" off={problems > 0} {busy}>
-      {action}
-    </Button>
+    <PublishStatus
+      {account}
+      {problems}
+      retry={canRetry ? () => form?.requestSubmit() : undefined}
+    />
+    {#if !canRetry}
+      <Button kind="main" type="submit" off={problems > 0} {busy}>
+        {action}
+      </Button>
+    {/if}
   </form>
 {/if}
 

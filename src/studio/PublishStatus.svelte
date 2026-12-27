@@ -1,34 +1,45 @@
 <script lang="ts">
   import type { Account } from "./account.svelte";
+  import Message from "./Message.svelte";
 
   let {
     account,
     problems,
+    retry,
   }: {
     account: Account;
     problems: number;
+    retry?: (() => void) | undefined;
   } = $props();
 </script>
 
-<p role="status">
+<div aria-live="polite">
   {#if account.action.working !== undefined}
-    {account.action.working}
+    <Message text={account.action.working} />
   {:else if problems > 0}
-    {problems === 1
-      ? "One thing needs a fix first."
-      : `${problems} things need a fix first.`}
+    <Message
+      text={problems === 1
+        ? "One thing needs a fix first."
+        : `${problems} things need a fix first.`}
+    />
   {:else if account.trouble !== undefined}
-    {account.trouble}
+    <Message
+      text={account.trouble}
+      problem
+      action={retry === undefined
+        ? undefined
+        : { label: "Try again", run: retry }}
+    />
+  {:else if account.changed && account.live !== undefined}
+    <Message
+      text="Changes waiting"
+      note="Visitors can't see them yet."
+    />
   {/if}
-</p>
+</div>
 
 <style>
-  p {
-    color: var(--color-soft);
-    font-size: var(--font-note);
-  }
-
-  p:empty {
+  div:empty {
     position: absolute;
   }
 </style>

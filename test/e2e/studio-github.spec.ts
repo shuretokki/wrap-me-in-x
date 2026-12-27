@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import type { GithubAnswer } from "#boundary/api-contract.ts";
+import { GITHUB_LOGIN_HEADER } from "#lib/content/calendar.ts";
 import { githubRepo } from "./github";
 import { openSection, settingsTab, workRows } from "./studio-settings";
 
@@ -183,7 +184,17 @@ test("confirms GitHub disconnect and undoes it in one step", async ({
   await expect(
     preview(page).getByRole("tab", { name: "GitHub" }),
   ).toBeVisible();
-  await account.getByRole("button", { name: "Sure?" }).click();
+  const sheet = page.getByRole("dialog", {
+    name: "Disconnect GitHub?",
+  });
+  const stay = sheet.getByRole("button", { name: "Stay connected" });
+  await expect(stay).toBeFocused();
+  await stay.click();
+  const entry = account.getByRole("button", { name: "Disconnect" });
+  await expect(entry).toBeFocused();
+  await expect(account.getByText("Connected as robin")).toBeVisible();
+  await entry.click();
+  await sheet.getByRole("button", { name: "Yes, disconnect" }).click();
   await expect(picks.getByRole("checkbox")).toHaveCount(0);
   await expect(
     preview(page).getByRole("tab", { name: "GitHub" }),
@@ -214,11 +225,43 @@ test("shows an outage without a connect button", async ({ page }) => {
   await page.reload();
   await openSection(page, "Site", "Connections");
   const panel = group(page, "Connections");
-  await expect(panel.getByRole("status")).toHaveText(
+  await expect(panel.getByRole("alert")).toHaveText(
     "GitHub does not answer right now.",
   );
   const connect = panel.getByRole("button", { name: "Connect GitHub" });
   await expect(connect).toHaveCount(0);
+});
+
+test("retries a repository outage and shows an empty list", async ({
+  page,
+}) => {
+  let fail = true;
+  await page.route(CALENDAR_URL, (route) => {
+    const req = route.request();
+    const login = req.headers()[GITHUB_LOGIN_HEADER];
+    if (
+      req.frame() === page.mainFrame() &&
+      login !== undefined &&
+      fail
+    ) {
+      fail = false;
+      return route.fulfill({ status: 503 });
+    }
+    return route.fulfill({
+      json: { ...snapshot, projects: { repos: [], limited: false } },
+    });
+  });
+  await openSection(page, "Site", "Connections");
+  await group(page, "Connections")
+    .getByRole("button", { name: "Connect GitHub" })
+    .click();
+  const picks = await openConnectionSheet(page, "Projects on your tab");
+  await expect(picks.getByRole("alert")).toHaveText(
+    "GitHub does not answer right now.",
+  );
+  await picks.getByRole("button", { name: "Try again" }).click();
+  await expect(picks.getByText("No projects yet")).toBeVisible();
+  await expect(picks.getByRole("alert")).toHaveCount(0);
 });
 
 function measureTabFit(el: Element) {
@@ -277,6 +320,8 @@ test("shows project results from a full response", async ({ page }) => {
       (el) => el.getBoundingClientRect().height / window.innerHeight,
     ),
   ).toBeLessThanOrEqual(0.9);
+  await sheet.getByRole("textbox", { name: "Search" }).fill("no-match");
+  await expect(sheet.getByText("Nothing matches.")).toBeVisible();
 });
 
 test("fits three visitor tabs at 320 pixels in both top bars", async ({

@@ -39,10 +39,14 @@ component controls. Keep accessibility checks enabled.
 - Preview supported states, motion, colours, and spacing.
 - Keep stories outside site output and unit coverage.
 - Exclude stories from dependency orphan checks.
+- Build Storybook in standard local and CI checks.
+- Require a story for each shared Studio control and feedback part.
+- Reserve native form elements and dialogs for their owning parts.
+- Use a browser test to check for at most one main action per screen.
 
 ## Not Doing (and Why)
 
-- Component behavior changes. Stories use existing controls.
+- New runtime dependencies. Studio stories use real components.
 
 ## Key Assumptions to Validate
 

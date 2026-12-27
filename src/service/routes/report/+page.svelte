@@ -171,11 +171,11 @@
   }
 
   h1 {
-    font-size: var(--font-profile);
+    font-size: var(--text-display);
   }
 
   h2 {
-    font-size: var(--font-group);
+    font-size: var(--text-heading);
   }
 
   form,
@@ -211,7 +211,7 @@
     background: var(--color-raised);
     color: var(--color-ink);
     font: inherit;
-    font-size: var(--font-interface);
+    font-size: var(--text-body);
   }
 
   [aria-invalid="true"] {

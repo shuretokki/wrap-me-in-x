@@ -273,6 +273,7 @@
     bind:dark
     bind:trying={() => trying, visitor}
     bind:narrow
+    settingsOpen={tab !== undefined}
     onpublish={(from) => dialog.show(from)}
   />
   <PreviewStage
@@ -384,6 +385,6 @@
     display: grid;
     grid-template-rows: auto minmax(0, 1fr);
     overflow: hidden;
-    font-size: var(--font-interface);
+    font-size: var(--text-body);
   }
 </style>

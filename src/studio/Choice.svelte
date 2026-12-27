@@ -6,7 +6,7 @@
     /** Groups these options, unique on this page. */
     name: string;
     /** Value and text of each option. */
-    options: ReadonlyArray<readonly [T, string]>;
+    options: ReadonlyArray<readonly [T, string, boolean?]>;
     /** Chosen option, or nothing when none fits. */
     value: T | undefined;
     onchange: (val: T) => void;
@@ -21,7 +21,7 @@
 <div role="group" aria-label={label}>
   <h3>{label}</h3>
   <div class={preview === undefined ? "segments" : "tiles"}>
-    {#each options as [id, text] (id)}
+    {#each options as [id, text, disabled] (id)}
       <label>
         <input
           class="visually-hidden"
@@ -29,6 +29,7 @@
           {name}
           data-field={name}
           checked={value === id}
+          {disabled}
           onchange={() => onchange(id)}
         />
         {#if preview !== undefined}
@@ -52,6 +53,11 @@
     display: grid;
     color: var(--color-soft);
     cursor: pointer;
+  }
+
+  label:has(:disabled) {
+    opacity: 0.35;
+    cursor: default;
   }
 
   .segments {
@@ -126,7 +132,7 @@
   }
 
   @media (hover: hover) and (pointer: fine) {
-    label:not(:has(:checked)):hover {
+    label:not(:has(:checked, :disabled)):hover {
       color: var(--color-ink);
     }
   }

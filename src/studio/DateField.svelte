@@ -77,20 +77,28 @@
 {/snippet}
 
 <div class="field">
-  <label id={`${uid}-name`} class="name" for={`${uid}-open`}
-    >{label}</label
+  <label
+    id={`${uid}-name`}
+    class="studio-field-label"
+    for={`${uid}-open`}>{label}</label
   >
   <Button
     id={`${uid}-open`}
-    class="date-open"
+    class="date-open studio-field"
     icon="calendar"
     data-field={name}
     popovertarget={uid}
     aria-labelledby={`${uid}-name ${uid}-open`}
+    data-invalid={problem === undefined ? undefined : true}
+    aria-describedby={problem === undefined
+      ? undefined
+      : `${uid}-problem`}
   >
     {known ? shortDay(value) : empty}
   </Button>
-  {#if problem !== undefined}<p role="alert">{problem}</p>{/if}
+  {#if problem !== undefined}
+    <p id={`${uid}-problem`} role="alert">{problem}</p>
+  {/if}
   <div
     bind:this={card}
     id={uid}
@@ -126,6 +134,7 @@
         onclick={() => setYear(year - 1)}>−</button
       >
       <input
+        class="studio-field"
         type="text"
         inputmode="numeric"
         maxlength="4"
@@ -172,12 +181,6 @@
   .field {
     display: grid;
     gap: var(--space-1);
-  }
-
-  .name {
-    color: var(--color-soft);
-    font-size: var(--font-note);
-    font-weight: 600;
   }
 
   .field > :global(.date-open) {
@@ -242,15 +245,14 @@
     min-block-size: var(--touch-size);
     border-radius: var(--corner-control);
     background: var(--interaction-color, transparent);
-    font-size: var(--font-group);
+    font-size: var(--text-heading);
   }
 
   .year input {
     min-inline-size: 0;
     border: 0;
-    background: none;
     color: inherit;
-    font: 600 var(--font-group)/1.2 var(--font-heading);
+    font: 600 var(--text-heading)/1.2 var(--font-heading);
     text-align: center;
   }
 

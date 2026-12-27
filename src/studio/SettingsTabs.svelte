@@ -57,8 +57,8 @@
     border-radius: var(--corner-control);
     background: var(--interaction-color, transparent);
     color: var(--color-soft);
-    font-size: var(--font-tab);
-    font-weight: 600;
+    font-size: var(--text-label);
+    font-weight: var(--weight-label);
   }
 
   [aria-pressed="true"] {

@@ -17,7 +17,6 @@
     opens?: boolean;
     /** Whether this row removes something for good. */
     danger?: boolean;
-    final?: boolean;
     /** Attributes for an interactive row. */
     link?: HTMLAnchorAttributes | undefined;
     button?:
@@ -35,7 +34,6 @@
     lead,
     opens = false,
     danger = false,
-    final = false,
     link,
     button,
     end,
@@ -77,7 +75,7 @@
     aria-describedby={noteId}
     {...button}
     class={["row studio-feedback", button.class]}
-    data-removal={final ? "confirm" : danger ? "warn" : undefined}
+    data-danger={danger || undefined}
   >
     {@render body()}
   </button>
@@ -97,20 +95,8 @@
     text-decoration: none;
   }
 
-  [data-removal="warn"] {
+  [data-danger] {
     color: var(--color-problem);
-  }
-
-  [data-removal="confirm"] {
-    color: var(--color-page);
-  }
-
-  [data-removal="confirm"].row {
-    background: color-mix(
-      in srgb,
-      var(--color-problem) 90%,
-      var(--interaction-color, var(--color-problem))
-    );
   }
 
   :is(:disabled, [aria-disabled="true"]) {
@@ -149,12 +135,6 @@
     color: var(--color-soft);
     font-size: var(--font-note);
     overflow-wrap: anywhere;
-  }
-
-  [data-removal="confirm"] .lead,
-  [data-removal="confirm"] small {
-    background: transparent;
-    color: inherit;
   }
 
   .go {
