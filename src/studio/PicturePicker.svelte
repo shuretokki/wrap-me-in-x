@@ -352,7 +352,6 @@
 
   .actions {
     --button-padding: var(--space-2);
-    --glyph-size: var(--small-glyph-size);
 
     display: flex;
     flex-wrap: wrap;

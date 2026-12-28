@@ -111,7 +111,6 @@
     kind="danger"
     icon="trash"
     style="justify-self: start"
-    --glyph-size="var(--small-glyph-size)"
     onclick={(e) => confirm?.show(e.currentTarget)}
   >
     Remove post
