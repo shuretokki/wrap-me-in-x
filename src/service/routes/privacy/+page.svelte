@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { page } from "$app/state";
   import Button from "#studio/Button.svelte";
   import "#studio/theme.css";
 
@@ -11,6 +12,7 @@
     name="description"
     content="What Wrap me in X keeps when you use Studio or visit a page."
   />
+  <link rel="canonical" href={`${page.url.origin}/privacy`} />
 </svelte:head>
 
 <main class="studio">

@@ -142,6 +142,10 @@
     transition: transform var(--motion-press) var(--ease-settle);
   }
 
+  .control:not([data-round]) {
+    --glyph-size: var(--small-glyph-size);
+  }
+
   [data-round] {
     flex: none;
     inline-size: var(--touch-size);

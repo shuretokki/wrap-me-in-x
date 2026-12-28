@@ -26,7 +26,6 @@
   kind="main"
   icon={forPublish ? "github" : undefined}
   busy={account.action.working !== undefined}
-  --glyph-size="var(--small-glyph-size)"
   onclick={() => void account.signIn()}
 >
   Continue with GitHub

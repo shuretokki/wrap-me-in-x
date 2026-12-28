@@ -184,8 +184,6 @@
   }
 
   .field > :global(.date-open) {
-    --glyph-size: var(--small-glyph-size);
-
     justify-content: start;
   }
 

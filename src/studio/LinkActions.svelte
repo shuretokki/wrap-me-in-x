@@ -62,7 +62,6 @@
 <style>
   .links {
     --button-padding: var(--space-1);
-    --glyph-size: var(--small-glyph-size);
 
     display: grid;
     grid-auto-columns: minmax(0, 1fr);

@@ -165,6 +165,10 @@ for (const mode of COLOR_SCHEMES) {
     const title = page.getByRole("heading", { level: 1 });
     await expect(title).toHaveCount(1);
     await expect(title).toHaveText("Privacy");
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      "href",
+      `${APP}/privacy`,
+    );
     const back = page.getByRole("link", { name: "Back to studio" });
     await expect(back).toHaveAttribute("href", "/studio");
     const { violations } = await new AxeBuilder({ page })
