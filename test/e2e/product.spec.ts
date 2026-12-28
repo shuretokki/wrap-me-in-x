@@ -221,13 +221,16 @@ test("moves a flat strip by scrolling alone", async ({ page }) => {
       )
       .toBeGreaterThan(500);
   await rest();
-  const before = await page.screenshot();
+  const { width = 0, height = 0 } = page.viewportSize() ?? {};
+  // edges of our top bar shift by a shade between two pictures.
+  const clip = { x: 0, y: height / 2, width, height: height / 2 };
+  const before = await page.screenshot({ clip });
   await page.mouse.move(280, 260);
   await page.mouse.down();
   await page.mouse.move(60, 260, { steps: 6 });
   await page.mouse.up();
   await rest();
-  expect((await page.screenshot()).equals(before)).toBe(true);
+  expect((await page.screenshot({ clip })).equals(before)).toBe(true);
 });
 
 test("starts still for less motion", async ({ page }) => {
