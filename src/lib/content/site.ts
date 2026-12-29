@@ -119,6 +119,10 @@ function describe(profile: Profile): Profile {
  */
 export function toSite(docs: SiteDocuments): Site {
   const { look, profile, work } = docs;
+  const privacy = profile.links?.find(
+    ({ label, url }) =>
+      label === "Privacy" && URL.parse(url)?.pathname === "/privacy",
+  );
   return {
     background: backgroundOf(look),
     pictures: choiceOf(look.pictures),
@@ -128,7 +132,11 @@ export function toSite(docs: SiteDocuments): Site {
     topBar: look.topBar ?? "name",
     icons: look.icons ?? DEFAULT_ICONS,
     startsPaused: look.motion === "off",
-    profile: describe(profile),
+    privacy: privacy?.url,
+    profile: describe({
+      ...profile,
+      links: profile.links?.filter((link) => link !== privacy),
+    }),
     work: work.map((entry) => {
       const alt = `Picture of ${postName(entry)}`;
       return {

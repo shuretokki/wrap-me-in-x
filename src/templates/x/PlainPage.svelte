@@ -28,7 +28,7 @@
       <MiniAvatar src={site.profile.avatar.src} />
       {site.profile.name}
     </a>
-    <Settings />
+    <Settings privacy={site.privacy} />
   </header>
   <main id="content" tabindex="-1">{@render children()}</main>
 </div>

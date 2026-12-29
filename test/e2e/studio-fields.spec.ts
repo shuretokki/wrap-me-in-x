@@ -106,6 +106,26 @@ test("lists links below a bio by their site", async ({ page }) => {
   ).toHaveAttribute("href", "https://instagram.com/robin");
 });
 
+test("shows a configured privacy link in visitor Settings", async ({
+  page,
+}) => {
+  const url = "https://example.com/privacy";
+  await openSection(page, "Profile", "Links and button");
+  await page.locator('[data-field="social-0"]').fill(url);
+  await page.locator('[data-field="social-label-0"]').fill("Privacy");
+  const frame = preview(page);
+  await expect(frame.locator("#profile-settings a")).toHaveAttribute(
+    "href",
+    url,
+  );
+  await expect(frame.locator(`a[href="${url}"]`)).toHaveCount(1);
+  await open(page, "Use as a visitor");
+  await frame.getByRole("button", { name: "Settings" }).click();
+  await expect(
+    frame.getByRole("link", { name: "Privacy" }),
+  ).toBeVisible();
+});
+
 test("survives a link that is only half typed", async ({ page }) => {
   await openSection(page, "Profile", "Links and button");
   await page.locator('[data-field="social-0"]').fill("https://");

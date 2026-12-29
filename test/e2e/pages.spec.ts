@@ -13,6 +13,16 @@ test.beforeEach(({ page: _ }, info) => {
   );
 });
 
+test("groups post links and copy action at start", async ({ page }) => {
+  await page.goto("/");
+  const row = page
+    .getByRole("article", { name: "air-watch" })
+    .locator(".actions");
+  await expect(row.getByRole("link")).toHaveCount(2);
+  await expect(row.getByRole("button")).toBeVisible();
+  await expect(row).toHaveCSS("justify-content", "flex-start");
+});
+
 for (const path of PAGES) {
   test(`opquast 3, 104, 130, 155, 193, 200, 232, 234: ${path}`, async ({
     page,

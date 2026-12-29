@@ -4,6 +4,7 @@
   import Settings from "./Settings.svelte";
 
   interface Props {
+    privacy?: string | undefined;
     name: string;
     avatar: string;
     count: string;
@@ -11,7 +12,8 @@
     arrived: boolean;
   }
 
-  let { name, avatar, count, still, arrived }: Props = $props();
+  let { privacy, name, avatar, count, still, arrived }: Props =
+    $props();
 </script>
 
 <div class="paper">
@@ -33,7 +35,7 @@
   {/if}
 </div>
 <div class="menu">
-  <Settings />
+  <Settings {privacy} />
 </div>
 
 <style>

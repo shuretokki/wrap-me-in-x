@@ -13,6 +13,22 @@ function docs(footer: unknown) {
 }
 const footer = (own: unknown) => toSite(docs(own)).footer;
 
+test("reserves only a configured Privacy link for Settings", () => {
+  const doc = docs(undefined);
+  const url = "https://example.com/privacy";
+  const links = [
+    { url },
+    { label: "Privacy", url: "https://example.com/project" },
+  ];
+  doc.profile.links = links;
+  expect(toSite(doc).privacy).toBeUndefined();
+  doc.profile.links = [{ label: "Privacy", url }, ...links];
+  const site = toSite(doc);
+  expect(site.privacy).toBe(url);
+  expect(site.profile.links).toEqual(links);
+  expect(doc.profile.links).toHaveLength(3);
+});
+
 test("fills in a footer, or leaves it out", () => {
   expect(footer(undefined)).toMatchObject({
     ...FOOTER_WORDS,

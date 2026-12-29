@@ -41,7 +41,11 @@ stays off while movement is paused.
 Site owners can set `topBar` to `tabs` in `content/look.json`. Tabs,
 Settings and a small profile picture then share one sticky row.
 
-Settings opens a popover below its button, aligned with that button's right edge. Two full-width rows show theme and movement controls with icons and text. Each row meets our minimum touch height. Escape or an outside click closes this panel. Activating a row keeps it open.
+Settings opens a popover below its button, aligned with that button's right edge. Two full-width rows show theme and movement controls with icons and text. Each row meets our minimum touch height. Escape or an outside click closes this panel. Changing a preference keeps it open.
+
+An owner can add a profile link labeled `Privacy` with a path of
+`/privacy`. Settings puts this link below its controls. It stays out
+of social links and automatic contact and follow buttons.
 
 Settings grows from its top right corner and fades in over 200 ms. It shrinks back and fades out over 140 ms in browsers that support discrete popover transitions.
 
@@ -73,7 +77,8 @@ or `Post` when no words are available. Posts can also show dates and
 links. Role and Result appear below post text when present, regardless
 of pin status. A picture viewer shows these fields alongside credits.
 Up to four pictures share one frame, with a count for any extra
-pictures. Each title uses one size and appears above its text. Links
+pictures. Each title uses one size and appears above its text. Post
+actions start together with a fixed gap and wrap on narrow screens. Links
 use their address as a name unless they carry a label. Stars appear
 only for a linked repository that GitHub listed.
 
@@ -174,7 +179,7 @@ its panel is open.
 
 ### Other pages
 
-A page for wrong addresses and a privacy page share one plain column with a way home and Settings. Our privacy page names what a browser stores, Cloudflare, and GitHub when a profile uses it. Nothing on a home page links to it. A skip link leads keyboard users to content.
+A page for wrong addresses and a privacy page share one plain column with a way home and Settings. Our privacy page names what a browser stores, Cloudflare, and GitHub when a profile uses it. Owners choose whether to link to it from Settings. A skip link leads keyboard users to content.
 
 When posts have players, our privacy page says that a tap shares a
 visitor's IP address with that service, which may set cookies.
