@@ -9,6 +9,7 @@ import {
   statSync,
   symlinkSync,
 } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { cliTokenPrefix } from "#boundary/cli.ts";
 import { openCredentialStore } from "#tools/cli/credentials.ts";
@@ -44,7 +45,7 @@ $acl.AddAccessRule($rule)
 `;
 
 function checkCredentialStore() {
-  const root = mkdtempSync(join(import.meta.dirname, ".credentials-"));
+  const root = mkdtempSync(join(tmpdir(), "wrap-credentials-"));
   const key = isWindows ? "LOCALAPPDATA" : "XDG_CONFIG_HOME";
   const prev = process.env[key];
   process.env[key] = root;
@@ -134,7 +135,7 @@ function grantUsersRead(shell: string, path: string) {
 }
 
 function checkWindowsStore() {
-  const root = mkdtempSync(join(import.meta.dirname, ".credentials-"));
+  const root = mkdtempSync(join(tmpdir(), "wrap-credentials-"));
   const cfg = process.env["LOCALAPPDATA"];
   const systemRoot = process.env["SystemRoot"];
   process.env["LOCALAPPDATA"] = root;

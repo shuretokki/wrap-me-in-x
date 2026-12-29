@@ -77,7 +77,10 @@ test("adds, moves and removes steps with touch", async ({
   await openWork(page, { section: "Thread" }, (el) => el.tap());
   await add.tap();
   await page.getByRole("menuitem", { name: "Result" }).tap();
-  await group.getByLabel("Step text").fill("A new result");
+  const text = group.getByLabel("Step text");
+  await text.fill("A new result");
+  await text.blur();
+  await expect(preview.getByText("A new result")).toBeAttached();
   await openWork(page, {}, (el) => el.tap());
   await expect(more).toBeAttached();
   const theme = page.getByRole("button", { name: "Dark theme" });

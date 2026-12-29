@@ -11,7 +11,7 @@ module.exports = {
       severity: "error",
       module: {
         path: "^src/",
-        pathNot: String.raw`^src/(?:index\.ts|.*\.d\.ts|(?:(?:studio|product|service)/)?routes/(?:.*/)?\+[^/]*\.(?:ts|js|svelte)|(?:service/)?hooks[^/]*\.(?:ts|js)|service-worker\.(?:ts|js)|params/.*|cleaner/(?:index|cloudflare\.config|vite\.config)\.ts)$`,
+        pathNot: String.raw`^src/(?:index\.ts|.*\.d\.ts|(?:(?:studio|product|service)/)?routes/(?:.*/)?\+[^/]*\.(?:ts|js|svelte)|(?:service/)?hooks[^/]*\.(?:ts|js)|service-worker\.(?:ts|js)|params/.*|(?:cleaner|forwarder)/(?:index|cloudflare\.config|vite\.config)\.ts)$`,
         numberOfDependentsLessThan: 1,
       },
       from: { path: "^(?:src|test)/" },
@@ -54,7 +54,7 @@ module.exports = {
     },
   ],
   options: {
-    exclude: { path: String.raw`\.stories\.svelte$` },
+    exclude: { path: String.raw`\.stories\.svelte$|/\.cloudflare/` },
     doNotFollow: { path: "(?:^|/)node_modules/" },
     tsConfig: { fileName: "tsconfig.json" },
     tsPreCompilationDeps: true,

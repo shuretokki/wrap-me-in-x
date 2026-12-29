@@ -89,10 +89,11 @@ async function expectSettingsFit(page: Page, name: string) {
   const more = ".content details:not([open]) > summary:visible";
   await openAll(page.locator(more));
   expect(await overflow(page), `${name} width`).toBe(0);
-  expect(
-    await smallTargets(page, MIN_STUDIO_TARGET_PX),
-    `${name} targets`,
-  ).toEqual([]);
+  await expect
+    .poll(() => smallTargets(page, MIN_STUDIO_TARGET_PX), {
+      message: `${name} targets`,
+    })
+    .toEqual([]);
   expect(await smallText(page), `${name} text`).toEqual([]);
 }
 
