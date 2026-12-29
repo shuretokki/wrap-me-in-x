@@ -20,6 +20,9 @@ Functional browser tests can pass even when rendering changes. Installed depende
 
 ## Behavior
 
+Unit tests restore network spies between files. Motion checks wait for each
+page change. Viewer snapshots wait for the dialog content to render.
+
 Type checks generate Cloudflare bindings and SvelteKit route types on a fresh checkout.
 
 Pull requests and pushes to main run full checks on Linux and Windows.

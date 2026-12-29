@@ -42,7 +42,10 @@ $path = $env:WRAP_CLI_CONFIG_DIRECTORY
 $sid = [System.Security.Principal.WindowsIdentity]::GetCurrent().User
 $acl = [System.IO.Directory]::GetAccessControl($path)
 $owner = $acl.GetOwner([System.Security.Principal.SecurityIdentifier])
-if ($owner -ne $sid) {
+if ($env:WRAP_CLI_CREATED -eq 'yes' -and $owner.IsWellKnown(
+  [System.Security.Principal.WellKnownSidType]::BuiltinAdministratorsSid)) {
+  $acl.SetOwner($sid)
+} elseif ($owner -ne $sid) {
   throw 'Unexpected config owner'
 }
 $acl.SetAccessRuleProtection($true, $false)
@@ -53,6 +56,15 @@ $rule = [System.Security.AccessControl.FileSystemAccessRule]::new(
   $sid, 'FullControl', 'ContainerInherit,ObjectInherit', 'None', 'Allow')
 $acl.AddAccessRule($rule)
 [System.IO.Directory]::SetAccessControl($path, $acl)
+`;
+
+const ownNewFileScript = `
+$ErrorActionPreference = 'Stop'
+$path = $env:WRAP_CLI_CONFIG_FILE
+$sid = [System.Security.Principal.WindowsIdentity]::GetCurrent().User
+$acl = [System.IO.File]::GetAccessControl($path)
+$acl.SetOwner($sid)
+[System.IO.File]::SetAccessControl($path, $acl)
 `;
 
 const readPrivateFileScript = `
@@ -92,10 +104,16 @@ function runWindowsStoreScript(
   shell: string,
   dir: string | undefined,
   path?: string,
+  created = false,
+  ownNewFile = false,
 ) {
   const src =
     (dir === undefined ? "" : restrictDirectoryAcl) +
-    (path === undefined ? "" : readPrivateFileScript);
+    (path === undefined
+      ? ""
+      : ownNewFile
+        ? ownNewFileScript
+        : readPrivateFileScript);
   try {
     return execFileSync(
       shell,
@@ -109,6 +127,7 @@ function runWindowsStoreScript(
         encoding: "utf8",
         env: {
           ...process.env,
+          WRAP_CLI_CREATED: created ? "yes" : "no",
           WRAP_CLI_CONFIG_DIRECTORY: dir,
           WRAP_CLI_CONFIG_FILE: path,
         },
@@ -143,12 +162,16 @@ function checkOwner(stat: { mode: number; uid: number }) {
 }
 
 function prepareDirectory(dir: string) {
-  mkdirSync(dir, { recursive: true, mode: directoryMode });
+  const first = mkdirSync(dir, {
+    recursive: true,
+    mode: directoryMode,
+  });
   const stat = lstatSync(dir);
   if (!stat.isDirectory() || stat.isSymbolicLink()) {
     throw new Error("Command line config must be a private directory.");
   }
   checkOwner(stat);
+  return first !== undefined;
 }
 
 function read(
@@ -185,6 +208,15 @@ function write(dir: string, path: string, text: string) {
   try {
     const src = join(work, "entry");
     writeFileSync(src, text, { mode: fileMode, flag: "wx" });
+    if (isWindows) {
+      runWindowsStoreScript(
+        windowsPowerShellPath(),
+        undefined,
+        src,
+        false,
+        true,
+      );
+    }
     renameSync(src, path);
   } finally {
     rmSync(work, { recursive: true, force: true });
@@ -201,7 +233,7 @@ function write(dir: string, path: string, text: string) {
  */
 export function openCredentialStore() {
   const dir = configRoot();
-  prepareDirectory(dir);
+  const created = prepareDirectory(dir);
   const shell = isWindows ? windowsPowerShellPath() : undefined;
   const active = join(dir, "server");
   let restricted = false;
@@ -213,6 +245,7 @@ export function openCredentialStore() {
       shell,
       restricted ? undefined : dir,
       path,
+      created,
     );
     restricted = true;
     return text;

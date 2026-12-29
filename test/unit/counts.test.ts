@@ -1,4 +1,4 @@
-import { afterEach, expect, spyOn, test } from "bun:test";
+import { afterAll, afterEach, expect, spyOn, test } from "bun:test";
 import { githubUrl } from "#boundary/github-request.ts";
 import {
   readGithubProjects,
@@ -81,6 +81,7 @@ const site: Site = {
 };
 
 const net = spyOn(globalThis, "fetch");
+afterAll(() => net.mockRestore());
 afterEach(() => net.mockReset());
 
 function answer(user: Response, repos: Response) {

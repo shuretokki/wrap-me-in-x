@@ -9,7 +9,6 @@ import {
   statSync,
   symlinkSync,
 } from "node:fs";
-import { homedir } from "node:os";
 import { join } from "node:path";
 import { cliTokenPrefix } from "#boundary/cli.ts";
 import { openCredentialStore } from "#tools/cli/credentials.ts";
@@ -82,21 +81,26 @@ function checkCredentialStore() {
     process.env[key] = cfg;
     expect(() => openCredentialStore()).toThrow("private directory");
     const home = isWindows ? "USERPROFILE" : "HOME";
-    const old = process.env[home];
-    process.env[home] = root;
-    process.env[key] = "relative";
-    try {
-      expect(homedir()).toBe(root);
-      openCredentialStore().save(studioOrigin, fixtureToken);
-      const file = join(root, homeConfigPath, "wrap-me-in-x", "server");
-      expect(statSync(file).isFile()).toBe(true);
-    } finally {
-      if (old === undefined) {
-        delete process.env[home];
-      } else {
-        process.env[home] = old;
-      }
-    }
+    execFileSync(
+      process.execPath,
+      [
+        "-e",
+        `import { homedir } from "node:os";
+        import { openCredentialStore } from "./tools/cli/credentials.ts";
+        if (homedir() !== process.env.TEST_HOME) throw new Error("Unexpected home");
+        openCredentialStore().save("${studioOrigin}", "${fixtureToken}");`,
+      ],
+      {
+        env: {
+          ...process.env,
+          [home]: root,
+          [key]: "relative",
+          TEST_HOME: root,
+        },
+      },
+    );
+    const file = join(root, homeConfigPath, "wrap-me-in-x", "server");
+    expect(statSync(file).isFile()).toBe(true);
   } finally {
     if (prev === undefined) {
       delete process.env[key];
