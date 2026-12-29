@@ -202,20 +202,14 @@ jobs:
         run: mise ls
       - name: Print the tool versions
         run: just doctor
-      - name: Bootstrap the issue database
+      - name: Prepare the issue database
         shell: pwsh
         run: |
-          $auth = "x-access-token:$env:GITHUB_TOKEN"
-          $credential = [Convert]::ToBase64String(
-            [Text.Encoding]::UTF8.GetBytes($auth)
-          )
-          Write-Output "::add-mask::$credential"
-          $env:GIT_CONFIG_COUNT = '1'
-          $url = $env:GITHUB_SERVER_URL
-          $env:GIT_CONFIG_KEY_0 = "http.${url}/.extraheader"
-          $env:GIT_CONFIG_VALUE_0 = `
-            "AUTHORIZATION: basic $credential"
-          just pm bootstrap
+          if (Test-Path .beads/issues.jsonl) {
+            just pm bootstrap
+          } else {
+            bd init --non-interactive --skip-agents --skip-hooks
+          }
       - name: List ready issues
         run: just pm ready
       - name: Install Bun dependencies

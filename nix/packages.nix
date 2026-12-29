@@ -30,5 +30,8 @@ pkgs:
   pkgs.bun
   pkgs.coreutils
   pkgs.nodejs
-  pkgs.semgrep
+  # Match upstream's tomli fix until nixpkgs-unstable includes it.
+  (pkgs.semgrep.overrideAttrs (old: {
+    pythonRelaxDeps = old.pythonRelaxDeps ++ [ "tomli" ];
+  }))
 ]

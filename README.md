@@ -29,7 +29,7 @@ Run `just check` after setting up tools from our contributor guide.
 
 ## Component page
 
-Run `bun run storybook` and open <http://localhost:6006>.
+Run `bun run storybook` and open `http://localhost:6006`.
 Pick a component, motion example, or token group from
 Storybook’s sidebar. Use Theme and Motion in its toolbar.
 
