@@ -132,3 +132,16 @@ export async function openWork(
     ).toBeVisible();
   }
 }
+
+/**
+ * Allow animated controls to settle before reporting undersized targets.
+ *
+ * @param measure - Collect labels for controls below the minimum size.
+ * @param message - Identify the group of controls in a failure.
+ */
+export async function expectTargetSizes(
+  measure: () => Promise<Array<string | null>>,
+  message: string,
+) {
+  await expect.poll(measure, { message }).toEqual([]);
+}
