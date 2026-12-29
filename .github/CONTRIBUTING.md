@@ -227,6 +227,7 @@ See `.config/prek.yaml` for the file filters and hook stages.
 ### CI
 
 GitHub Actions runs the jobs in `.github/workflows/checks.yml` on pull requests and pushes to `main`.
+Linux and Windows run `just check full` for both events. Choose standard for a shorter manual run.
 CI runs REUSE in a separate job and checks external links online.
 Our browser job runs these audits plus `just audit-deps`, phone and WebKit tests, and screenshot comparisons. Run `just e2e` yourself to include desktop Chromium, which needs a graphics card. Reports stay available for seven days.
 

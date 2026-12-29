@@ -20,6 +20,10 @@ Functional browser tests can pass even when rendering changes. Installed depende
 
 ## Behavior
 
+Pull requests and pushes to main run full checks on Linux and Windows.
+Workflow lint, Markdown lint and the full history secret scan share one
+Linux checkout and Nix installation. Each reports failures independently.
+
 Our browser job builds once for three audits. It runs phone and WebKit tests. Desktop Chromium tests run on a developer's computer, because hosted runners have no graphics card and our clouds overload them.
 Browser tests and build audits run separately from `just check`, which can run without browsers or a production build.
 
