@@ -1,6 +1,10 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
 import { ResultAsync } from "neverthrow";
-import { cliDraftPath, cliTokenPrefix } from "#boundary/cli.ts";
+import {
+  cliDraftPath,
+  cliTokenPrefix,
+  checkProfileField,
+} from "#boundary/cli.ts";
 import { parseArgs } from "#tools/cli/args.ts";
 import { jsonFrom, send, serverOrigin } from "#tools/cli/studio.ts";
 
@@ -94,6 +98,24 @@ test("sends logout as a JSON API request", async () => {
     });
   } finally {
     await api.stop(true);
+  }
+});
+
+test("accepts a hosted CV and clears optional profile facts", () => {
+  expect(
+    checkProfileField("cv", "https://example.com/cv.pdf").success,
+  ).toBe(true);
+  expect(
+    checkProfileField("cv", "http://example.com/cv.pdf").success,
+  ).toBe(false);
+  expect(checkProfileField("cv", "/media/other.pdf").success).toBe(
+    false,
+  );
+  for (const field of ["since", "cv"] as const) {
+    expect(checkProfileField(field, "")).toMatchObject({
+      success: true,
+      data: undefined,
+    });
   }
 });
 

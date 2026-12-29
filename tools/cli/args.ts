@@ -36,6 +36,13 @@ interface SiteRequest {
 export type HostedRequest =
   | { command: "login"; options: Options }
   | { command: "show" | "logout"; options: Options }
+  | { command: "apply" | "upload"; options: Options; file: string }
+  | {
+      command: "release";
+      options: Options;
+      address: string;
+      revision: string;
+    }
   | { command: "set"; options: Options; field: string; value: string };
 
 export type CliRequest = SiteRequest | HostedRequest;
@@ -143,11 +150,32 @@ export function parseArgs(args: Array<string>) {
     });
   cli
     .command("set")
-    .description("Change a field on your saved draft")
+    .description("Change name, handle, bio, location, since or cv")
     .argument("<field>")
     .argument("<value>")
     .action((field: string, value: string) => {
       request = { command: "set", options: {}, field, value };
+    });
+  for (const command of ["apply", "upload"] as const) {
+    cli
+      .command(command)
+      .description(
+        command === "apply"
+          ? "Save edits to a show --json file"
+          : "Upload a private picture and print its reference",
+      )
+      .argument("<file>")
+      .action((file: string) => {
+        request = { command, options: {}, file };
+      });
+  }
+  cli
+    .command("release")
+    .description("Publish a reviewed Studio revision at this address")
+    .argument("<address>")
+    .argument("<revision>")
+    .action((address: string, revision: string) => {
+      request = { command: "release", options: {}, address, revision };
     });
   cli
     .command("logout")

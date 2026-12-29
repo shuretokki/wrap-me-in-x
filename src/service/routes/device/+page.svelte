@@ -44,8 +44,8 @@
     <h2>Review terminal access</h2>
     <p>Code <strong>{form.reviewCode}</strong></p>
     <p>
-      If you approve, your terminal can read your private draft and edit
-      your name, handle, bio and location for 30 days.
+      For 30 days, this terminal can read and edit your private draft,
+      upload pictures and publish your site to anyone with its address.
     </p>
     <p>Approve only a code from your own terminal.</p>
     <form method="POST" action="?/decide">

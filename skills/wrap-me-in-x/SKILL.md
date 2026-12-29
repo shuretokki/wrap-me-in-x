@@ -47,10 +47,21 @@ own code in Studio. Never ask for a token or an approval code in chat.
 | --- | --- |
 | `login --server https://studio.example.com` | Start sign-in at your Studio address |
 | `show --json` | Read your saved draft and its revision |
-| `set bio "New bio"` | Edit `name`, `handle`, `bio` or `location` |
+| `set bio "New bio"` | Edit `name`, `handle`, `bio`, `location` or `since` |
+| `set cv https://example.com/cv.pdf` | Link a public CV, or supply an empty string to clear it |
+| `upload photo.webp --json` | Upload a private JPEG, PNG or WebP and return its picture reference |
+| `apply draft.json` | Save an edited draft at its original revision |
+| `release alex 4` | Publish revision 4 at address alex with owner approval |
 | `logout` | Revoke and remove this terminal sign-in |
 
-If Studio has a newer draft, read it again before changing a field.
+Run `show --json > draft.json` in a private folder. Edit `docs.profile`
+for links, `docs.work` for projects and each post's `steps` for threads.
+Add an uploaded `picture` object to a post or step's `pictures` with
+descriptive `alt` text. Keep existing IDs and revision. Run `apply`
+to save privately. If Studio has a newer draft, read it again and
+reapply your edits. Review changes with `show --json` before release.
+Get explicit permission for publication and confirm its address.
+Earlier sessions need a fresh login to grant these permissions.
 
 ## Create or edit a site
 

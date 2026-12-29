@@ -3,14 +3,23 @@ import type { Result } from "neverthrow";
 import { z } from "zod";
 import { profileSchema } from "#lib/content/schema.ts";
 
-export const cliClientId = "wrap-me-in-x";
+export const cliClientId = "wrap-me-in-x-editor";
+export const cliPicturePath = "/api/cli/pictures";
+export const cliReleasePath = "/api/cli/release";
+export const cliRelease = z.strictObject({
+  address: z.string().max(100),
+  revision: z.int().positive(),
+});
 export const cliAuthPath = "/api/cli/auth";
 export const cliDraftPath = "/api/cli/draft";
 export const cliSessionPath = "/api/cli/session";
 export const deviceGrant =
   "urn:ietf:params:oauth:grant-type:device_code";
 export const cliTokenPrefix = "wmx_cli_";
-export const cliToken = z.string().regex(/^wmx_cli_[A-Za-z0-9]{32}$/u);
+export const editorPrefix = `${cliTokenPrefix}edit_`;
+export const cliToken = z
+  .string()
+  .regex(/^wmx_cli_(?:edit_)?[A-Za-z0-9]{32}$/u);
 export const userCode = z.string().regex(/^[A-HJ-NP-Z2-9]{8}$/u);
 
 export const profileField = z.enum([
@@ -18,6 +27,8 @@ export const profileField = z.enum([
   "handle",
   "bio",
   "location",
+  "since",
+  "cv",
 ]);
 export const draftChange = z.strictObject({
   field: profileField,
@@ -89,5 +100,8 @@ export function checkProfileField(
   field: z.infer<typeof profileField>,
   value: string,
 ) {
+  if (field === "cv" && value !== "") {
+    return z.url({ protocol: /^https$/u }).safeParse(value);
+  }
   return profileSchema.shape[field].safeParse(value);
 }

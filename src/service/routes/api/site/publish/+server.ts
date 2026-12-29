@@ -15,7 +15,7 @@ export const POST: RequestHandler = (event) =>
   answer<PublishAnswer>(
     readJson(event.request, publishRequest, MAX_ADDRESS_KB).pipe(
       Effect.flatMap(({ address }) =>
-        publish(personOf(event.locals), address, (path) =>
+        publish(personOf(event.locals), { address }, (path) =>
           event.fetch(path),
         ),
       ),

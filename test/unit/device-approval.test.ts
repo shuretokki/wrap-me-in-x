@@ -35,6 +35,9 @@ test("review puts Deny before Approve and shows access", () => {
     "denied",
     "approved",
   ]);
-  expect(deviceMarkup).toContain("read your private draft");
-  expect(deviceMarkup).toContain("for 30 days");
+  const copy = deviceMarkup.replaceAll(/\s+/gu, " ");
+  expect(copy).toContain("For 30 days");
+  expect(copy).toContain("read and edit your private draft");
+  expect(copy).toContain("upload pictures and publish your site");
+  expect(copy).toContain("anyone with its address");
 });

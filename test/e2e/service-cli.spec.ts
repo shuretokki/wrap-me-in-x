@@ -5,13 +5,23 @@ import {
   cliAuthPath,
   cliClientId,
   cliDraftPath,
+  cliPicturePath,
+  cliReleasePath,
   cliSessionPath,
   cliToken,
   cliTokenPrefix,
   deviceGrant,
 } from "#boundary/cli.ts";
 import { send } from "#tools/cli/studio.ts";
-import { APP, draft, join, openServiceDatabase, save } from "./service";
+import {
+  APP,
+  draft,
+  join,
+  openServiceDatabase,
+  save,
+  PICTURE,
+  unique,
+} from "./service";
 
 const codePath = `${cliAuthPath}/device/code`;
 const tokenPath = `${cliAuthPath}/device/token`;
@@ -145,7 +155,9 @@ test("phone approval grants and revokes draft access", async ({
       name: "Review terminal access",
     });
     await expect(head).toBeVisible();
-    const grant = page.getByText(/read your private draft/u);
+    const grant = page.getByText(
+      /read and edit your private draft,\s+upload pictures and publish/u,
+    );
     await expect(grant).toBeVisible();
     const store = openServiceDatabase();
     try {
@@ -194,6 +206,27 @@ test("phone approval grants and revokes draft access", async ({
       revision: 3,
     });
 
+    const file = await cli.post(cliPicturePath, {
+      headers,
+      data: PICTURE,
+    });
+    expect(file.status()).toBe(200);
+    const picture: unknown = await file.json();
+    const steps = [{ text: "A step", pictures: [picture] }];
+    const work = docs.work.map((post) => ({ ...post, steps }));
+    const patch = { docs: { ...newer, work }, revision: 3 };
+    const apply = () =>
+      cli.patch(cliDraftPath, { headers, data: patch });
+    expect((await apply()).status()).toBe(200);
+    expect((await apply()).status()).toBe(409);
+    const address = unique();
+    const release = (revision: number) =>
+      cli.post(cliReleasePath, {
+        headers,
+        data: { address, revision },
+      });
+    expect((await release(3)).status()).toBe(409);
+    expect((await release(4)).status()).toBe(200);
     await refuseOutsideDraft(cli, token.access_token);
     expect((await stranger.get(cliDraftPath)).status()).toBe(401);
 

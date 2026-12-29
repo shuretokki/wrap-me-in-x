@@ -11,6 +11,7 @@ const studioReplySchema = z.unknown();
 type RequestOptions = {
   method?: string;
   json?: unknown;
+  picture?: Uint8Array<ArrayBuffer>;
   token?: string;
 };
 
@@ -60,8 +61,11 @@ export async function send(
     headers.set("authorization", `Bearer ${options.token}`);
   }
   const body =
-    options.json === undefined ? null : JSON.stringify(options.json);
-  if (body !== null || options.method === "DELETE") {
+    options.picture ??
+    (options.json === undefined ? null : JSON.stringify(options.json));
+  if (options.picture !== undefined) {
+    headers.set("content-type", "application/octet-stream");
+  } else if (body !== null || options.method === "DELETE") {
     headers.set("content-type", "application/json");
   }
   return fetch(url, {

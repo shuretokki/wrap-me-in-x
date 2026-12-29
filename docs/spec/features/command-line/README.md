@@ -50,11 +50,20 @@ Authors need an app checkout to preview changes to their content.
   against our profile schema and sends a revision with each change.
   If Studio saves first, this command reports a conflict. An empty
   location clears it.
+- `set cv <https-url>` links a hosted PDF. Empty values clear `cv`
+  or `since`. Terminal access requires a fresh approval for editing,
+  picture uploads and publication. Earlier approvals cannot gain access.
+- `upload <file>` returns a private picture path and dimensions.
+  `apply <file>` saves edited output from `show --json`, including
+  profile links, projects, thread steps and media. Check ownership,
+  document size and revision before writing. Saving leaves public pages intact.
+- `release <address> <revision>` publishes only that saved revision.
+  Reject stale revisions, revoked sessions and blocked publishers.
 - `logout` revokes this terminal session before removing its local
   credential. Studio Account lists active sign-ins and confirms each
   revocation.
 - A terminal session expires 30 days after approval and redemption.
-  It can read its own draft, edit allowed fields and revoke itself.
+  It can read and edit its own draft, upload, publish and revoke itself.
   Browser cookies cannot grant terminal access. A terminal credential
   is kept with owner-only access, keyed by Studio origin. Requests
   require HTTPS and refuse redirects. For local development, set

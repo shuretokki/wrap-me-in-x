@@ -7,7 +7,7 @@ import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 import {
   cliAuthPath,
   cliClientId,
-  cliTokenPrefix,
+  editorPrefix,
   readCliBody,
 } from "#boundary/cli.ts";
 import { createServiceAuth } from "./auth-logging";
@@ -77,7 +77,7 @@ export function createCliAuth<T>(
       session: {
         create: {
           before: async ({ token }) => ({
-            data: { token: `${cliTokenPrefix}${token}` },
+            data: { token: `${editorPrefix}${token}` },
           }),
         },
       },

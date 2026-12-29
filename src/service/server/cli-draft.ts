@@ -42,6 +42,31 @@ export function findCliSession<T>(
 type Session = NonNullable<Awaited<ReturnType<typeof findCliSession>>>;
 
 /**
+ * Check terminal session ownership and expiry inside a write.
+ *
+ * @param db - Store for terminal sessions.
+ * @param session - Session that started this request.
+ * @returns A condition for a guarded update.
+ */
+export function activeSession<T>(
+  db: BaseSQLiteDatabase<"async", T>,
+  session: Session,
+) {
+  return exists(
+    db
+      .select({ id: cliSession.id })
+      .from(cliSession)
+      .where(
+        and(
+          eq(cliSession.id, session.id),
+          eq(cliSession.userId, session.userId),
+          gt(cliSession.expiresAt, databaseTimeMs),
+        ),
+      ),
+  );
+}
+
+/**
  * Check that a terminal session is active when reading its draft.
  *
  * If a draft is absent, its documents are null and its revision is zero.
@@ -119,20 +144,10 @@ export function saveCliField<T>(
       text.data === undefined
         ? sql`json_remove(${site.draft}, ${path})`
         : sql`json_set(${site.draft}, ${path}, ${text.data})`;
-    const live = database
-      .select({ id: cliSession.id })
-      .from(cliSession)
-      .where(
-        and(
-          eq(cliSession.id, session.id),
-          eq(cliSession.userId, session.userId),
-          gt(cliSession.expiresAt, databaseTimeMs),
-        ),
-      );
     const matches = and(
       eq(site.userId, session.userId),
       eq(site.revision, revision),
-      exists(live),
+      activeSession(database, session),
     );
     const size = sql`length(cast(${draft} as blob))`; // bytes
     const limit = maxDraftKb * 1000; // bytes

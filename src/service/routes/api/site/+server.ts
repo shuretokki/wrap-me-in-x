@@ -73,7 +73,7 @@ export const PUT: RequestHandler = ({ locals, request }) =>
   answer<SaveAnswer>(
     readJson(request, saveRequest, maxDraftKb).pipe(
       Effect.flatMap(({ docs, revision }) =>
-        saveDraft(personOf(locals), docs, revision),
+        saveDraft(personOf(locals), docs, { revision }),
       ),
     ),
   );

@@ -96,7 +96,9 @@ test("names commands that our tool accepts", () => {
 
 test("names commands for a hosted draft", () => {
   const rows = [
-    ...skill.matchAll(/^\| `(login|show|set|logout)([^`]*)` \|/gmu),
+    ...skill.matchAll(
+      /^\| `(login|show|set|apply|upload|release|logout)([^`]*)` \|/gmu,
+    ),
   ];
   const names = rows.map(([, name = "", tail = ""]) => {
     const args = (name + tail.replace('"New bio"', "New-bio")).split(
@@ -105,7 +107,15 @@ test("names commands for a hosted draft", () => {
     return parseArgs(args).request?.command;
   });
   expect(new Set(names)).toEqual(
-    new Set(["login", "show", "set", "logout"]),
+    new Set([
+      "login",
+      "show",
+      "set",
+      "apply",
+      "upload",
+      "release",
+      "logout",
+    ]),
   );
 });
 
