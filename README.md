@@ -98,6 +98,25 @@ version. In a site folder that installs this tool, run:
 npx skills sync
 ```
 
+## Edit a hosted draft from a terminal
+
+These commands work from any folder.
+
+- `wrap-me-in-x login --server https://studio.example.com` starts a
+  sign-in. Open its address on your phone or computer, sign in, and
+  approve your terminal code. Use your Studio address.
+- `wrap-me-in-x show` prints your saved draft. Add `--json` for one
+  result with its documents and revision.
+- `wrap-me-in-x set bio "New bio"` edits a saved draft. You can also
+  set `name`, `handle` or `location`. If Studio saves first, run
+  `show` and try again.
+- `wrap-me-in-x logout` revokes this terminal's sign-in and removes
+  its saved credential. Studio Account can revoke any of your
+  command line sign-ins.
+
+Later commands use your last selected Studio address. On a first
+login, `WRAP_APP_ORIGIN` supplies an HTTPS address when set.
+
 ## Templates
 
 An interface lives in its own folder under `src/templates`. Our X

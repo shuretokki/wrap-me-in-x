@@ -15,6 +15,7 @@ import type { SiteProblem } from "#tools/site/load.ts";
 import { validateSite } from "#tools/site/validate.ts";
 import { parseArgs } from "./args.ts";
 import type { CliRequest } from "./args.ts";
+import { runHosted } from "./hosted.ts";
 import { createStarterSite } from "./new.ts";
 
 const appRoot = resolve(import.meta.dirname, "../..");
@@ -26,6 +27,8 @@ interface Report {
   path?: string;
   problems?: Array<SiteProblem>;
   url?: string;
+  docs?: unknown;
+  revision?: number;
 }
 
 async function runDev(dir: string): Promise<Report> {
@@ -129,6 +132,9 @@ async function execute(
   request: CliRequest,
   json: boolean,
 ): Promise<Report> {
+  if (!("dir" in request)) {
+    return runHosted(request);
+  }
   const { command, options } = request;
   const dir = resolve(request.dir);
   if (command === "new") {
@@ -204,6 +210,9 @@ function report(command: string, json: boolean, doc: Report) {
   }
   if (details.url !== undefined) {
     io.write(`${command}: ${details.url}\n`);
+  }
+  if (!json && details.docs !== undefined) {
+    io.write(`${JSON.stringify(details.docs, null, 2)}\n`);
   }
   for (const { file, field, message } of details.problems ?? []) {
     if (code === 2) {

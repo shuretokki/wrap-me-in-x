@@ -24,13 +24,21 @@ interface Options extends ProfileOptions {
   preview?: string;
   dryRun?: boolean;
   yes?: boolean;
+  server?: string;
 }
 
-export interface CliRequest {
+interface SiteRequest {
   command: Action;
   dir: string;
   options: Options;
 }
+
+export type HostedRequest =
+  | { command: "login"; options: Options }
+  | { command: "show" | "logout"; options: Options }
+  | { command: "set"; options: Options; field: string; value: string };
+
+export type CliRequest = SiteRequest | HostedRequest;
 
 function readOrigin(val: string) {
   const url = URL.parse(val);
@@ -51,6 +59,12 @@ function readPreviewName(val: string) {
   return val;
 }
 
+/**
+ * Read command arguments without writing output or exiting.
+ *
+ * @param args - Arguments after this program's name.
+ * @returns A command, help text, or an argument error with its output mode.
+ */
 export function parseArgs(args: Array<string>) {
   const end = args.indexOf("--");
   const json = args
@@ -114,6 +128,34 @@ export function parseArgs(args: Array<string>) {
     )
     .option("--dry-run", "List files without uploading");
 
+  cli
+    .command("login")
+    .description("Sign in to Studio from a terminal")
+    .option("--server <url>", "Studio address")
+    .action((options: Options) => {
+      request = { command: "login", options };
+    });
+  cli
+    .command("show")
+    .description("Read your saved Studio draft")
+    .action(() => {
+      request = { command: "show", options: {} };
+    });
+  cli
+    .command("set")
+    .description("Change a field on your saved draft")
+    .argument("<field>")
+    .argument("<value>")
+    .action((field: string, value: string) => {
+      request = { command: "set", options: {}, field, value };
+    });
+  cli
+    .command("logout")
+    .description("End this terminal sign-in")
+    .action(() => {
+      request = { command: "logout", options: {} };
+    });
+
   if (args.length === 0) {
     return { json, help: cli.helpInformation(), code: 2 };
   }
@@ -137,6 +179,6 @@ export function parseArgs(args: Array<string>) {
   }
   return {
     json,
-    message: "Choose new, validate, dev, studio, build or publish",
+    message: "Choose a command listed in --help",
   };
 }

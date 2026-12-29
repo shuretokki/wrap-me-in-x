@@ -1,5 +1,5 @@
 <script lang="ts">
-  interface Props {
+  interface TextProps {
     label: string;
     value: string;
     onchange: (val: string) => void;
@@ -20,6 +20,16 @@
     prefix?: string | undefined;
     /** Suggestions to pick from. */
     list?: string;
+    submit?: boolean;
+    required?: boolean;
+    autocapitalize?: "characters";
+    spellcheck?: boolean;
+  }
+
+  interface HiddenProps extends Partial<Omit<TextProps, "type">> {
+    type: "hidden";
+    name: string;
+    value: string;
   }
 
   let {
@@ -39,7 +49,11 @@
     prefix,
     inputmode,
     list,
-  }: Props = $props();
+    submit = false,
+    required,
+    autocapitalize,
+    spellcheck,
+  }: TextProps | HiddenProps = $props();
   const uid = $props.id();
   const note = $derived(problem ?? hint);
 
@@ -47,38 +61,24 @@
   function complete(val: string) {
     const bare = type === "url" && val !== "" && !/^[a-z]+:/i.test(val);
     if (bare) {
-      onchange(`https://${val.trim()}`);
+      onchange?.(`https://${val.trim()}`);
     }
   }
 </script>
 
-<div class="field">
-  <label class="studio-field-label" for={uid}>{label}</label>
-  {#if long}
-    <textarea
-      class="studio-field"
-      bind:this={el}
-      id={uid}
-      data-field={name}
-      rows="3"
-      aria-invalid={problem !== undefined}
-      aria-describedby={note === undefined ? undefined : `${uid}-note`}
-      {value}
-      {placeholder}
-      {maxlength}
-      {disabled}
-      {onfocus}
-      oninput={(e) => onchange(e.currentTarget.value)}></textarea>
-  {:else}
-    <div class="box studio-field">
-      {#if prefix !== undefined}<span>{prefix}</span>{/if}
-      <input
+{#if type === "hidden"}
+  <input type="hidden" {name} {value} />
+{:else}
+  <div class="field">
+    <label class="studio-field-label" for={uid}>{label}</label>
+    {#if long}
+      <textarea
+        class="studio-field"
         bind:this={el}
         id={uid}
         data-field={name}
-        {type}
-        {inputmode}
-        {list}
+        name={submit ? name : undefined}
+        rows="3"
         aria-invalid={problem !== undefined}
         aria-describedby={note === undefined
           ? undefined
@@ -86,20 +86,48 @@
         {value}
         {placeholder}
         {maxlength}
+        {required}
+        {autocapitalize}
+        {spellcheck}
         {disabled}
-        onblur={(e) => complete(e.currentTarget.value)}
         {onfocus}
-        oninput={(e) => onchange(e.currentTarget.value)}
-      />
-    </div>
-  {/if}
-  {#if long && maxlength !== undefined}
-    <p class="count">{value.length} / {maxlength}</p>
-  {/if}
-  {#if note !== undefined}
-    <p id={`${uid}-note`} class={{ problem }}>{note}</p>
-  {/if}
-</div>
+        oninput={(e) => onchange?.(e.currentTarget.value)}></textarea>
+    {:else}
+      <div class="box studio-field">
+        {#if prefix !== undefined}<span>{prefix}</span>{/if}
+        <input
+          bind:this={el}
+          id={uid}
+          data-field={name}
+          name={submit ? name : undefined}
+          {type}
+          {inputmode}
+          {list}
+          aria-invalid={problem !== undefined}
+          aria-describedby={note === undefined
+            ? undefined
+            : `${uid}-note`}
+          {value}
+          {placeholder}
+          {maxlength}
+          {required}
+          {autocapitalize}
+          {spellcheck}
+          {disabled}
+          onblur={(e) => complete(e.currentTarget.value)}
+          {onfocus}
+          oninput={(e) => onchange?.(e.currentTarget.value)}
+        />
+      </div>
+    {/if}
+    {#if long && maxlength !== undefined}
+      <p class="count">{value.length} / {maxlength}</p>
+    {/if}
+    {#if note !== undefined}
+      <p id={`${uid}-note`} class={{ problem }}>{note}</p>
+    {/if}
+  </div>
+{/if}
 
 <style>
   .field {

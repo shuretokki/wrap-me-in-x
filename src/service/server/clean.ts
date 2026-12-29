@@ -5,6 +5,8 @@ import { ask } from "./failures";
 import type { StoreError } from "./failures";
 import { dropFiles } from "./leave";
 import {
+  cliSession,
+  deviceCode,
   heldAddress,
   picture,
   rateLimit,
@@ -131,6 +133,24 @@ export const clean = Effect.fnUntraced(function* <T>(
         db
           .delete(session)
           .where(lt(session.expiresAt, at))
+          .returning(deleted)
+          .all(),
+      ),
+    ),
+    cliSessions: tally(
+      ask(() =>
+        db
+          .delete(cliSession)
+          .where(lt(cliSession.expiresAt, at))
+          .returning(deleted)
+          .all(),
+      ),
+    ),
+    deviceCodes: tally(
+      ask(() =>
+        db
+          .delete(deviceCode)
+          .where(lt(deviceCode.expiresAt, at))
           .returning(deleted)
           .all(),
       ),

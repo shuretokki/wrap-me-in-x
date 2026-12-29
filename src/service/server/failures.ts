@@ -1,5 +1,6 @@
 import { Data, Effect } from "effect";
 import type { ZodType } from "zod";
+import { readCliBody } from "#boundary/cli.ts";
 import { parseJson } from "#boundary/json.ts";
 
 /** Something a person can put right. */
@@ -27,6 +28,34 @@ export function ask<T>(run: () => Promise<T>) {
 }
 
 const BYTES_PER_KB = 1000;
+const maxCliFormKb = 2;
+
+/**
+ * Read a URL-encoded form for terminal approval or revocation.
+ *
+ * @param request - Form submission from a signed-in browser.
+ * @returns Fields on success. For read, size or encoding errors, return a status and message.
+ */
+export async function readCliForm(
+  request: Request,
+): Promise<
+  | { form: URLSearchParams; status?: never; message?: never }
+  | { status: number; message: string; form?: never }
+> {
+  const type = request.headers.get("content-type")?.split(";", 1)[0];
+  if (
+    type?.trim().toLowerCase() !== "application/x-www-form-urlencoded"
+  ) {
+    return { status: 415, message: "Submit this form from Studio." };
+  }
+  const body = await readCliBody(request.body, maxCliFormKb);
+  if (body.isErr()) {
+    return body.error === "too-large"
+      ? { status: 413, message: "This form is too large." }
+      : { status: 503, message: BROKEN };
+  }
+  return { form: new URLSearchParams(body.value) };
+}
 
 /**
  * Read bytes of a request, up to a limit.
@@ -87,7 +116,7 @@ function explain(err: Refusal | StoreError) {
     const { status, message } = err;
     return Response.json({ message }, { status });
   }
-  process.stderr.write(`${String(err.cause)}\n`);
+  process.stderr.write("storage.request_failed\n");
   return Response.json({ message: BROKEN }, { status: 503 });
 }
 

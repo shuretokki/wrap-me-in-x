@@ -2,13 +2,14 @@ import { getRequestEvent } from "$app/server";
 import type { ValidateUserInfoSource } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError } from "better-auth/api";
-import { betterAuth } from "better-auth/minimal";
 import { sveltekitCookies } from "better-auth/svelte-kit";
 import { env } from "cloudflare:workers";
 import { count, gt } from "drizzle-orm";
 import { Effect } from "effect";
 import { revokeGrant } from "#boundary/github-grant.ts";
 import { refuseNewcomer, refuseStranger } from "./admission";
+import { createServiceAuth } from "./auth-logging";
+import { browserRateLimit } from "./cli-auth";
 import { database } from "./database";
 import { BROKEN } from "./failures";
 import { leave } from "./leave";
@@ -84,7 +85,7 @@ const unavailable = () =>
   Response.json({ message: BROKEN }, { status: 503 });
 
 function create() {
-  const service = betterAuth({
+  const service = createServiceAuth({
     appName: "Wrap Me in X",
     baseURL: env.APP_ORIGIN,
     secret: env.BETTER_AUTH_SECRET,
@@ -112,7 +113,7 @@ function create() {
     onAPIError: { errorURL: `${env.APP_ORIGIN}/sign-in` },
     // passes a longer session on to a browser.
     plugins: [sveltekitCookies(getRequestEvent)],
-    rateLimit: { storage: "database" },
+    rateLimit: browserRateLimit,
     advanced: {
       ipAddress: { ipAddressHeaders: ["cf-connecting-ip"] },
     },

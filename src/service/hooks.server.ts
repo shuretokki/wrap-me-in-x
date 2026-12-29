@@ -12,6 +12,7 @@ import {
 import { frontCrawl } from "#service/server/front-crawl.ts";
 import { hostedCrawl } from "#service/server/hosted-crawl.ts";
 import { auth } from "./server/auth";
+import { answerCli } from "./server/cli-request";
 import { database } from "./server/database";
 import { readGithub } from "./server/github-source";
 import { isOwn, isPublic } from "./server/pictures";
@@ -33,6 +34,7 @@ import font from "@fontsource-variable/inter/index.css?inline";
 const POLICY = "content-security-policy";
 const REPORT_PATH = /^\/report\/?$/;
 const HOME_PATH = /^\/home\/?$/;
+const accountFormPath = /^\/(?:account|device)\/?$/;
 
 function serveMissingStyle({ method: verb }: Request, path: string) {
   if (path !== MISSING_STYLE_PATH || !["GET", "HEAD"].includes(verb)) {
@@ -66,7 +68,10 @@ function protect(res: Response, path: string) {
   res.headers.set("x-frame-options", "SAMEORIGIN");
   res.headers.set("referrer-policy", "strict-origin-when-cross-origin");
   const policy = res.headers.get(POLICY);
-  if (policy !== null && REPORT_PATH.test(path)) {
+  if (
+    policy !== null &&
+    (REPORT_PATH.test(path) || accountFormPath.test(path))
+  ) {
     res.headers.set(
       POLICY,
       policy.replace(/form-action [^;]*/, "form-action 'self'"),
@@ -177,6 +182,12 @@ async function answerPerson(
 
 const answer: Handle = async ({ event, resolve }) => {
   const { request, url, locals } = event;
+  if (url.origin === env.APP_ORIGIN) {
+    const res = await answerCli(request, url);
+    if (res !== undefined) {
+      return res;
+    }
+  }
   const early = await answerEarly(request, url);
   if (early !== undefined) {
     return early;

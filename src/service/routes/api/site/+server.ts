@@ -11,8 +11,7 @@ import { readGithub } from "#service/server/github-source.ts";
 import { runsSetup } from "#service/server/owner.ts";
 import { personOf } from "#service/server/person.ts";
 import { findOwn, saveDraft } from "#service/server/sites.ts";
-
-const MAX_SITE_KB = 500;
+import { maxDraftKb } from "#service/site-draft.ts";
 
 type Own = Effect.Success<ReturnType<typeof findOwn>>;
 
@@ -72,7 +71,7 @@ export const GET: RequestHandler = ({ locals, setHeaders }) => {
 
 export const PUT: RequestHandler = ({ locals, request }) =>
   answer<SaveAnswer>(
-    readJson(request, saveRequest, MAX_SITE_KB).pipe(
+    readJson(request, saveRequest, maxDraftKb).pipe(
       Effect.flatMap(({ docs, revision }) =>
         saveDraft(personOf(locals), docs, revision),
       ),

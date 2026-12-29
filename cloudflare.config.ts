@@ -8,6 +8,7 @@ const APP_ORIGIN = "http://localhost:5173";
 const PAGES_ORIGIN = "http://127.0.0.1:5173";
 
 const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
+const cliBearerRequestsPerMinute = 30;
 
 /**
  * Read who runs this setup.
@@ -73,6 +74,10 @@ export default defineConfig(({ mode }) => {
       env: {
         ...accountStorage(),
         ASSETS: bindings.assets(),
+        CLI_BEARER_LIMIT: bindings.rateLimit({
+          namespace: "46021",
+          simple: { limit: cliBearerRequestsPerMinute, period: 60 },
+        }),
         APP_ORIGIN: bindings.text(app),
         // people's pages live apart from where anybody signs in.
         PAGES_ORIGIN: bindings.text(pages),

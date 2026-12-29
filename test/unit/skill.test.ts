@@ -86,11 +86,26 @@ test("names commands that our tool accepts", () => {
       .replace('"Alex Doe"', "Alex")
       .split(" ");
     const { request } = parseArgs(args);
-    expect(request?.dir).toBe("site");
+    expect(request).toMatchObject({ dir: "site" });
     return request?.command;
   });
   expect(new Set(names)).toEqual(
     new Set(["new", "validate", "dev", "build", "publish"]),
+  );
+});
+
+test("names commands for a hosted draft", () => {
+  const rows = [
+    ...skill.matchAll(/^\| `(login|show|set|logout)([^`]*)` \|/gmu),
+  ];
+  const names = rows.map(([, name = "", tail = ""]) => {
+    const args = (name + tail.replace('"New bio"', "New-bio")).split(
+      " ",
+    );
+    return parseArgs(args).request?.command;
+  });
+  expect(new Set(names)).toEqual(
+    new Set(["login", "show", "set", "logout"]),
   );
 });
 

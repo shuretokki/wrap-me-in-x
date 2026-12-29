@@ -20,6 +20,8 @@ import {
 } from "#lib/content/work-fields.ts";
 import { threadKey } from "#service/thread-address.ts";
 
+export const maxDraftKb = 500;
+
 const MAX_ID_CHARS = 64;
 const MAX_SITE_ERRORS = 20;
 

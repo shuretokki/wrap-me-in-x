@@ -38,6 +38,20 @@ With `--json`, stdout holds one object with `ok`. Exit codes are 0 for
 success, 1 for failure, 2 for wrong arguments and 3 for content
 problems.
 
+## Edit a hosted draft
+
+Use these commands from any folder. Ask this person to approve their
+own code in Studio. Never ask for a token or an approval code in chat.
+
+| Command | Result |
+| --- | --- |
+| `login --server https://studio.example.com` | Start sign-in at your Studio address |
+| `show --json` | Read your saved draft and its revision |
+| `set bio "New bio"` | Edit `name`, `handle`, `bio` or `location` |
+| `logout` | Revoke and remove this terminal sign-in |
+
+If Studio has a newer draft, read it again before changing a field.
+
 ## Create or edit a site
 
 1. Collect facts from this person: name, handle, a short bio, links,

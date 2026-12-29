@@ -56,6 +56,14 @@
         count within about two days of its last request.
       </li>
       <li>
+        Command line sign-ins keep a credential, account reference,
+        creation and expiry dates, IP address and client details. Access
+        ends after 30 days or when you revoke it in Account. We also
+        keep short-lived approval codes, their status and timing, and
+        link decided requests to your account. Daily cleanup removes
+        expired records within a day.
+      </li>
+      <li>
         We keep your draft and pictures for editing, and your published
         page to show it to visitors. Only you can open a picture until
         your published page shows it.
@@ -97,6 +105,15 @@
       light or dark and movement choices.
     </p>
     <p>We run no ads.</p>
+  </section>
+
+  <section>
+    <h2>What stays on your computer</h2>
+    <p>
+      Our command line tool keeps a credential in your private user
+      configuration folder. Sign out from your terminal to revoke and
+      remove it.
+    </p>
   </section>
 
   <section>
