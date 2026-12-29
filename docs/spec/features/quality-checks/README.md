@@ -20,6 +20,8 @@ Functional browser tests can pass even when rendering changes. Installed depende
 
 ## Behavior
 
+Type checks generate Cloudflare bindings and SvelteKit route types on a fresh checkout.
+
 Pull requests and pushes to main run full checks on Linux and Windows.
 Workflow lint, Markdown lint and the full history secret scan share one
 Linux checkout and Nix installation. Each reports failures independently.

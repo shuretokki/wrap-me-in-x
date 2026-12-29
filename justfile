@@ -427,9 +427,10 @@ check-styles *paths:
 svelte_vite_configs := path_exists("vite.config.ts") + path_exists("vite.config.js")
 svelte_setup := "echo " + quote("Add vite.config.ts with the sveltekit() plugin to run SvelteKit checks.")
 
-# Generate SvelteKit route types.
+# Generate Cloudflare bindings and SvelteKit route types.
 [group("checks")]
 sync-svelte:
+    bunx --no-install cf workers types
     {{ if svelte_vite_configs == "falsefalse" { svelte_setup } else if path_exists("node_modules/@sveltejs/kit/package.json") == "true" { "bunx --no-install svelte-kit sync" } else { error("Install @sveltejs/kit and run bun install to check this app.") } }}
 
 [group("checks")]
