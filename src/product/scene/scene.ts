@@ -1,5 +1,6 @@
 import { get } from "svelte/store";
 import { calm } from "#lib/motion.ts";
+import { dark } from "#product/theme.ts";
 import { buildBlocks } from "./blocks";
 import { createPainter } from "./painter";
 import {
@@ -98,7 +99,7 @@ export function createScene(
   }
   let painter = first;
   const root = document.documentElement;
-  const dark = matchMedia("(prefers-color-scheme: dark)");
+  let night = 0;
   const pictures = looks.map(({ src }) => {
     const img = new Image();
     img.src = src;
@@ -187,7 +188,6 @@ export function createScene(
 
   function drawPages(pose: Pose, at: number) {
     const view = viewOf(pose, { ...size, name: center });
-    const night = Number(dark.matches);
     const shared = {
       night,
       focal: view.focal,
@@ -345,7 +345,10 @@ export function createScene(
   });
   addEventListener("scroll", wake, { passive: true });
   addEventListener("pointermove", point, { passive: true });
-  dark.addEventListener("change", wake);
+  const unwatchTheme = dark.subscribe((on) => {
+    night = Number(on);
+    wake();
+  });
   canvas.addEventListener("webglcontextlost", lose);
   canvas.addEventListener("webglcontextrestored", restore);
 
@@ -361,7 +364,7 @@ export function createScene(
       unwatch();
       removeEventListener("scroll", wake);
       removeEventListener("pointermove", point);
-      dark.removeEventListener("change", wake);
+      unwatchTheme();
       canvas.removeEventListener("webglcontextlost", lose);
       canvas.removeEventListener("webglcontextrestored", restore);
       root.style.removeProperty("--color-ground");
