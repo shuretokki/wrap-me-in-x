@@ -308,11 +308,10 @@ test("links to privacy, source and the top from its footer", async ({
     "href",
     "https://github.com/shuretokki/wrap-me-in-x",
   );
-  expect(await footer.getByRole("link").allTextContents()).toEqual([
-    "Privacy",
-    "Source",
-    "Back to top",
-  ]);
+  await expect(footer.getByRole("link")).toHaveCount(3);
+  await expect(
+    footer.getByRole("img", { name: "Wrap me in X" }),
+  ).toBeVisible();
   await privacy.focus();
   await expect(privacy).toBeFocused();
   for (const link of [source, top]) {
