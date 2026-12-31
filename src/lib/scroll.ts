@@ -44,7 +44,8 @@ export function smoothWheel() {
   };
 }
 
-const MAGNET_RANGE_PX = 48;
+const TOUCH_MAGNET_RANGE_PX = 48;
+const WHEEL_MAGNET_RANGE_PX = 96;
 
 /**
  * Settle a downward wheel or touch gesture at a nearby dock.
@@ -56,6 +57,7 @@ export function magnetScroll(dock: HTMLElement) {
   const controller = new AbortController();
   const options = { passive: true, signal: controller.signal };
   let start: number | undefined;
+  let bounds = { before: TOUCH_MAGNET_RANGE_PX, after: 0 };
   const clear = () => {
     start = undefined;
   };
@@ -65,7 +67,14 @@ export function magnetScroll(dock: HTMLElement) {
   window.addEventListener("pointerdown", clear, options);
   window.addEventListener("keydown", clear, options);
   window.addEventListener("focusin", clear, options);
-  window.addEventListener("touchstart", begin, options);
+  window.addEventListener(
+    "touchstart",
+    () => {
+      bounds = { before: TOUCH_MAGNET_RANGE_PX, after: 0 };
+      begin();
+    },
+    options,
+  );
   window.addEventListener("touchcancel", clear, options);
   window.addEventListener(
     "wheel",
@@ -73,6 +82,10 @@ export function magnetScroll(dock: HTMLElement) {
       if (e.ctrlKey || e.deltaY < 0) {
         clear();
       } else if (e.deltaY > Math.abs(e.deltaX)) {
+        bounds = {
+          before: WHEEL_MAGNET_RANGE_PX,
+          after: WHEEL_MAGNET_RANGE_PX,
+        };
         begin();
       }
     },
@@ -88,11 +101,17 @@ export function magnetScroll(dock: HTMLElement) {
       clear();
       const now = window.scrollY;
       const gap = dock.getBoundingClientRect().top;
-      if (now <= from || gap <= 0 || gap > MAGNET_RANGE_PX) {
+      const top = Math.ceil(now + gap);
+      if (
+        now <= from ||
+        from >= top ||
+        now === top ||
+        gap < -bounds.after ||
+        gap > bounds.before
+      ) {
         return;
       }
 
-      const top = Math.ceil(now + gap);
       if (lenis !== undefined) {
         lenis.scrollTo(top);
       } else {

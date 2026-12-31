@@ -281,6 +281,12 @@
   }
 
   /* one swipe on a phone leads to one stop, however hard it is. */
+  @media (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    :global(html:has(.closing)) {
+      scroll-snap-type: block proximity;
+    }
+  }
+
   @media (pointer: coarse) {
     :global(html:has(.stops)) {
       scroll-padding: 0;

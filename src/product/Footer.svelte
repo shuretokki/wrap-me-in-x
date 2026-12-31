@@ -19,13 +19,15 @@
 <style>
   footer {
     display: grid;
-    gap: var(--space-2);
+    align-content: space-between;
+    gap: var(--space-3);
     position: relative;
     z-index: 2;
-    padding-block: var(--space-6) var(--space-3);
+    min-block-size: 50svh;
+    padding-block: var(--space-4);
     padding-inline: var(--space-edge);
-    background: var(--color-page);
-    color: var(--color-ink);
+    background: var(--color-ground);
+    color: var(--color-deep);
     scroll-snap-align: end;
     scroll-snap-stop: always;
   }
@@ -35,7 +37,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 0 var(--space-4);
-    border-block-start: var(--line-width) solid var(--color-accent);
+    border-block-start: var(--line-width) solid currentcolor;
   }
 
   a {
@@ -48,11 +50,6 @@
 
   .top {
     margin-inline-start: auto;
-  }
-
-  .top span,
-  .name {
-    color: var(--color-accent);
   }
 
   .name :global(svg) {

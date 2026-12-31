@@ -167,11 +167,11 @@ test("rests at one stop after each swipe", async ({ page }, info) => {
         document.querySelector("canvas") ?? {};
       return Math.round((scrollY / clientHeight) * 100) / 100;
     });
-  for (const stop of [1.3, 2.3, 3.3, 4.7]) {
+  for (const stop of [1.3, 2.3, 3.3, 4.7, 5.2]) {
     await swipe(1);
     await expect.poll(screens).toBe(stop);
   }
-  for (const stop of [3.3, 2.3, 1.3, 0]) {
+  for (const stop of [4.7, 3.3, 2.3, 1.3, 0]) {
     await swipe(-1);
     await expect.poll(screens).toBe(stop);
   }
@@ -300,6 +300,11 @@ test("links to privacy, source and the top from its footer", async ({
 }) => {
   await page.goto(HOME);
   const footer = page.getByRole("contentinfo");
+  const height = await footer.evaluate(
+    (el) => el.getBoundingClientRect().height / window.innerHeight,
+  );
+  expect(height).toBeCloseTo(0.5);
+  await expect(footer).toHaveCSS("scroll-snap-align", "end");
   const privacy = footer.getByRole("link", { name: "Privacy" });
   const source = footer.getByRole("link", { name: "Source" });
   const top = footer.getByRole("link", { name: "Back to top" });

@@ -39,9 +39,21 @@ test("docks a nearby wheel gesture and lets scrolling continue", async ({
   const position = () => page.evaluate(() => window.scrollY);
   await page.evaluate((top) => window.scrollTo(0, top), target - 55);
   await expect.poll(position).toBe(target - 55);
+  await page.evaluate((top) => {
+    const check = () => {
+      if (window.scrollY === top) {
+        document.body.dataset["docked"] = "true";
+        window.removeEventListener("scrollend", check);
+      }
+    };
+    window.addEventListener("scrollend", check);
+  }, target);
   await page.mouse.move(100, 100);
-  await page.mouse.wheel(0, 35);
-  await expect.poll(position).toBe(target);
+  await page.mouse.wheel(0, 100);
+  await expect(page.locator("body")).toHaveAttribute(
+    "data-docked",
+    "true",
+  );
 
   await page.mouse.wheel(0, 70);
   await expect.poll(position).toBe(target + 70);
