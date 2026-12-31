@@ -95,6 +95,16 @@ test("cleans expired rows at their retention boundaries", async () => {
        VALUES (?, 'id', 'value', ?)`,
       [id, at],
     );
+    sql.run(
+      `INSERT INTO cli_session (id, expires_at, token, updated_at, user_id)
+       VALUES (?, ?, ?, ?, 'a')`,
+      [id, at, id, CLEANUP_TIME_MS],
+    );
+    sql.run(
+      `INSERT INTO device_code (id, device_code, user_code, expires_at, status)
+       VALUES (?, ?, ?, ?, 'pending')`,
+      [id, id, id, at],
+    );
     sql.run("INSERT INTO rate_limit VALUES (?, ?, 1, ?)", [
       id,
       id,
@@ -114,6 +124,8 @@ test("cleans expired rows at their retention boundaries", async () => {
     ('one', '1970-01-03', 3)`);
   expect(await run(clean(db, bucket().files))).toEqual({
     sessions: { deleted: 1, failed: 0 },
+    cliSessions: { deleted: 1, failed: 0 },
+    deviceCodes: { deleted: 1, failed: 0 },
     verifications: { deleted: 1, failed: 0 },
     rateLimits: { deleted: 1, failed: 0 },
     addressHolds: { deleted: 2, failed: 0 },

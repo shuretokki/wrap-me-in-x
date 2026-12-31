@@ -5,6 +5,7 @@ import {
   integer,
   index,
   primaryKey,
+  uniqueIndex,
 } from "drizzle-orm/sqlite-core";
 
 export const user = sqliteTable("user", {
@@ -24,27 +25,56 @@ export const user = sqliteTable("user", {
     .notNull(),
 });
 
-export const session = sqliteTable(
-  "session",
+function sessionTable<T extends "session" | "cli_session">(name: T) {
+  return sqliteTable(
+    name,
+    {
+      id: text("id").primaryKey(),
+      expiresAt: integer("expires_at", {
+        mode: "timestamp_ms",
+      }).notNull(),
+      token: text("token").notNull().unique(),
+      createdAt: integer("created_at", { mode: "timestamp_ms" })
+        .default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`)
+        .notNull(),
+      updatedAt: integer("updated_at", { mode: "timestamp_ms" })
+        .$onUpdate(() => /* @__PURE__ */ new Date())
+        .notNull(),
+      ipAddress: text("ip_address"),
+      userAgent: text("user_agent"),
+      userId: text("user_id")
+        .notNull()
+        .references(() => user.id, { onDelete: "cascade" }),
+    },
+    (table) => [index(`${name}_userId_idx`).on(table.userId)],
+  );
+}
+
+export const session = sessionTable("session");
+export const cliSession = sessionTable("cli_session");
+
+export const deviceCode = sqliteTable(
+  "device_code",
   {
     id: text("id").primaryKey(),
+    deviceCode: text("device_code").notNull(),
+    userCode: text("user_code").notNull(),
+    userId: text("user_id").references(() => user.id, {
+      onDelete: "cascade",
+    }),
     expiresAt: integer("expires_at", {
       mode: "timestamp_ms",
     }).notNull(),
-    token: text("token").notNull().unique(),
-    createdAt: integer("created_at", { mode: "timestamp_ms" })
-      .default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`)
-      .notNull(),
-    updatedAt: integer("updated_at", { mode: "timestamp_ms" })
-      .$onUpdate(() => /* @__PURE__ */ new Date())
-      .notNull(),
-    ipAddress: text("ip_address"),
-    userAgent: text("user_agent"),
-    userId: text("user_id")
-      .notNull()
-      .references(() => user.id, { onDelete: "cascade" }),
+    status: text("status").notNull(),
+    lastPolledAt: integer("last_polled_at", { mode: "timestamp_ms" }),
+    pollingInterval: integer("polling_interval"),
+    clientId: text("client_id"),
+    scope: text("scope"),
   },
-  (table) => [index("session_userId_idx").on(table.userId)],
+  (t) => [
+    uniqueIndex("device_code_device_code_unique").on(t.deviceCode),
+    uniqueIndex("device_code_user_code_unique").on(t.userCode),
+  ],
 );
 
 export const account = sqliteTable(

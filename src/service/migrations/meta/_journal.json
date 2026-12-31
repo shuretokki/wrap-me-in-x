@@ -50,6 +50,13 @@
       "when": 1798320873352,
       "tag": "0006_visits",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1798544484038,
+      "tag": "0007_cli_sign_in",
+      "breakpoints": true
     }
   ]
 }

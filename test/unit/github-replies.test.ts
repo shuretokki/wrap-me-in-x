@@ -1,4 +1,4 @@
-import { afterEach, expect, spyOn, test } from "bun:test";
+import { afterAll, afterEach, expect, spyOn, test } from "bun:test";
 import { requestCalendar } from "#boundary/github-calendar.ts";
 import {
   readGithubSnapshot,
@@ -45,6 +45,7 @@ function answer(doc: unknown, status = 200) {
   net.mockResolvedValueOnce(Response.json(doc, { status }));
 }
 
+afterAll(() => net.mockRestore());
 afterEach(() => {
   net.mockReset();
 });

@@ -184,7 +184,15 @@ test("turns with a keyboard and stops on request", async ({ page }) => {
   const seen = new Set<string>();
   for (let i = 0; i < 3; i++) {
     await page.keyboard.press("Enter");
-    await page.waitForTimeout(1800);
+    await expect
+      .poll(
+        async () => {
+          const name = await front.textContent();
+          return name !== null && !names.has(name);
+        },
+        { timeout: 15_000 },
+      )
+      .toBe(true);
     seen.add(await ground(page));
     names.add(await front.textContent());
   }
@@ -243,7 +251,9 @@ test("starts still for less motion", async ({ page }) => {
   await page.waitForTimeout(1000);
   expect(await ground(page)).toBe(before);
   await page.getByRole("button", { name: "Keep turning" }).click();
-  await expect.poll(() => ground(page)).not.toBe(before);
+  await expect
+    .poll(() => ground(page), { timeout: 30_000 })
+    .not.toBe(before);
 });
 
 test("never waits for a picture that is missing", async ({ page }) => {

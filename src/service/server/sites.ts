@@ -1,4 +1,5 @@
 import { and, eq } from "drizzle-orm";
+import type { SQL } from "drizzle-orm";
 import { Effect } from "effect";
 import { draftGithub } from "#lib/content/github.ts";
 import type { SiteDocuments } from "#lib/content/site.ts";
@@ -47,14 +48,15 @@ function ownPictures(userId: string, docs: SiteDocuments) {
  *
  * @param userId - Person who signed in.
  * @param doc - Documents from a browser, not checked yet.
- * @param revision - Revision that this browser last saw, 0 for none.
+ * @param version - Expected revision and optional terminal access check.
  * @returns New revision.
  */
 export function saveDraft(
   userId: string,
   doc: unknown,
-  revision: number,
+  version: { revision: number; guard?: SQL },
 ) {
+  const { revision, guard } = version;
   return Effect.gen(function* () {
     const docs = checkSite(doc);
     if (docs.isErr()) {
@@ -87,7 +89,11 @@ export function saveDraft(
             .update(site)
             .set({ draft, revision: next })
             .where(
-              and(eq(site.userId, userId), eq(site.revision, revision)),
+              and(
+                eq(site.userId, userId),
+                eq(site.revision, revision),
+                guard,
+              ),
             )
             .returning({ id: site.id }),
     );

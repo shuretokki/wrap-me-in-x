@@ -1,4 +1,5 @@
 import { expect, spyOn, test } from "bun:test";
+import { DrizzleQueryError } from "drizzle-orm/errors";
 import { getTableConfig } from "drizzle-orm/sqlite-core";
 import { Effect } from "effect";
 import { z } from "zod";
@@ -66,17 +67,34 @@ test("explains a broken and an oversized request", async () => {
   expect(await read(big)).toEqual({ message: "This is too large." });
 });
 
-test("keeps a storage error out of its answer", async () => {
-  const log = spyOn(process.stderr, "write").mockReturnValue(true);
+test("reports storage failures without query details", async () => {
+  const marker = "private-profile-marker";
+  const stderr = spyOn(process.stderr, "write").mockReturnValue(true);
+  const consoleError = spyOn(console, "error").mockImplementation(
+    () => {},
+  );
+  const consoleWarn = spyOn(console, "warn").mockImplementation(
+    () => {},
+  );
+  const consoleLog = spyOn(console, "log").mockImplementation(() => {});
   try {
-    const res = await answer(
-      ask(() => Promise.reject(new Error("secret table"))),
+    const query = new DrizzleQueryError(
+      `update site set draft = ? /* ${marker} */`,
+      [marker],
+      new Error(marker),
     );
+    const res = await answer(ask(() => Promise.reject(query)));
     expect(res.status).toBe(503);
-    expect(await res.text()).not.toContain("secret");
-    expect(log).toHaveBeenCalledTimes(1);
+    expect(await res.text()).not.toContain(marker);
+    expect(stderr.mock.calls).toEqual([["storage.request_failed\n"]]);
+    expect(consoleError.mock.calls).toEqual([]);
+    expect(consoleWarn.mock.calls).toEqual([]);
+    expect(consoleLog.mock.calls).toEqual([]);
   } finally {
-    log.mockRestore();
+    stderr.mockRestore();
+    consoleError.mockRestore();
+    consoleWarn.mockRestore();
+    consoleLog.mockRestore();
   }
 });
 

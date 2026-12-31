@@ -29,7 +29,7 @@ Run `just check` after setting up tools from our contributor guide.
 
 ## Component page
 
-Run `bun run storybook` and open <http://localhost:6006>.
+Run `bun run storybook` and open `http://localhost:6006`.
 Pick a component, motion example, or token group from
 Storybook’s sidebar. Use Theme and Motion in its toolbar.
 
@@ -98,6 +98,25 @@ version. In a site folder that installs this tool, run:
 npx skills sync
 ```
 
+## Edit a hosted draft from a terminal
+
+These commands work from any folder.
+
+- `wrap-me-in-x login --server https://studio.example.com` starts a
+  sign-in. Open its address on your phone or computer, sign in, and
+  approve your terminal code. Use your Studio address.
+- `wrap-me-in-x show` prints your saved draft. Add `--json` for one
+  result with its documents and revision.
+- `wrap-me-in-x set bio "New bio"` edits a saved draft. You can also
+  set `name`, `handle` or `location`. If Studio saves first, run
+  `show` and try again.
+- `wrap-me-in-x logout` revokes this terminal's sign-in and removes
+  its saved credential. Studio Account can revoke any of your
+  command line sign-ins.
+
+Later commands use your last selected Studio address. On a first
+login, `WRAP_APP_ORIGIN` supplies an HTTPS address when set.
+
 ## Templates
 
 An interface lives in its own folder under `src/templates`. Our X
@@ -153,7 +172,7 @@ this editor out.
 - [Lenis](https://lenis.dev/) for smooth wheel scrolling.
 - [Pixelify Sans](https://fonts.google.com/specimen/Pixelify+Sans) and
   [Atkinson Hyperlegible Next](https://fonts.google.com/specimen/Atkinson+Hyperlegible+Next) for typography.
-- [Pixelarticons](https://pixelarticons.com/), [Lucide](https://lucide.dev/), [Phosphor](https://phosphoricons.com/), [Hugeicons](https://hugeicons.com/) and [Simple Icons](https://simpleicons.org/) for icons.
+- [Pixelarticons](https://pixelarticons.com/), [Lucide](https://lucide.dev/), [Phosphor](https://github.com/phosphor-icons/core), [Hugeicons](https://hugeicons.com/) and [Simple Icons](https://simpleicons.org/) for icons.
 
 ## Contributing
 

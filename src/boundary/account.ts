@@ -177,16 +177,19 @@ export const takeDownSite = (owner: string) =>
   });
 
 /**
- * Start signing in with GitHub.
+ * Request a GitHub sign-in URL for a Studio page.
  *
- * @returns Address on GitHub to open next.
+ * @param returnPath - Studio path to open after sign-in.
+ * @returns GitHub URL on success, or a service or connection error.
  */
-export const startSignIn = () =>
+export const startSignIn = (
+  returnPath: "/home" | "/device" = "/home",
+) =>
   call("/api/auth/sign-in/social", signIn, {
     method: "POST",
     body: JSON.stringify({
       provider: "github",
-      callbackURL: "/home",
+      callbackURL: returnPath,
     }),
   });
 

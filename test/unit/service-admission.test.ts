@@ -1,4 +1,4 @@
-import { afterEach, expect, spyOn, test } from "bun:test";
+import { afterAll, afterEach, expect, spyOn, test } from "bun:test";
 import type { ValidateUserInfoSource } from "better-auth";
 import { memoryAdapter } from "better-auth/adapters/memory";
 import { betterAuth } from "better-auth/minimal";
@@ -15,6 +15,7 @@ const STRANGER_ID = 4242;
 const started = z.object({ url: z.url() });
 const github = spyOn(globalThis, "fetch");
 
+afterAll(() => github.mockRestore());
 afterEach(() => {
   github.mockReset();
 });

@@ -86,6 +86,15 @@
   </li>
   <li>
     <ListRow
+      name="Command line sign-ins"
+      note="See and revoke terminal access"
+      icon="lock"
+      opens
+      link={{ href: "/account", rel: "external" }}
+    />
+  </li>
+  <li>
+    <ListRow
       name="Privacy"
       note="What we keep, and for how long"
       icon="lock"

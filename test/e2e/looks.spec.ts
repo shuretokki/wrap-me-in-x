@@ -9,7 +9,8 @@ async function waitForRender(page: Page) {
   });
   await page.waitForFunction(
     () => {
-      const nodes = document.querySelectorAll("canvas");
+      const scope = document.querySelector("dialog[open]") ?? document;
+      const nodes = scope.querySelectorAll("canvas");
       return Array.from(nodes).every((el) => {
         const rect = el.getBoundingClientRect();
         const shown =

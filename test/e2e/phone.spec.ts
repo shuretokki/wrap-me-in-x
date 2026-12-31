@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
 import {
+  expectTargetSizes,
   openSection,
   openWork,
   openWorkList,
@@ -66,7 +67,10 @@ test("fits a site to a narrow screen with room to tap", async ({
   await page.goto("/");
   await expect(page.locator("#profile-name")).toBeVisible();
   expect(await overflow(page)).toBe(0);
-  expect(await smallTargets(page, MIN_TARGET_PX)).toEqual([]);
+  await expectTargetSizes(
+    () => smallTargets(page, MIN_TARGET_PX),
+    "Page targets",
+  );
 });
 
 async function openAll(list: Locator) {
@@ -89,10 +93,10 @@ async function expectSettingsFit(page: Page, name: string) {
   const more = ".content details:not([open]) > summary:visible";
   await openAll(page.locator(more));
   expect(await overflow(page), `${name} width`).toBe(0);
-  expect(
-    await smallTargets(page, MIN_STUDIO_TARGET_PX),
+  await expectTargetSizes(
+    () => smallTargets(page, MIN_STUDIO_TARGET_PX),
     `${name} targets`,
-  ).toEqual([]);
+  );
   expect(await smallText(page), `${name} text`).toEqual([]);
 }
 

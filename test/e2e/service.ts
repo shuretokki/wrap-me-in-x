@@ -37,6 +37,16 @@ export async function join(name = `Robin ${unique()}`) {
 const OWNER_GITHUB_ID = "42";
 const STORE_WAIT_MS = 5000;
 
+export function openServiceDatabase() {
+  const [file = ""] = globSync("**/d1/**/*.sqlite", {
+    cwd: STATE,
+    exclude: (path) => path.includes("metadata"),
+  });
+  const db = new DatabaseSync(`${STATE}/${file}`);
+  db.exec(`pragma busy_timeout = ${STORE_WAIT_MS}`);
+  return db;
+}
+
 /**
  * Sign up a person and connect our setup owner's GitHub account.
  *
@@ -48,12 +58,7 @@ export async function joinOwner() {
   const { user } = z
     .object({ user: z.object({ id: z.string() }) })
     .parse(await res.json());
-  const [file = ""] = globSync("**/d1/**/*.sqlite", {
-    cwd: STATE,
-    exclude: (name) => name.includes("metadata"),
-  });
-  const db = new DatabaseSync(`${STATE}/${file}`);
-  db.exec(`pragma busy_timeout = ${STORE_WAIT_MS}`);
+  const db = openServiceDatabase();
   db.prepare(
     `insert into account
       (id, account_id, provider_id, user_id, created_at, updated_at)

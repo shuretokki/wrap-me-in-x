@@ -73,11 +73,13 @@ jobs:
 
   lint:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
       - name: Lint workflows, YAML and recipes
@@ -89,31 +91,15 @@ jobs:
             just-lsp analyze
           '
       - name: Check recipe shell code and Nix files
+        if: ${{ !cancelled() }}
         run: nix develop --command just just-shellcheck nix-lint
 
-  rumdl:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
       - name: Lint Markdown
+        if: ${{ !cancelled() }}
         run: nix shell nixpkgs#rumdl --command rumdl check .
 
-  gitleaks:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
       - name: Scan history for secrets
+        if: ${{ !cancelled() }}
         run: >-
           nix shell nixpkgs#gitleaks --command gitleaks git
           --config .config/security/gitleaks.toml --redact --verbose .
@@ -133,14 +119,7 @@ jobs:
       - name: Run the shared checks
         timeout-minutes: 15
         env:
-          CHECK_MODE: >-
-            ${{
-            (github.event_name == 'push' &&
-            github.ref == 'refs/heads/main' &&
-            'full') ||
-            inputs.mode ||
-            'standard'
-            }}
+          CHECK_MODE: ${{ inputs.mode || 'full' }}
         run: >-
           nix develop --command just
           --shell timeout
@@ -211,14 +190,7 @@ jobs:
       contents: read
     env:
       GITHUB_TOKEN: ${{ github.token }}
-      CHECK_MODE: >-
-        ${{
-        (github.event_name == 'push' &&
-        github.ref == 'refs/heads/main' &&
-        'full') ||
-        inputs.mode ||
-        'standard'
-        }}
+      CHECK_MODE: ${{ inputs.mode || 'full' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -230,20 +202,14 @@ jobs:
         run: mise ls
       - name: Print the tool versions
         run: just doctor
-      - name: Bootstrap the issue database
+      - name: Prepare the issue database
         shell: pwsh
         run: |
-          $auth = "x-access-token:$env:GITHUB_TOKEN"
-          $credential = [Convert]::ToBase64String(
-            [Text.Encoding]::UTF8.GetBytes($auth)
-          )
-          Write-Output "::add-mask::$credential"
-          $env:GIT_CONFIG_COUNT = '1'
-          $url = $env:GITHUB_SERVER_URL
-          $env:GIT_CONFIG_KEY_0 = "http.${url}/.extraheader"
-          $env:GIT_CONFIG_VALUE_0 = `
-            "AUTHORIZATION: basic $credential"
-          just pm bootstrap
+          if (Test-Path .beads/issues.jsonl) {
+            just pm bootstrap
+          } else {
+            bd init --non-interactive --skip-agents --skip-hooks
+          }
       - name: List ready issues
         run: just pm ready
       - name: Install Bun dependencies

@@ -108,7 +108,9 @@ test("uses checked tracks and sets in SoundCloud", () => {
 
 test("rejects hostile addresses and private links", () => {
   const urls = [
-    "javascript:alert(1)",
+    ...["javascript", "data", "vbscript"].map(
+      (scheme) => `${scheme}:alert(1)`,
+    ),
     "http://vimeo.com/123456",
     `https://example.com/watch?v=${YOUTUBE_ID}`,
     `https://youtube.com.evil.example/watch?v=${YOUTUBE_ID}`,

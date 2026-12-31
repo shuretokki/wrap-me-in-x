@@ -1,5 +1,6 @@
 import { env } from "cloudflare:workers";
 import { and, eq, exists, sql } from "drizzle-orm";
+import type { SQL } from "drizzle-orm";
 import { Clock, Effect } from "effect";
 import { ABOUT_FILE, aboutText } from "#lib/content/crawl.ts";
 import { lookStyles } from "#lib/look/css.ts";
@@ -88,15 +89,19 @@ const shownPictures = (texts: ReadonlyArray<string>) => [
  * and page together. Any failure leaves an earlier page as it was.
  *
  * @param userId - Person who signed in.
- * @param raw - Wanted address.
+ * @param target - Requested address with an optional terminal revision check.
  * @param draw - Loads a page of this app on behalf of this person.
  * @returns Address of a live page.
  */
 export function publish(
   userId: string,
-  raw: string,
+  target: {
+    address: string;
+    terminal?: { revision: number; guard: SQL };
+  },
   draw: (path: string) => Promise<Response>,
 ) {
+  const { address: raw, terminal } = target;
   return Effect.gen(function* () {
     const db = database();
     const checkBlock = checkPublishingBlock(
@@ -118,6 +123,12 @@ export function publish(
       return yield* new Refusal({
         status: 404,
         message: "Save your site first.",
+      });
+    }
+    if (terminal !== undefined && own.revision !== terminal.revision) {
+      return yield* new Refusal({
+        status: 409,
+        message: "Review your latest draft before publishing.",
       });
     }
     yield* checkFree(own.id, address);
@@ -163,6 +174,7 @@ export function publish(
           eq(site.id, own.id),
           eq(site.revision, own.revision),
           eq(site.generation, own.generation),
+          terminal?.guard,
           mayPublish(db, userId),
           freeAddressCondition(own.id, address, now),
         ),

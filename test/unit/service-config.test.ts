@@ -82,3 +82,10 @@ test("lets our requests refuse a redirect on Cloudflare", () => {
   const { worker } = config({ mode: "production", isPreview: false });
   expect(worker.compatibilityFlags).toContain("fetch_redirect_error");
 });
+
+test("binds an edge rate limit for terminal bearer checks", () => {
+  expect(envOf("production").CLI_BEARER_LIMIT).toMatchObject({
+    type: "rate-limit",
+    simple: { limit: 30, period: 60 },
+  });
+});
