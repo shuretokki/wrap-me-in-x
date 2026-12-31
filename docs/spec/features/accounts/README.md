@@ -34,6 +34,14 @@ They run on one computer for now.
   edit before their saved site has loaded.
 - **Pictures:** a browser makes them small and uploads each one. Our server reads their content, takes WebP, PNG and JPEG up to 5 MB, and keeps up to 100 MB for one account. A site can only use pictures of its owner.
 - **Private pictures:** our studio address sends a picture only to its owner, and browsers keep no copy. Our address for people's pages sends a picture only while a live page shows it. Publishing changes page and pictures in one step.
+- **Picture retention:** daily cleanup starts a seven-day wait when
+  neither a saved draft nor a live page uses an upload. A new upload of
+  those bytes or a saved reference cancels that wait. Existing uploads
+  get a full wait. After seven days, cleanup checks again before
+  freeing space and removing files. Unsaved edits in a browser cannot
+  protect an upload. Each new copy after expiry gets a fresh address.
+- **Picture caching:** both hosts send uploaded pictures with
+  `private, no-store`. A visitor may still have an earlier copy.
 - **Video covers** use `/cover/youtube-<id>.jpg` or
   `/cover/vimeo-<id>.jpg` on Studio and Pages. An unlisted Vimeo name
   adds `-<hash>` before `.jpg`. Our server tries YouTube's
@@ -122,6 +130,13 @@ They run on one computer for now.
 - **THEN** visitors see those changes at their existing address, and
   Publish changes disappears from `/home`.
 
+### Somebody publishes a picture more than once
+
+- **WHEN** a post and a reply share a picture and its owner edits either one.
+- **THEN** visitors keep access until publication removes its last use.
+  A fresh request then returns 404. Saving a draft alone leaves public
+  access unchanged. Browser checks cover this sequence in CI.
+
 ### Somebody opens a picture of a draft
 
 - **WHEN** anybody but its owner opens a picture that no live page
@@ -177,9 +192,6 @@ They run on one computer for now.
 
 ## Open Questions
 
-- How can people free storage used by pictures that still have a
-  database record? A draft in someone's browser can still use those
-  pictures. Daily cleanup keeps every picture with a record.
 - Which domain holds people's pages?
 
 ---

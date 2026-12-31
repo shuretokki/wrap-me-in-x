@@ -222,15 +222,25 @@ test.each(["GET", "HEAD"])(
   },
 );
 
-test("sends pictures and styles that browsers keep", async () => {
-  for (const [path, key, type] of [
-    ["/media/a.webp", "media/a.webp", "image/webp"],
-    ["/look/pages/x/a.css", "pages/x/a.css", "text/css; charset=utf-8"],
+test("keeps uploaded pictures out of caches and caches styles", async () => {
+  for (const [path, key, type, cache] of [
+    [
+      "/media/a.webp",
+      "media/a.webp",
+      "image/webp",
+      "private, no-store",
+    ],
+    [
+      "/look/pages/x/a.css",
+      "pages/x/a.css",
+      "text/css; charset=utf-8",
+      "immutable",
+    ],
   ] as const) {
     const res = await visit(path, { [key]: "file" });
     expect(await res.text()).toBe("file");
     expect(res.headers.get("content-type")).toBe(type);
-    expect(res.headers.get("cache-control")).toContain("immutable");
+    expect(res.headers.get("cache-control")).toContain(cache);
     expect(res.headers.get("content-security-policy")).toContain(
       "sandbox",
     );

@@ -221,6 +221,9 @@ export const picture = sqliteTable(
   "picture",
   {
     name: text("name").primaryKey(),
+    /** Older uploads use their file name as their fingerprint. */
+    fingerprint: text("fingerprint").unique(),
+    unusedSince: integer("unused_since", { mode: "timestamp_ms" }),
     userId: text("user_id")
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),

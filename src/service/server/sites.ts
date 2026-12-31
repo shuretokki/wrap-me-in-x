@@ -1,14 +1,13 @@
-import { and, eq } from "drizzle-orm";
+import { and, count, eq, isNotNull, sql } from "drizzle-orm";
 import type { SQL } from "drizzle-orm";
 import { Effect } from "effect";
 import { draftGithub } from "#lib/content/github.ts";
-import type { SiteDocuments } from "#lib/content/site.ts";
 import { checkSite, picturesOf } from "#service/site-draft.ts";
 import { database } from "./database";
 import { ask, Refusal } from "./failures";
 import { readGithub } from "./github-source";
 import { checkAddressFree } from "./held-address";
-import { picture, site } from "./schema";
+import { picture, site, user } from "./schema";
 
 const BEHIND =
   "This site changed in another window. Reload to continue there.";
@@ -23,24 +22,6 @@ export function findOwn(userId: string) {
   return ask(() =>
     database().select().from(site).where(eq(site.userId, userId)).get(),
   );
-}
-
-function ownPictures(userId: string, docs: SiteDocuments) {
-  return Effect.gen(function* () {
-    const rows = yield* ask(() =>
-      database()
-        .select({ name: picture.name })
-        .from(picture)
-        .where(eq(picture.userId, userId)),
-    );
-    const own = new Set(rows.map(({ name }) => `/media/${name}`));
-    if (!picturesOf(docs).every((path) => own.has(path))) {
-      yield* new Refusal({
-        status: 400,
-        message: "A picture is missing. Add it again.",
-      });
-    }
-  });
 }
 
 /**
@@ -65,7 +46,6 @@ export function saveDraft(
         message: docs.error.join(", "),
       });
     }
-    yield* ownPictures(userId, docs.value);
     const { profile } = docs.value;
     const clean =
       profile.github === undefined && profile.githubTab === undefined
@@ -73,19 +53,42 @@ export function saveDraft(
         : draftGithub(profile, yield* readGithub(userId));
     const draft = JSON.stringify({ ...docs.value, profile: clean });
     const next = revision + 1;
-    const res = yield* ask(() =>
+    const paths = picturesOf(docs.value);
+    const db = database();
+    const referenced = and(
+      eq(picture.userId, userId),
+      sql`concat('/media/', ${picture.name}) in (select value from json_each(${JSON.stringify(paths)}))`,
+    );
+    const ownedCount = db
+      .select({ count: count() })
+      .from(picture)
+      .where(referenced);
+    const ownsAllPictures = sql`(${ownedCount}) = ${paths.length}`;
+    const save =
       revision === 0
-        ? database()
+        ? db
             .insert(site)
-            .values({
-              id: crypto.randomUUID(),
-              userId,
-              draft,
-              revision: next,
-            })
+            .select(
+              db
+                .select({
+                  id: sql<string>`${crypto.randomUUID()}`.as("id"),
+                  userId: user.id,
+                  address: sql`null`.as("address"),
+                  draft: sql<string>`${draft}`.as("draft"),
+                  revision: sql<number>`${next}`.as("revision"),
+                  generation: sql<number>`0`.as("generation"),
+                  published: sql`null`.as("published"),
+                  publishedRevision: sql`null`.as("publishedRevision"),
+                  notice: sql`null`.as("notice"),
+                })
+                .from(user)
+                .where(
+                  and(eq(user.id, userId), guard, ownsAllPictures),
+                ),
+            )
             .onConflictDoNothing()
             .returning({ id: site.id })
-        : database()
+        : db
             .update(site)
             .set({ draft, revision: next })
             .where(
@@ -93,11 +96,31 @@ export function saveDraft(
                 eq(site.userId, userId),
                 eq(site.revision, revision),
                 guard,
+                ownsAllPictures,
               ),
             )
-            .returning({ id: site.id }),
+            .returning({ id: site.id });
+    const renew = db
+      .update(picture)
+      .set({ unusedSince: null })
+      .where(
+        and(
+          sql`changes() = 1`,
+          referenced,
+          isNotNull(picture.unusedSince),
+        ),
+      );
+    // keep renewal after save. changes() refers to that write.
+    const [[row], rows] = yield* ask(() =>
+      db.batch([ownedCount, save, renew]),
     );
-    if (res.length === 0) {
+    if (row?.count !== paths.length) {
+      return yield* new Refusal({
+        status: 400,
+        message: "A picture is missing. Add it again.",
+      });
+    }
+    if (rows.length === 0) {
       return yield* new Refusal({ status: 409, message: BEHIND });
     }
     return { revision: next };

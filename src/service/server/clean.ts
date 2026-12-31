@@ -1,4 +1,4 @@
-import { inArray, lt, lte, sql } from "drizzle-orm";
+import { and, inArray, lt, lte, sql } from "drizzle-orm";
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 import { Clock, Data, Effect } from "effect";
 import { ask } from "./failures";
@@ -20,8 +20,32 @@ import { VISIT_RETENTION_DAYS, visitDay } from "./visits";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const CLOSED_REPORT_RETENTION_MS = 180 * DAY_MS;
+const unusedPictureRetentionMs = 7 * DAY_MS;
 const PAGE_RELEASE_PATTERN =
   /^(pages\/[^/]+\/[^/]+?)(?:\.(?:html|css)$|\/)/;
+
+const draftIsObject = sql`case when json_valid(${site.draft})
+  then json_type(${site.draft}) = 'object' else 0 end`;
+
+const pictureUnused = sql`(
+  ${picture.userId} not in (
+    select ${site.userId} from ${site} where not (${draftIsObject})
+  )
+  and not (${picture.published} and ${picture.userId} in (
+    select ${site.userId} from ${site} where ${site.published} is not null
+  ))
+  and (${picture.userId}, concat('/media/', ${picture.name})) not in (
+    with refs as materialized (
+      select ${site.userId} as owner, ref.atom, ref.key
+      from ${site}
+      cross join json_tree(case when ${draftIsObject} then ${site.draft} else '{}' end) as ref
+      where ref.atom glob '/media/*' or ref.key glob '/media/*'
+    )
+    select owner, atom from refs where atom glob '/media/*'
+    union all
+    select owner, key from refs where key glob '/media/*'
+  )
+)`;
 
 interface Files {
   list(options: {
@@ -199,6 +223,25 @@ export const clean = Effect.fnUntraced(function* <T>(
           .returning(deleted)
           .all(),
       ),
+    ),
+    pictureRegistrations: tally(
+      ask(async () => {
+        await db
+          .update(picture)
+          .set({
+            unusedSince: sql`case when ${picture.unusedSince} is null then ${now} end`,
+          })
+          .where(
+            sql`(${picture.unusedSince} is null) = ${pictureUnused}`,
+          )
+          .run();
+        const cutoff = new Date(now - unusedPictureRetentionMs);
+        return db
+          .delete(picture)
+          .where(and(lte(picture.unusedSince, cutoff), pictureUnused))
+          .returning(deleted)
+          .all();
+      }),
     ),
     pages: prune(files, before, {
       prefix: "pages/",

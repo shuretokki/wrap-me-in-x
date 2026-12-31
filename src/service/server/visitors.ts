@@ -320,7 +320,7 @@ async function findVisitorFile(req: Request, src: VisitorSource) {
   const pic = pictureName(path);
   if (pic !== undefined) {
     return (await src.isPublic(pic))
-      ? sendFile(`media/${pic}`, src.files)
+      ? sendFile(`media/${pic}`, src.files, { cache: NEVER })
       : undefined;
   }
   const asset = await sendAsset(path, src.files);
