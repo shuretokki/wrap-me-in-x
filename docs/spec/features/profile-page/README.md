@@ -154,7 +154,7 @@ each control shows a system outline.
 
 Colours follow a system preference until a visitor chooses `Dark Mode` or `Light Mode` in Settings. Each label names its destination, and Settings stores a visitor's choice. Light pages are white. Ink, paper and background read their colours from our CSS tokens.
 
-If a browser supports View Transitions, our page cross-fades over 260 ms when a visitor switches themes. Other browsers apply colours immediately.
+Settings opens once its controls can respond. With motion active, our page cross-fades over 260 ms when a browser supports View Transitions. Settings labels swap in place. Colours change immediately when motion is paused, a browser lacks support, or a visitor uses an embedded preview.
 
 ### Motion
 
