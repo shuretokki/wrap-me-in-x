@@ -5,6 +5,7 @@
   import Icon from "./Icon.svelte";
 
   let { privacy }: { privacy?: string | undefined } = $props();
+  let ready = $state(false);
   let dark = $state(false);
 
   $effect(() => {
@@ -15,6 +16,7 @@
         theme === "dark" || (theme === undefined && system.matches);
     };
     sync();
+    ready = true;
     system.addEventListener("change", sync);
     // our studio changes this theme from outside.
     const watch = new MutationObserver(sync);
@@ -37,7 +39,11 @@
   function toggleTheme() {
     // chromium crashes on a view transition inside a frame.
     const framed = window.parent !== window;
-    if (framed || typeof document.startViewTransition !== "function") {
+    if (
+      $calm ||
+      framed ||
+      typeof document.startViewTransition !== "function"
+    ) {
       flip();
       return;
     }
@@ -55,6 +61,7 @@
   class="trigger shaped"
   type="button"
   aria-label="Settings"
+  disabled={!ready}
   popovertarget="profile-settings"
 >
   <span class="latch">
@@ -69,12 +76,10 @@
 >
   <div class="sheet">
     <button type="button" onclick={toggleTheme}>
-      {#key dark}
-        <span class="label">
-          <Icon name={dark ? "sun" : "moon"} />
-          {dark ? "Light Mode" : "Dark Mode"}
-        </span>
-      {/key}
+      <span class="label">
+        <Icon name={dark ? "sun" : "moon"} />
+        {dark ? "Light Mode" : "Dark Mode"}
+      </span>
     </button>
     <button type="button" onclick={toggleMovement}>
       {#key $calm}

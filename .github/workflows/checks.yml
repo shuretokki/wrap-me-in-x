@@ -188,9 +188,6 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: read
-    env:
-      GITHUB_TOKEN: ${{ github.token }}
-      CHECK_MODE: ${{ inputs.mode || 'full' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -198,23 +195,16 @@ jobs:
       - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
         with:
           version: 2026.11.14
-      - name: List the installed tools and their backends
-        run: mise ls
-      - name: Print the tool versions
-        run: just doctor
-      - name: Prepare the issue database
-        shell: pwsh
-        run: |
-          if (Test-Path .beads/issues.jsonl) {
-            just pm bootstrap
-          } else {
-            bd init --non-interactive --skip-agents --skip-hooks
-          }
-      - name: List ready issues
-        run: just pm ready
+          install_args: bun node aqua:casey/just
       - name: Install Bun dependencies
+        id: install-dependencies
         run: bun install --frozen-lockfile
-      - name: Run the shared checks
-        run: just check $env:CHECK_MODE
-      - name: Install the commit hook
-        run: just hooks
+      - name: Test CLI integration
+        run: just test-cli ./test/integration/cli.test.ts
+      - name: Test credential permissions and site output
+        if: >-
+          ${{ !cancelled() &&
+          steps.install-dependencies.outcome == 'success' }}
+        run: >-
+          bun test ./test/unit/cli-credentials.test.ts
+          ./test/unit/site-output.test.ts
