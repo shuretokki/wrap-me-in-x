@@ -18,7 +18,7 @@ test("shows a way back to our top once a profile picture leaves", async ({
   await expect(back).toHaveAttribute("inert");
 });
 
-test("docks a nearby wheel gesture and lets scrolling continue", async ({
+test("snaps a wheel gesture to its nearest profile checkpoint", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
@@ -39,26 +39,27 @@ test("docks a nearby wheel gesture and lets scrolling continue", async ({
   const position = () => page.evaluate(() => window.scrollY);
   await page.evaluate((top) => window.scrollTo(0, top), target - 55);
   await expect.poll(position).toBe(target - 55);
-  await page.evaluate((top) => {
-    const check = () => {
-      if (window.scrollY === top) {
-        document.body.dataset["docked"] = "true";
-        window.removeEventListener("scrollend", check);
-      }
-    };
-    window.addEventListener("scrollend", check);
-  }, target);
+  await page.evaluate(() => {
+    window.addEventListener("scrollend", () => {
+      document.body.dataset["scrollEnd"] = String(window.scrollY);
+    });
+  });
   await page.mouse.move(100, 100);
-  await page.mouse.wheel(0, 100);
-  await expect(page.locator("body")).toHaveAttribute(
-    "data-docked",
-    "true",
-  );
-
-  await page.mouse.wheel(0, 70);
-  await expect.poll(position).toBe(target + 70);
-  await page.mouse.wheel(0, -90);
-  await expect.poll(position).toBe(target - 20);
+  for (const [delta, checkpoint] of [
+    [100, target],
+    [130, target + 130],
+    [-150, target],
+    [40 - target, 0],
+  ] as const) {
+    await page.locator("body").evaluate((el) => {
+      delete el.dataset["scrollEnd"];
+    });
+    await page.mouse.wheel(0, delta);
+    await expect(page.locator("body")).toHaveAttribute(
+      "data-scroll-end",
+      String(checkpoint),
+    );
+  }
 });
 
 test("docks a nearby touch gesture", async ({ page }, info) => {
