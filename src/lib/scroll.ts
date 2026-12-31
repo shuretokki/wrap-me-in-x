@@ -44,6 +44,66 @@ export function smoothWheel() {
   };
 }
 
+const MAGNET_RANGE_PX = 48;
+
+/**
+ * Settle a downward wheel or touch gesture at a nearby dock.
+ *
+ * @param dock - Noninteractive marker at a completed scroll transition.
+ * @returns Function that removes this dock's listeners.
+ */
+export function magnetScroll(dock: HTMLElement) {
+  const controller = new AbortController();
+  const options = { passive: true, signal: controller.signal };
+  let start: number | undefined;
+  const clear = () => {
+    start = undefined;
+  };
+  const begin = () => {
+    start ??= window.scrollY;
+  };
+  window.addEventListener("pointerdown", clear, options);
+  window.addEventListener("keydown", clear, options);
+  window.addEventListener("focusin", clear, options);
+  window.addEventListener("touchstart", begin, options);
+  window.addEventListener("touchcancel", clear, options);
+  window.addEventListener(
+    "wheel",
+    (e) => {
+      if (e.ctrlKey || e.deltaY < 0) {
+        clear();
+      } else if (e.deltaY > Math.abs(e.deltaX)) {
+        begin();
+      }
+    },
+    options,
+  );
+  window.addEventListener(
+    "scrollend",
+    () => {
+      if (start === undefined || lenis?.isScrolling === "smooth") {
+        return;
+      }
+      const from = start;
+      clear();
+      const now = window.scrollY;
+      const gap = dock.getBoundingClientRect().top;
+      if (now <= from || gap <= 0 || gap > MAGNET_RANGE_PX) {
+        return;
+      }
+
+      const top = Math.ceil(now + gap);
+      if (lenis !== undefined) {
+        lenis.scrollTo(top);
+      } else {
+        window.scrollTo({ top, behavior: "smooth" });
+      }
+    },
+    options,
+  );
+  return () => controller.abort();
+}
+
 /** Return to a page's top, at once while movement is paused. */
 export function scrollToTop() {
   if (lenis !== undefined) {

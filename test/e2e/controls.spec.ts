@@ -18,6 +18,83 @@ test("shows a way back to our top once a profile picture leaves", async ({
   await expect(back).toHaveAttribute("inert");
 });
 
+test("docks a nearby wheel gesture and lets scrolling continue", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  test.skip(
+    !(await page.evaluate(
+      () =>
+        CSS.supports("animation-timeline: scroll()") &&
+        "onscrollend" in window &&
+        matchMedia("(pointer: fine)").matches,
+    )),
+    "Requires scroll timelines and wheel input.",
+  );
+  const dock = page.locator(".dock");
+  const target = await dock.evaluate((el) =>
+    Math.ceil(el.getBoundingClientRect().top + window.scrollY),
+  );
+  const position = () => page.evaluate(() => window.scrollY);
+  await page.evaluate((top) => window.scrollTo(0, top), target - 55);
+  await expect.poll(position).toBe(target - 55);
+  await page.mouse.move(100, 100);
+  await page.mouse.wheel(0, 35);
+  await expect.poll(position).toBe(target);
+
+  await page.mouse.wheel(0, 70);
+  await expect.poll(position).toBe(target + 70);
+  await page.mouse.wheel(0, -90);
+  await expect.poll(position).toBe(target - 20);
+});
+
+test("docks a nearby touch gesture", async ({ page }, info) => {
+  test.skip(
+    info.project.name !== "narrow-touch",
+    "Requires Chromium touch emulation.",
+  );
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const target = await page
+    .locator(".dock")
+    .evaluate((el) =>
+      Math.ceil(el.getBoundingClientRect().top + window.scrollY),
+    );
+  await page.evaluate((top) => window.scrollTo(0, top), target - 52);
+  const touch = await page.context().newCDPSession(page);
+  await touch.send("Input.dispatchTouchEvent", {
+    type: "touchStart",
+    touchPoints: [{ x: 160, y: 450 }],
+  });
+  for (const y of [435, 420, 405, 405, 405]) {
+    await touch.send("Input.dispatchTouchEvent", {
+      type: "touchMove",
+      touchPoints: [{ x: 160, y }],
+    });
+  }
+  const beforeRelease = await page.evaluate(() => window.scrollY);
+  expect(beforeRelease).toBeGreaterThan(target - 48);
+  expect(beforeRelease).toBeLessThan(target);
+  await touch.send("Input.dispatchTouchEvent", {
+    type: "touchEnd",
+    touchPoints: [],
+  });
+  await expect
+    .poll(() => page.evaluate(() => window.scrollY))
+    .toBe(target);
+});
+
+test("keeps magnetic scrolling off with reduced motion", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.locator(".dock")).toHaveCount(0);
+  await expect(page.locator("html")).not.toHaveAttribute("data-motion");
+});
+
 test("shows a way back after a jump past a tall banner", async ({
   page,
 }) => {
