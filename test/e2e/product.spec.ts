@@ -82,9 +82,12 @@ test("follows a device between light and dark", async ({ page }) => {
   await expect(text).toHaveCSS("color", "rgb(23, 24, 31)");
   await expect.poll(corner).toBeGreaterThan(200);
   await page.reload();
-  await expect(theme).toHaveAttribute("aria-pressed", "false");
   await expect(page.locator("h1.drawn")).toBeAttached();
+  await expect(theme).toHaveAttribute("aria-pressed", "false");
+  await expect(text).toHaveCSS("color", "rgb(23, 24, 31)");
+  await expect.poll(corner).toBeGreaterThan(200);
   await theme.click();
+  await expect(theme).toHaveAttribute("aria-pressed", "true");
   await expect.poll(corner).toBeLessThan(100);
 });
 
@@ -274,5 +277,9 @@ test("shows plain pictures without WebGL2", async ({ page }) => {
     page.getByRole("img", { name: /^Portfolio of / }),
   ).toHaveCount(8);
   await expect(page.locator("h1")).toBeVisible();
-  await expect(page.getByRole("button")).toHaveCount(0);
+  const theme = page.getByRole("button");
+  await expect(theme).toHaveCount(1);
+  await expect(theme).toHaveAccessibleName("Dark mode");
+  await theme.click();
+  await expect(theme).toHaveAttribute("aria-pressed", "true");
 });
