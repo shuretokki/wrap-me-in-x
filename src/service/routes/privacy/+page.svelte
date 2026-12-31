@@ -64,9 +64,16 @@
         expired records within a day.
       </li>
       <li>
-        We keep your draft and pictures for editing, and your published
-        page to show it to visitors. Only you can open a picture until
-        your published page shows it.
+        Only you can open an uploaded picture until your published page
+        shows it. We ask browsers to store no copies. Visitors may still
+        have copies they saved earlier.
+      </li>
+      <li>
+        We keep pictures in your saved draft or on your published page.
+        Once our daily check finds an unused picture, you have seven
+        days to save it in a draft or upload it again. After that, we
+        delete unused pictures and free up space. Save your edits before
+        you leave Studio.
       </li>
       <li>
         We save a copy of your GitHub contribution calendar, public
