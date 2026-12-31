@@ -56,7 +56,7 @@
         >
       {/if}
       <h1>Post</h1>
-      <Settings />
+      <Settings privacy={site.privacy} />
     </header>
   {/snippet}
 </Timeline>

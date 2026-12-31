@@ -13,6 +13,31 @@ test.beforeEach(({ page: _ }, info) => {
   );
 });
 
+test("groups post links and copy action at start", async ({ page }) => {
+  await page.goto("/");
+  const row = page
+    .getByRole("article", { name: "air-watch" })
+    .locator(".actions");
+  await expect(row.getByRole("link")).toHaveCount(2);
+  await expect(row.getByRole("button")).toBeVisible();
+  const gaps = await row.evaluate((el) => {
+    const start = el.getBoundingClientRect().left;
+    const gap = Number.parseFloat(getComputedStyle(el).columnGap);
+    let end = start;
+    return Array.from(el.children, (child) => {
+      const rect = child.getBoundingClientRect();
+      const offset = rect.left - start;
+      const delta = Math.min(
+        Math.abs(offset),
+        Math.abs(rect.left - end - gap),
+      );
+      end = rect.right;
+      return delta;
+    });
+  });
+  expect(Math.max(...gaps)).toBeLessThan(1);
+});
+
 for (const path of PAGES) {
   test(`opquast 3, 104, 130, 155, 193, 200, 232, 234: ${path}`, async ({
     page,

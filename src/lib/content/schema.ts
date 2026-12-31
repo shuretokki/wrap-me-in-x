@@ -342,6 +342,7 @@ export interface Site {
   /** Whether a name bar sits above our tabs, or tabs stand alone. */
   topBar: "name" | "tabs";
   icons: IconSet;
+  privacy?: string | undefined;
   profile: Profile;
   /** Keep posts in owner order and include available GitHub stars. */
   work: Array<Work & { stars?: number }>;

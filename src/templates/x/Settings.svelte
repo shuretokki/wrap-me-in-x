@@ -4,6 +4,7 @@
   import { calm, toggleMovement } from "#lib/motion.ts";
   import Icon from "./Icon.svelte";
 
+  let { privacy }: { privacy?: string | undefined } = $props();
   let dark = $state(false);
 
   $effect(() => {
@@ -83,6 +84,11 @@
         </span>
       {/key}
     </button>
+    {#if privacy !== undefined}
+      <a href={privacy} rel="external">
+        <span class="label"><Icon name="external" /> Privacy</span>
+      </a>
+    {/if}
   </div>
 </div>
 
@@ -125,12 +131,18 @@
     clip-path: var(--shape-large);
   }
 
-  .panel button {
-    display: block;
+  .panel :is(button, a) {
+    display: flex;
+    align-items: center;
     overflow: hidden;
     inline-size: 100%;
     min-block-size: var(--touch-size);
     padding-inline: var(--space-3);
+  }
+
+  .panel a {
+    color: inherit;
+    text-decoration: none;
   }
 
   .label {
@@ -174,7 +186,7 @@
   }
 
   @media (hover: hover) and (pointer: fine) {
-    button:hover {
+    :is(button, a):hover {
       color: var(--color-accent);
     }
   }

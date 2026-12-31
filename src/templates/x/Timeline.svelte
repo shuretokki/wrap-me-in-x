@@ -132,7 +132,6 @@
   onMount(() => {
     follows = CSS.supports("animation-timeline: scroll()");
   });
-
   setPictureEffect(() => site.pictures);
   setIconSet(() => site.icons);
   setAvatarEffect(() => site.avatar);
@@ -151,6 +150,7 @@
     <p class="visually-hidden" aria-live="polite">{count}</p>
     {#if site.topBar === "name"}
       <NameBar
+        privacy={site.privacy}
         name={site.profile.name}
         avatar={site.profile.avatar.src}
         {count}
@@ -172,6 +172,7 @@
       }}
     />
     <Tabs
+      privacy={site.privacy}
       topBar={site.topBar}
       avatar={site.profile.avatar.src}
       bind:this={tabs}

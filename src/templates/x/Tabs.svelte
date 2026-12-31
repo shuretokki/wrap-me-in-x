@@ -16,6 +16,7 @@
   import Settings from "./Settings.svelte";
 
   interface Props {
+    privacy?: string | undefined;
     tabs: Array<Tab>;
     view: View;
     topBar: Site["topBar"];
@@ -24,8 +25,15 @@
     children: Snippet;
   }
 
-  let { tabs, view, topBar, avatar, onselect, children }: Props =
-    $props();
+  let {
+    privacy,
+    tabs,
+    view,
+    topBar,
+    avatar,
+    onselect,
+    children,
+  }: Props = $props();
   const buttons: Partial<Record<View, HTMLButtonElement>> = {};
   const active = $derived(tabs.findIndex(({ id }) => id === view));
   let bar: HTMLElement;
@@ -141,7 +149,7 @@
     ></span>
   </div>
   {#if topBar === "tabs"}
-    <Settings />
+    <Settings {privacy} />
   {/if}
 </div>
 <div

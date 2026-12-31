@@ -331,7 +331,7 @@
   .actions {
     display: flex;
     flex-wrap: wrap;
-    justify-content: space-between;
+    justify-content: flex-start;
     column-gap: var(--space-4);
     margin-block-start: var(--space-1);
   }
