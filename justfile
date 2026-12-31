@@ -245,10 +245,10 @@ lint-ts: sync-svelte (format "--check")
 format mode="--write": (check-styles mode)
     bunx --no-install oxfmt {{ mode }} --ignore-path tools/stylelint/format-ignore src test tools .storybook vite.config.ts cloudflare.config.ts drizzle.config.ts .config/styles/stylelint.config.mjs package.json tsconfig.json tsconfig.svelte.json .config/text/commitlint.config.ts .config/lint/oxlint.config.ts .config/lint/oxlint-plugin.mjs .config/test/playwright.config.ts .config/lint/svelte-eslint.config.mjs .config/lint/.dependency-cruiser.cjs .config/lint/.dependency-cruiser-reporter.mjs .config/lint/knip.json
 
-# Run each command of our tool on a real folder.
+# Run integration tests, optionally for a single file.
 [group("checks")]
-test-cli:
-    bun test --timeout 180000 ./test/integration
+test-cli target="./test/integration":
+    bun test --timeout 180000 "{{ target }}"
 
 # Run the Bun unit tests.
 [group("checks")]
