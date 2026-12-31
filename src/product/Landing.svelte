@@ -2,6 +2,7 @@
   import { onMount } from "svelte";
   import Wordmark from "#lib/components/Wordmark.svelte";
   import { calm } from "#lib/motion.ts";
+  import Footer from "#product/Footer.svelte";
   import Head from "#product/Head.svelte";
   import Headline from "#product/Headline.svelte";
   import {
@@ -27,6 +28,7 @@
 
   let { origin }: Props = $props();
   let canvas: HTMLCanvasElement;
+  let course: HTMLElement;
   let heading: HTMLElement;
   const rows: Array<HTMLElement> = [];
   let scene = $state.raw<Scene>();
@@ -52,6 +54,7 @@
       drift(chosen ?? !paused);
     });
     scene = createScene(canvas, {
+      course,
       heading,
       headline: rows[0] ?? heading,
       looks,
@@ -90,7 +93,7 @@
   class={{ gone: flat, strip: step >= 0 }}
   aria-label="Portfolios of eight people, each with its own colours, on a ring round our name"
 ></canvas>
-<main>
+<main id="top" bind:this={course}>
   <section class="hero">
     <h1 bind:this={heading} class={{ drawn }}>
       <span class="visually-hidden">Wrap me in X</span>
@@ -149,6 +152,7 @@
     <Start large />
   </section>
 </main>
+<Footer />
 
 <style>
   canvas {

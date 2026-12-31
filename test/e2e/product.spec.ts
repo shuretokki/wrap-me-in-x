@@ -293,3 +293,38 @@ test("shows plain pictures without WebGL2", async ({ page }) => {
   await theme.click();
   await expect(theme).toHaveAttribute("aria-pressed", "true");
 });
+
+test("links to privacy, source and the top from its footer", async ({
+  browserName,
+  page,
+}) => {
+  await page.goto(HOME);
+  const footer = page.getByRole("contentinfo");
+  const privacy = footer.getByRole("link", { name: "Privacy" });
+  const source = footer.getByRole("link", { name: "Source" });
+  const top = footer.getByRole("link", { name: "Back to top" });
+  await expect(privacy).toHaveAttribute("href", "/privacy");
+  await expect(source).toHaveAttribute(
+    "href",
+    "https://github.com/shuretokki/wrap-me-in-x",
+  );
+  expect(await footer.getByRole("link").allTextContents()).toEqual([
+    "Privacy",
+    "Source",
+    "Back to top",
+  ]);
+  await privacy.focus();
+  await expect(privacy).toBeFocused();
+  for (const link of [source, top]) {
+    if (browserName === "webkit") {
+      await link.focus();
+    } else {
+      await page.keyboard.press("Tab");
+    }
+    await expect(link).toBeFocused();
+  }
+  await expect(top).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(`${HOME}/#top`);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+});

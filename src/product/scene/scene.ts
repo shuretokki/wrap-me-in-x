@@ -44,6 +44,7 @@ interface Look {
 }
 
 interface Options {
+  course: HTMLElement;
   heading: HTMLElement;
   /** Any headline beside a flat strip, which starts below it. */
   headline: HTMLElement;
@@ -79,6 +80,7 @@ export function createScene(
   options: Options,
 ) {
   const {
+    course,
     heading,
     headline,
     looks,
@@ -266,7 +268,8 @@ export function createScene(
     const sec = last === 0 ? 0 : (now - last) / 1000;
     const step = Math.min(MAX_FRAME_SEC, sec);
     last = now;
-    const goal = scrollY / size.height;
+    const end = (course.offsetHeight - size.height) / size.height;
+    const goal = Math.min(scrollY / size.height, end);
     y = follow(y, goal, 1 - Math.exp(-step * FOLLOW_SPEED));
     if (still) {
       entrance = 1;
@@ -274,7 +277,6 @@ export function createScene(
       time += step;
       entrance = Math.min(1, entrance + step / ENTRANCE_SEC);
     }
-    const end = (root.scrollHeight - size.height) / size.height;
     const pose = poseAt(y, { end, steps, calm: still });
     turn.lock(pose.flat > 0.5);
     const turning = turn.step(step, 1 - pose.flat);

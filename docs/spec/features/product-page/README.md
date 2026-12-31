@@ -33,6 +33,7 @@ At `/`, a ring of eight sample pages turns round our name. Our name stands insid
 - **404:** Our page at `/404` keeps our product look and offers a link home.
 - **Address:** Our service shows this page at `/`, on one address with our studio.
 - **Studio:** `Make your page` links to `/studio`.
+- **Footer:** Privacy, Source and Back to top follow our closing section. Our wordmark stays still in both themes. On touch screens, scrolling can stop at our footer.
 
 ## Acceptance Criteria
 
