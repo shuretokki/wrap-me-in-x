@@ -76,6 +76,16 @@ test("follows a device between light and dark", async ({ page }) => {
   await expect(text).toHaveCSS("color", "rgb(255, 255, 255)");
   await expect.poll(corner).toBeLessThan(100);
   expect(await problems()).toEqual([]);
+  const theme = page.getByRole("button", { name: "Dark mode" });
+  await expect(theme).toHaveAttribute("aria-pressed", "true");
+  await theme.press("Enter");
+  await expect(text).toHaveCSS("color", "rgb(23, 24, 31)");
+  await expect.poll(corner).toBeGreaterThan(200);
+  await page.reload();
+  await expect(theme).toHaveAttribute("aria-pressed", "false");
+  await expect(page.locator("h1.drawn")).toBeAttached();
+  await theme.click();
+  await expect.poll(corner).toBeLessThan(100);
 });
 
 test("keeps its bar dark on a bright missing page", async ({
