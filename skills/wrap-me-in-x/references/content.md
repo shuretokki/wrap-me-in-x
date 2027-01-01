@@ -62,6 +62,8 @@ Each file in `content/work/` is one post. A post needs a `title`,
 
 - `title` shows above `text`. Leave it out for a short note.
 - `date` sorts posts, newest first.
+- Set `hidden` to `true` to hide a post and its thread on your next
+  publish. Set it to `false` or omit it to show that post again.
 - `pinned` set to `true` moves a post above others. Up to 4 count.
 - `role` says what this person did and `result` what changed, each in
   up to 80 characters.

@@ -1,6 +1,10 @@
 import { expect, test } from "bun:test";
 import profile from "#content/profile.json";
-import { lookSchema, profileSchema } from "#lib/content/schema.ts";
+import {
+  lookSchema,
+  profileSchema,
+  workSchema,
+} from "#lib/content/schema.ts";
 import { FOOTER_WORDS, toSite } from "#lib/content/site.ts";
 import { blank } from "#studio/blank.ts";
 import { checkDraft } from "#studio/check.ts";
@@ -11,6 +15,18 @@ function docs(footer: unknown) {
   const doc = profileSchema.parse({ ...profile, footer });
   return { look: {}, profile: doc, work: [] };
 }
+test("keeps hidden posts in a draft and restores their order", () => {
+  const first = { id: "a", ...workSchema.parse({ title: "A" }) };
+  const middle = { ...first, id: "b", hidden: true, pictures: [image] };
+  const last = { ...first, id: "c" };
+  const draft = { ...docs(undefined), work: [first, middle, last] };
+  expect(toSite(draft).work.map((post) => post.id)).toEqual(["a", "c"]);
+  middle.hidden = false;
+  const shown = toSite(draft).work;
+  expect(shown.map((post) => post.id)).toEqual(["a", "b", "c"]);
+  expect(shown[1]?.pictures[0]?.src).toBe(image.src);
+});
+
 const footer = (own: unknown) => toSite(docs(own)).footer;
 
 test("reserves only a configured Privacy link for Settings", () => {

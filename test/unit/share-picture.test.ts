@@ -88,6 +88,7 @@ test("prepares distinct banner and thread pictures", () => {
   const steps = [{ pictures: [stepPicture] }];
   const work = [
     { ...postDefaults, pictures: [postPicture] },
+    { ...postDefaults, hidden: true, pictures: [postPicture], steps },
     { ...postDefaults, id: "first", title: "First print", steps },
     { ...postDefaults, id: "next", title: "Next print", steps },
   ];

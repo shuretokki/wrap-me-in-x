@@ -42,7 +42,7 @@ export function shareSources({
   return new Set([
     profile.banner.src,
     ...work
-      .filter(hasSteps)
+      .filter((post) => post.hidden !== true && hasSteps(post))
       .map((post) => threadPicture(post, profile.avatar).src),
   ]);
 }
