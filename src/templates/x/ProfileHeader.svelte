@@ -2,7 +2,7 @@
   import InkPicture from "#lib/components/InkPicture.svelte";
   import type { Profile, Site } from "#lib/content/schema.ts";
   import { siteName } from "#lib/content/site-name.ts";
-  import { scrollToTop } from "#lib/scroll.ts";
+  import { magnetScroll, scrollToTop } from "#lib/scroll.ts";
   import Bio from "./Bio.svelte";
   import Experience from "./Experience.svelte";
   import Icon, { siteIcon } from "./Icon.svelte";
@@ -59,6 +59,9 @@
 </script>
 
 <section class={{ travels }} aria-labelledby="profile-name">
+  {#if travels}
+    <div class="dock" aria-hidden="true" {@attach magnetScroll}></div>
+  {/if}
   <div class="banner" {@attach watchBanner}>
     <InkPicture
       picture={profile.banner}
@@ -138,9 +141,16 @@
         var(--space-lead) - var(--space-2)
     );
     --face-stop: calc(var(--name-stop) * 0.85);
+    --dock-stop: calc(var(--name-stop) + var(--space-6));
     --shrunk: 0.3235;
 
     display: contents;
+  }
+
+  .dock {
+    position: absolute;
+    inset-block-start: 0;
+    transform: translateY(var(--dock-stop));
   }
 
   .banner {
@@ -303,8 +313,7 @@
 
     .travels .count {
       animation-name: show;
-      animation-range: var(--name-stop)
-        calc(var(--name-stop) + var(--space-6));
+      animation-range: var(--name-stop) var(--dock-stop);
     }
   }
 

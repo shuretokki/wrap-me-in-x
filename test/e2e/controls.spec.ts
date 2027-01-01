@@ -18,6 +18,88 @@ test("shows a way back to our top once a profile picture leaves", async ({
   await expect(back).toHaveAttribute("inert");
 });
 
+test("stops a wheel gesture at our pinned name bar", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  test.skip(
+    !(await page.evaluate(
+      () =>
+        CSS.supports("animation-timeline: scroll()") &&
+        "onscrollend" in window &&
+        matchMedia("(pointer: fine)").matches,
+    )),
+    "Requires scroll timelines and wheel input.",
+  );
+  const target = await profileStop(page.locator(".dock"));
+  await page.evaluate(() => {
+    window.addEventListener("scrollend", () => {
+      document.body.dataset["scrollEnd"] = String(
+        Math.round(window.scrollY),
+      );
+    });
+  });
+  await page.mouse.move(100, 100);
+  await page.mouse.wheel(0, target * 2);
+  await expect(page.locator("body")).toHaveAttribute(
+    "data-scroll-end",
+    String(target),
+  );
+  await page.mouse.wheel(0, target);
+  await expect(page.locator("body")).toHaveAttribute(
+    "data-scroll-end",
+    String(target * 2),
+  );
+});
+
+test("stops a touch gesture at our pinned name bar", async ({
+  page,
+}, info) => {
+  test.skip(
+    info.project.name !== "narrow-touch",
+    "Requires Chromium touch emulation.",
+  );
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const target = await profileStop(page.locator(".dock"));
+  const touch = await page.context().newCDPSession(page);
+  const x = 160;
+  await touch.send("Input.dispatchTouchEvent", {
+    type: "touchStart",
+    touchPoints: [{ x, y: 450 }],
+  });
+  for (const y of [390, 330, 270, 210, 150, 150, 150]) {
+    await touch.send("Input.dispatchTouchEvent", {
+      type: "touchMove",
+      touchPoints: [{ x, y }],
+    });
+  }
+  await touch.send("Input.dispatchTouchEvent", {
+    type: "touchEnd",
+    touchPoints: [],
+  });
+  await expect
+    .poll(() => page.evaluate(() => window.scrollY))
+    .toBe(target);
+});
+
+function profileStop(dock: Locator) {
+  return dock.evaluate((el) =>
+    Math.round(el.getBoundingClientRect().top + window.scrollY),
+  );
+}
+
+test("keeps magnetic scrolling off with reduced motion", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.locator(".dock")).toHaveCount(0);
+  await expect(page.locator("html")).not.toHaveAttribute("data-motion");
+});
+
 test("shows a way back after a jump past a tall banner", async ({
   page,
 }) => {

@@ -44,6 +44,57 @@ export function smoothWheel() {
   };
 }
 
+/**
+ * Stop a gesture that crosses our profile transition at its pinned bar.
+ *
+ * @param dock - Marker at a completed scroll transition.
+ * @returns Function that removes this checkpoint's listeners.
+ */
+export function magnetScroll(dock: HTMLElement) {
+  const controller = new AbortController();
+  const options = { passive: true, signal: controller.signal };
+  let start: number | undefined;
+  window.addEventListener(
+    "keydown",
+    () => {
+      start = undefined;
+    },
+    options,
+  );
+  window.addEventListener(
+    "pointerdown",
+    (e) => {
+      start = e.pointerType === "touch" ? window.scrollY : undefined;
+    },
+    options,
+  );
+  window.addEventListener(
+    "wheel",
+    (e) => {
+      if (!e.ctrlKey && Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        start ??= window.scrollY;
+      }
+    },
+    options,
+  );
+  const settle = () => {
+    if (start === undefined || lenis?.isScrolling === "smooth") {
+      return;
+    }
+    const from = Math.round(start);
+    start = undefined;
+    const now = window.scrollY;
+    const dockTop = Math.round(now + dock.getBoundingClientRect().top);
+    if (now < dockTop || from < dockTop) {
+      const top = from > dockTop || now >= dockTop / 2 ? dockTop : 0;
+      window.scrollTo({ top, behavior: "smooth" });
+    }
+  };
+  window.addEventListener("scrollend", settle, options);
+  window.addEventListener("touchend", settle, options);
+  return () => controller.abort();
+}
+
 /** Return to a page's top, at once while movement is paused. */
 export function scrollToTop() {
   if (lenis !== undefined) {

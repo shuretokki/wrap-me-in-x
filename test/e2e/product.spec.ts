@@ -167,11 +167,11 @@ test("rests at one stop after each swipe", async ({ page }, info) => {
         document.querySelector("canvas") ?? {};
       return Math.round((scrollY / clientHeight) * 100) / 100;
     });
-  for (const stop of [1.3, 2.3, 3.3, 4.7]) {
+  for (const stop of [1.3, 2.3, 3.3, 4.7, 5.2]) {
     await swipe(1);
     await expect.poll(screens).toBe(stop);
   }
-  for (const stop of [3.3, 2.3, 1.3, 0]) {
+  for (const stop of [4.7, 3.3, 2.3, 1.3, 0]) {
     await swipe(-1);
     await expect.poll(screens).toBe(stop);
   }
@@ -292,4 +292,87 @@ test("shows plain pictures without WebGL2", async ({ page }) => {
   await expect(theme).toHaveAccessibleName("Dark mode");
   await theme.click();
   await expect(theme).toHaveAttribute("aria-pressed", "true");
+});
+
+test("aligns our closing section before snapping to our footer", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto(HOME);
+  const closing = page.locator(".closing");
+  const footer = page.getByRole("contentinfo");
+  for (const section of [closing, footer]) {
+    const offset = await section.evaluate((el) => {
+      const end = el.getBoundingClientRect().bottom;
+      window.scrollTo(0, window.scrollY + end - window.innerHeight - 8);
+      return window.innerHeight;
+    });
+    await expect
+      .poll(() =>
+        section.evaluate((el) =>
+          Math.round(el.getBoundingClientRect().bottom),
+        ),
+      )
+      .toBe(offset);
+  }
+});
+
+test("uses our active landing theme in our footer", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await open(page);
+  const footer = page.getByRole("contentinfo");
+  const theme = page.getByRole("button", { name: "Dark mode" });
+  await expect(footer).toHaveCSS(
+    "background-color",
+    "rgb(255, 255, 255)",
+  );
+  await theme.press("Enter");
+  await expect(footer).toHaveCSS("background-color", "rgb(0, 0, 0)");
+  await expect(footer).toHaveCSS("color", "rgb(255, 255, 255)");
+  await theme.press("Enter");
+  await expect(footer).toHaveCSS(
+    "background-color",
+    "rgb(255, 255, 255)",
+  );
+});
+
+test("links to privacy, source and the top from its footer", async ({
+  browserName,
+  page,
+}) => {
+  await page.goto(HOME);
+  const footer = page.getByRole("contentinfo");
+  const height = await footer.evaluate(
+    (el) => el.getBoundingClientRect().height / window.innerHeight,
+  );
+  expect(height).toBeCloseTo(0.5);
+  await expect(footer).toHaveCSS("scroll-snap-align", "end");
+  const privacy = footer.getByRole("link", { name: "Privacy" });
+  const source = footer.getByRole("link", { name: "Source" });
+  const top = footer.getByRole("link", { name: "Back to top" });
+  await expect(privacy).toHaveAttribute("href", "/privacy");
+  await expect(source).toHaveAttribute(
+    "href",
+    "https://github.com/shuretokki/wrap-me-in-x",
+  );
+  await expect(footer.getByRole("link")).toHaveCount(3);
+  await expect(
+    footer.getByRole("img", { name: "Wrap me in X" }),
+  ).toBeVisible();
+  await privacy.focus();
+  await expect(privacy).toBeFocused();
+  for (const link of [source, top]) {
+    if (browserName === "webkit") {
+      await link.focus();
+    } else {
+      await page.keyboard.press("Tab");
+    }
+    await expect(link).toBeFocused();
+  }
+  await expect(top).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(`${HOME}/#top`);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
 });

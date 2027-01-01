@@ -2,6 +2,7 @@
   import { onMount } from "svelte";
   import Wordmark from "#lib/components/Wordmark.svelte";
   import { calm } from "#lib/motion.ts";
+  import Footer from "#product/Footer.svelte";
   import Head from "#product/Head.svelte";
   import Headline from "#product/Headline.svelte";
   import {
@@ -27,6 +28,7 @@
 
   let { origin }: Props = $props();
   let canvas: HTMLCanvasElement;
+  let course: HTMLElement;
   let heading: HTMLElement;
   const rows: Array<HTMLElement> = [];
   let scene = $state.raw<Scene>();
@@ -52,6 +54,7 @@
       drift(chosen ?? !paused);
     });
     scene = createScene(canvas, {
+      course,
       heading,
       headline: rows[0] ?? heading,
       looks,
@@ -90,7 +93,7 @@
   class={{ gone: flat, strip: step >= 0 }}
   aria-label="Portfolios of eight people, each with its own colours, on a ring round our name"
 ></canvas>
-<main>
+<main id="top" bind:this={course}>
   <section class="hero">
     <h1 bind:this={heading} class={{ drawn }}>
       <span class="visually-hidden">Wrap me in X</span>
@@ -147,8 +150,10 @@
   <section class="closing">
     <h2>Now wrap<br />yours.</h2>
     <Start large />
+    <span class="closing-stop" aria-hidden="true"></span>
   </section>
 </main>
+<Footer />
 
 <style>
   canvas {
@@ -262,6 +267,7 @@
   }
 
   .closing {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -277,6 +283,20 @@
   }
 
   /* one swipe on a phone leads to one stop, however hard it is. */
+  .closing-stop {
+    position: absolute;
+    inset: auto 0 0;
+    block-size: var(--line-width);
+    scroll-snap-align: end;
+    scroll-snap-stop: always;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html:has(.closing)) {
+      scroll-snap-type: block proximity;
+    }
+  }
+
   @media (pointer: coarse) {
     :global(html:has(.stops)) {
       scroll-padding: 0;
@@ -305,6 +325,10 @@
     .stops i:last-child {
       align-self: end;
       scroll-snap-align: end;
+    }
+
+    :global(html:has(.stops)) .closing-stop {
+      scroll-snap-align: none;
     }
 
     .steps:not(.flat) {

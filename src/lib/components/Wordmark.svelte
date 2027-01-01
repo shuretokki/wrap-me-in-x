@@ -8,6 +8,7 @@
 
   // squares of our logo: its two lines, and its first letter.
   const parts = {
+    full: { box: "0 0 144 21", paths: [start, end] },
     start: { box: "0 0 97 21", paths: [start] },
     end: { box: "102 0 42 21", paths: [end] },
     mark: { box: "0 0 29 18", paths: [mark] },
