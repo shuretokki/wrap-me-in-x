@@ -195,9 +195,18 @@ test("shows two columns at 1280 px", async ({ page }, info) => {
   const home = page.locator(".home");
   const cols = home.locator(":scope > div");
   await expect(cols.nth(0)).toContainText("visits so far");
-  await expect(
-    cols.nth(1).getByRole("link", { name: "Edit page" }),
-  ).toBeVisible();
+  const edit = cols.nth(1).getByRole("link", { name: "Edit page" });
+  await expect(edit).toBeVisible();
+  const offset = await home.evaluate((el) => {
+    const { top, bottom } = el.getBoundingClientRect();
+    return top + bottom - innerHeight;
+  });
+  expect(offset).toBe(0);
+  const link = home.locator("a.row");
+  await link.hover();
+  await expect(link).toHaveCSS("background-color", "rgb(42, 42, 42)");
+  await page.keyboard.press("Tab");
+  await expect(link).toHaveCSS("outline-style", "solid");
   await expect(home).toHaveCSS("grid-template-columns", "444px 444px");
   await expect(page.getByRole("main")).toHaveCSS("width", "960px");
 });
