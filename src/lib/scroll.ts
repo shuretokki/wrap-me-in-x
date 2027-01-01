@@ -44,71 +44,54 @@ export function smoothWheel() {
   };
 }
 
-const touchMagnetRangePx = 48;
-const wheelMagnetRangePx = 96;
-
 /**
- * Snap to a nearby profile checkpoint after wheel or touch scrolling.
+ * Stop a gesture that crosses our profile transition at its pinned bar.
  *
- * @param dock - Noninteractive marker at a completed scroll transition.
- * @returns Function that removes this dock's listeners.
+ * @param dock - Marker at a completed scroll transition.
+ * @returns Function that removes this checkpoint's listeners.
  */
 export function magnetScroll(dock: HTMLElement) {
   const controller = new AbortController();
   const options = { passive: true, signal: controller.signal };
-  let range = 0;
-  const clear = () => {
-    range = 0;
-  };
-  for (const event of [
-    "pointerdown",
-    "keydown",
-    "focusin",
-    "touchcancel",
-  ]) {
-    window.addEventListener(event, clear, options);
-  }
+  let start: number | undefined;
   window.addEventListener(
-    "touchstart",
+    "keydown",
     () => {
-      range = touchMagnetRangePx;
+      start = undefined;
+    },
+    options,
+  );
+  window.addEventListener(
+    "pointerdown",
+    (e) => {
+      start = e.pointerType === "touch" ? window.scrollY : undefined;
     },
     options,
   );
   window.addEventListener(
     "wheel",
     (e) => {
-      if (e.ctrlKey) {
-        clear();
-      } else if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
-        range = wheelMagnetRangePx;
+      if (!e.ctrlKey && Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        start ??= window.scrollY;
       }
     },
     options,
   );
-  window.addEventListener(
-    "scrollend",
-    () => {
-      if (range === 0 || lenis?.isScrolling === "smooth") {
-        return;
-      }
-      const threshold = range;
-      clear();
-      const now = window.scrollY;
-      const gap = dock.getBoundingClientRect().top;
-      const top = now < Math.abs(gap) ? 0 : Math.ceil(now + gap);
-      if (now === top || Math.abs(now - top) > threshold) {
-        return;
-      }
-
-      if (lenis !== undefined) {
-        lenis.scrollTo(top);
-      } else {
-        window.scrollTo({ top, behavior: "smooth" });
-      }
-    },
-    options,
-  );
+  const settle = () => {
+    if (start === undefined || lenis?.isScrolling === "smooth") {
+      return;
+    }
+    const from = Math.round(start);
+    start = undefined;
+    const now = window.scrollY;
+    const dockTop = Math.round(now + dock.getBoundingClientRect().top);
+    if (now < dockTop || from < dockTop) {
+      const top = from > dockTop || now >= dockTop / 2 ? dockTop : 0;
+      window.scrollTo({ top, behavior: "smooth" });
+    }
+  };
+  window.addEventListener("scrollend", settle, options);
+  window.addEventListener("touchend", settle, options);
   return () => controller.abort();
 }
 

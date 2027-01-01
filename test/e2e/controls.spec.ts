@@ -18,7 +18,7 @@ test("shows a way back to our top once a profile picture leaves", async ({
   await expect(back).toHaveAttribute("inert");
 });
 
-test("snaps a wheel gesture to its nearest profile checkpoint", async ({
+test("stops a wheel gesture at our pinned name bar", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
@@ -32,63 +32,49 @@ test("snaps a wheel gesture to its nearest profile checkpoint", async ({
     )),
     "Requires scroll timelines and wheel input.",
   );
-  const dock = page.locator(".dock");
-  const target = await dock.evaluate((el) =>
-    Math.ceil(el.getBoundingClientRect().top + window.scrollY),
-  );
-  const position = () => page.evaluate(() => window.scrollY);
-  await page.evaluate((top) => window.scrollTo(0, top), target - 55);
-  await expect.poll(position).toBe(target - 55);
+  const target = await profileStop(page.locator(".dock"));
   await page.evaluate(() => {
     window.addEventListener("scrollend", () => {
-      document.body.dataset["scrollEnd"] = String(window.scrollY);
+      document.body.dataset["scrollEnd"] = String(
+        Math.round(window.scrollY),
+      );
     });
   });
   await page.mouse.move(100, 100);
-  for (const [delta, checkpoint] of [
-    [100, target],
-    [130, target + 130],
-    [-150, target],
-    [40 - target, 0],
-  ] as const) {
-    await page.locator("body").evaluate((el) => {
-      delete el.dataset["scrollEnd"];
-    });
-    await page.mouse.wheel(0, delta);
-    await expect(page.locator("body")).toHaveAttribute(
-      "data-scroll-end",
-      String(checkpoint),
-    );
-  }
+  await page.mouse.wheel(0, target * 2);
+  await expect(page.locator("body")).toHaveAttribute(
+    "data-scroll-end",
+    String(target),
+  );
+  await page.mouse.wheel(0, target);
+  await expect(page.locator("body")).toHaveAttribute(
+    "data-scroll-end",
+    String(target * 2),
+  );
 });
 
-test("docks a nearby touch gesture", async ({ page }, info) => {
+test("stops a touch gesture at our pinned name bar", async ({
+  page,
+}, info) => {
   test.skip(
     info.project.name !== "narrow-touch",
     "Requires Chromium touch emulation.",
   );
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
-  const target = await page
-    .locator(".dock")
-    .evaluate((el) =>
-      Math.ceil(el.getBoundingClientRect().top + window.scrollY),
-    );
-  await page.evaluate((top) => window.scrollTo(0, top), target - 52);
+  const target = await profileStop(page.locator(".dock"));
   const touch = await page.context().newCDPSession(page);
+  const x = 160;
   await touch.send("Input.dispatchTouchEvent", {
     type: "touchStart",
-    touchPoints: [{ x: 160, y: 450 }],
+    touchPoints: [{ x, y: 450 }],
   });
-  for (const y of [435, 420, 405, 405, 405]) {
+  for (const y of [390, 330, 270, 210, 150, 150, 150]) {
     await touch.send("Input.dispatchTouchEvent", {
       type: "touchMove",
-      touchPoints: [{ x: 160, y }],
+      touchPoints: [{ x, y }],
     });
   }
-  const beforeRelease = await page.evaluate(() => window.scrollY);
-  expect(beforeRelease).toBeGreaterThan(target - 48);
-  expect(beforeRelease).toBeLessThan(target);
   await touch.send("Input.dispatchTouchEvent", {
     type: "touchEnd",
     touchPoints: [],
@@ -97,6 +83,12 @@ test("docks a nearby touch gesture", async ({ page }, info) => {
     .poll(() => page.evaluate(() => window.scrollY))
     .toBe(target);
 });
+
+function profileStop(dock: Locator) {
+  return dock.evaluate((el) =>
+    Math.round(el.getBoundingClientRect().top + window.scrollY),
+  );
+}
 
 test("keeps magnetic scrolling off with reduced motion", async ({
   page,
