@@ -241,6 +241,28 @@
     padding: var(--space-6) var(--space-4) var(--space-10);
   }
 
+  main:has(.home) {
+    align-content: safe center;
+    min-block-size: 100dvh;
+    padding-block: var(--space-6);
+  }
+
+  .home :global(.row) {
+    padding-inline: var(--space-3);
+    border-radius: var(--space-4);
+  }
+
+  .home :global(.row:focus-visible) {
+    background: var(--color-focus);
+    outline: var(--focus-width) solid var(--color-accent);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .home :global(:where(.row):hover .go) {
+      color: var(--color-accent);
+    }
+  }
+
   .account-head {
     display: flex;
     align-items: center;
