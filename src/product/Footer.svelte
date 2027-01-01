@@ -26,7 +26,7 @@
     min-block-size: 50svh;
     padding-block: var(--space-4);
     padding-inline: var(--space-edge);
-    background: var(--color-backdrop);
+    background: var(--color-page);
     color: var(--color-ink);
     scroll-snap-align: end;
     scroll-snap-stop: always;

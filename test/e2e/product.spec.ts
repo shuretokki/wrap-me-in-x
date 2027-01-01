@@ -321,20 +321,20 @@ test("uses our active landing theme in our footer", async ({
   page,
 }) => {
   await page.emulateMedia({ colorScheme: "light" });
-  await page.goto(HOME);
+  await open(page);
   const footer = page.getByRole("contentinfo");
   const theme = page.getByRole("button", { name: "Dark mode" });
   await expect(footer).toHaveCSS(
     "background-color",
-    "rgb(169, 220, 184)",
+    "rgb(255, 255, 255)",
   );
-  await theme.click();
+  await theme.press("Enter");
   await expect(footer).toHaveCSS("background-color", "rgb(0, 0, 0)");
   await expect(footer).toHaveCSS("color", "rgb(255, 255, 255)");
-  await theme.click();
+  await theme.press("Enter");
   await expect(footer).toHaveCSS(
     "background-color",
-    "rgb(169, 220, 184)",
+    "rgb(255, 255, 255)",
   );
 });
 
