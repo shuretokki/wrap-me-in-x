@@ -17,6 +17,26 @@ const open = (page: Page, name: string) =>
 const group = (page: Page, name: string) =>
   page.getByRole("region", { name, exact: true });
 
+test("hides and restores a post from Work", async ({ page }) => {
+  await openWorkList(page);
+  const row = page.locator("[data-settings-post]").first();
+  const id = await row.getAttribute("data-settings-post");
+  if (id === null) {
+    throw new Error("Missing post ID");
+  }
+  const post = preview(page).locator(`[data-work-id="${id}"]`).first();
+  await expect(post).toBeVisible();
+  await row.click();
+  const show = page.getByLabel("Show on page", { exact: true });
+  await show.uncheck();
+  await expect(post).toHaveCount(0);
+  await openWorkList(page);
+  await expect(row).toHaveAccessibleDescription(/Hidden/);
+  await row.click();
+  await show.check();
+  await expect(post).toBeVisible();
+});
+
 test("allows four pins and opens a slot when one is removed", async ({
   page,
 }) => {

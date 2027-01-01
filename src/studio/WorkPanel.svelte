@@ -143,7 +143,8 @@
           <span class="words">
             <strong>{row.label}</strong>
             <small id={`post-kind-${row.id}`}>
-              {type.name}{post?.pinned ? " · Pinned" : ""}
+              {type.name}{post?.hidden ? " · Hidden" : ""}
+              {post?.pinned ? " · Pinned" : ""}
               {#if row.broken}<span class="visually-hidden">
                   Needs a fix
                 </span>{/if}

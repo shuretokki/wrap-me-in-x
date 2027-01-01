@@ -99,6 +99,13 @@
       problem={problem("pinned")}
       onchange={(pin) => set("pinned!", { pinned: pin })}
     />
+    <Switch
+      label="Show on page"
+      name="hidden"
+      checked={post.hidden !== true}
+      hint="Publish to update what visitors see."
+      onchange={(show) => set("hidden!", { hidden: !show })}
+    />
   </Group>
   <SectionList
     tab="Work"

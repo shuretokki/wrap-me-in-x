@@ -112,6 +112,16 @@ function describe(profile: Profile): Profile {
 }
 
 /**
+ * Select posts for public pages and Studio previews.
+ *
+ * @param work - Draft posts in display order.
+ * @returns Visible posts in their original order.
+ */
+export function visibleWork(work: SiteDocuments["work"]) {
+  return work.filter((post) => post.hidden !== true);
+}
+
+/**
  * Combine a site's documents and fill in default settings.
  *
  * @param docs - Checked look, profile and work.
@@ -137,7 +147,7 @@ export function toSite(docs: SiteDocuments): Site {
       ...profile,
       links: profile.links?.filter((link) => link !== privacy),
     }),
-    work: work.map((entry) => {
+    work: visibleWork(work).map((entry) => {
       const alt = `Picture of ${postName(entry)}`;
       return {
         ...entry,

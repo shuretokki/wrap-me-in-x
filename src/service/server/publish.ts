@@ -3,6 +3,7 @@ import { and, eq, exists, sql } from "drizzle-orm";
 import type { SQL } from "drizzle-orm";
 import { Clock, Effect } from "effect";
 import { ABOUT_FILE, aboutText } from "#lib/content/crawl.ts";
+import { visibleWork } from "#lib/content/site.ts";
 import { lookStyles } from "#lib/look/css.ts";
 import { checkAddress } from "#service/address.ts";
 import { database } from "./database";
@@ -39,7 +40,7 @@ function prepareDraft(draft: string) {
     }
     return {
       css: css.replaceAll(/@import [^;]+;\n?/g, ""),
-      work: docs.work,
+      work: visibleWork(docs.work),
       profile: docs.profile,
     };
   });

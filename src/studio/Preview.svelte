@@ -21,7 +21,11 @@
   let docs = $state.raw<SiteDocuments>();
   let threadId = $state<string>();
   let asked: string | false | undefined = false;
-  const thread = $derived(docs?.work.find(({ id }) => id === threadId));
+  const thread = $derived(
+    docs?.work.find(
+      (post) => post.hidden !== true && post.id === threadId,
+    ),
+  );
   let editing = $state(true);
   let view = $state<View>("work");
   let room = $state(0);

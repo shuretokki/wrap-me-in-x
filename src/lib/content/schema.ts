@@ -162,6 +162,7 @@ export const workFields = z.strictObject({
   title: postWords,
   text: postWords,
   pinned: z.boolean().optional(),
+  hidden: z.boolean().optional(),
   role: optionalField(text.max(WORK_ROLE_LIMIT_CHARS)),
   result: optionalField(text.max(WORK_RESULT_LIMIT_CHARS)),
   date: optionalField(partialDate),

@@ -219,6 +219,16 @@ test("keeps a hosted link through renaming", async ({
     expect((await save(person, edit, 3)).status()).toBe(200);
     expect((await publish(person, address)).status()).toBe(200);
     expect((await request.get(old)).status()).toBe(200);
+    const hidden = { ...edit, work: [{ ...next, hidden: true }] };
+    expect((await save(person, hidden, 4)).status()).toBe(200);
+    expect((await publish(person, address)).status()).toBe(200);
+    expect((await request.get(old)).status()).toBe(404);
+    const html = await (await request.get(home)).text();
+    expect(html).not.toContain(next.title);
+    expect(html).not.toContain(last);
+    expect((await save(person, edit, 5)).status()).toBe(200);
+    expect((await publish(person, address)).status()).toBe(200);
+    expect((await request.get(old)).status()).toBe(200);
     expect((await person.delete("/api/site/publish")).status()).toBe(
       200,
     );
