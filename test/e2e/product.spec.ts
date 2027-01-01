@@ -294,6 +294,50 @@ test("shows plain pictures without WebGL2", async ({ page }) => {
   await expect(theme).toHaveAttribute("aria-pressed", "true");
 });
 
+test("aligns our closing section before snapping to our footer", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto(HOME);
+  const closing = page.locator(".closing");
+  const footer = page.getByRole("contentinfo");
+  for (const section of [closing, footer]) {
+    const offset = await section.evaluate((el) => {
+      const end = el.getBoundingClientRect().bottom;
+      window.scrollTo(0, window.scrollY + end - window.innerHeight - 8);
+      return window.innerHeight;
+    });
+    await expect
+      .poll(() =>
+        section.evaluate((el) =>
+          Math.round(el.getBoundingClientRect().bottom),
+        ),
+      )
+      .toBe(offset);
+  }
+});
+
+test("uses our active landing theme in our footer", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto(HOME);
+  const footer = page.getByRole("contentinfo");
+  const theme = page.getByRole("button", { name: "Dark mode" });
+  await expect(footer).toHaveCSS(
+    "background-color",
+    "rgb(169, 220, 184)",
+  );
+  await theme.click();
+  await expect(footer).toHaveCSS("background-color", "rgb(0, 0, 0)");
+  await expect(footer).toHaveCSS("color", "rgb(255, 255, 255)");
+  await theme.click();
+  await expect(footer).toHaveCSS(
+    "background-color",
+    "rgb(169, 220, 184)",
+  );
+});
+
 test("links to privacy, source and the top from its footer", async ({
   browserName,
   page,

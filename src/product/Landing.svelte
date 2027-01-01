@@ -150,6 +150,7 @@
   <section class="closing">
     <h2>Now wrap<br />yours.</h2>
     <Start large />
+    <span class="closing-stop" aria-hidden="true"></span>
   </section>
 </main>
 <Footer />
@@ -266,6 +267,7 @@
   }
 
   .closing {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -281,7 +283,15 @@
   }
 
   /* one swipe on a phone leads to one stop, however hard it is. */
-  @media (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .closing-stop {
+    position: absolute;
+    inset: auto 0 0;
+    block-size: var(--line-width);
+    scroll-snap-align: end;
+    scroll-snap-stop: always;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
     :global(html:has(.closing)) {
       scroll-snap-type: block proximity;
     }
@@ -315,6 +325,10 @@
     .stops i:last-child {
       align-self: end;
       scroll-snap-align: end;
+    }
+
+    :global(html:has(.stops)) .closing-stop {
+      scroll-snap-align: none;
     }
 
     .steps:not(.flat) {
