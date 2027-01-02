@@ -31,6 +31,26 @@ Linux checkout and Nix installation. Each reports failures independently.
 CI checks public links without starting local Storybook. Windows tests
 issue listing in a fresh workspace when the checkout has no issue export.
 
+After all checks pass on a push to `main`, CI deploys Studio from
+that commit. Pull requests and manual check runs cannot deploy.
+A newer push waits for an active rollout. A rerun of an older commit
+must stop before uploading files. CI uploads versioned assets and a
+release marker before switching traffic. It checks `/studio` for this
+release after deployment. Forwarding and cleanup Workers stay separate.
+
+Configure a `production` environment restricted to `main`. Set secrets
+`CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`, `WRAP_SETUP_NAME`,
+`WRAP_DATABASE_ID`, `WRAP_APP_ORIGIN`, `WRAP_PAGES_ORIGIN` and
+`WRAP_OWNER_GITHUB_ID`. Limit token access to this account, its Worker,
+custom domain and release bucket. Keep sign-in secrets on Cloudflare.
+This deployment preserves owner-only sign-in and disables indexing.
+
+Set `MIGRATIONS_TREE` in that environment to output from
+`git rev-parse HEAD:src/service/migrations` after confirming all
+migrations have run. A mismatch blocks deployment. Apply migrations
+separately after a database checkpoint. To recover from a failed smoke
+check, roll back to a previous Worker version in Cloudflare.
+
 Our browser job builds once for three audits. It runs phone and WebKit tests. Desktop Chromium tests run on a developer's computer, because hosted runners have no graphics card and our clouds overload them.
 Browser tests and build audits run separately from `just check`, which can run without browsers or a production build.
 

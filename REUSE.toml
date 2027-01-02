@@ -99,6 +99,7 @@ path = [
   "tools/stylelint/**",
   "tools/html-validate/**",
   "tools/publish.mjs", "tools/audit-site.mjs",
+  "tools/release/service.mjs",
   "tools/site/share.ts",
   "tools/site/image-build.json",
   "tools/audit-api.mjs", "tools/local-service.mjs",
